@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>04 - IGVC ve diğer açık hava otonom yarışmalarından dersler</title><link rel="stylesheet" href="../style.css">
+<style>main.doc{max-width:960px;margin:0 auto;padding:24px 16px}main.doc table{border-collapse:collapse;display:block;overflow-x:auto}main.doc td,main.doc th{border:1px solid #8886;padding:6px 10px;text-align:left}main.doc pre{overflow-x:auto}</style>
+</head><body><main class="doc"><p><a href="../index.html">← Ana sayfa</a></p>
+<h1>04 - IGVC ve diğer açık hava otonom yarışmalarından dersler</h1>
+<p>Hazırlanma tarihi: 2026-12-09. Amaç: Sarajevo'daki ilk yıl, düşük bütçeli ekibin Robotour 2027 için taşıyabileceği teknikleri çıkarmak. Her bilginin yanında kaynak var. Doğrulanamayan yerler "(DOĞRULANMADI)" diye işaretli; arama özetinden ya da satıcı sayfasından gelen bilgi de öyle belirtildi. Kendi çıkarımlarım "[Çıkarım]" etiketli, kaynaklı bilgi değil.</p>
+<p>Kur notu: 1 EUR = 1,95583 KM (sabit kur). 1 EUR için yaklaşık 24-25 CZK kullandım; bu güncel kur değil, kabaca tahmin (DOĞRULANMADI).</p>
+<h2>0. Özet (bir bakışta)</h2>
+<ol>
+<li>En değerli veri Robotour 2026'nın kendisinden geliyor, IGVC'den değil. IGVC'nin beyaz boyalı şerit takibi Robotour'a (işaretsiz park yolu) zor aktarılıyor. Robotour 2026'da en çok puanı toplayan Unidroids GNSS'e dayandı; kamera segmentasyonu kullanan MRVK sert ışıkta ve gölgede yolu kaybetti.</li>
+<li>En ucuz kanıtlanmış RTK yolu: Unicore UM980 + geodezik (dört noktadan beslemeli patch) anten, yaklaşık 5000 CZK (~200 EUR, AliExpress, resmi kanal değil) + düzeltme servisi. Unidroids bununla Stromovka'da neredeyse sürekli RTK FIX aldı (yaklaşık 100 bin ölçümde 1 float). Aynı robotta yarı fiyatına "helis" anten ve UM982 çift anten kullanılan kanallar 3-5 m'ye kadar sıçrama yaptı: anten seçimi modülden önemli.</li>
+<li>Düzeltme için Çekya'da CZEPOS resmi fiyat listesine göre saat başı 60 CZK (~2,5 EUR), imzalı başvuru ve fatura gerekiyor. Bosna'da FBiHPOS tek seferlik 100 KM (~51 EUR) kayıt + tarife (tarife tutarı bulunamadı). Ücretsiz seçenekler (EUREF-IP, rtk2go) yalnızca yakında istasyon varsa işe yarıyor.</li>
+<li>Kamera ile yol bulma: tek başına CNN ya da tek başına klasik HSV güvenilir değil. Kanıtlar: MRVK (hafif CNN, DDRNet-slim) sert ışıkta ve ağaç gölgesinde bozuldu; IGVC takımları HSV'yi ışığa göre ayrı profillerle elle ayarlıyor. Öneri en altta (bölüm 8).</li>
+</ol>
+<h2>1. IGVC AutoNav (ABD)</h2>
+<h3>1.1 Erişim sorunu (önemli)</h3>
+<p>IGVC'nin tasarım raporu sitesi (igvc.secs.oakland.edu ve igvc.org) bu oturumda açılmadı: "certificate has expired" hatası. Sertifika hatasını aşmaya çalışmadım. Bu yüzden 2025 tasarım raporlarının PDF'lerini kendim okuyamadım. Aşağıdaki IGVC bilgisi (a) arama sonucu özetlerinden, (b) takımların GitHub depolarından, (c) resmi sonuç/haber sayfalarından geliyor. Maliyet tablolarını okuyamadım, o yüzden maliyet bilgisi eksik ve zayıf. Takımın raporlarını elle açmak için: https://igvc.secs.oakland.edu/design/2025/13.pdf ile 24.pdf arası numaralı dosyalar (arama sonucunda 3, 13, 14, 17, 18, 19, 22, 23, 24 çıktı).</p>
+<h3>1.2 2025 AutoNav sonuçları</h3>
+<ul>
+<li>
+<ol>
+<li>University of Oklahoma "Twistopher", 2:20, ödül 3000 USD. 2. Millersville (ALiEN 6.0). 3. Manipal (STEVE). Virginia Tech "Bowser" 13., rotada 39 feet. Kaynak: arama özeti (resmi sonuç PDF'i: https://igvc.secs.oakland.edu/results/r2025.pdf, açılmadı) ve https://www.ou.edu/news/articles/2025/july/students-robotics-third-straight-win-igvc</li>
+</ol>
+</li>
+<li>2025 genel: 29 takım, 7 ülke (önceki dosya, benzer_yarismalar.md).</li>
+</ul>
+<h3>1.3 Takım takım ne var</h3>
+<p><strong>Oklahoma (Sooner Competitive Robotics), Twistopher</strong>
+- 360 derece swerve sürüş, dört yanda birer kamera, direkte ek kamera/sensör, nem koruması. Yazılım yığını haberde yok. Bütçe yok. Kaynak: OU haberi (yukarıda).
+- Ders: kör nokta çarpışmaları (yan taraf) önceki yıllarda sorunmuş; çözüm yan kameralar + her yöne hareket. Robotour için swerve pahalı ve karmaşık, ama "yan taraf körlüğü" dersi geçerli: yaya geçişi için çevre görüşü şart. [Çıkarım]</p>
+<p><strong>Manipal "STEVE Bot" (3. oldu), kod açık: https://github.com/asmit-mit/autonav-ws</strong>
+- ROS Noetic / Ubuntu 20.04. ZED2i kamera (şerit ve engel), Ouster OS1 LiDAR (3B nokta bulutu), WIT GPS (waypoint), CUAV IMU. README'de şerit algoritması, planlayıcı ve RTK anlatılmıyor; RTK yok gibi (DOĞRULANMADI).
+- Ouster OS1 sınıfı LiDAR binlerce dolar (fiyat DOĞRULANMADI); düşük bütçe için uygun değil.</p>
+<p><strong>Gold Rush Robotics 2026 robotu, kod açık: https://github.com/Gold-Rush-Robotics/IGVC_robot_2026</strong> (en yakın düşük maliyetli açık yığın)
+- ROS 2 Humble. ZED stereo kameralar, RPLiDAR (2B), u-blox ZED-F9P, ODrive + CAN motor sürücü. Nav2 + robot_localization (ZED odometri + GPS). Şerit: YOLOPv2 segmentasyon (derinlikle yansıtılıp doluluk haritasına) ve ayrıca klasik şerit algılayıcı. Navigatör, şerit + costmap bilgisini Nav2 hedeflerine çeviriyor.
+- Ders: bir takım hem CNN hem klasik hattı aynı yığında tutuyor; ikisi birbirini yedekliyor. Sonuç/puan bilgisi yok.</p>
+<p><strong>Paarseus/IGVC_ROS2, klasik HSV şerit algılayıcı PR'ı: https://github.com/Paarseus/IGVC_ROS2/pull/1</strong> (PR kapandı, birleştirilmedi; 2026-10-09)
+- Intel D455: HSV eşik + morfoloji + derinlikle 3B'ye çıkarma, 30 Hz. Işık/gölge için özel yöntem yok: tek mekanizma "aydınlatmaya göre ayrı HSV profili", <code>rqt_reconfigure</code> ile elle ayar.
+- Saha hataları (değerli): Nav2 costmap katman yüksekliği süzgeci varsayılanı şerit noktalarını siliyor; 5 cm boya çizgisi 20 cm hücrede 20 cm duvar oluyor, local costmap 5 cm çözünürlüğe alındı; RealSense sürücüsü <code>align_depth</code> parametresini dosyadan sessizce yok sayıyor.
+- Sonunda "Canny hattı denendi ve kapalı tutuldu", "YOLOPv2 ONNX hattı marjinal ek" yorumu var. Yani basit HSV + el ayarı, ağır CNN'e karşı rekabetçi bulunmuş. Bu bir takımın yorumu, genel doğru değil.</p>
+<p><strong>IIT Kanpur (eski, ROS 1): https://github.com/IGVC-IITK/computer_vision</strong>
+- IMU ile üstten görünüm dönüşümü + gSLICr süperpiksel + rastgele orman sınıflandırıcı (süperpiksel renk ortalaması). Gölge/güneş dayanıklılığı anlatılmıyor, sayı yok. Eski yaklaşım; yeni kod için model değil, fikir kaynağı.</p>
+<p><strong>Millersville (2. oldu), ALiEN 6.0</strong>
+- Arama özetine göre platform maliyeti "üç hane, dört beş hane değil" hedefi ve SICK NAV310 LiDAR, büyük beyaz bölgeleri çizgi/çukur sayan kamera. Başka bir 2025 raporunda (hangi takım olduğu DOĞRULANMADI) Teensy 4.0 + NEO-6M GPS + QMC5883L pusula ve "~2 feet GPS doğruluğu, ara noktaya 1-2 feet" yazıyormuş. Takım atfı belirsiz, DOĞRULANMADI. Kaynak: arama özeti, PDF açılmadı: https://igvc.secs.oakland.edu/design/2025/13.pdf</p>
+<p><strong>Diğer 2025 raporlarından arama özeti (PDF'ler açılmadı, DOĞRULANMADI)</strong>
+- Askeri Teknik Koleji (Mısır) "Zoser v2.0": tüm bileşen maliyeti yaklaşık 2500 USD (üretim dahil), Swift Navigation GPS, şerit takibi için yapay zeka modeli. IIT Madras "Vizhi": GPS waypoint yakınında GPS takibi, aksi halde şerit takibi arasında geçiş. Monash "Asterius MKII": ZED2i ile şerit ve çukur. Virginia Tech "Bowser": GPU hızlandırmalı nokta bazlı şerit algılama. Kaynak: 2025 tasarım raporları arama sonucu (14, 17, 22, 19, 18, 13, 23, 24, 3 numaralı PDF'ler).
+- Eski yıl raporlarından (2017-2019): adaptif eşik, renk-fark kanalı, eşleşen filtre; beyaz çizgiler costmap'te yüksek maliyetli duvar, kesikli çizgi düşük maliyet. Bir 2018 takımı SICK LMS111 LiDAR 4900 USD ve GNSS alıcı 4565 USD yazmış. Bunlar eski ve pahalı, referans olarak kullanma.</p>
+<h3>1.4 IGVC'den Robotour'a ne aktarılır</h3>
+<ul>
+<li>Aktarılır: Nav2 + robot_localization + GPS yığını, LiDAR/kamera maskesini costmap'e katman olarak ekleme, costmap çözünürlük ve yükseklik süzgeci tuzakları, "kamera yedek, GPS asıl" mantığı, yan taraf görüşü.</li>
+<li>Zor aktarılır: şerit (beyaz boya) algılama. Robotour'da boya yok; yol asfalt/çakıl/toprak, kenarda çim. HSV beyaz eşiği çalışmaz. Gerekli olan "sürülebilir zemin segmentasyonu".</li>
+<li>IGVC'de GPS waypoint açık arazide hedef; Robotour'da OSM yol ağı rota veriyor, GNSS rotayı izliyor. Farklı problem. [Çıkarım]</li>
+</ul>
+<h2>2. Robotour 2026'dan birinci elden veri (en yakın referans)</h2>
+<p>Aşağıdakiler takımların kendi sunumlarından, ben PDF metnini çıkardım. Önceki dosyadaki (benzer_yarismalar.md) özetleri doğruladı.</p>
+<h3>2.1 Unidroids (en çok puan, 7/8 fıçı teslimi)</h3>
+<p>Kaynak: https://robotika.sk/seminar/2026/prezentaciaUnidroids.pdf (Çekçe). Kod: https://github.com/unidroids/robot-platform
+- Platform hoverboard tabanlı üç tekerlek. Ana GNSS: UM980 + "dish" anten. İkinci: iki UM982 çift anten, "quadrifilar helix" antenlerle. IMU: u-blox F9R ham IMU. Unitree L2 LiDAR yalnızca güvenlik. Jetson Orin Nano.
+- Anten dersi: 0,1 sn'de 25 cm'den büyük sıçrama sayısı: UM982 ikincil anten 62 kez (en fazla 3,1 m), birincil anten 63 kez (en fazla 5,66 m), ana UM980 + geodezik anten sadece 4 kez (en fazla 36 cm). Slayt: "UM980 modül ve geodezik anten konum için yetermiş", "dört noktadan beslemeli patch anten yansıyan sinyali doğal bastırıyor", "anten seçimi kilit". Üç anten de Stromovka'da neredeyse hep RTK FIX göstermiş (yaklaşık 100 bin ölçümde 1 float): yani FIX bayrağı konumun doğru olduğunu garanti etmiyor. Bu, Open Robotics tartışmasıyla (bölüm 4.3) uyumlu.
+- Planetaryumun bakır çatısı yakınında üçgen (üç anten mesafesi) bozuldu. Yansıtıcı yüzeylerde GNSS sorunlu.
+- Yön: üç anten tutarlılığı + jiroskop. İlk turda 215 m'nin 173 m'sinde robot jiroya göre gitti. Sonuç cümlesi: "Robot kaliteli bir jiroskop gerektirir."
+- İstatistik: 9,5 km, 3,5 saat sürüş. Konum hatası etap başına RMSE yaklaşık 9-19 cm, medyan 5-19 cm, P95 15-40 cm (bir etapta RMSE 47 cm, P95 154 cm). Referansın ne olduğu slaytlarda yazmıyor (DOĞRULANMADI).
+- Maliyet (AliExpress, "resmi Unicore kanalı değil", para birimi slaytta yok, büyük olasılıkla CZK, DOĞRULANMADI): UM980 modül yaklaşık 3000, dish anten yaklaşık 2000, UM982 seti yaklaşık 4200. UM980 için firmware yükseltmesi gerekiyor. Alternatif: ArduSimple, Mouser (UM980, UM981, UM982, X20D, G5P3H).
+- RTK düzeltme kaynağı: portal.thingstream.io (u-blox), slayt "ayda 40 saat geliştirici için ücretsiz". Bu 40 saat iddiasını u-blox sayfalarında doğrulayamadım (DOĞRULANMADI). Hangi Thingstream ürününün (RTCM/NTRIP ağ RTK mi, Flex SPARTN mı) kullanıldığı yazmıyor; UM980 SPARTN'ı doğrudan almaz, bu yüzden satın almadan önce kontrol et (DOĞRULANMADI).
+- Hatalar: kod kaynaklı yanlış segment seçimi (yoldan çıkma), konum füzyonunda sadece mesafe karşılaştırmasının yetmemesi (iki yalancı anten aynı mesafeyi koruyup doğru konumu geçersiz kıldı), hoverboard firmware'inde tepede konum tutma sıfırlama hatası.</p>
+<h3>2.2 MRVK (kupayı aldı, kamera segmentasyonu kullandı)</h3>
+<p>Kaynak: https://robotika.sk/seminar/2026/prezentaciaMRVK.pdf (Slovakça). Kod: https://github.com/MRVK-Team
+- Donanım: u-blox ZED-F9P, Hesai XT16 + Livox Horizon LiDAR, Basler a2A1920-160ucPRO (global shutter), Jetson AGX Orin 64 GB, ROS 2 + Nav2 (MPPI), OSM kaldırım ağı. Düzeltme kaynağı slaytta yok (DOĞRULANMADI).
+- Segmentasyon: kamera + park sürüşleri, SAM 3 ile otomatik maskeleme (elle etiket yok), hafif DDRNet-slim eğitimi, Jetson'da çıkarım, costmap'e katman.
+- Başarısızlık: "ağaç taçlarından geçen sert ışık yüksek kontrastlı desen oluşturuyor", "çiğnenmiş toprak yol olarak tanındı", "oyun alanı çakılı bazı açılardan yol sanıldı". Planlanan çözümler: görüntü ön işleme, eğitimde gölge ve parlaklık augmentasyonu, kamera pozlama kontrolü. Gece yarısı dataset ile yeniden eğitim yapıldı.
+- Tur sonuçları: 1. tur 51/51 puan (~20 dk). 2. tur: sol aks arızası, ışık + çiğnenmiş toprak yüzünden yoldan çıkma. 3. tur: Y kavşağında patikaya girip yamaçta devrilme. 4. tur: OSM'de restoran terası yol sayıldığı için robot döndü ve kapatıldı.
+- Çıkarım için dersler: kamera yetmez, kavşakta GPS'e bağımlılık var, yeniden planlama yok, mobil veri kesildi ve Jetson'a yalnızca ağdan erişilebildiği için robot yönetilemedi.
+- Zaman senkronu: 50 ms hata 6,6 km/s'de yaklaşık 9 cm kayma (slayt).</p>
+<h3>2.3 Diğer 2026 notları</h3>
+<ul>
+<li>Helhest (OSM kategorisini kazandı, 6/8). Artemis (AgileX Hunter SE, RealSense D435, Septentrio mosaic-go, Nav2). Teknik ayrıntı az; bkz. önceki dosya.</li>
+</ul>
+<h2>3. Robotika.cz'nin diğer yarışmaları, Istrobot, Field Robot Event, URC</h2>
+<h3>3.1 RoboOrienteering / RoboTrip (Çekya)</h3>
+<ul>
+<li>RoboOrienteering: koordinatları USB'de verilen turuncu konilere gitme, top bırakma. Kaynak (arama özeti): https://robotika.gitlab.io/competitions/ altı sayfalar; OSGAR "cones algorithm" bahçede denenmiş. Kazanan ve donanım bilgisi bulunamadı (DOĞRULANMADI). Düşük bütçeli çalışan donanım/algoritma ayrıntısını bu araştırmada çıkaramadım.</li>
+<li>Ders (çıkarım): koordinatlı hedefe gitmek için ucuz GNSS + pusula + basit kamera yeterli olabilir; ama sonuçlar kayıtlı değil.</li>
+</ul>
+<h3>3.2 Istrobot</h3>
+<ul>
+<li>Çizgi izleme, micromouse, serbest kategoriler; açık hava patika kategorisi bulunamadı (önceki dosyada da düşük benzerlik). Bu konuda yeni bilgi yok.</li>
+</ul>
+<h3>3.3 Field Robot Event (Almanya, mısır sırası)</h3>
+<ul>
+<li>2026'da (Bernburg): organizatörler yaklaşımların bir kısmı "LiDAR, kamera ve haritalamayla karmaşık", bir kısmı "akıcı, düşük maliyetli görüntü tabanlı çözümlerle sağlam navigasyon" diye ayırmış; hangi takımın hangisini kullandığını yazmamış. Kaynak: https://www.dlg.org/en/detail/-field-robot-event-2026-winners-announced-international-FRE</li>
+<li>Lincoln LCASTOR: AgileX Ranger Mini V2, LiDAR ile sıra tespiti, yan RGB-D kameralar; navigasyon görevinde ortak 8., kavisli sırada ortak 5.; serbest görevde 2. Kaynak: https://lcas.lincoln.ac.uk/wp/lcastor-at-field-robot-event-2026/</li>
+<li>Ders: sıra/yol izlemede LiDAR ile kenar (duvar benzeri bitki sırası) tespiti basit ve güçlü. Robotour'da kenar duvarı yok, bu doğrudan aktarılmaz. GNSS yok: güçlü bitki sırası geometrisi var. [Çıkarım]</li>
+</ul>
+<h3>3.4 URC / ERC (rover)</h3>
+<ul>
+<li>KAIST 2026: ROS 2 + Nav2 + RTK GNSS + IMU + derinlik; 22. (önceki dosya). URC teslimat görevi yüksek hassasiyetli GNSS koordinatlarına gitme; üst düzey takımlar RTK kullanıyor. Kaynak: https://urc-kaist.github.io/projects/2026_rover/ . Bu araştırmada ek ayrıntı açmadım.</li>
+</ul>
+<h2>4. Düşük maliyetli RTK: gerçek dünya</h2>
+<h3>4.1 OpenMower (robot çim biçme)</h3>
+<ul>
+<li>Açık kaynak; YardForce'un elektroniğini değiştiriyor. README: yaklaşık 700 EUR (biçme makinesi ve RTK baz istasyonu hariç). RTK baz istasyonu gerekli ve maliyete dahil değil. ArduSimple RTK modülü, ROS tabanlı. Kaynak: https://github.com/ClemensElflein/OpenMower ve https://hackaday.com/2022/04/07/openmower-open-source-robotic-lawn-mower-with-rtk-gps</li>
+<li>Doğruluk: Hackaday ArduSimple'ın "1 cm bildirilen doğruluğu"nu aktarıyor, kendisi ölçmedi. Okur yorumu: doğruluk fix tutulurken gerçek, ama ağaç altında ve binalara yakın fix kaybolabiliyor. Maliyet makalede yok (okur yorumları anekdot).</li>
+<li>u-blox kendi OpenMower sayfasında: ZED-F9P veya ZED-F9R, 4G modem ile NTRIP veya MQTT düzeltme; PointPerfect Flex ile tipik ~3 cm ve çim biçme testinde %95+ RTK fix oranı iddia ediyor (üretici iddiası, bağımsız değil). Kaynak: https://www.u-blox.com/en/high-precision-openmower ve https://www.u-blox.com/en/autonomous-robotic-lawn-mowers</li>
+<li>OpenMower resmi donanım ve RTK sayfaları (openmower.de) 404 verdi, açılmadı.</li>
+</ul>
+<h3>4.2 Baz istasyonu mu NTRIP mu (hobi forumları)</h3>
+<ul>
+<li>Forum (ArduPilot): bazı kullanıcılar ikinci bir F9P + anteni yaklaşık 50 saatlik çim biçmeden sonra "amorti olur" diyor; başka biri internetten NTRIP'in hareketli/tarımsal rover için yetersiz olduğunu söylüyor; ikisi de anekdot. Kaynak: https://discuss.ardupilot.org/t/should-i-set-up-a-rtk-base-station-or-use-ntrip/118559?page=2</li>
+<li>Kendi baz için "ek alıcı + anten +300 USD" tahmini (forum, DOĞRULANMADI). ArduSimple profesyonel RTK baz istasyonu 699 EUR (Çekçe sayfa).</li>
+<li>İstasyona uzaklık: ücretsiz NTRIP rehberine göre ~10 km içinde en iyi (tipik &lt;2 cm), 10-30 km güvenilir cm, 30-50 km azalıyor, 50-100 km desimetre ve fix gelmeyebilir. Veri tüketimi saatte tipik &lt;5 MB. Soğuk başlangıçta fix 30-90 sn. Kaynak: https://sacrusha.github.io/ntrip-mountpoint-map/guide.html (üçüncü taraf rehber, DOĞRULANMADI).</li>
+<li>rtk2go: rehbere göre kayıtlı bazların yalnızca ~%7'si canlı. Gönüllü bazlar IP değişikliği ya da elektrik kesintisiyle düşüyor; kritik iş için ulusal ağ ya da SLA'lı servis öneriliyor. Aynı kaynak.</li>
+</ul>
+<h3>4.3 Ağaç altında RTK ne kadar tutuyor</h3>
+<p>Kaynak: https://discourse.openrobotics.org/t/how-much-rtk-fix-do-your-outdoor-robots-keep-under-tree-canopy-field-data-and-a-test-design/59222 (Septentrio tabanlı alıcılar, gönderen Eview GNSS çalışanı; bu yüzden iddialar tarafsız değil).
+- Yarım gökyüzü + yağmur ve ağaç altı: 4 alıcıdan 3'ü %100 FIX, biri %83-88 (kalanı float/DGPS, cm düzeyinde sıçrama). Yürüyüş testi sokak ağaçlarında %98,7 (gevşek çözüm) / %86,5 (orta sıkı), dar ve çok yansımalı sokakta %45,7 / %22,9.
+- "FIX bayrağı konumun doğru olduğunu kanıtlamaz."
+- Anten: helis antenler robot üzerinde ~50 cm yükseklikte ağaç altında çoğu zaman float/tek nokta olmuş; anten 2 cm alçalınca C/N0 ~10 dB-Hz düşmüş (bir yorumcunun deneyimi). Puck antenlere mümkün olduğunca büyük zemin düzlemi lazım.
+- Öneriler: GGA/hAcc ile kontrol, tekerlek odometrisi + IMU ile float dönemlerini köprüleme, FIX kalitesini kapı olarak kullanma.</p>
+<h3>4.4 UM980 ve çok ucuz seçenekler</h3>
+<ul>
+<li>SparkFun UM980 RTK breakout: 459,95 USD (perakende), RTK yatay 0,8 cm + 1 ppm (üretici verisi), L1/L2/L5, UART. Kaynak: https://www.sparkfun.com/sparkfun-triband-gnss-rtk-breakout-um980.html . Unidroids'in AliExpress fiyatı (yaklaşık 3000 CZK) bunun çok altında, ama resmi kanal değil.</li>
+<li>Quectel LC29H(EA) ~60 EUR (OpenStreetMap forumunda anılan fiyat, DOĞRULANMADI). ArduPilot forum deneyimi: aynı kopterde iki alıcı da FIX gösterdi, LC29HEA ilk RTL testinde hedefe 1 m'den fazla uzak indi; yüksek HDOP dalgalanması; MSM4 düzeltme akışı şart; hAcc mesajı yok. Tek uçuş, istatistik değil. Kaynak: https://discuss.ardupilot.org/t/rtk-gps-on-a-budget-quectel-lc29hea/117606?page=12 . Sonuç: Robotour için riskli, UM980 + iyi anten önerilir.</li>
+<li>OSM'e ilişkin not [Çıkarım]: OSM yolunun kendisi metre mertebesinde hatalı olabilir. RTK'nın mutlak cm doğruluğu OSM çizgisini düzeltmez; asıl katkısı rota boyunca düşük sıçramalı, düzgün konum akışı. Yol kenarında kalmak için bu yüzden kamera/LiDAR zorunlu.</li>
+</ul>
+<h2>5. Düzeltme servisleri: Çekya</h2>
+<p>Robotour 2027 yeri belli değil (DOĞRULANMADI; Çekya veya Slovakya olasılığı yüksek, önceki dosyada 2026 Stromovka/Prag).</p>
+<table>
+<thead>
+<tr>
+<th>Seçenek</th>
+<th>Maliyet</th>
+<th>Koşul</th>
+<th>Not</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CZEPOS (ulusal ağ, ČÚZK)</td>
+<td>RTK/VRS: 60 CZK/saat; aylık sabit 1000 CZK; yıllık 10 000 CZK (bir alıcı); minimum fatura 500 CZK; DGPS 20 CZK/saat</td>
+<td>İmzalı "Žádost o poskytování dat CZEPOS" formu; hesap ancak imzalı formdan sonra açılır; ödeme e-faturayla, 30 gün vade; ihlalde sözleşme cezası 100 000 CZK'ye kadar; eşzamanlı cihaz sayısı sınırlı</td>
+<td>Fiyat listesi 2022 tarihli (PDF 2023-04), "1.7.2023'ten beri değişmedi" ifadesi arama özetinden (DOĞRULANMADI).</td>
+</tr>
+<tr>
+<td>EUREF-IP (BKG, euref-ip.net:2101)</td>
+<td>Ücretsiz</td>
+<td>Kayıt: register.rtcm-ntrip.org</td>
+<td>Deneme/yaygın test hizmeti; istasyon yoğunluğu düşük, "35-50 km içinde istasyon" şansı gerek. Çek istasyon bağlama noktaları doğrulanmadı (DOĞRULANMADI).</td>
+</tr>
+<tr>
+<td>rtk2go (topluluk)</td>
+<td>Ücretsiz</td>
+<td>Kayıt</td>
+<td>Güvenilirlik düşük (bölüm 4.2). Çekya'da canlı baz bulunamadı (DOĞRULANMADI).</td>
+</tr>
+<tr>
+<td>u-blox PointPerfect / Thingstream</td>
+<td>ArduSimple: sonrası 5,90 USD/ay'dan (100 saate kadar), 30 gün ücretsiz deneme; Unidroids: ayda 40 saat geliştirici ücretsiz (DOĞRULANMADI)</td>
+<td>Thingstream hesabı</td>
+<td>ArduSimple Çekya sayfasında listeli. Ürün ayrımı (Flex SPARTN/NTRIP) için üreticiye bak.</td>
+</tr>
+<tr>
+<td>TOPNET live (Topcon)</td>
+<td>Çek fiyatı bulunamadı</td>
+<td>Çek bayi teklifi</td>
+<td>DOĞRULANMADI.</td>
+</tr>
+<tr>
+<td>Kendi baz istasyonu</td>
+<td>ArduSimple profesyonel baz 699 EUR; ya da ikinci UM980/F9P + anten (yaklaşık 200 EUR sınıfı, bölüm 2.1 ve 4.2)</td>
+<td>İnternet veya telsiz bağlantısı; baz konumunun tutarlı olması</td>
+<td>Yarışma alanında mobil veri sorun olursa yedek.</td>
+</tr>
+</tbody>
+</table>
+<p>Önemli çelişki: ArduSimple'ın Çekya sayfası CZEPOS'u "free national service" (ücretsiz) diye listeliyor (https://www.ardusimple.com/rtk-correction-services-and-ntrip-casters-in-czech-republic/). ČÚZK'nın resmi fiyat listesi ve kuralları ücret ve fatura gösteriyor (https://geoportal.cuzk.gov.cz/Dokumenty/CENIK.pdf, "Zásady užívání dat a služeb Zeměměřického úřadu" 2026-03-23 sürümü: https://geoportal.cuzk.gov.cz/Dokumenty/Podminky_EN.pdf). Resmi kaynağa güven; ArduSimple sayfası yanlış ya da eski görünüyor.</p>
+<p>Ek notlar:
+- CZEPOS sitesine göre Ostrava istasyonunun RTK ve DGPS hizmeti 2026-03-31'de bitti (VRS ve RINEX sürüyor), Opava istasyonu 2026-03-22'de hizmete girdi. Prag çevresi için ilgisiz. Kaynak: https://czepos.cuzk.gov.cz/
+- Yabancı (Çekya dışı) bir ekibin kendi kullanımı için kayıt olup olamayacağı resmi metinde net değil. "Aracı sözleşmesi" yalnızca Çekya'daki müşterilere izin veriyor; kendi kullanım başvurusunda uyruk şartı okuyamadım (DOĞRULANMADI). Yarışmadan önce CZEPOS'a e-posta atmak gerekir. Formu bu araştırmada doldurmadım.
+- Koordinat sistemi: CZEPOS ETRF2000 (ETRS89). Çek resmi veriler S-JTSK; WGS84 ile fark ~50-80 cm (ArduSimple notu, yerel ve küresel çerçeve farkı) (DOĞRULANMADI). OSM WGS84 kullandığından fark önemsiz [Çıkarım].
+- Alan tipik maliyet örneği: 4 saat test, saat başı 60 CZK ≈ 240 CZK (~10 EUR); yarışma günü ~1 saat tur süresi (kural dosyasına göre tur 60 dk). Düşük [Çıkarım].</p>
+<h2>6. Düzeltme servisleri: Bosna-Hersek</h2>
+<table>
+<thead>
+<tr>
+<th>Seçenek</th>
+<th>Maliyet</th>
+<th>Koşul</th>
+<th>Not</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FBiHPOS (Federasyon, FGU)</td>
+<td>Tek seferlik 100 KM (~51 EUR) kayıt, kullanım tarifeye göre (tutarlar bulunamadı)</td>
+<td>100 KM'yi FBiH Hazine hesabına öde, "zahtjev za zasnivanje preplatničkog odnosa" formunu ödeme dekontuyla ver (indirme bölümünden ya da FGU Sarajevo, oda 103); kullanıcı adı/şifreyi yönetici e-postayla gönderir</td>
+<td>NTRIP 2.0 destekli, RTK 1-2 cm hedef, ağ 2011'den beri çalışıyor. Kaynaklar: https://www.fgu.com.ba/bs/ukratko.html ve https://metapodaci.ippfbih.gov.ba/srv/api/records/e567f778-f91f-4307-9928-1491821e988c . Web kayıt sayfası: http://fbihpos.katastar.ba/SBC/Account/Register.</td>
+</tr>
+<tr>
+<td>SRPOS (Sırp Cumhuriyeti)</td>
+<td>Bulunamadı</td>
+<td>Bulunamadı</td>
+<td>BIHPOS = FBiHPOS + SRPOS, toplam 34 istasyon (2019 FGU haberi, 18 + 13 + 2 Hırvatistan), güncelliği DOĞRULANMADI.</td>
+</tr>
+<tr>
+<td>Brçko tarifesi (benzer belge)</td>
+<td>RTK abonelik: 1 ay 250, 6 ay 750, 1 yıl 1000 (para birimi "KM" olduğu varsayıldı); bir GPS alıcı (rover) için</td>
+<td>Belgeyi hangi kurumun yayımladığı DOĞRULANMADI (alan adı euprava.bdcentral.net, Brçko Bölgesi olabilir; 2018 Word belgesi)</td>
+<td>Federasyon/Sırp Cumhuriyeti için geçerli olduğunu varsayma. https://euprava.bdcentral.net/wp-content/uploads/2022/12/Cjenovnik-Naknade-za-koristenje-podataka-i-pruzanje-usluga.pdf</td>
+</tr>
+<tr>
+<td>EUREF/EPN SRJV (Sarajevo istasyonu)</td>
+<td>Ücretsiz (EUREF-IP kaydı)</td>
+<td>register.rtcm-ntrip.org</td>
+<td>1999'dan beri EPN üyesi. Gerçek zamanlı akış verdiği DOĞRULANMADI.</td>
+</tr>
+<tr>
+<td>rtk2go</td>
+<td>Ücretsiz</td>
+<td>Kayıt</td>
+<td>Bosna'da canlı baz bulunamadı (DOĞRULANMADI).</td>
+</tr>
+<tr>
+<td>PointPerfect / Thingstream</td>
+<td>Çekya ile aynı fiyatlar (bölüm 5)</td>
+<td>Hesap</td>
+<td>ArduSimple Bosna sayfası listeliyor. Bosna kapsama haritasını kontrol et (DOĞRULANMADI).</td>
+</tr>
+<tr>
+<td>Kendi baz (Sarajevo)</td>
+<td>~200 EUR ek alıcı + anten sınıfı</td>
+<td>Sabit konum + internet/telsiz</td>
+<td>En kısa baseline, 10 km altında tipik cm altı.</td>
+</tr>
+</tbody>
+</table>
+<p>Bosna için ArduSimple sayfası da FBiHPOS'u "paid national service" diye listeliyor: ücretli, resmi bilgiyle uyumlu. Sunucu ayrıntıları (Leica kılavuzundan, eski): sunucu FBIHPOS, IP 195.222.35.158, port 8080 (DOĞRULANMADI, güncel olup olmadığını yöneticiye sor). Bosna tarife tutarlarını resmi kaynakta bulamadım, bu yüzden FGU'ya yazılı soru gerekir.</p>
+<h2>7. En ucuz kanıtlanmış RTK yolu (öneri)</h2>
+<p>Kanıt: Unidroids (UM980 + geodezik anten + Thingstream) ve onun kendi verisi. Kanıtlanmamış: Sarajevo'da kendi yapılan baz.</p>
+<table>
+<thead>
+<tr>
+<th>Kalem</th>
+<th>Maliyet</th>
+<th>Kaynak durumu</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>UM980 modül (AliExpress, firmware yükseltmesi gerek)</td>
+<td>~3000 CZK (~120 EUR)</td>
+<td>Unidroids slaytı, resmi kanal değil</td>
+</tr>
+<tr>
+<td>Dört noktadan beslemeli geodezik "dish" anten</td>
+<td>~2000 CZK (~80 EUR)</td>
+<td>Aynı</td>
+</tr>
+<tr>
+<td>Düzeltme: Thingstream (ücretsiz saat DOĞRULANMADI) ya da CZEPOS 60 CZK/saat ya da FBiHPOS 100 KM + tarife</td>
+<td>~0-10 EUR/ay test için</td>
+<td>Bölüm 5-6</td>
+</tr>
+<tr>
+<td>Mobil veri (SIM/hotspot)</td>
+<td>Bilinmiyor</td>
+<td>MRVK mobil veri kesintisi yaşadı</td>
+</tr>
+<tr>
+<td>Kaliteli IMU/jiroskop</td>
+<td>Bilinmiyor (Unidroids F9R ham IMU)</td>
+<td>Fiyat bulunamadı</td>
+</tr>
+</tbody>
+</table>
+<p>Toplam GNSS tarafı yaklaşık 200 EUR + düzeltme. Fark: tek anten tek RTK, hızlı hareketsiz durumda yön bilmez; jiroskop ve tekerlek odometrisi şart (Unidroids derdi). İkinci anten pahalı (UM982 seti ~4200 CZK) ve helis anten sıçramalı olduğu için ilk yıl öncelik değil [Çıkarım].</p>
+<p>Sarajevo'da eğitim için: FBiHPOS 100 KM + tarife belirsiz; PointPerfect deneme + ücretli saat daha öngörülebilir; kendi baz en kısa baseline verir ama konumu OSM'e göre mutlak hizalamaz. Bunlar olasılık, hiçbiri Sarajevo'da test edilmiş kanıt değil (DOĞRULANMADI).</p>
+<p>Yarışma günü için: Mobil veri çökebilir (MRVK). Yedek: kendi bazı telsizle (örn. LoRa/868 MHz) vermek; bu önerinin kaynağı yok [Çıkarım], doğrulamadan karar verme.</p>
+<h2>8. Kamera ile yol/şerit bulma: yaklaşımlar ve gölgeye dayanıklılık</h2>
+<table>
+<thead>
+<tr>
+<th>Yaklaşım</th>
+<th>Kanıt</th>
+<th>Gölge/güneş dayanımı</th>
+<th>Maliyet</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Klasik HSV eşik (IGVC)</td>
+<td>Paarseus PR'ı: boya/çim için, ışığa göre ayrı HSV profili, elle ayar</td>
+<td>Zayıf; özel yöntem yok</td>
+<td>Çok düşük, CPU yeter</td>
+</tr>
+<tr>
+<td>Adaptif eşik, renk-fark kanalı, eşleşen filtre (IGVC 2017-2019 raporları)</td>
+<td>Arama özeti</td>
+<td>Rapor özetlerinde gölge ele alınmıyor</td>
+<td>Düşük</td>
+</tr>
+<tr>
+<td>Işık-değişmez (intrinsic image) dönüşümü</td>
+<td>Çekya Stromovka'da yol takibi makalesi, arama özeti: gölgeli/aydınlık yol bölgesi için RGB'den ışık-değişmez dönüşüm, "düşük maliyetle uzun süreli kullanım için uygulanabilir" (2014 civarı). Makale PDF açılmadı (403). Kaynak: https://www.researchgate.net/publication/308729981_Visual_road_following_using_intrinsic_images</td>
+<td>İyi (gölgeye dayanıklı); gürültülü, yol-kaldırım sınırını bulanıklaştırabiliyor (Oxford "Lighting invariant urban street classification": https://www.robots.ox.ac.uk/~mobile/Papers/2014ICRA_upcroft.pdf , özet)</td>
+<td>Düşük</td>
+</tr>
+<tr>
+<td>Süperpiksel + rastgele orman (IITK)</td>
+<td>README</td>
+<td>Belirtilmemiş</td>
+<td>Orta (GPU)</td>
+</tr>
+<tr>
+<td>Hafif CNN segmentasyon (DDRNet-slim, YOLOPv2)</td>
+<td>MRVK 2026; Gold Rush 2026</td>
+<td>MRVK: sert ışık/ağaç gölgesi ve çiğnenmiş toprak karıştırıldı. Sınırlı veriyle eğitilince ışık değişimlerinde zayıf (genel literatür özeti, DOĞRULANMADI).</td>
+<td>Jetson sınıfı gerek (Orin Nano ~ Unidroids'te zaten var)</td>
+</tr>
+</tbody>
+</table>
+<p>Öneri [Çıkarım, yukarıdaki kanıtlara dayalı]:
+1. Kamerayı asıl yön vericisi yapma. OSM + RTK GNSS rotayı verir, kamera yalnızca costmap'e "yol dışı" cezası ve yan kayma düzeltmesi ekler (Gold Rush ve MRVK aynı mantığı kullanıyor).
+2. Önce klasik ve ucuz yol: ışık-değişmez/HSV-Hue tabanlı zemin maskesi + pozlama kilidi, sonra bunu hızlıca hafif bir CNN ile yedekle. CNN'i kendi park videonuzla, SAM benzeri otomatik maskeleme ve gölge/parlaklık augmentasyonuyla eğitin (MRVK'nin planladığı yol). Eğitim verisi tam Robotour'a benzer yerde, farklı saat ve hava ile toplanmalı.
+3. Çiğnenmiş toprak, çakıl ve restoran terası gibi "yol gibi görünen" yüzeyler için kameraya güvenme, OSM'i yarıştan önce düzeltmeye çalış (kurallar doğrulanabilir ekleme izni veriyor, önceki dosya).
+4. LiDAR (2B yeterli olabilir) ve büyük kırmızı acil durdurma zorunlu (Tsukuba 2024'te en sık hata engel algılama, önceki dosya).</p>
+<h2>9. Hata modları (toplu liste)</h2>
+<ul>
+<li>GNSS yansıması: bakır çatı, binalar, ağaç altı. FIX kalitesi doğru konum demek değil. Çözümler: geodezik anten, çoklu anten kontrolü, hAcc eşiği, IMU/odometri köprüsü.</li>
+<li>Mobil veri kesintisi: düzeltme akışı ve robot yönetimi gidiyor (MRVK).</li>
+<li>Kamera: sert ışık + gölge, çiğnenmiş toprak, çakıl, parlama (MRVK).</li>
+<li>OSM: restoran terası "yol", kavşakta patika (MRVK 3-4. tur), eksik yeniden planlama.</li>
+<li>Costmap ve entegrasyon tuzakları (Paarseus): yükseklik süzgeci, hücre çözünürlüğü, sürücü parametrelerinin sessizce yok sayılması.</li>
+<li>Mekanik: süspansiyon yok, H-köprü, dişli kutusu ısınması (MRVK); hoverboard firmware'inde tepede konum tutma hatası (Unidroids).</li>
+<li>Zaman senkronu: 50 ms hata ≈ 9 cm (MRVK).</li>
+</ul>
+<h2>10. Açık sorular / doğrulanamayanlar</h2>
+<ul>
+<li>IGVC 2025 tasarım raporlarının içeriği ve maliyet tabloları: site sertifikası süresi dolduğu için okunamadı. Elle ya da farklı bir ağdan açılmalı.</li>
+<li>Robotour 2027 yeri ve tarihi.</li>
+<li>CZEPOS: yabancı ekibin kayıt şartı, 2026 güncel ücret, öğrenci indirimi (bulunamadı).</li>
+<li>FBiHPOS ve SRPOS güncel tarife tutarları ve güncel NTRIP sunucu adresi.</li>
+<li>PointPerfect: "ayda 40 saat ücretsiz" iddiası ve Bosna/Çekya kapsama, UM980 ile uyumlu ürün.</li>
+<li>EUREF-IP'de Çekya ve Bosna (SRJV) gerçek zamanlı bağlama noktaları.</li>
+<li>Unidroids RMSE değerlerinin referansı.</li>
+<li>OpenMower'ın resmi donanım ve RTK sayfaları (404), tam BOM yok.</li>
+<li>RoboOrienteering ve Istrobot açık hava kategorileri için teknik ayrıntı bulunamadı.</li>
+</ul>
+<h2>11. Kaynaklar</h2>
+<ul>
+<li>Unidroids sunumu: https://robotika.sk/seminar/2026/prezentaciaUnidroids.pdf ; kod https://github.com/unidroids/robot-platform</li>
+<li>MRVK sunumu: https://robotika.sk/seminar/2026/prezentaciaMRVK.pdf ; kod https://github.com/MRVK-Team</li>
+<li>Gold Rush Robotics: https://github.com/Gold-Rush-Robotics/IGVC_robot_2026</li>
+<li>Paarseus IGVC_ROS2 PR #1: https://github.com/Paarseus/IGVC_ROS2/pull/1</li>
+<li>Manipal STEVE: https://github.com/asmit-mit/autonav-ws</li>
+<li>IIT Kanpur: https://github.com/IGVC-IITK/computer_vision</li>
+<li>OU Twistopher: https://www.ou.edu/news/articles/2025/july/students-robotics-third-straight-win-igvc</li>
+<li>IGVC 2025 sonuçlar ve raporlar (açılmadı): https://igvc.secs.oakland.edu/results/r2025.pdf , https://igvc.secs.oakland.edu/design/2025/13.pdf</li>
+<li>OpenMower: https://github.com/ClemensElflein/OpenMower ; https://hackaday.com/2022/04/07/openmower-open-source-robotic-lawn-mower-with-rtk-gps ; https://www.u-blox.com/en/high-precision-openmower</li>
+<li>Ağaç altı RTK: https://discourse.openrobotics.org/t/how-much-rtk-fix-do-your-outdoor-robots-keep-under-tree-canopy-field-data-and-a-test-design/59222</li>
+<li>SparkFun UM980: https://www.sparkfun.com/sparkfun-triband-gnss-rtk-breakout-um980.html</li>
+<li>LC29HEA forum: https://discuss.ardupilot.org/t/rtk-gps-on-a-budget-quectel-lc29hea/117606?page=12</li>
+<li>Baz mı NTRIP mi: https://discuss.ardupilot.org/t/should-i-set-up-a-rtk-base-station-or-use-ntrip/118559?page=2</li>
+<li>Ücretsiz NTRIP rehberi: https://sacrusha.github.io/ntrip-mountpoint-map/guide.html</li>
+<li>CZEPOS fiyat listesi: https://geoportal.cuzk.gov.cz/Dokumenty/CENIK.pdf ; kurallar: https://geoportal.cuzk.gov.cz/Dokumenty/Podminky_EN.pdf ; site: https://czepos.cuzk.gov.cz/</li>
+<li>ArduSimple Çekya: https://www.ardusimple.com/rtk-correction-services-and-ntrip-casters-in-czech-republic/ ; Bosna: https://www.ardusimple.com/rtk-correction-services-and-ntrip-casters-in-bosnia-and-herzegovina/</li>
+<li>FBiHPOS: https://www.fgu.com.ba/bs/ukratko.html ; https://metapodaci.ippfbih.gov.ba/srv/api/records/e567f778-f91f-4307-9928-1491821e988c ; http://fbihpos.katastar.ba/SBC/Account/Register ; veri paylaşımı https://fgu.com.ba/en/newse-reader/cooperation-established-in-the-field-of-permanent-gnss-stations-data-sharing.html</li>
+<li>Brçko (?) tarife: https://euprava.bdcentral.net/wp-content/uploads/2022/12/Cjenovnik-Naknade-za-koristenje-podataka-i-pruzanje-usluga.pdf</li>
+<li>EUREF-IP: https://igs.bkg.bund.de/ntrip/ ; kayıt https://register.rtcm-ntrip.org/ ; SRJV günlüğü https://igs.bkg.bund.de/root_ftp/EUREF/station/zzz_ACTLOG/srjv00bih_log</li>
+<li>Field Robot Event 2026: https://www.dlg.org/en/detail/-field-robot-event-2026-winners-announced-international-FRE ; LCASTOR https://lcas.lincoln.ac.uk/wp/lcastor-at-field-robot-event-2026/</li>
+<li>URC KAIST: https://urc-kaist.github.io/projects/2026_rover/</li>
+<li>Işık-değişmez yol takibi (arama özeti): https://www.researchgate.net/publication/308729981_Visual_road_following_using_intrinsic_images ; https://www.robots.ox.ac.uk/~mobile/Papers/2014ICRA_upcroft.pdf</li>
+</ul>
+<p><a href="../index.html">← Ana sayfa</a></p></main></body></html>

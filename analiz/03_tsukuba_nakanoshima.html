@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tsukuba Challenge ve Nakanoshima'dan Robotour 2027 icin dersler</title><link rel="stylesheet" href="../style.css">
+<style>main.doc{max-width:960px;margin:0 auto;padding:24px 16px}main.doc table{border-collapse:collapse;display:block;overflow-x:auto}main.doc td,main.doc th{border:1px solid #8886;padding:6px 10px;text-align:left}main.doc pre{overflow-x:auto}</style>
+</head><body><main class="doc"><p><a href="../index.html">← Ana sayfa</a></p>
+<h1>Tsukuba Challenge ve Nakanoshima'dan Robotour 2027 icin dersler</h1>
+<p>Hazirlanma tarihi: 2026-12-09. Yontem: web aramasi + sayfa okuma (WebFetch). Okunamayan PDF'ler, giris isteyen sayfalar ve bulunamayan seyler "(DOGRULANMADI)" veya "bulunamadi" diye isaretli. Hicbir sey uydurulmadi. Sayfalar Ingilizce/Japonca; ozetler benim cevirimdir.</p>
+<p>Onemli fark: Tsukuba/Nakanoshima'da takimlar rotayi ONCEDEN gezip LiDAR ile haritalayabilir (hatta 2022'de organizator nokta bulutu haritasi verdi, bkz. 2.3). Robotour'da yalnizca OpenStreetMap (OSM) var. Bu yuzden asagida her teknik icin "Robotour'a aktarilir mi" notu var (bolum 6).</p>
+<hr />
+<h2>1. Istatistik: kim bitirdi, hangi sensorle</h2>
+<h3>1.1 Tsukuba 2024 resmi arastirma (Yoshitaka Hara, docswell)</h3>
+<p>Kaynak: https://www.docswell.com/s/ystk_hara/Z22VL9-tsukuba-challenge-2024-survey (79 takim anket yaniti verdi; ozet bir okuma modeli ile alindi, grafik metni bazen bozuk)</p>
+<ul>
+<li>89 takim kayitli (570 uye), 78 robot ana kosuda. Ana kosuda parkuru bitiren: 14 (bir onceki yil 6). "Gorev tamamlandi" (bitis + en az 2 istege bagli gorev): 4 (onceki yil 0).</li>
+<li>Asamalar: kontrol bolumunu dogrulayan 32, donus noktasina varan 17, bitiren 14. Yani robotlarin cogu parkurun ilk yarisinda eleniyor.</li>
+<li>Sensorler (robot sayisi): tekerlek enkoderi 68, 3B LiDAR 67, IMU 57, 2B LiDAR 40, GNSS 29, tek kamera 25, derinlik kamera 14, stereo 6, ultrasonik 6, mm-dalga radar 1. LiDAR kullanmayan yalnizca 6 robot.</li>
+<li>Konumlama (yaklasik): LiDAR tarama eslestirme ~48, LiDAR Bayes filtresi ~21, GNSS ~16, gorsel konumlama ~3.</li>
+<li>Harita: 2B ~35, 3B ~41, topolojik 7, harita yok 1. SLAM kullanmayan ~9.</li>
+<li>Yazilim: ROS 2 ~36 (bir onceki yil 17), ROS 1 ~32 (41). Nav2 ilk kez ROS 1 navigasyonunu gecti (9'dan yaklasik ikiye katlandi). Ubuntu ~71. Docker ~22.</li>
+<li>Maliyet: robot basina en sik bant 100 man yen altinda (~44 robot). (1 man yen = 10.000 yen; guncel kura gore yaklasik 600-700 euro/USD mertebesi, hesabi dogrulanmadi.)</li>
+<li>Tasima: tekerlek 71, 4 ayakli 4, palet 3, iki ayakli 1.</li>
+<li>Hata nedenleri: slayt metnine gore en sik "engel algilama/kacinma", sonra oz-konumlama, yol/hareket planlama. SLAM (harita yapma) hatasi nispeten az. Grafik sayilari okunamadi, siralama kesin degil.</li>
+<li>Bitirenlerin sensor dagilimi: slaytlarda YOK. "Hangi sensor setiyle kac kisi bitirdi" sorusu bu kaynakla cevaplanamaz. Ayni anket makalesi (Hara ve ark., Robomec 2025, "A Survey of the Tsukuba Challenge 2024 for All Teams") tam metin erisimi kisitli, okunamadi (DOGRULANMADI). Link: https://www.jstage.jst.go.jp/article/jsmermd/2025/0/2025_2A2-R09/_article/-char/en</li>
+<li>2018 anketi: neredeyse tum robotlarda LiDAR, LiDAR'siz sadece 4 takim; kamera kullanan az (arama ozeti; https://speakerdeck.com/ystk_hara/tsukuba-challenge-2018-survey, sayfa dogrudan okunmadi).</li>
+<li>2011: 69 takim, 6 bitirdi (haber, arama ozeti; https://news.mynavi.jp/techplus/article/20111229-tsukuba2011).</li>
+</ul>
+<p>Sonuc: bu kitle LiDAR'in kitlesi. "Sadece 2B LiDAR" ya da "sadece kamera" bitirmis robot icin tek bir istatistik yok. Tek kamera denemesi var (Meiji, 2.5).</p>
+<hr />
+<h2>2. Robot robot incelemeler</h2>
+<h3>2.1 TERAKATA Robotics "TERABO" (dusuk butce, acik kaynak, en iyi belgelenmis)</h3>
+<p>Kaynaklar: Qiita serisi (@h3iino) bolum 1 https://qiita.com/h3iino/items/975ad5f8377b9c4603c5 , bolum 3 https://qiita.com/h3iino/items/c7a10a0d263327523dce , bolum 4 https://qiita.com/h3iino/items/374b1c606b1cf1effb1c ; kod https://github.com/TERAKATA-Robotics/terabo-navigation (Apache-2.0, <code>tsukuba2025</code> dali); 2026 ilerleme sunumu https://speakerdeck.com/yuuuuuuki/tsukuba-charenji-2026-shinchoku-houkokukai-ver2-1 ; site https://sites.google.com/view/terakata-robotics/en</p>
+<ul>
+<li>Takim: sirket yurdunda yasayan 6-7 gonullu muhendis (2 donanim, 4 yazilim; 2025'te kurulmus), mesai disi, ~6 ayda sifirdan. Sensor, parca ve yol masrafini kendileri oduyor ("masraf bolu 7").</li>
+<li>Taban: 2 tekerlekli diferansiyel surus, Oriental Motor BLV surucu (Modbus, ROS 2 surucu), enkoder pulslarini Arduino sayip seri porttan PC'ye veriyor, 24 V batarya, 9 eksen IMU. 42 kg, 700x900x1000 mm (onceki dosyadan, arama ozetiyle uyumlu).</li>
+<li>Sensor: ust ortada Velodyne VLP-16 (~1 m yukseklik; SLAM, konumlama, yaya/bisikletli algilama ~50 m); aşagida (~20 cm) Hokuyo UST-30LX 2B LiDAR (robotun hemen onundeki kor bolge: bordur, alcak engeller); IMU; GNSS (modul YIC GU-502MGG-USB, tek basina konumlama icin degil, bkz. altta); web kamerasi.</li>
+<li>Bilgisayar: 16 GB RAM'li siradan dizustu.</li>
+<li>Yazilim: Ubuntu 22.04, ROS 2 Humble, Docker. SLAM: Google Cartographer (3B'den 2B doluluk izgarasi); konumlama icin 2026 sunumunda GLIM ile 3B harita + NDT eslestirme yaziyor (2025'te Cartographer, 2026'da GLIM+NDT: bu gecis makalelerde acik degil, ikisi de kaynaklarda yaziyor). Nav2: Smac Planner 2D (A*) global, DWB yerel kontrolcu (hiz tavani 0,45 m/s), ozellestirilmis Behavior Tree.</li>
+<li>Parametreler (bolum 3): DWB agirliklari PathAlign 32, GoalAlign 16, PathDist 10, BaseObstacle 3; global costmap enflasyon 0,45 m (hizli dusus), yerel 0,55 m (yavas dusus, erken kacinma). Cartographer menzil 0,3-50 m, 60 dugumde bir pose graph optimizasyonu.</li>
+<li>Kurtarma: once 5 sn bekle (yaya gecsin), sonra spin (haritayi tazele), sonra geri git.</li>
+<li>Sonuc: 2025 Tsukuba'da yalnizca ~500 m'lik "onay bolumu" (resmi parkurun kendisi degil); yarisma sonrasi denemede ~500 m'yi mudahalesiz, takilmadan gitti. Nakanoshima 2025'te yarisi birakti, nedeni yazilmamis.</li>
+<li>Ne basarisiz oldu: (a) ucuz IMU titresim/elektrik gurultusunden bozuldu, odometri durdu, (b) sadece yuksek LiDAR varken bordur ve alcak engeller gorulmedi, quasi-carpmalar oldu; cozum: alcak 2B LiDAR eklemek.</li>
+<li>Ne ise yaradi (yazarlarin kendi yorumu): yeni teknik degil, standart parcalarin saha kosularinda ve log analiziyle titizce ayarlanmasi. "Varsayilan ayarlar buyuk dis mekan icin yetmedi".</li>
+<li>Rota/waypoint araci (bolum 4): rqt eklentisi + RViz interaktif marker; waypoint'leri surukle-birak, dikdortgen silgi, undo/redo, kavsak gibi yerler icin dikdortgen "durma alani" (ornek yaml: <code>stop_time: 3.0</code>); rota kurma suresi elle YAML'a gore 1/10'dan az. Dashboard: her Docker konteynerinin calisma durumu, log'da [ERROR]/[FATAL] kirmizi uyari, tek tikla konteyner yeniden baslatma, "topic STREAMING/STATIC/NOT_RECEIVED" kontrolu (calisiyor gorunup veri gonderemeyen sensorleri yakalar). Ayri acil durum bolumu yok; <code>k</code> takma adi <code>pkill -f ros2</code> (kacma durumu). Araclar sonra acik kaynak olacak (henuz oyle mi: DOGRULANMADI).</li>
+<li>Rota yonetimi (2026 sunumu): rota ve gecilebilir alanlari belirlemek icin hava fotografi + el tasima sensor kiti. Yani harita onceden alinmis.</li>
+<li>Maliyet: yayinlanmamis (hicbir kaynak rakam vermiyor).</li>
+<li>2026 durumu: 500 m onay bolumu 7 Kasim 2026 denemesinde tamamlandi; tam 2 km harita ve hesap yuku calismasi planlanmis. 2026 ana kosu sonucu: bulunamadi (onceki dosyada 3 takim "gorev tamamlama" listelenmis, TERAKATA listede yok; yani 2 km'yi bitirdigi dogrulanmadi).</li>
+</ul>
+<h3>2.2 "orne" ve open-rdc (Chiba Institute of Technology, CIT) ekosistemi</h3>
+<p>Kaynak: https://github.com/open-rdc (155 depo), https://github.com/open-rdc/orne-box , https://github.com/open-rdc/nav_cloning , https://github.com/open-rdc/nav_tuning_guide , https://github.com/open-rdc/rsf_team_nav</p>
+<ul>
+<li>orne-box: "Otonom robot icin platform donanimi" (README'ye gore). orne_navigation'dan turemis, 2017 orne-x referans tasarimina atif. Tasarim verisi "Under Constructing"; ROS 2 Humble dali (bringup, description, navigation_executor, setup, simulation paketleri), bagimliliklar: Navigation2, nav2-bringup, robot_localization, pointcloud_to_laserscan, laser-filters. BSD-2-Clause. 39 yildiz, 24 fork. README'de donanim, maliyet, sensor listesi, sonuc YOK; Google Drive tasarim klasoru ve wiki linki var (okunmadi). Son guncelleme 4 Aralik 2026 (sayfada gorunen).</li>
+<li>Dikkat: "orne-box" ve "orne_navigation" ROS 1 mirasi (move_base, AMCL); onceki dosyadaki "Indigo/Noetic" notu dogru. ROS 2 dali yeni ama "gercek robot bagimlilik dosyasi TODO".</li>
+<li>nav_tuning_guide (Japonca, ROS 1 move_base/AMCL odakli): odometriyi once kalibre et, AMCL'i rosbag ile tekrarlanabilir sekilde en az ayardan baslayarak ayarla, costmap/planner, slam_toolbox/GLIM ile harita, "tsukuba_map.md" buyuk dis mekan harita cozunurlugu. Parametre degeri sayfada verilmemis. Nav2 icin ayri "nav2_tuning_guide" deposu var (aciklama yok, okunmadi). https://github.com/open-rdc/nav_tuning_guide</li>
+<li>rsf_team_nav: "boxF takimi icin Tsukuba" ROS 2 Jazzy calisma alani; Cyclone DDS, YP-Spur taban kontrol kutuphanesi; paketler rsf_bringup, rsf_description, rsf_navigation_executor. Donanim/konumlama/waypoint arac bilgisi README'de yok. https://github.com/open-rdc/rsf_team_nav</li>
+<li>open-rdc'de ayrica NavVLA, SmolVLA (gorsel-dil-aksiyon navigasyonu) ve aiformula (C++), nav2_elevation_difference_costmap_plugin (yukseklik farki costmap) gibi depolar listelenmis; icerikleri okunmadi.</li>
+</ul>
+<h3>2.3 "plat" (hobi/bireysel, ikinci el sensorlerle 2 km)</h3>
+<p>Kaynak: https://zenn.dev/tamago117/articles/58001ff8399cc7 ; kod https://github.com/tamago117/plat , https://github.com/tamago117/eg_navigation</p>
+<ul>
+<li>Hobi olarak outdoor robot yapan bir kisi ("EG", ogrenci grubu Planner), Tsukuba 2022. 2 km otonom hareket yaptigini yaziyor (2,5 km parkur; resmi sonuc tablosuyla capraz dogrulanmadi).</li>
+<li>Taban: tekerlek ici fircasiz motorlar (tekerlek + motor + enkoder tek parca, tanesi yaklasik 5.000 yen), ODrive surucu. </li>
+<li>Sensor: Velodyne HDL-32E 3B LiDAR + Hokuyo UTM-30LX 2B LiDAR, ikisi de ikinci el (yurtdisi acik arttirmalar). Kamera yok (o yil).</li>
+<li>Bilgisayar: oyun dizustu (i7-10750H, GTX 1660 Ti, 16 GB). Guc: 2 x 12 V kursun-asit + tasinabilir guc istasyonu.</li>
+<li>Maliyet: 500.000 yenden sonra saymayi birakmis (kendi sozu; yaklasik rakam).</li>
+<li>Yazilim: ROS 1 Noetic; move_base ve Autoware'den kasitli kacinmis, kendi kodu + parcalar: LeGO-LOAM (3B harita, titresime dayanikli buluyor), ama yarista Map IV'un verdigi nokta bulutu haritasini kullanmis (zaman kazanmak icin); konumlama hdl_localization (NDT); global yol A* benzeri izgara aramasi; takip Pure Pursuit.</li>
+<li>Yapilanlar: YOLOX + renk siniflandirmasi ile trafik isigi tanima gelistirdi, ama takmadi.</li>
+<li>eg_navigation (ROS Noetic): eg_planner, eg_safety (guvenlik/kurtarma), eg_track, eg_wptool (waypoint araci), control_panel_plugin. README'de ayrinti yok.</li>
+</ul>
+<h3>2.4 Kanuki/Ohta, Gunma Universitesi (basit sensorle 4 yil ust uste Tsukuba Belediye Baskani Odulu)</h3>
+<p>Kaynaklar: https://www.jstage.jst.go.jp/article/jrobomech/35/2/35_279/_article/-char/ja (JRM 2023, "Appropriate technology" ), https://www.jstage.jst.go.jp/article/jrobomech/28/4/28_432/_article/-char/en (JRM 2016, 2015 robotu), https://hashi-lab.ei.st.gunma-u.ac.jp/research/research12_E.html</p>
+<ul>
+<li>2014'ten beri katiliyor. Robotun temel govdesini ve navigasyon yazilimini degistirmeden 2018-2021 Belediye Baskani Odulu aldi (yazarlar; bagimsiz dogrulama yok).</li>
+<li>Politika: "uygun teknoloji" (en yeni degil, amaca en makul olan). Ornek: harita eslestirmede 3B nokta bulutu degil, goruntu gibi 2B veri; yaya isigi tanimada derin ogrenme degil klasik renk isleme.</li>
+<li>2015 robotu: "tek bir LRF ve baska sensor olmadan" konumlama, piramit goruntude ikili isleme ile dusuk hesap maliyeti, yagmurda tum parkuru bitirmis (JRM 2016 ozet). Kamera renk icin kullaniliyor.</li>
+<li>Gunma Univ. + Ryomo Systems (farkli sayfa): 3B LiDAR, derinlik kamera, GNSS, IMU, ROS move_base + LiDAR konumlama; 2024'te tamamladi (sayfaya gore); GNSS entegrasyonu ve odometri iyilestirmesi plan.</li>
+<li>Sensor konfigurasyonunun ayrintisi (2023 makalesi) sayfada yok; PDF okunmadi (DOGRULANMADI).</li>
+</ul>
+<h3>2.5 Meiji University: SADECE tek kamera ile navigasyon</h3>
+<p>Kaynak: https://www.jstage.jst.go.jp/article/jrobomech/32/6/32_1137/_article/-char/en (Miyamoto ve ark., JRM 2020)
+- Tek monokuler kamera, anlamsal segmentasyon ile hedef nokta seciyor; yol takibi ve engelden kacinma birlikte. "Sanal LiDAR" (segmentasyon ciktisindan yol dogrultusuna gore robotun yonu).
+- Tsukuba 2019 sirasinda gerçek ortamda, insan ve diger robotlar varken calisti; sart: segmentasyon sonucu dogru olmali (yazarlar). Sayi/basari orani sayfada yok. Parkuru bitirip bitirmedigi: bulunamadi.
+- Onemli: bu robot yine de kendi konumunu bilmek icin bir harita/GNSS kullandi mi: sayfada yok (DOGRULANMADI).</p>
+<h3>2.6 Kyutech ve Kobe Kosen: Nakanoshima'dan</h3>
+<ul>
+<li>Kobe City College of Technology "Navit(oo)n": acik kaynak donanim (CAD, devre) + yazilim; "kolay bulunan parcalardan"; Nakanoshima'da tum gorevleri tamamladi (JRM 2023, ozet). Ayni projenin 2020 surumu: iki 2B LiDAR + tek eksenli gimbal (egimde yer algilama hatasini onlemek icin). Kaynaklar: https://www.jstage.jst.go.jp/article/jrobomech/35/6/35_1540/_article/-char/ja , https://www.jstage.jst.go.jp/article/jrobomech/32/6/32_1173/_article/-char/en , kod https://github.com/KobeKosenRobotics/naviton_navigation (ROS Noetic, Apache-2.0; klasorler localization, perception, planning, waypoint; README'de sensor/konumlama/maliyet yok).</li>
+<li>Onceki dosyadaki hata: "Kyutech 2020" makalesi aslinda Kobe Kosen Navit(oo)n'un 2020 makalesi (Nakanoshima), Kyutech'in repository'sinde duruyor ve yazarlari Hara, Shimizu, Konishi, Yamamura, Ikemoto (Ikemoto Kyutech'ten). Kyutech'in ayri Tsukuba robotu: bulunamadi.</li>
+<li>Ayrica benzer bir yanlis: onceki dosyada "Shibaura RTK-GNSS&lt;-&gt;NDT gecis makalesi" icin https://www.fujipress.jp/?p=14564 verilmis; bu sayfa aslinda Navit(oo)n makalesi ("Development Report"). Shibaura makalesi icin dogru link: bulunamadi, o iddia DOGRULANMADI.</li>
+</ul>
+<h3>2.7 Utsunomiya F Project, wheelchair/hoverboard tabanlar, bireysel hobi</h3>
+<ul>
+<li>Utsunomiya F Project: sensor konfigurasyonu, yazilim ve sonuc ayrintisi bulunamadi. Yalnizca onceki dosyadaki 2026 sonuc satiri var. Bu calismada bagimsiz dogrulama yok.</li>
+<li>Hoverboard veya tekerlekli sandalye tabanli Tsukuba/Nakanoshima robotu: bulunamadi (hem Ingilizce hem Japonca arandi). Bu "yok" demek degil. Tekerlekli sandalye ile ilgili sonuc yalnizca liseli bir elektrikli sandalye projesi (Tsukuba ile ilgisiz).</li>
+<li>Shonan Institute of Technology (OCEAN) 2025: parkurun bolumlerine gore iki konumlama yontemi (uydu + jeomanyetik / kizilotesi) arasinda otomatik gecis; 100 m resmi, 150 m gayri resmi; 2026 hedef 2,5 km. Kaynak: https://www.shonan-it.ac.jp/media/2026houkoku-tukuba.pdf (PDF goruntu agirlikli, okunamadi; bilgi arama ozetinden, DOGRULANMADI).</li>
+<li>AIT (Aichi Institute of Technology) sunumu: donus noktasindan hemen oncesine kadar kararli surus; oz-konumlama kararliligi acik sorun. Kaynak: https://www.ait.ac.jp/news/assets/docs/20260414-02-03-07.pdf (arama ozeti, okunmadi).</li>
+</ul>
+<h3>2.8 Diger bilinenler (kisa)</h3>
+<ul>
+<li>SoftBank ROS-SI (PANDA): LIO-SAM, Autoware waypoint, RTK-GNSS; 2025'te ~600 m sonra donanim sorunu (onceki dosyadan, bu calismada tekrar acilmadi).</li>
+<li>Univ. of Tsukuba Kerberos (2025 Belediye Baskani Odulu) ve Go2-W: 2,8 km, kaldirim+park+merdiven, derin pekistirmeli ogrenme ile LOKOMOSYON (proprioception-only yurume politikasi); yazarlar Matsuzawa, Irie, Yoshida, Suzuki, Hara, Tomono. Navigasyon sensorleri ve harita kullanimi ozetten cikmiyor. Isinma (kalca eklemleri) ana sorun. Kaynak: https://arxiv.org/abs/2606.21387 . Bu bir ayakli-tekerlekli robot, maliyet dusuk degil (Go2-W ticari urun; fiyat DOGRULANMADI).</li>
+<li>Nagoya Univ. (Carballo ve ark., 2018): Tsukuba 2017'de CNN ile kamera+yorunge verisinden uctan uca (duz/sol/sag) navigasyon; baska yerde egitildigi halde parkuru takip etti; yazarlar engelden kacinma yok, isik/mevsim etkili diyor, bu yuzden model tabanli yedek sistem (Autoware turevi) eklediler. Kaynak: https://www.jstage.jst.go.jp/article/jrobomech/30/4/30_563/_article/-char/en</li>
+</ul>
+<hr />
+<h2>3. Ogrenmeye dayali yol takibi (open-rdc "nav_cloning" ve ilgili)</h2>
+<p>Kaynak: https://github.com/open-rdc/nav_cloning ; makaleler: Robomec 2023 2P2-G05 https://www.jstage.jst.go.jp/article/jsmermd/2023/0/2023_2P2-G05/_article/-char/ja , 2P2-G06 https://www.jstage.jst.go.jp/article/jsmermd/2023/0/2023_2P2-G06/_article/-char/ja , Robomec 2025 2A2-R01 https://www.jstage.jst.go.jp/article/jsmermd/2025/0/2025_2A2-R01/_article/-char/ja (hepsi Chiba Inst. of Tech.; Ueda Ryuichi, Hayashibara Yasuo ortak yazar)</p>
+<ul>
+<li>Fikir: kamera goruntusunu girdi, LiDAR+harita tabanli klasik navigasyonun (AMCL + move_base) urettigi hareketi ogretmen/etiket alarak "cevrimici taklit" ile ogrenmek. Yani klasik sistem varken, kamera ile onu taklit eden aga aktarim.</li>
+<li>2022-23: sabit rota takibi; sonra "yol secimi" eklendi (simulatorde), ogrenme adim sayisi cok artti; 2023'te bunu azaltmak icin iki yontem ve gercek robotta dogrulama (adim sayisi/basari orani sayfada YOK).</li>
+<li>2023 (2P2-G05): rotadan sapma gozleniyor; nedeni rotaya geri donme verisi eksikligi olabilir; iki veri toplama yontemi karsilastirildi (sadece rota cevresi vs rotadan uzak durumlar da), geri donme icin yeni egitim verisi toplama yontemi simulatorde dogrulandi. Veri boyutu, egitim suresi, sayilar: YOK.</li>
+<li>2025 (2A2-R01): onceden tanimli statik engellerle yapilan deneylerde yol takibi calisti; ag bilinmeyen engellerden kacinmayi istemeden ogrenmis olabilir, analiz bunun gecerli olabilecegini gosteriyor; "gercek ortama uygulama" icin degerlendirme. Tsukuba'da gercek kosu sonucu: bulunamadi.</li>
+<li>Depo (nav_cloning): PyTorch'a tasiniyor, "gelistirme asamasinda"; ROS Noetic/Ubuntu 20.04, TurtleBot3 waffle_pi simulatoru, iki mod (sabit rota, yon-secimli). README'de girdi tipi, veri miktari, sonuc, makale atfi YOK. Veri toplama ve nicel sonuc README'de yok. 10 yildiz, 6 fork. Ilgili depo nav_cloning_offline (3 veya 9 kameralı Gazebo verisi, cevrimdisi egitim; arama ozeti; https://github.com/open-rdc/nav_cloning_offline , icerigi okunmadi).</li>
+<li>Bagimsiz kaynak: Selvaraj, Mitrevski, Houben (ECMR 2025) kapali mekanda RGB + 2B LiDAR ile taklit ogrenmesi: klasik potansiyel alan yontemini cogu senaryoda gecti, dinamik ortamda zayif (veri cesitliligi); veri miktari sayfada yok. https://arxiv.org/abs/2507.04086 (Tsukuba/open-rdc ile baglantisi yok).</li>
+<li>Sonuc: uctan uca ogrenmenin Tsukuba'da parkuru bitiren bir kullanimi bulunamadi. Kanitlar ya simulatorde ya kapali alanda ya da "calisabilir" duzeyinde. Veri ihtiyaci hakkinda guvenilir sayi YOK; yalnizca nitel: rotadan sapma durumlarini iceren veri sart, ogrenme suresi/adimi gercek robotta sorun.</li>
+</ul>
+<hr />
+<h2>4. Saha dayanikliligi: Tsukuba takimlari ne yapiyor</h2>
+<p>(Hepsi TERAKATA/plat/Kanuki kaynaklarindan; "tum Tsukuba takimlari boyle yapiyor" diye genellenemez.)
+- Harita kaydi: LiDAR SLAM (Cartographer, GLIM, LeGO-LOAM, LIO-SAM) ile parkurun onceden haritalanmasi; buyuk dis mekan icin cozunurluk ve loop closure ayari (TERAKATA: dugum bazli optimizasyon, sıkı eslesme puani); organizator 2022'de Map IV ile nokta bulutu haritasi saglamis (plat; baska yilda/tum takimlara acik mi: DOGRULANMADI). 2D vs 3D: anket 2B ~35, 3B ~41 harita.
+- Waypoint duzenleme: RViz interaktif marker tabanli araclar (TERAKATA rqt eklentisi, eg_wptool, Hosei repo'lari arama sonucunda cikti: https://gitbucket.ikko-lab.k.hosei.ac.jp/tsukuba2022/waypoint_navigation , https://github.com/toshikinakamura0412/waypoint_editor_ros , okunmadi); kavsakta durma alani + bekleme suresi; seyreltme; sahada surukleyerek duzeltme.
+- Sistem durumu: Docker konteyner dashboard'u, topic canlilik denetimi, tek tus yeniden baslatma, <code>pkill</code> kisayolu.
+- Acil durum/kurtarma: bekle-donme-geri git sirasi (TERAKATA); eg_safety paketi (plat); Nav2 BT; kablosuz acil durdurma Nakanoshima'da organizator odunc veriyor (2026, onceki dosyadan).
+- Hiz: TERAKATA DWB 0,45 m/s tavan (cok yavas, ama gunluk guvenlik icin).
+- Tekrarlanabilir ayar: rosbag ile AMCL ayari (nav_tuning_guide), sahada tekrar tekrar kosu ve log analizi (TERAKATA).
+- Dis uzman guvenlik incelemesi (TERAKATA 2026): sikisma noktasi ve keskin kose bulgulari.
+- Bilinen tuzaklar: ucuz IMU gurultu (TERAKATA); yuksekte tek LiDAR'in altini gormemesi (TERAKATA); egimde 2B LiDAR'in yeri engel sanmasi (Navit(oo)n gimbal cozumu); segmentasyon dogru degilse kamera-only calismaz (Meiji); uctan uca aglarda isik/mevsim ve engelden kacinma yok (Nagoya).</p>
+<hr />
+<h2>5. Hangi acik kaynak proje hangi isi icin (Robotour'a bakis)</h2>
+<table>
+<thead>
+<tr>
+<th>Proje</th>
+<th>Lisans / durum</th>
+<th>Ne icin faydali</th>
+<th>Robotour'a uygun mu</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TERAKATA terabo-navigation</td>
+<td>Apache-2.0, ROS 2 Humble, Docker, Nav2+DWB, aktif 2025-26</td>
+<td>Nav2 parametre ornegi (DWB agirliklari, costmap enflasyon, BT kurtarma sirasi), waypoint editor + dashboard fikri</td>
+<td>Nav2 yapisi ve ayar degerleri evet; 3B LiDAR/GLIM/NDT haritasi hayir (onceden harita gerek)</td>
+</tr>
+<tr>
+<td>open-rdc orne-box + nav_tuning_guide (+ rsf_team_nav)</td>
+<td>BSD-2, ROS 2 Humble/Jazzy dali, Japonca dokuman</td>
+<td>Nav2/AMCL ayar sirasi, odometri kalibrasyonu, robot_localization, waypoint yurutme (navigation_executor); GLIM/slam_toolbox</td>
+<td>Ayar mantigi ve waypoint yurutme: kismen. AMCL/onceden harita: hayir</td>
+</tr>
+<tr>
+<td>open-rdc nav_cloning</td>
+<td>ROS Noetic, PyTorch, gelistiriliyor, README bos</td>
+<td>Fikir: kamera ile klasik navigasyonu taklit</td>
+<td>Robotour'da ogretmen (harita+LiDAR) yok; arastirma-duzey, onerilmez</td>
+</tr>
+<tr>
+<td>KobeKosenRobotics naviton_navigation + Navit(oo)n</td>
+<td>Apache-2.0, ROS Noetic</td>
+<td>Kolay parcalarla tum-gorevli outdoor robot, gimbal 2B LiDAR</td>
+<td>Donanim fikirleri; yazilim eski</td>
+</tr>
+<tr>
+<td>tamago117 plat / eg_navigation</td>
+<td>Apache-2.0, ROS Noetic</td>
+<td>Ikinci el sensor + hobi + kendi kodu; Pure Pursuit/A*</td>
+<td>Eski; fikir kaynagi</td>
+</tr>
+</tbody>
+</table>
+<p>Ucu secilirse: (1) TERAKATA terabo-navigation, (2) open-rdc orne-box (ROS 2 dali) + nav_tuning_guide, (3) tamago117 plat/eg_navigation veya Navit(oo)n. (Hangisi OSM-only Robotour icin en yararli: bkz. bolum 6; Tsukuba projeleri hicbiri OSM kullanmiyor, o yuzden GNSS-OSM taraf icin Robotour'un kendi takimlari — Unidroids, MRVK — daha yararli, bkz. benzer_yarismalar.md.)</p>
+<hr />
+<h2>6. Robotour'a aktarilabilirlik analizi</h2>
+<p>Robotour: sadece OSM, onceden rota/harita olcumu yok (yarisma bolgesi OSM'den biliniyor; takimlar OSM'i dogrulanabilir sekilde duzeltebilir), park yollari, 5 L fici, maks 2,5 m/s.</p>
+<h3>6.1 Aktarilir</h3>
+<ol>
+<li>Nav2 ayar bilgisi: DWB/MPPI kontrolcu agirliklari, costmap enflasyon yaricaplari (global dar, yerel genis), "bekle-don-geri git" kurtarma sirasi, hiz tavani ile baslayip artirma (TERAKATA). Konumlama yontemi degisse de planlayici/kontrolcu ayari gecerli.</li>
+<li>Iki LiDAR/iki yukseklik mantigi: alcak 2B LiDAR ile bordur ve alcak engel (TERAKATA kor bolge dersi); 2B LiDAR eksenini egimde yer sanmasin diye gimbal veya filtre (Navit(oo)n). Robotour parklari bordur/egim iceriyor.</li>
+<li>Waypoint duzenleyici + durma alanlari: Robotour'da waypoint'leri OSM'den uretip yine de haritada elle duzeltme araci (surukle-birak, kavsakta durma) uygulanabilir; OSM yolundan rota uretimi icin dogrudan ise yarar (OSM grafi -&gt; waypoint listesi -&gt; editor).</li>
+<li>Dashboard/saglik denetimi: Docker durum, [ERROR] log izleme, topic STREAMING/STATIC/NOT_RECEIVED. Yarisma gunu "robot calisiyor gibi ama sensor donmus" hatasini yakalar. Dogrudan aktarilir.</li>
+<li>IMU sec ve montaj: ucuz IMU yuzunden odometri coktu (TERAKATA). Unidroids ile uyumlu: kaliteli jiroskop.</li>
+<li>Tekrarlanabilir saha testi + log: rosbag ile ayar (nav_tuning_guide); TERAKATA'nin "varsayilan yetmiyor, tekrar kos" dersi.</li>
+<li>"Uygun teknoloji" (Kanuki/Ohta): kisa, sade yigin; derin ogrenmeyi sadece sart olunca kullan. Ilk yil takimi icin cesaretlendirici ama sensor konfigurasyonu ayrintisi bu calismada dogrulanamadi.</li>
+<li>Dis uzman guvenlik incelemesi: kamu alaninda fici tasiyan robotun sikisma noktasi/keskin kose kontrolu.</li>
+<li>Zaman senkronizasyonu, Docker ile tekrarlanabilir ortam (TERAKATA Docker, anketle: ~22 takim).</li>
+</ol>
+<h3>6.2 Aktarilmaz (veya sadece degistirilerek)</h3>
+<ol>
+<li>Onceden alinmis 3B/2B LiDAR haritasi + NDT/AMCL konumlama (Tsukuba'nin ana yontemi: ~48 LiDAR tarama eslestirme, GLIM, LIO-SAM). Robotour'da parkur once gezilip haritalanamaz. Istisna: Robotour sahasina benzer parklarda KENDI antrenman haritalari kullanilabilir ama yarisma rotasinin kendisi bilinmiyor; harita tabanli konumlama bu haliyle ana yontem olamaz. Dikkat: antrenman haritasini yarisma parkinda cikarmak kurallara uygun mu: kural metnine bakilmali (DOGRULANMADI).</li>
+<li>Haritada tek tek duzeltilmis waypoint rotasi (TERAKATA) — Robotour'da rota OSM'den gelecek ve gorev bolgesi bilinecek; ama koordinat bazli waypoint listesi OSM'den otomatik uretilebilir, elle olcum degil.</li>
+<li>Hava fotografi + el sensor kiti ile rota/gecilebilir alan belirleme: onceden gezme gerektirir; Robotour'da yarisma gununden once sahada serbestce gezme/olcme izni konusu ayri (DOGRULANMADI); kural metnine bakilmali.</li>
+<li>Organizator tarafindan verilen nokta bulutu haritasi (Map IV, Tsukuba 2022): Robotour'da yok.</li>
+<li>Uctan uca taklit ogrenmesi (nav_cloning): kamera -&gt; LiDAR/harita tabanli ogretmeni taklit eder; ogretmen sistem harita gerektirir; veri ihtiyaci belirsiz; bildirilen sonuclar simulator/laboratuvar duzeyinde; gercek parkurda bitiren ornek yok. Zaman ve risk acisindan ilk yil takimi icin onerilmez. Veri toplama (ucuz tek kamera + GNSS izi) araştirma/yan proje olarak ancak.</li>
+<li>GNSS: Tsukuba'da 29/78 robot GNSS kullaniyor, cogu zayif (ek bilgi, ana konumlama degil). Robotour'da ise GNSS ana sensor (Unidroids). Tsukuba bu konuda az ogretici; ornek: Shibaura RTK-GNSS&lt;-&gt;NDT gecisi (makale dogrulanamadi). Robotour'a GNSS dersleri Unidroids/MRVK'dan alin.</li>
+<li>Kamera-only: Meiji (segmentasyon ile) sadece "calisabilir" gosterdi, bitirme kaniti yok, segmentasyon dogru degilse bozuluyor. MRVK 2026 da sert isikta segmentasyon sorunu yasadi (benzer_yarismalar.md). Tsukuba'da kamera-only icin istatistik destek yok (LiDAR'siz sadece 6/78 robot).</li>
+</ol>
+<h3>6.3 Gri bolge (denemeye deger, kanit yok)</h3>
+<ul>
+<li>OSM yolu + Nav2 + LiDAR duvar/bordur algisi ile "yol sinirinda kal": Tsukuba ornegi yok. Robotour takimlarindan (MRVK segmentasyon + OSM agi) ogrenmek daha dogru.</li>
+<li>Kanuki/Ohta tarzi 2B goruntu-benzeri harita esleme: yine onceden harita gerektirir.</li>
+</ul>
+<hr />
+<h2>7. Kisa cikarimlar (ilk yil, dusuk butce)</h2>
+<ol>
+<li>Tsukuba verisi LiDAR-merkezli: 67/78 robot 3B LiDAR kullandi; en sik elenme nedeni engel algilama/kacinma. Robotour icin de en az bir LiDAR (2B yeter olabilir; TERAKATA'da alt seviye 2B LiDAR kritikti) ve guvenilir acil durdurma.</li>
+<li>Bitiren takimlarin ortak noktasi yeni teknik degil: standart yigin + cok saha kosusu + arac yazma (TERAKATA, Kanuki/Ohta). Bu Robotour icin dogrudan aktarilir.</li>
+<li>Maliyet gercegi: dusuk butceli Tsukuba takimlari ikinci el LiDAR ve oyun/is dizustu ile gidiyor; sirket/okul butcesi yok. plat 500.000 yen+, TERAKATA maliyeti belirsiz. Gercek maliyet kaynaklarda net degil.</li>
+<li>Hoverboard/tekerlekli sandalye tabanli Tsukuba ornegi bulunmadi; Robotour'da hoverboard ornegi (Unidroids) benzer_yarismalar.md'de.</li>
+<li>Ogrenme tabanli takip: Tsukuba'da bitirme kaniti yok; Robotour'da ogretmen/harita olmadigi icin aktarim zor.</li>
+</ol>
+<hr />
+<h2>8. Dogrulanamayanlar ve eksikler</h2>
+<ul>
+<li>Bitiren robotlarin sensor dagilimi (Hara 2024 anketi, tam makale erisimi kisitli).</li>
+<li>Utsunomiya F Project, Meiji'nin 2019 sonrasi, Kyutech'in Tsukuba robotu, Shibaura'nin makale/teknik ayrintisi (bulunamadi).</li>
+<li>Hoverboard/tekerlekli sandalye tabanli Japon robot (bulunamadi).</li>
+<li>TERAKATA'nin maliyeti, 2026 ana kosu sonucu, Nakanoshima'da birakma nedeni.</li>
+<li>plat'in resmi sonucu (kendi bildirimi 2 km).</li>
+<li>open-rdc'nin e2e/nav_cloning gercek robot sonuclari ve veri miktari (makale PDF'leri okunmadi; yalnizca ozetler).</li>
+<li>orne-box donanim detaylari (wiki/Drive klasoru okunmadi).</li>
+<li>Nakanoshima 2025 resmi sonuc/takim listesi (aramada cikmadi; https://www.nakanoshima-rc.jp/ dogrudan okunmadi).</li>
+<li>Shonan, AIT, SoftBank bilgileri arama ozetinden; PDF okunamadi.</li>
+<li>Tsukuba kurallari/Robotour kurali: antrenman haritasi ve sahada onceden gezme izni (Robotour kural metni bu calismada tekrar okunmadi).</li>
+<li>Not: onceki dosyada (benzer_yarismalar.md) Kyutech ve Shibaura ile ilgili iki link/atif hatali gorundu (bolum 2.6).</li>
+</ul>
+<p><a href="../index.html">← Ana sayfa</a></p></main></body></html>

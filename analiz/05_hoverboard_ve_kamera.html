@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>05. Hoverboard tabanlı robot ve kamerayla yol takibi: uygulamada ne oluyor?</title><link rel="stylesheet" href="../style.css">
+<style>main.doc{max-width:960px;margin:0 auto;padding:24px 16px}main.doc table{border-collapse:collapse;display:block;overflow-x:auto}main.doc td,main.doc th{border:1px solid #8886;padding:6px 10px;text-align:left}main.doc pre{overflow-x:auto}</style>
+</head><body><main class="doc"><p><a href="../index.html">← Ana sayfa</a></p>
+<h1>05. Hoverboard tabanlı robot ve kamerayla yol takibi: uygulamada ne oluyor?</h1>
+<p>Hazırlanma: 2026-12-09. Bu dosya <code>sepet.md</code> dosyasını esas alır, onu değiştirmez. Hiçbir kod çalıştırılmadı, hiçbir şey satın alınmadı. Depolar yalnızca okumak için klonlandı.</p>
+<h2>0. Kısa karar</h2>
+<p><strong>Hoverboard (Bölüm A).</strong>
+- Kart: yalnızca <strong>STM32F103RCT6 veya GD32F103RCT6</strong> işlemcili, <strong>tek parça ana kartlı</strong> bir hoverboard al. AT32F403/AT32F413 işlemcili kartlar EFeru'nun FOC yazılımıyla <strong>uyumlu değil</strong> (wiki, birincil). OLX ilanında "işlemci hangisi" sorusu ilk şart olmalı.
+- Sürüş yazılımı: ROS'ta tekerlek sayacı (hall tick) istiyorsan ana EFeru deposu yetmez; sayacı gönderen <strong>çatal</strong> (<code>hoverboard-robotics/hoverboard-firmware-hack-FOC</code>, son güncelleme 2023-02) gerekir.
+- Teker: ilk seçenek <strong>8,5 inç</strong> (200 mm) arazi tipi teker. 6,5 inç (165 mm) çakıl, kök ve 2-3 cm'lik kenarlarda zayıf kalır (hesap, bkz. A7). 10 inç havalı teker en iyi geometriyi verir ama sepetteki kartın tekerini değiştirmek mekanik iş çıkarır.
+- <strong>Bir kart mı, iki kart mı:</strong> ilk sürümde <strong>tek kart</strong> (iki tahrikli teker) + <strong>büyük</strong> ön teker (sepetteki 125 mm döner teker çakılda zayıf, bkz. A8). Gerekçe: (1) okuduğum ROS sürücülerinin hiçbiri iki kartlı kurulumu denenmiş olarak belgelemiyor (ROS 1 sürücüsü "iki hoverboardla test edilmedi" diyor), (2) sepette tek hoverboard var, (3) hiçbir ölçüm tek karta karşı iki kartı kanıtlamıyor. Şasiyi sonradan ikinci aks takılabilecek şekilde tasarla. <strong>İkinci kartı yedek parça olarak düşün</strong>: MOSFET arızası bu kartlarda en sık anılan arıza.
+- Eğim sınırı (hesap): 40 kg robot, 8,5 inç tekerle 2 tekerden çeken tasarım, çakılda 10 derecede yaklaşık 7 A faz akımı çeker (A7). Tek kullanıcı yorumuna göre sürekli güvenli akım ~5 A. Yani <strong>uzun, dik rampa</strong> varsa iki kart (dört tahrik) gerekir. Stromovka rampalarının eğimini bilmiyorum (doğrulanmadı).</p>
+<p><strong>Kamera (Bölüm B).</strong>
+- Kanıt tek cümlede: Robotour 2026'da en çok puan alan Unidroids bir yol ağı eğitti ama <strong>GNSS ile sürdü</strong> (164 puan), kamerayla değil. MRVK SegFormer kullandı ama ayrıntı (boyut, veri, fps) yayımlanmadı. Yani kamera tek başına kazanan strateji olarak kanıtlanmış değil; <strong>GPS + OSM + kamerayla şerit tutma</strong> daha gerçekçi.
+- Başlangıç modeli: <strong>SegFormer-B0</strong> (3,7 M parametre, 8,4 GFLOP @512x512), ya da ilk günlerde en hızlı kurulum için <strong>YOLO11n-seg</strong>. Başlangıç veri seti: <strong>RUGD</strong> (park ve patika karelerinin çoğunluğu) üstüne <strong>kendi rotandan çekilmiş ~1000 kare</strong>. Etiketi SAM 3 / Grounded-SAM 2 ile otomatik üret, elle düzelt.
+- <strong>NUC i5-8259U için yayımlanmış ölçüm bulamadım.</strong> Aşağıdaki fps değerleri <strong>tahmindir</strong>: 256x448 civarı girişte SegFormer-B0 için kabaca 13-20 fps (CPU, OpenVINO; 512x512'de ~6-9 fps, ayrıntı B3). Ölçmek için <code>benchmark_app</code> tarifi B3'te.
+- Etiketli kare tahmini: ilk kullanılabilir model için <strong>300-500</strong> kare; sağlam sürüm için <strong>~1000-1500</strong> kare (Unidroids ~1000 kareyle beyaz çizgiyi %98 buldu, ama o iş çok daha kolay bir iş: boyalı çizgi).</p>
+<h2>1. Kaynak etiketleri</h2>
+<p>Her iddianın sonunda etiket var.</p>
+<ul>
+<li><strong>[B]</strong> birincil: kaynağı kendim okudum (klonlanmış depo, wiki, <code>config.h</code>, <code>gh</code> ile issue metni, PDF'ten çıkarılan metin).</li>
+<li><strong>[İ]</strong> ikincil: web özeti aracının verdiği özet (arXiv özeti, blog, ürün sayfası). Doğruluğu özetleyiciye bağlı.</li>
+<li><strong>[A]</strong> anekdot: tek bir kullanıcı yorumu veya blog yazısı. Ölçüm değil.</li>
+<li><strong>[H]</strong> hesap/tahmin: girdilerini gösterdiğim kendi hesabım. Kaynağı yok.</li>
+<li><strong>[D]</strong> doğrulanmadı: kaynak bulamadım ya da kaynaklar çelişiyor.</li>
+</ul>
+<h2>2. Bölüm A: Hoverboard tabanlı robotlar uygulamada</h2>
+<h3>A1. Kart çeşitleri, AT32 sorunu, bölünmüş kartlar</h3>
+<ul>
+<li>Ana FOC yazılımı: STM32F103RCT6/RET6 ve GD32F103RCT6 ana kartlar desteklenir [B] (wiki "Firmware-Compatibility").</li>
+<li><strong>AT32 sorunu:</strong> wiki, AT32F403RCT6 / AT32F413RCT7 işlemcili kartların "şu an AliExpress'te en ucuz ve en yaygın" olduğunu, ama <strong>FOC yazılımıyla uyumsuz</strong> olduğunu söylüyor. Ayrı çatallar var: AT32F403 için <code>cloidnerux/hoverboard-firmware-hack</code>, AT32F413 için <code>thanek/hoverboard-firmware-hack</code> [B]. Bu çatallar FOC/ROS sayaçlı çatalla aynı değil.</li>
+<li>Issue #618 ("AT32F413RCT7") altında anonim bir yorum "AT32 aynı STM32 derlemesini kullanabilir, teoride çalışır" diyor [A, doğrulanmadı]. Buna güvenme; bu yorum wiki'nin açık uyarısıyla çelişiyor.</li>
+<li><strong>Bölünmüş kartlar</strong> (her motor için ayrı küçük kart; STM32F130C8T6, GD32F130C8T6/C6T6, MM32 ...): ana FOC yazılımı değil, RoboDurden <code>Hoverboard-Firmware-Hack-Gen2.x</code> gerekir [B]. ROS 2 <code>hoverboard_driver</code> (humble dalı) Gen2.x ile de çalışabildiğini ve IMU verisi iletebildiğini yazıyor [B].</li>
+<li>Alım kontrolü (wiki "Buying a used hoverboard") [B]: satıcıdan kartın açık fotoğrafı ve işlemci yazısı iste; tekerleri elle çevir, "tırtıllanma" varsa aynı fazın iki MOSFET'i kısadır; hiç dönmüyorsa nem/su görmüştür, "at gitsin".</li>
+<li>Bu <code>sepet.md</code> ile örtüşüyor: sepet notu zaten STM32/GD32 şartını yazıyor. Eklenecek: AT32 listede <strong>yok</strong> ve dükkândan sonra ilan fotoğrafında işlemci yazısını doğrula. Kart ilanının (#1, 130 KM) hangi işlemciyi taşıdığı sepette <strong>bilinmiyor</strong> [D].</li>
+</ul>
+<h3>A2. UART kontrolü ve güvenlik zaman aşımı</h3>
+<ul>
+<li><code>VARIANT_USART</code>: ikili çerçeve; başlangıç 0xABCD, <code>steer</code> ve <code>speed</code> (-1000..1000, int16), XOR sağlama; 115200 baud, 8N1 [B] (wiki "Variant-USART").</li>
+<li>Geri bildirim her 10 ms'de: komutlar, <code>speedR/L_meas</code> (RPM), batarya gerilimi x100, sıcaklık x10 [B].</li>
+<li><strong>Mantık seviyesi:</strong> sol sensör kablosu (USART2) <strong>5 V toleranslı değil</strong>; sağ kablo (USART3) 5 V toleranslı. Bazı kartlarda siyah kablo 15 V olabiliyor, kırmızı kablo 15 V [B]. <code>sepet.md</code> #17 CP2102 modülü 3,3/5 V seçilebilir; <strong>3,3 V'ta bırak</strong> ve çok metreli çoklu tel kullanma.</li>
+<li><strong>Zaman aşımı çelişkisi:</strong> wiki <code>SERIAL_TIMEOUT</code>'u "160 ms" diyor; <code>config.h</code> yorumu "160 ≈ 0,8 s (0,005 s x 160)" diyor [B, çelişki, hangisi doğru <strong>doğrulanmadı</strong>]. Güvenlik için bunu <code>config.h</code>'de düşür ve gerçek davranışı osiloskopla ya da UART kesip tekerin ne zaman durduğuna bakarak ölç. Ayrıca acil durdurma donanımda (kontaktör, <code>sepet.md</code> #11) olmalı.</li>
+<li>Zaman aşımı olunca kart 3 alçak bip verir [B] (wiki "Diagnostics").</li>
+<li><strong>Isı koruması varsayılan kapalı:</strong> <code>TEMP_WARNING_ENABLE 0</code>, <code>TEMP_POWEROFF_ENABLE 0</code>; ayrıca "kalibrasyon olmadan açma" uyarısı var [B] (<code>config.h</code>). Yani kart kendi başına aşırı ısınmaya karşı korumaz. Kalibrasyon sonrası etkinleştir ya da telemetride sıcaklığı izle.</li>
+</ul>
+<h3>A3. Tekerlek sayacı ve odometri</h3>
+<ul>
+<li>Motorlar: 15 kutup çifti, 3 fazlı, hall sensörleri 120 derece arayla, <strong>4 derece çözünürlük</strong> [B] (wiki "Hoverboard-Wheels"). Bu devir başına 90 hall adımı demek (360/4) [H].</li>
+<li>Adım başına mesafe [H] (tekerlek çapları wikiden: 6,5" = 165 mm, 8,5" = 200 mm, 10" ≈ 254 mm): 6,5" için ~5,8 mm; 8,5" için ~7,0 mm; 10" için ~8,9 mm.</li>
+<li><strong>Ana EFeru geri bildirimi yalnızca RPM veriyor, birikimli tick yok</strong> [B] (<code>Arduino/hoverserial</code> yapısı). Tick isteyen issue #168 ve #285'te yöneticinin yanıtı: <code>alex-makarov</code> çatalı tick gönderiyor [B].</li>
+<li>Tick'li çatalın protokolü: <code>wheelR_cnt</code>, <code>wheelL_cnt</code> (int16) [B] (<code>hoverboard-driver/include/.../protocol.h</code>). Firmware sayacı <code>modulo(..., 9000)</code> ile tutuyor, yani 9000 adımda sıfıra sarar [B] (<code>Src/bldc.c</code>); 90 adım/devir varsayımıyla ~100 tekerlek devri, 6,5" için ~52 m [H]. Sürücünün sarmayı ele alması şart. ROS 1 sürücüsü sarmayı ve kartın yeniden başlamasında sayaç sıfırlanmasını ele alıyor [B] (<code>src/hoverboard.cpp</code> satır ~216-239).</li>
+<li>ROS 1 sürücüsünde hız <code>abs()</code> ile alınıp yön, komut yönüyle düzeltiliyor [B]. Yani hız işareti geri bildirimde güvenilmez; yön için tick farkını kullan. (Bunun ROS 2 sürücüde nasıl olduğunu okumadım [D].)</li>
+<li>Doğrulama: <code>hoverboard-robotics/hoverboard-firmware-hack-FOC</code> <code>Src/main.c</code> içinde <code>Feedback.wheelR_cnt = (int16_t)odom_r</code> var [B, <code>gh</code>]. Wiki'nin andığı <code>alex-makarov</code> çatalı GitHub'da aynı depoya yönleniyor (API tam adı <code>hoverboard-robotics/...</code>) [B]; yani tick'li yazılım bu depodur.</li>
+<li>Çatalın zaman damgası: <code>hoverboard-robotics/hoverboard-firmware-hack-FOC</code> son push 2023-02-20; ana EFeru deposu son commit 2026-07-04 [B]. Yani sayaçlı çatal ana hattan <strong>geride</strong> olabilir; hangi düzeltmeleri kaçırdığını ayrıca kontrol et [D].</li>
+<li>Tekerlek kayması (çakıl, ıslak zemin) hall odometrisini bozar; IMU ve GNSS ile birleştirmek gerekir. Unidroids kamera tabanlı görsel odometriyi denemiş, "görüntü verisi görsel odometri için yeterince kaliteli değil" demiş [B] (<code>todo.md</code>).</li>
+</ul>
+<h3>A4. Akım, tork, fren, ısınma, arızalar</h3>
+<ul>
+<li>Akım sınırları: <code>I_MOT_MAX</code> (faz akımı, FOC için, varsayılan 15 A), <code>I_DC_MAX</code> (varsayılan 17 A), <code>N_MOT_MAX</code> (varsayılan 1000 rpm) [B]. Bazı kartlarda DC akım ölçüm elemanı eksik olduğundan DC sınırı çalışmaz, o durumda FOC kipi kullan [B] (wiki).</li>
+<li><strong>Isınma eşiği (tek kullanıcı yorumu):</strong> "Hoverboard motorları sürekli zorlanınca yaklaşık 10 A civarında ısınmaya başlar; güvenli sürekli ~5 A, tepe ~15 A" [A] (issue #574). Ölçüm değil; ama bu yazıdaki hesapları bununla kıyaslıyorum.</li>
+<li><strong>Fren her zaman rejeneratif:</strong> "Motor freni bu yazılımda hep rejeneratif; bataryanın BMS'i çok yüksek frenleme/şarj akımı yüzünden kapandı" [A] (issue #566). Wiki de BMS'in şarj dolu iken geri akım, ya da zayıf alan (field weakening) ile frenlemede <strong>aşırı gerilim korumasıyla</strong> kapanabileceğini yazıyor ve bataryayı çıkarıp takmayı gerektiriyor [B] (wiki "Battery"). Çıkarım [H]: inişte tam dolu bataryayla başlama; kontaktörü/BMS'i buna göre seç.</li>
+<li><strong>Düşük kaliteli batarya:</strong> yüksek akımda gerilim çöküyor, "düşük batarya" alarmı veriyor ya da BMS aşırı deşarj koruması kesiyor [B] (wiki "Battery"; issue #416 kullanıcı: başka hoverboard bataryası da aynı sorunu verdi [A]). Sepetteki yedek akü (#2) bunu çözmeyebilir: BMS akım sınırı bilinmiyor [D].</li>
+<li><strong>MOSFET ölümü:</strong> issue #344'te RoboDurden, gevşek faz kablosunun ve ani start/stop'un iki MOSFET'i yaktığını anlatıyor; yöneticilerden biri (Candas1) bunun "kısa devre olan kapı sürücüsü/MOSFET nedeniyle, yazılım aşırı akımı geç yakalıyor" olabileceğini düşünüyor, <strong>kesin çözüm yok</strong> [A]. Hackaday 2018 yorumlarında da bozuk MOSFET'li kart anlatılıyor [A, İ].</li>
+<li>Yazılım motor "dönemiyor" hatasını (Error 004: faz kopuk, MOSFET arızalı, motor bloke ya da çok yük) bip kodu olarak veriyor [B] (wiki "Diagnostics"). Bu, eğimde çok yük bindiğinde de tetiklenebilir.</li>
+<li><strong>Rampa ve duruş (stall):</strong> durmuş motorun çektiği akım nominalin 5-10 katı; hoverboard kartlarında DC akım ölçümü olmayan modeller var [B, A, İ]. Bir EDAboard kullanıcısı yokuşta akım sınırının çalışmadığından şüphelenip MOSFET yaktığını yazıyor [A, İ]. Sonuç [H]: robot bir engele yaslanıp itmeyi sürdürürse kart ölebilir; yazılımda hız-sıfır ve akım zaman aşımı olsun, lidar kullan.</li>
+<li><strong>Dış mekân güvenilirliği:</strong> nem/su görmüş kart "çöp" [B]. Rüzgâr/yağmur testlerinin ayrıntısını bulamadım [D]. Robotour 2025'te "yoğun yağış" vardı [İ]. Kartı sızdırmaz kutuya al, soğutma için kutunun alüminyum plakaya temas etmesini sağla (sağduyu, kaynak yok).</li>
+</ul>
+<h3>A5. ROS 2 sürücüleri</h3>
+<table>
+<thead>
+<tr>
+<th>Depo</th>
+<th>Durum</th>
+<th>Not</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>hoverboard-robotics/hoverboard-driver</code> (humble dalı)</td>
+<td>ros2_control, DiffBot tabanlı; son push 2026-02-11, 135 yıldız [B]</td>
+<td>USART3 + GND + TX + RX bağla (VCC yok). Gen2.x ile de çalışır. IMU için 100 Hz güncelleme önerilir [B]</td>
+</tr>
+<tr>
+<td><code>DataBot-Labs/hoverboard_ros2_control</code></td>
+<td>jazzy, humble, foxy; son commit 2024-06-07 [B]</td>
+<td>Jetson Xavier NX'te UART1 ve 3,3 V USB-TTL ile test edilmiş [B]</td>
+</tr>
+<tr>
+<td><code>alex-makarov/hoverboard-driver</code></td>
+<td>ROS 1, son commit 2023-10-31 [B]</td>
+<td>Tick'li çatalla çalışır; Robaka robotu için yazıldı. 4x4 örneği var, <strong>iki hoverboardla test edilmedi</strong> [B]</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>Hepsi seri portu bir hoverboard kartına bağlar. Bir kart = bir seri port. İki kartlı kurulumda iki ayrı port gerekir [B, ROS 1 launch örneği: <code>/dev/ttyTHS1</code> ve <code>/dev/ttyTHS2</code>]. <code>sepet.md</code> bir CP2102 ve bir 7 portlu USB hub listeliyor: iki kart istenirse ikinci bir USB-UART gerekir.</li>
+<li>ROS 2 sürücülerinin ikisini de <strong>çalıştırmadım</strong>; yalnızca README ve yapılandırmayı okudum.</li>
+<li>BBCAR çatalı (<code>larsmm/hoverboard-firmware-hack-FOC-bbcar</code>) dört tekerli çocuk arabası için; ana wiki sayfası içeriği çatala yönlendiriyor, ben o depoyu okumadım [B, D].</li>
+</ul>
+<h3>A6. Bilinen yapılar ve arıza hikâyeleri</h3>
+<table>
+<thead>
+<tr>
+<th>Yapı</th>
+<th>Ne oldu</th>
+<th>Kaynak ve etiket</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Unidroids</strong> (Robotour 2025, 2026)</td>
+<td>Donanım olarak "değiştirilmiş yazılımlı hoverboard, USB seri hat" yazıyor (yazılım adı, teker boyutu, düzen depoda <strong>yazılı değil</strong>). Robotour 2026'da 164 puan (kendi yazısı: "204 üzerinden 164" [B]; sayfa tablosunda 164, blogda 156 soru işaretli [İ]); 2025'te 0 puan: başlangıçta savruldu, girişte "dans etti"</td>
+<td>[B] <code>robotour_2026.md</code>; [İ] robotika.cz sayfaları</td>
+</tr>
+<tr>
+<td>Unidroids tasarımı</td>
+<td>"Üç tekerlek" olarak tarif ediliyor</td>
+<td>[İ] robotika.cz Robotour 2026 özeti (tek kaynak)</td>
+</tr>
+<tr>
+<td>Unidroids veri toplarken</td>
+<td>Robot düşüp IMU modülü bozuldu; yerel alınan yedek IMU I2C ile konuşmadı; yarışmadan 14 gün önce</td>
+<td>[B] <code>challenges/Robotour_2026/robotour_2026.md</code></td>
+</tr>
+<tr>
+<td>Unidroids 2026</td>
+<td>Rota GNSS'ten; üç alıcı üçgeninde sapan alıcı yok sayılıyor, 3D tarama</td>
+<td>[B] aynı dosya</td>
+</tr>
+<tr>
+<td>Helhest (Robotour 2026)</td>
+<td>"Büyük üç tekerlekli"; sert asfaltta yerinde dönerken "kayarak dönüş" yaptı, yer tutuğu için robot <strong>hiç dönemedi</strong></td>
+<td>[B] Unidroids yazısındaki gözlem (hoverboard mı bilinmiyor)</td>
+</tr>
+<tr>
+<td>Tanguy "Not so small rover"</td>
+<td>4 hoverboard teker, yaylı bacak; <strong>5 mm alüminyum bükülüyor</strong>, 4 mm paslanmaz çeliğe geçti; ~25 kg; "çok güçlü"</td>
+<td>[İ] hackaday.io</td>
+</tr>
+<tr>
+<td>Viam outdoor rover</td>
+<td>Çakıl ve çimde çalıştı; motorlar arkada, döner tekerlekler önde, "arkadan çekişte çok daha iyi", döner tekerlek yüzünden düz gitmiyor/sürükleniyor</td>
+<td>[İ] viam.com</td>
+</tr>
+<tr>
+<td>HowerMower (çim biçme)</td>
+<td>Hoverboard motor + kart; her kart UART'tan odometri ve akım veriyor; tekerlek boyu, eğim, çakıl bilgisi <strong>yok</strong></td>
+<td>[İ] diy-robot-lawn-mower.com</td>
+</tr>
+<tr>
+<td><strong>Tekerlekli sandalye</strong></td>
+<td>EFeru README, <code>Lahorde/steer_speed_ctrl</code> projesini "Wheel chair" olarak listeliyor; deponun içeriğini okumadım. <strong>Arıza raporu bulamadım</strong></td>
+<td>[B] README bağlantısı; [D]</td>
+</tr>
+<tr>
+<td><strong>Teslimat robotu</strong></td>
+<td>Hoverboard tabanlı teslimat robotu için kaynak ve arıza raporu <strong>bulamadım</strong>. En yakın kanıt: Robotour'un kendisi (teslimat görevi), Unidroids</td>
+<td>[D]</td>
+</tr>
+<tr>
+<td>Allegrobotics</td>
+<td>"Motor sürücüler kontrol altında çöktü; çözüm motorları hiç tam durdurmamak" (kullanılan kart <strong>bilinmiyor</strong>)</td>
+<td>[İ] web özeti; sayfa sertifika hatası verdi, <strong>doğrulanmadı</strong></td>
+</tr>
+</tbody>
+</table>
+<p>Robotour'dan hoverboard dışı ama dersi kullanışlı: MRVK 2026'da H-köprüler yandı (turda 1 puan) [İ]; Istrobotics robotu çok sert kalkıştan tekerler kaydı, sırtüstü düştü, kamera ve GPS anteni kırıldı [B]; ND Team 2025'te bir motor durdu, koşu bitti [İ]. Ders: <strong>motor sürücü ve kalkış yumuşatması</strong> kritik.</p>
+<p>Hoverboard'lu robot için "kesin yük ve eğim sınırı" yayımlanmış ölçüm olarak bulunamadı. İnternette "2 x 350 W tekerle ~100 kg yük" gibi satıcı iddiaları ve "150 kg'ı taşır" gibi hobi iddiaları var [A, İ]; test sonuçları değil. 100 kg statik yük ve 5 derece rampa hedefi yazan bir tasarım çalışması da var ama <strong>hedef</strong>, sonuç değil [İ].</p>
+<h3>A7. Yük, eğim ve kenar taşı: hesap</h3>
+<p>Aşağıdakilerin tamamı [H]. Girdiler:
+- Robot kütlesi m = 40 kg (varsayım; şasi, akü, NUC dahil).
+- Yuvarlanma direnci katsayısı çakılda Crr = 0,05 (varsayım, kaynak yok).
+- Tekerlek yarıçapları: 6,5" için r = 0,0825 m; 8,5" için r = 0,100 m; 10" için r = 0,127 m (wiki tablosundaki boyutlardan).
+- Tork sabiti Kt ≈ 0,6 Nm/A: wiki'nin "Kv 16 rpm/V" değerinden hesaplandı (60 / (2π x 16)). Gerçek değer ±%20 oynayabilir; sargı/mıknatıs farkları var [B: wiki 20/25/30 mm mıknatıs ve 3-5 paralel tel varyasyonu].
+- Eğimde gereken çekiş kuvveti: F = m g (sin θ + Crr cos θ).</p>
+<p>İki tekerden çekişte (2WD) tekerlek başı tork ve faz akımı:</p>
+<table>
+<thead>
+<tr>
+<th>Eğim</th>
+<th>F (N)</th>
+<th>6,5": Nm / A</th>
+<th>8,5": Nm / A</th>
+<th>10": Nm / A</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>5°</td>
+<td>54</td>
+<td>2,2 / 3,7</td>
+<td>2,7 / 4,5</td>
+<td>3,4 / 5,7</td>
+</tr>
+<tr>
+<td>10°</td>
+<td>88</td>
+<td>3,6 / 6,0</td>
+<td>4,4 / 7,3</td>
+<td>5,6 / 9,3</td>
+</tr>
+<tr>
+<td>15°</td>
+<td>121</td>
+<td>5,0 / 8,3</td>
+<td>6,0 / 10,1</td>
+<td>7,7 / 12,8</td>
+</tr>
+</tbody>
+</table>
+<p>Dört tekerden çekişte (4WD) bu akımların yarısı (örnek: 8,5", 15° için ~5 A).</p>
+<p>Okuma [H]: Büyük teker kenar için iyidir ama <strong>eğimde daha çok tork</strong> ister. Anekdot eşiğiyle (sürekli ~5 A) kıyaslarsan: 8,5" ve 40 kg için 10 derece, 2WD'de sürekli çalışma sınırının üstünde; 5 derece sınırında. Uzun rampalar yoksa sorun olmaz; kısa süreli tepe 15 A sınırı içinde. Bu sonucu <strong>ölçmedim</strong>; rampada test et ve telemetriden <code>curL_DC</code> benzeri akımı izle (hangi alanın var olduğunu okumadım [D]).</p>
+<p><strong>Kenar taşı:</strong> tek tekerlek, sürtünme yeterli, kayma yok, taşın köşesine yaslanıyor varsayımıyla taşın üstüne çıkmak için gereken yatay kuvvetin tekerlek yüküne oranı: F/W = sqrt(2rh − h²) / (r − h). Oran ~1'in üstüne çıkınca koşu hızı/ivme olmadan gerçekçi değil (yaklaşık sürtünme katsayısı üst sınırı) [H, basitleştirilmiş model].</p>
+<table>
+<thead>
+<tr>
+<th>Kenar yüksekliği</th>
+<th>6,5" (r=0,0825)</th>
+<th>8,5" (r=0,100)</th>
+<th>10" (r=0,127)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2 cm</td>
+<td>0,86</td>
+<td>0,75</td>
+<td>0,64</td>
+</tr>
+<tr>
+<td>5 cm</td>
+<td>2,33</td>
+<td>1,73</td>
+<td>1,31</td>
+</tr>
+<tr>
+<td>8 cm</td>
+<td>çok büyük (~33)</td>
+<td>4,9</td>
+<td>2,5</td>
+</tr>
+</tbody>
+</table>
+<p>Okuma: 2 cm hepsi için mümkün; 5 cm'de 6,5" ve 8,5" tekerler pratikte çıkamaz; 10" sınırda. Rota planlayıcıya "kaldırım yükseltisini engel say" kuralını koy.</p>
+<h3>A8. Teker boyutu: 6,5" ve 8,5" ve 10"</h3>
+<ul>
+<li>Wiki tablosu [B]: 6,5" = 165x45 mm, katı lastik, 200-300 W; 8" = 200x50; 8,5" = 200x90, 300 W; 10" = tüp lastik (10x2,125), 300-350 W; 10" bir tüpsüz (70/65-6.5). <strong>Hepsi aynı motor özelliklerini paylaşıyor</strong> (15 kutup çifti, yıldız sargı, 120 derece hall), yani aynı yazılımla çalışıyor [B].</li>
+<li>Katı lastik titreşimi doğrudan şasiye aktarır: kameranın yer sabitliği ve IMU gürültüsü için kötü (sağduyu, [H]). Havalı lastik daha iyi ama patlak riski.</li>
+<li>Tüketici rehberleri "arazi için 8,5" taban çizgisi" diyor [İ] (BestReviews, affiliate odaklı, güvenilirlik düşük); sürücü yorumlarında "çakılda 6,5" zorlanır" benzeri cümleler var. Ölçüm yok.</li>
+<li>Aynı wiki, bozuk kalite uyarısı veriyor: yıllar içinde iç tasarım ucuzlatılmış (mıknatıs 20/25/30 mm, paralel tel sayısı 3/4/5), bazı tekerler 250/300/350 W; ısınma ve güç kaybı olabilir [B]. <strong>Aynı model iki tekerin motorunu aç ve bak</strong>.</li>
+<li><strong>Sepet ilanı</strong> (#1 hoverboard, 130 KM): teker boyutu sepette yazılı değil [D]. Satıcıya sor.</li>
+</ul>
+<h3>A9. Üç tekerlekli (arka tahrik + ön döner) ile 4 tekerli kayarak dönüşlü (skid-steer) çakılda</h3>
+<p>Bu karşılaştırmayı destekleyen <strong>ölçüm bulamadım</strong>; aşağısı gözlemler ve akıl yürütme.
+- Gözlem: Helhest (tahmini kayarak dönüş) sert asfaltta yerinde dönemedi [B, tek anlatı, Unidroids'ten]. 4WD kayarak dönüş, çakılda ve sert zeminde tekerleri sürükler; dönüş torku yüksek ister [H, sağduyu]. Dört tahrikli hoverboard rover (Tanguy) "çok güçlü" ve bacak yapısı bükülüyor [İ].
+- Üç tekerlek: iki tahrikli tekerlek arkada, <strong>ön büyük döner teker</strong>: Viam'da arkadan çekiş "çok daha iyi" [İ]; ama döner tekerlek düz gitmeyi bozuyor [İ]. Küçük döner teker çakılda ve kenarlarda takılır [H]. Hesap [H] (A7 formülü; girdiler: ön teker yükü kütlenin %25'i, tahrik tekerleri %75'i, sürtünme katsayısı μ = 0,8 (varsayım), tahrik itişi en çok μ x 0,75 x ağırlık = 0,6 ağırlık): 125 mm döner teker (r = 0,0625 m) için gereken itiş 3 cm'de ~0,41, 4 cm'de ~0,65, 5 cm'de ~1,2 ağırlık; yani yaklaşık 4 cm'den sonra takılır. 200 mm döner teker (r = 0,1 m) 5 cm'de ~0,43 ağırlık ister, tek başına geçer. <strong>Ama sınırı tahrik tekerleri koyar:</strong> 8,5" tahrik tekerinde oran ancak 2 cm civarında μ = 0,8'in altında kalır (A7 tablosu: 0,75); ön tekerin büyümesi bu sınırı kaldırmaz, yalnızca ön tekerin sınır olmasını engeller.
+- Öneri: tek kartlı üç tekerlek, <strong>ön teker ≥200 mm</strong> (havalı), döner yerine sabit eksenli düzenek ya da kilitlenebilir döner dene. Çakılda "dönüş torku" ihtiyacını ölçmek için ilk testte yerinde dönüşü çakıl ve asfaltta dene.</p>
+<h3>A10. Somut öneriler (A için)</h3>
+<ol>
+<li>İlanda <strong>işlemci fotoğrafı</strong> iste; AT32 çıkarsa reddet. (Wiki "uyumlu değil" diyor.)</li>
+<li>Wiki'nin <strong>test sırasına</strong> uy: önce SIN + ADC varyantı (faz/hall doğru mu), sonra FOC + voltaj kipi (faz akım ölçümü), sonra FOC + hız kipi. Her kartı <strong>motor tekerleri havada</strong> test et (Viam özetinden: "tekerlekler serbest dönsün" [İ], wiki'de bu cümle yok).</li>
+<li>FOC varyantı <code>VARIANT_USART</code>, FOC <strong>hız kipi</strong> (SPD_MODE) robotik için önerilir [B] (README).</li>
+<li>Tick için <code>hoverboard-robotics</code> yazılımı; ana hattan neleri kaçırdığını karşılaştır [D].</li>
+<li><code>config.h</code>: <code>SERIAL_TIMEOUT</code> düşür, ısı uyarı ve kapatmayı kalibrasyon sonrası aç, <code>I_MOT_MAX</code>'ı başta 8-10 A tut (hesaba dayalı, [H]), <code>INACTIVITY_TIMEOUT</code> (8 dk) robot için kapat/uzat.</li>
+<li><strong>Bataryayı</strong> inişte tam dolu başlatma; BMS akım sınırını öğren.</li>
+<li>Donanımda acil stop + kontaktör (<code>sepet.md</code> #10, #11) zaten var; <strong>yazılım stopu buna yedek</strong>, tersi değil.</li>
+<li>Sepetteki <strong>125 mm döner teker</strong> yerine ≥200 mm ön teker bütçele (<code>sepet.md</code> #20, 34,80 KM). Sepet dosyasını ben değiştirmedim.</li>
+<li>İkinci USB-UART (iki kart istenirse), yedek kart (arıza için).</li>
+</ol>
+<h2>3. Bölüm B: Kamerayla yol takibi mümkün mü?</h2>
+<h3>B0. Kanıtın söylediği</h3>
+<ul>
+<li><strong>Robotour 2026 en çok puan alan (Unidroids, 164 puan; kendi yazısı "204 üzerinden 164")</strong> bu yarışmada yol tespit ağını <strong>kullanmadı</strong>; GNSS (üç anten, RTK) ile sürdü. Kendi yazısı: "planlanan geliştirmelerden Detekce cesty (yol tespiti) hazır olmadı"; bunu "en büyük sorun konumlandırma" diye özetliyor [B] (<code>robotour_2026.md</code>). Ama yol ağı eğitilmişti ("sinir ağı eğitildi ama Docker ve Vision servisi çalıştırılacak") [B].</li>
+<li>Unidroids <strong>Tulák po Krasu 2026</strong>'da (2,8 km boyalı çizgi) YOLO-pose + SAM3 ile çizgiyi izledi ve <strong>birinci oldu</strong> (37 dakika). Bu çizgi izleme, yol/patika izleme değil [B] (<code>tulak_po_krasu.md</code>).</li>
+<li><strong>MRVK</strong> (FEI STU) SegFormer + Livox lidar kaynaşımı kullanıyor; 2026'da 84 (sayfa) ya da 94 (tur toplamı) puan; H-köprüler turda yandı [İ]. <strong>Tutarsızlık:</strong> turlar 51+1+21+21 = 94, sayfa 84 yazıyor [İ, doğrulanmadı].</li>
+<li>2025'te Istrobotics görüntü sınıflayıcısı yeni konulan <strong>siyah çiçek tarhını yol sandı</strong> ("sinir asfalt yol olarak değerlendiriyor") [İ]. Kamera dropout'ları (ARBot) ve doygun sensör (Unidroids Kras: parlama nedeniyle küçük aksaklıklar) [İ, B].</li>
+<li><strong>Sonuç:</strong> kamera tek başına navigasyon olarak kanıtlanmış değil; ilk yıl takım için gerçekçi hedef: <strong>GPS + OSM rotası + kamerayla şeritte kalma ve kenar/engel güvenliği</strong>.</li>
+</ul>
+<h3>B1. Veri setleri</h3>
+<table>
+<thead>
+<tr>
+<th>Veri seti</th>
+<th>İçerik</th>
+<th>Not</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>RUGD</strong></td>
+<td>7.436 kare, 24 sınıf; patika 4.843, park 1.640, dere 836, köy 117 [İ]</td>
+<td>Husky üzerinde tek kamera; en yakın "patika/park" verisi; sınıf listesini kendin kontrol et (zemin türleri: toprak, çakıl, asfalt, beton, malç vb. hafızamdan, [D])</td>
+</tr>
+<tr>
+<td><strong>RELLIS-3D</strong></td>
+<td>6.235 etiketli görüntü + 13.556 lidar taraması; Texas A&amp;M kampüsü, arazi [İ]</td>
+<td>Dağınık arazi; veri lisansı depodan kontrol edilmeli [D]</td>
+</tr>
+<tr>
+<td><strong>GOOSE</strong></td>
+<td>~15.000 görüntü ve nokta bulutu karesi, yapılandırılmamış arazi, CC BY-SA 4.0; GOOSE-Ex (2024) [İ]</td>
+<td>Park içermediği belirtilmiş; sınıf sayısı sayfada yok</td>
+</tr>
+<tr>
+<td><strong>ORFD</strong></td>
+<td>12.198 lidar+RGB çifti; orman, tarla, çayır, kırsal; güneş/yağmur/sis/kar; sınıflar: geçilebilir, geçilemez, ulaşılamaz [İ]</td>
+<td>Serbest alan (freespace) etiketi, tam bizim işe yakın; lidar gerektiren modeli (OFF-Net) önerilmiş</td>
+</tr>
+<tr>
+<td><strong>Mapillary Vistas</strong></td>
+<td>25.000 görüntü, 66 sınıf; lisans kaynaklarda <strong>çelişkili</strong> (CC-BY-SA ya da ticari olmayan) [İ, D]</td>
+<td>Şehir sokak sahneleri; "pedestrian area" sınıfı var mı <strong>doğrulanmadı</strong></td>
+</tr>
+<tr>
+<td><strong>Cityscapes</strong></td>
+<td>Çok bilinen kentsel veri (yaklaşık 5.000 ince etiket, hafızadan [D]); <code>sidewalk</code>, <code>road</code>, <code>terrain</code> sınıfları (Intel modeli sınıf listesinde var [B])</td>
+<td>Lisans genellikle ticari olmayan; kontrol et [D]</td>
+</tr>
+<tr>
+<td><strong>Segments.ai sidewalk-semantic</strong></td>
+<td>34 sınıf; HF'de birçok SegFormer-B0/B1 ince ayar modeli var; bir kartta mIoU 0,2769 [İ]</td>
+<td><strong>Yol/patika modeli bulunamadı</strong>; yalnızca kaldırım benzeri</td>
+</tr>
+<tr>
+<td><strong>Kendi rotanın verisi</strong></td>
+<td>Unidroids 1000 kareyle 98% (çizgi) [B]</td>
+<td>Etki en yüksek veri</td>
+</tr>
+</tbody>
+</table>
+<p>Yayımlanmış "yürünebilir patika" hazır modeli bulamadım [İ]. WVU yürüyüş patikası makalesi (8 sınıf, Husky) ve kod/veri açık kaynak diyor ama bağlantı vermiyor [İ]; arXiv 2409.15671.</p>
+<h3>B2. Hafif modeller ve yayımlanmış hız (GPU ölçümleri)</h3>
+<p>Bunlar masaüstü GPU rakamlarıdır, <strong>NUC için geçerli değil</strong>. Yalnızca "model ne kadar hafif" kıyası için.</p>
+<table>
+<thead>
+<tr>
+<th>Model</th>
+<th>Yayımlanmış sayı</th>
+<th>Etiket</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SegFormer-B0</td>
+<td>3,7-3,8 M parametre; 8,4 GFLOP (512x512, ADE20K); Cityscapes: 125,5 GFLOP @1024 kısa kenar, 15,2 FPS, %76,2 mIoU; kısa kenar 512'de 47,6 FPS, %71,9 mIoU (makale; GPU'yu çıkardığım metinde doğrulayamadım)</td>
+<td>[B] arXiv 2105.15203 PDF</td>
+</tr>
+<tr>
+<td>SegFormer-B1</td>
+<td>15,9 GFLOP (512x512) [B]</td>
+<td>aynı</td>
+</tr>
+<tr>
+<td>PIDNet-S</td>
+<td>%78,6 mIoU, 93,2 FPS Cityscapes (GPU özette yok)</td>
+<td>[İ] arXiv 2206.02066</td>
+</tr>
+<tr>
+<td>DDRNet-23-slim</td>
+<td>%77,4 mIoU, 102 FPS, 2080Ti</td>
+<td>[İ] arXiv 2101.06085</td>
+</tr>
+<tr>
+<td>BiSeNet V2</td>
+<td>%72,6 mIoU, 156 FPS, GTX 1080 Ti, 2048x1024</td>
+<td>[İ] arXiv 2004.02147</td>
+</tr>
+<tr>
+<td>TopFormer</td>
+<td>ADE20K'de MobileNetV3'ten ~%5 mIoU yüksek, ARM'de daha düşük gecikme; sayılar özette yok</td>
+<td>[İ] arXiv 2204.05525</td>
+</tr>
+<tr>
+<td>YOLO11n-seg</td>
+<td>640 piksel, 2,9 M param, 9,8 GFLOP, CPU ONNX 65,9 ms (hangi CPU olduğu belirtilmemiş), mAP mask 32,0</td>
+<td>[İ] Ultralytics belgeleri</td>
+</tr>
+<tr>
+<td>YOLO11s-seg</td>
+<td>10,1 M, 33,1 GFLOP, CPU ONNX 117,6 ms</td>
+<td>[İ] aynı</td>
+</tr>
+<tr>
+<td>road-segmentation-adas-0001 (Intel OMZ)</td>
+<td>896x512 giriş, 4,77 GFlops, 0,184 M param; sınıflar: arka plan, yol, kenar taşı, işaret; Mighty AI'den dönüştürülen 500 görüntüde ortalama IoU 0,844</td>
+<td>[B] open_model_zoo README</td>
+</tr>
+<tr>
+<td>semantic-segmentation-adas-0001 (Intel OMZ)</td>
+<td>2048x1024, 58,6 GFlops, 6,7 M param; 20 Cityscapes sınıfı</td>
+<td>[B] aynı</td>
+</tr>
+<tr>
+<td>Kaldırım yolu için SegFormer-B0 "öğrenci"</td>
+<td>11,7 ms/kare (donanım <strong>belirtilmemiş</strong>), tüm yığın CPU'da 50 ms altı; elle etiketli karelerde IoU 0,946</td>
+<td>[İ] arXiv 2608.25178</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Intel donanımında yayımlanmış ölçümler (bizim donanıma yakın değil):</strong>
+- Ultralytics OpenVINO sayfası (YOLO26 <em>tespit</em>, segmentasyon değil): Core Ultra 7 155H için YOLO26n CPU FP32 13,4 ms, iGPU FP16 9,1 ms; INT8 iGPU 5,8 ms [İ]. Bunlar 2023+ işlemcileridir, 8259U'dan çok hızlıdır. INT8 kazancını <strong>8259U'ya taşıma</strong>: bu CPU'da VNNI yok [D], ve eski Intel iGPU'larda INT8'in hızlanmayabileceğine dair OpenVINO yöneticisi yorumu var ("Iris Xe gibi yeni iGPU'lar i8/u8 modelleri hızlandırır, eski platformlarda olmayabilir"; Iris Plus 655'in hangi gruba girdiği belirtilmemiş) [İ] GitHub #26391.
+- Frigate donanım tablosu (topluluk bildirimi, <em>tespit</em>): Intel HD 620 iGPU ~15-25 ms (MobileNetV2), ~35 ms (YOLO-NAS 320); HD 630 ~15 ms / ~30 ms; HD 530 15-35 ms [İ]. Bu, eski Intel iGPU'ların OpenVINO ile tespitte yaklaşık 30-60 fps verdiğini gösterir, ama segmentasyon ölçümü değil.
+- Aynı OpenVINO GitHub sorunu (#26391): i5-8250U + UHD 620 üzerinde bir model CPU'da iGPU'dan çok daha hızlı çıkmış; ilk çıkarım derleme nedeniyle çok yavaş; "eski iGPU'da GPU daha yavaş olabilir" [İ]. Yani iGPU'nun CPU'dan hızlı olacağını <strong>varsayma, ölç</strong>.
+- OpenBenchmarking.org "Road Segmentation ADAS" sonuçlarına (2026 sonucunda bir CPU'da ~51 FPS) erişemedim (403) [D].</p>
+<h3>B3. NUC i5-8259U için fps tahmini ve ölçüm tarifi</h3>
+<p><strong>Yayımlanmış ölçüm yok:</strong> i5-8259U (4 çekirdek, AVX2, Iris Plus 655) için SegFormer, PIDNet veya YOLO-seg ölçümü bulamadım [D].</p>
+<p><strong>Tahmin [H, girdileri açık]:</strong>
+- Varsayım: OpenVINO CPU'da, 4 çekirdekte, ısı sınırlı 28 W paketle, kamera çözme ve plan döngüsü de çalışırken <strong>kabaca 100-150 efektif GFLOP/s</strong> (kaynaksız kaba kural [D]). Rapor edilen "GFLOPs" değerleri çoğu zaman çarpma-toplama (MAC) sayısı; gerçek işlem sayısı ~2 katı. SegFormer-B0 512x512 = 8,4 GMAC = ~16,8 GFLOP.
+- SegFormer-B0 yaklaşık 256x448 giriş (0,44x piksel): ~7,4 GFLOP → ~50-75 ms → <strong>~13-20 fps</strong>; 512x512: ~110-170 ms → <strong>~6-9 fps</strong> (CPU).
+- YOLO11n-seg: 640'ta Ultralytics'in belirtilmemiş CPU'sunda 65,9 ms; 8259U bunu aşağı yukarı aynı ya da yavaş yapar → <strong>~7-14 fps</strong> (640), 320 girişte kabaca 4 kat hızlı (tahmin).
+- Iris Plus 655 FP16 teorik tepe ~1,8 TFLOP/s (48 EU x 16 FP32 FLOPs x 1,2 GHz x 2 [H]); bellek ve CPU ile ortak güç bütçesi yüzünden gerçekte CPU'nun <strong>1-2 katı</strong> beklerim [D, tahmin].
+- Sonuç aralığı: yol maskesi için, giriş boyutuna göre <strong>~6-20 fps</strong>; 1,5 m/s'de 8 fps = karelar arası 19 cm. Bu, yol ortası takibi için yeterli, engel kaçınma için <strong>lidar</strong> kullan.</p>
+<p><strong>Ölçüm tarifi (kodu bu dosya için çalıştırmadım):</strong>
+1. SegFormer-B0 (HF <code>nvidia/segformer-b0-finetuned-ade-512-512</code>, ADE20K ince ayarı) → ONNX → <code>ovc</code> ile OpenVINO IR (komut adı hafızadan, sürümünü kontrol et [D]); girişi 256x448 ve 512x512 yap.
+2. <code>benchmark_app -m model.xml -d CPU -hint latency -api sync -niter 200</code>; sonra <code>-d GPU</code> (FP16). Bayrak adları hafızadan [D]; gecikme kipinin gerekliliği Intel notundan [İ]. Gecikme kipini kullan; varsayılan eşzamansız kip gecikmeyi şişirir [İ, Intel].
+3. İlk çıkarım derleme süresini ve <strong>model önbelleğini</strong> (<code>-cache_dir</code>, bayrak adı [D]) ayrı ölç [İ].
+4. Sonuçları bu dosyaya geri yaz.</p>
+<h3>B4. Otomatik etiketleme ve kaç kare gerekir</h3>
+<ul>
+<li><strong>Araçlar:</strong> Grounded-SAM 2 (IDEA-Research, Apache-2.0, 3,8 bin yıldız, son push 2025-11) [B, <code>gh</code>]; SAM 2 (Meta, Apache-2.0) [B]; SAM 3 (Meta, kavram istemi: kısa isim öbeği ya da örnek görüntü; <strong>lisans "SAM License", Kasım 2025</strong>; koşulları ayrıca oku) [B, İ].</li>
+<li><strong>Tek gerçek örnek:</strong> Unidroids, beyaz çizgi için SAM3 maskelerini kendi betiğiyle YOLO-pose etiketine çevirdi, ~1000 fotoğraf, elle kontrol: çizgi görünüp etiket yoksa ya da etiket var görüntüde yoksa kareleri sildi; <code>yolov8n-pose</code>, 640x480, RTX 4070'te 50 devir ~10 dakika; "%98 tespit doğruluğu" (kendi ölçüleri); yeni, hiç görmediği alanda çizgiyi ilk denemede buldu [B, İ]. Bu <strong>boyalı çizgi</strong> işi; park yolu daha zor ve daha çok varyasyon içerir.</li>
+<li>Ultralytics rehberi <em>tespit</em> için "sınıf başına ≥1500 görüntü, ≥10.000 örnek, %0-10 arka plan" diyor ve 300 devirle başlamayı öneriyor [İ]; bu genel tespit eğitimi için, ince ayar segmentasyon için bir sınır koymuyor. Segmentasyon için yazılı kare sayısı bulamadım [D].</li>
+<li><strong>Benim tahminim [H, kaynak yok, tek veri noktası ve genel rehber üzerine]:</strong></li>
+<li>İlk kullanılabilir model: önceden RUGD/Cityscapes ile eğitilmiş SegFormer-B0'ı kendi rotandan <strong>300-500 etiketli kare</strong> ile ince ayar.</li>
+<li>Sağlam sürüm: <strong>~1000-1500 kare</strong>, farklı saat (sabah/öğle/akşam), gölge, ıslak zemin, çim kenarı, yaprak dökümü.</li>
+<li>İş akışı: rota boyunca 1-2 saat video (kamera kare hızı 2 fps ile örnekle) → 10-15 bin kare → çeşitliliğe göre 1500 seç → SAM 3/Grounded-SAM 2 ile maske → insanlı denetim (Unidroids'in yaptığı gibi hatalı kareleri at). Denetim süresini tahmin etmiyorum.</li>
+<li>Yarı denetimli "öğretmen-öğrenci" yaklaşımı: OneFormer Swin-L sözde etiketleri ile SegFormer-B0 öğrencisi; hesaplı yol çıkarım gecikmesi 11,7 ms, IoU 0,946 (elle etiketli kare sayısı bu satır için belirtilmemiş; 32 kare yalnızca planlayıcı karşılaştırmasında geçiyor) [İ] arXiv 2608.25178. Bu yöntem sayısal olarak çekici ama donanım ve etiket sayısı belirtilmemiş.</li>
+</ul>
+<h3>B5. Sağlamlık hileleri</h3>
+<ul>
+<li><strong>Gölge artırma:</strong> Albumentations'ta <code>RandomShadow</code> adlı bir dönüşüm olduğunu hafızamdan biliyorum, bu oturumda kaynakla doğrulamadım [D]; ancak depo <strong>arşivlenmiş (archived=true)</strong> görünüyor, MIT lisanslı [B, <code>gh</code>]; sürdürülen çatalı kontrol et. Ayrıca V kanalı/parlaklık-kontrast oynatma, rastgele gölge çokgenleri (kendi uygulaman).</li>
+<li><strong>Pozlama:</strong> Unidroids, Kras'ta "sensör doygunluğu ve kötü kamera ayarı" yüzünden küçük aksaklıklar yaşadı; otomatik pozlama bölgesi tanımlayıp yazılımla etkileyebildiğini not etmiş [B]. C922'de pozlamayı <strong>elle/sabit sınırla</strong>, alt görüntü bölgesine pozlama ağırlığı ver [H].</li>
+<li><strong>Zamansal yumuşatma:</strong> maske olasılıklarının ya da yanal hatanın üstel hareketli ortalaması (EMA, α≈0,3-0,5, [H, başlangıç değeri, ayarlanacak]). Kaldırım makalesi, daha iyi segmentasyonla zamansal kararsızlığın %1,46'dan %0,33'e indiğini bildiriyor [İ].</li>
+<li><strong>HSV yedeği:</strong> alt-orta (robotun hemen önündeki) yamadan renk modeli öğrenip eşikleme yapmak; ilke DARPA'daki Stanley'nin uyarlamalı renk modeli (lazerle etiketli alandan) ile akraba [D, hafızadan, doğrulanmadı]. Bu bir <strong>akıl yürütme önerisi</strong>, kaynaklı değil; sinir ağı güvensiz ise (ağ ile yedek maske IoU düşerse) hızı düşür ya da dur.</li>
+<li><strong>Yanlış pozitif:</strong> 2025 Istrobotics siyah çiçek tarhı örneği [İ]: modelde "yol dışı koyu yüzey" sınıfı ekle ve GNSS/OSM yoluna uzaklık kontrolüyle çapraz doğrula.</li>
+</ul>
+<h3>B6. Kavşak tespiti</h3>
+<p>Tek bir yöntem standart değil. Seçenekler:
+1. <strong>İskelet ve dal noktaları:</strong> maskeyi inceltip (Guo-Hall) iskeletten düğüm çıkarma; 3x3 çekirdekle uç nokta, gövde, T ve çarpışma noktalarını etiketleme [İ] arXiv 2608.25178, 2605.15430 (ikincisi ağaç dalları için, teknik aktarılabilir). Eski çalışma: dış mekân kavşak tespiti, iskelet + Hough + dalgacık [İ] IIIT Hyderabad ITSC.
+2. <strong>Kutupsal tarama:</strong> robot noktasından sabit yarıçaplı yay üzerinde "yol" piksel aralıklarını say; ≥3 çıkış = kavşak [H, kaynaksız öneri].
+3. <strong>Genişlik profili:</strong> maskenin genişliğinde ani artış [H].
+4. <strong>Harita kararı verir, kamera doğrular:</strong> OSM ve GPS "kavşak ~10 m ileride" derken kamera yalnızca hangi çıkışın istenen yöne yakın olduğunu seçer. Bu, <code>sepet.md</code>'deki düzenle aynı yönde [H].
+- Kaldırım makalesinin bulgusu: iskelet-grafı ilk tasarımdı, "klasik maske orta çizgi izleme kavşak topolojisini açıkça vermez" [İ]; asıl kullanılan iskelet değil, görüntü uzayında orta nokta. Yani <strong>kavşak için ayrı bir modül</strong> gerekir.</p>
+<h3>B7. Denetleyiciler</h3>
+<ul>
+<li><strong>Görüntü uzayında orta nokta (en ucuz):</strong> satır başına sol-sağ sınırın ortası; kaldırım makalesinde en düşük yanal hata (14,3 px) ve 2,2 ms; BEV mesafe dönüşümü 926,8 ms ve 65 px hata; monoküler BEV kırılgan (bir koşuda %99,3 karede geçerli BEV yolu yok) [İ] arXiv 2608.25178. <strong>Tek kamera ve elle homografi için bu uyarıya dikkat.</strong></li>
+<li><strong>Pure pursuit:</strong> Unidroids'in <code>pilot_vision/control_loop.py</code> dosyasında: hedef noktaya kıvrım κ = 2y / L²; yanal ivme sınırı 0,2 m/s², ileri ivme 0,2 m/s², hız hata açısına (15-60°) ve mesafeye (lidar 50-150 cm) göre düşüyor; dingil mesafesi 0,58 m [B]. Hedef nokta, BEV'de YOLO-pose çıktısı. Bu bir <strong>çalışan örnek yapı</strong>; BEV için çift kamera ve kalibrasyon kullanıyor, ellerle tıklanan noktalar (zemin döşemesi, nokta sayısı yazılı değil) [B].</li>
+<li><strong>Öneri [H]:</strong> önce görüntü uzayı orta çizgisi + P (ya da PD) denetleyici ile yanal hata → direksiyon; çalışınca zemin homografisi ile ileri bakış noktası + pure pursuit. Hız, hata açısı ve güven skoruna bağlı (Unidroids örneğindeki gibi).</li>
+</ul>
+<h3>B8. MRVK'nin yaklaşımı (Robotour 2026)</h3>
+<p>Belgelenen [B] (MRVK v3 HW &amp; SW description, PDF):
+- 4 tekerli kayarak dönüş (skid-drive); 2009 şasisi (üretici adı PDF metninde bozuk: "ZS VV? Kosice"); iki Baumüller motor, iki kademeli dişli, SPINEA planet dişli, MD03 H-köprü (24 V, 250 W) ve 6S1P LiPo; <strong>hoverboard değil</strong>.
+- Algı: Basler Ace 2 PRO kamera + Livox Horizon lidar (IMU'lu); "kamera görüntüsü ile kaynaşımda arazi segmentasyonu için de kullanılır". u-blox ZED-F9 GNSS, SKPOS RTK düzeltme.
+- Hesap: STM32 Nucleo (düşük seviye, tekerlek encoder'ları), Jetson Orin NX; ROS 2 Humble; FAST-LIVO2 (odometri/SLAM), <strong>SegFormer arazi segmentasyonu</strong>, Nav2.
+- <strong>Belgelenmeyen:</strong> SegFormer boyutu (B0/B1/...), eğitim verisi, etiketleme, fps, eşleştirme [D]. Robotour 2026 sayfasında MRVK için kamera segmentasyonu yazılı değil [İ]. Ayrıca MRVK'nin yarışta hız odaklı yaklaşımı (51 puan R1) ve sonra H-köprü arızası [İ].
+- Alınacak ders: MRVK, Jetson Orin NX (GPU) ve lidar+kamera kaynaşımı kullanıyor; bizim NUC (iGPU) bunun çok altında hesap gücü; bu yüzden hafif model ve düşük fps şart.</p>
+<h3>B9. Önerilen yol haritası (B için)</h3>
+<ol>
+<li><strong>Gün 1:</strong> ucuz kamerayla rota boyunca video topla (<code>sepet.md</code> Logitech C922, 78 derece görüş). Her zaman diliminde ve havada.</li>
+<li>SegFormer-B0 ADE20K veya Cityscapes denetim noktasını OpenVINO'ya çevir, B3 tarifiyle NUC'ta <strong>ölç</strong> (ilk iş).</li>
+<li>RUGD (park+patika alt kümesi) ile ön eğitim → 3 sınıfa indir (yol, yol dışı yürünebilir/çim, engel/arka plan).</li>
+<li>Kendi videodan ~1000 kare: SAM 3 / Grounded-SAM 2 ile maske, elle temizle.</li>
+<li>Denetleyiciyi önce görüntü uzayı orta çizgiyle yaz; hızı güvene bağla; GPS/OSM ile kavşak.</li>
+<li>Sürüşü her zaman <strong>GNSS rotası ve lidar</strong> ile birlikte kullan (2026'nın kanıtı).</li>
+</ol>
+<h2>4. Doğrulanmayan ve açık noktalar</h2>
+<ul>
+<li>Sepet #1 hoverboard'un işlemcisi ve tekerlek boyutu bilinmiyor.</li>
+<li><code>SERIAL_TIMEOUT</code> 160 ms mi 0,8 s mi.</li>
+<li>Tick'li çatalın ana EFeru'ya göre eksikleri.</li>
+<li>ROS 2 sürücülerinde hız işareti ve tick sarma davranışı (okunmadı).</li>
+<li>İki kartlı (4WD) kurulum: aynı bataryadan iki kart, BMS akım sınırı, iki seri port; belgelenmiş çalışan örnek bulunamadı. BBCAR çatalı okunmadı.</li>
+<li>NUC fps: yalnızca tahmin; ölçüm gerekli.</li>
+<li>INT8'in 8259U'da kazancı: bilinmiyor.</li>
+<li>SAM 3 lisans koşulları, Mapillary Vistas ve Cityscapes lisans koşulları: oku.</li>
+<li>Unidroids'in düzeni, teker boyutu, yazılım adı: depoda yok; "üç tekerlek" yalnızca bir özetten.</li>
+<li>MRVK puanı (84 mü 94 mü); MRVK segmentasyon ayrıntıları.</li>
+<li>Robotour 2026 Robotika.SK çalıştayı (II. çalıştay, 4 Kasım) kaydı izlenmedi; MRVK/Unidroids ayrıntıları orada olabilir.</li>
+<li>Stromovka rampalarının eğimi ve kenar taşı yükseklikleri bilinmiyor.</li>
+</ul>
+<h2>5. Kaynaklar</h2>
+<p><strong>Hoverboard / firmware</strong>
+- EFeru FOC deposu ve README: https://github.com/EFeru/hoverboard-firmware-hack-FOC (klonlandı; <code>Inc/config.h</code>, <code>Arduino/hoverserial</code>)
+- EFeru wiki (Firmware-Compatibility, Battery, Setup-current-and-speed-limits, Hoverboard-Wheels, Variant-USART, Diagnostics, Troubleshooting, Buying-a-used-hoverboard): https://github.com/EFeru/hoverboard-firmware-hack-FOC/wiki
+- Issue #618 (AT32F413RCT7): https://github.com/EFeru/hoverboard-firmware-hack-FOC/issues/618
+- Issue #574 (akım sınırı yorumu): https://github.com/EFeru/hoverboard-firmware-hack-FOC/issues/574
+- Issue #566 (rejeneratif fren): https://github.com/EFeru/hoverboard-firmware-hack-FOC/issues/566
+- Issue #416 (BMS aşırı deşarj): https://github.com/EFeru/hoverboard-firmware-hack-FOC/issues/416
+- Issue #344 (MOSFET yanması): https://github.com/EFeru/hoverboard-firmware-hack-FOC/issues/344
+- Issue #168 (tick istekleri): https://github.com/EFeru/hoverboard-firmware-hack-FOC/issues/168
+- Issue #285 (tachometer/hall ticks): https://github.com/EFeru/hoverboard-firmware-hack-FOC/issues/285
+- Tick'li çatal: https://github.com/hoverboard-robotics/hoverboard-firmware-hack-FOC
+- <code>hoverboard-robotics/hoverboard-driver</code> (humble dalı, ROS 2): https://github.com/hoverboard-robotics/hoverboard-driver/tree/humble
+- <code>alex-makarov/hoverboard-driver</code> (ROS 1): https://github.com/alex-makarov/hoverboard-driver
+- <code>DataBot-Labs/hoverboard_ros2_control</code>: https://github.com/DataBot-Labs/hoverboard_ros2_control
+- RoboDurden Gen2.x (bölünmüş kartlar): https://github.com/RoboDurden/Hoverboard-Firmware-Hack-Gen2.x
+- AT32F403 çatalı: https://github.com/cloidnerux/hoverboard-firmware-hack ; AT32F413 çatalı: https://github.com/thanek/hoverboard-firmware-hack
+- BBCAR çatalı: https://github.com/larsmm/hoverboard-firmware-hack-FOC-bbcar
+- Hackaday, hoverboard motorlar: https://hackaday.com/2018/02/03/heres-why-hoverboard-motors-might-belong-in-robots/
+- Hackaday.io "Not so small rover": https://hackaday.io/project/185426-not-so-small-rover
+- Viam outdoor rover: https://www.viam.com/post/build-an-outdoor-rover
+- HowerMower: https://www.diy-robot-lawn-mower.com/threads/howermower.15/
+- Allegrobotics: http://allegrobotics.com/hoverboard.html (sertifika hatası)
+- Tekerlekli sandalye projesi (README bağlantısı): https://github.com/Lahorde/steer_speed_ctrl
+- Medium, hoverboard ROS dönüşümü ("2 x 350 W, ~100 kg" iddiası; sayfa 403 verdi, özet arama sonucundan): https://medium.com/@alxm/converting-a-hoverboard-into-a-self-driving-mobile-robot-with-ros-d886c867e8a9
+- ROSMower ("150 kg" iddiası, arama sonucundan): https://forum.ardumower.de/threads/rosmower-first-attempt-to-build-a-lawn-mower-with-ros.24338/
+- 150 kg'lık kargo robotu tasarım çalışması (hedefler): https://github.com/tonilopezortiz78/wheel-robot
+- Durma akımı 5-10 kat (arama sonucundan): https://www.smashingrobotics.com/why-does-my-motor-driver-overheat/
+- EDAboard, yokuşta MOSFET: http://www.edaboard.com/thread350267.html
+- Tüketici rehberi (8,5" taban çizgisi, düşük güvenilirlik): https://bestreviews.com/sports-fitness/recreational/best-off-road-hoverboards</p>
+<p><strong>Robotour</strong>
+- Robotour 2026: https://robotika.cz/competitions/robotour/2026/en
+- Robotour 2025: http://robotika.cz/competitions/robotour/2025/en
+- MRVK v3 HW &amp; SW description: http://robotika.cz/competitions/robotour/2026/mrvk_hw_sw_description.pdf
+- Unidroids depo (klonlandı, <code>challenges/</code>, <code>vision/</code>, <code>pilot_vision/</code>): https://github.com/unidroids/robot-platform
+- Robotour deneyimleri bölümü (Springer, erişilemedi, okunmadı): https://link.springer.com/chapter/10.1007/978-3-031-98762-5_29</p>
+<p><strong>Veri setleri</strong>
+- RUGD (özet): https://datasetninja.com/rugd ; makale: https://ieeexplore.ieee.org/abstract/document/8968283
+- RELLIS-3D: https://arxiv.org/abs/2011.12954
+- ORFD: https://arxiv.org/abs/2206.09907
+- GOOSE: https://goose-dataset.de/ ; GOOSE-Ex: https://arxiv.org/abs/2409.18788
+- Mapillary Vistas lisans kaynakları (çelişkili): https://research.mapillary.com/publication/iccv17a ; https://techcrunch.com/2017/05/03/mapillary-open-sources-25k-street-level-images-to-train-automotive-ai-systems ; https://hyper.ai/en/datasets/17342
+- Mapillary Vistas (ICCV 2017): https://openaccess.thecvf.com/content_iccv_2017/html/Neuhold_The_Mapillary_Vistas_ICCV_2017_paper.html
+- Sidewalk-semantic SegFormer örnekleri (HF): https://huggingface.co/nielsr/segformer-b0-finetuned-segments-sidewalk
+- WVU yürüyüş patikası: https://aihub.org/2026/01/12/robots-to-navigate-hiking-trails/ ; makale https://arxiv.org/abs/2409.15671</p>
+<p><strong>Modeller ve hız</strong>
+- SegFormer: https://arxiv.org/abs/2105.15203
+- PIDNet: https://arxiv.org/abs/2206.02066
+- DDRNet: https://arxiv.org/abs/2101.06085
+- BiSeNet V2: https://arxiv.org/abs/2004.02147
+- TopFormer: https://arxiv.org/abs/2204.05525
+- YOLO11 segmentasyon tablosu: https://docs.ultralytics.com/models/yolo11/
+- Ultralytics OpenVINO (Intel tabloları): https://docs.ultralytics.com/integrations/openvino/
+- Ultralytics eğitim ipuçları: https://docs.ultralytics.com/yolov5/tutorials/tips_for_best_training_results/
+- Intel OMZ road-segmentation-adas-0001: https://github.com/openvinotoolkit/open_model_zoo/blob/master/models/intel/road-segmentation-adas-0001/README.md
+- Intel OMZ semantic-segmentation-adas-0001: https://github.com/openvinotoolkit/open_model_zoo/blob/master/models/intel/semantic-segmentation-adas-0001/README.md
+- Intel, benchmark_app gecikme/varsayılan eşzamansız kip notu: https://www.intel.com/content/www/us/en/support/articles/000093152/software/development-software.html
+- OpenBenchmarking Road Segmentation ADAS (403, erişilemedi): https://openbenchmarking.org/result/2605098-NE-OPENVINO648
+- OpenVINO iGPU/CPU sorunu #26391: https://github.com/openvinotoolkit/openvino/issues/26391
+- Frigate donanım tablosu: https://docs.frigate.video/frigate/hardware/
+- Kaldırım yolu çıkarma (SegFormer-B0, orta nokta planlama): https://arxiv.org/abs/2608.25178
+- Dal noktası sınıflama (iskelet): https://arxiv.org/pdf/2605.15430
+- Dış mekân kavşak tespiti (IIIT): https://cdn.iiit.ac.in/cdn/robotics.iiit.ac.in/uploads/Main/Publications/Piyoosh_etal_ITSC_12.pdf
+- Grounded-SAM 2: https://github.com/IDEA-Research/Grounded-SAM-2
+- SAM 2: https://github.com/facebookresearch/sam2
+- SAM 3: https://github.com/facebookresearch/sam3 ; makale https://arxiv.org/abs/2511.16719
+- Albumentations: https://github.com/albumentations-team/albumentations</p>
+<p><a href="../index.html">← Ana sayfa</a></p></main></body></html>

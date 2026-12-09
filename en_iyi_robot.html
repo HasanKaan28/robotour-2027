@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Robotour 2027: En iyi robot kararı | IUS Engineering Club</title>
+<meta name="description" content="Robotour 2027 için benzer yarışmaların robotları, dört mimarinin puan tablosu, seçilen robot, linkli parça listesi, yazılım, roller, takvim ve riskler.">
+<style>
+:root{
+  --bg:#f5f2e9; --bg-deep:#ece7d8; --paper:#fffdf7; --ink:#1d2a3a; --ink-soft:#46546a; --line:#d9d2bf;
+  --blue:#1f4e8c; --blue-deep:#163a69; --blue-wash:#e3eaf3;
+  --honey:#e0a526; --honey-ink:#7a5408; --honey-wash:#f8ecc9;
+  --sage:#8aa889; --sage-ink:#3f5e42; --sage-wash:#e4ecdf;
+  --warn-wash:#fbe7c4;
+  --r-card:12px; --r-table:10px;
+  --shadow:0 1px 2px rgba(60,50,20,.06),0 6px 18px rgba(60,50,20,.07);
+  --font-display:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;
+  --font-body:"Geist","Segoe UI",system-ui,-apple-system,sans-serif;
+  --font-mono:"Geist Mono",ui-monospace,"Cascadia Mono",Consolas,monospace;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:1rem;line-height:1.6}
+img{max-width:100%;display:block}
+a{color:var(--blue);text-underline-offset:2px}
+a:hover{color:var(--blue-deep)}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px;border-radius:4px}
+.skip{position:absolute;left:12px;top:-60px;background:var(--blue);color:#fff;padding:10px 16px;border-radius:999px;z-index:100;text-decoration:none;font-weight:600}
+.skip:focus{top:10px;color:#fff}
+.topbar{position:sticky;top:0;z-index:50;background:rgba(245,242,233,.95);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.topbar-inner{max-width:1180px;margin:0 auto;display:flex;align-items:center;gap:16px;padding:10px 20px;flex-wrap:wrap}
+.home{font-weight:700;text-decoration:none;color:var(--blue);padding:6px 12px;border:1px solid var(--line);border-radius:999px;background:var(--paper)}
+.home:hover{background:var(--blue-wash)}
+.toc{display:flex;gap:4px;overflow-x:auto;margin-left:auto;scrollbar-width:thin}
+.toc a{white-space:nowrap;text-decoration:none;color:var(--ink-soft);font-size:.88rem;padding:5px 10px;border-radius:999px}
+.toc a:hover{background:var(--blue-wash);color:var(--blue-deep)}
+main{max-width:1180px;margin:0 auto;padding:0 20px 80px;position:relative}
+/* rota: bölümleri bağlayan kesikli bal rengi çizgi (OSM park yolu fikri) */
+main::before{content:"";position:absolute;left:6px;top:40px;bottom:40px;border-left:3px dashed var(--honey);opacity:.55}
+section{position:relative;padding:44px 0 8px 22px;scroll-margin-top:60px}
+section>h2::before{content:"";position:absolute;left:-1px;margin-top:.45em;width:14px;height:14px;border-radius:50%;background:var(--paper);border:3px solid var(--blue)}
+h1,h2,h3{font-family:var(--font-display);line-height:1.2;color:var(--blue-deep)}
+h1{font-size:clamp(1.9rem,4.4vw,3.1rem);margin:.2em 0 .3em;letter-spacing:-.01em}
+h2{font-size:clamp(1.4rem,2.6vw,1.9rem);margin:0 0 .6em}
+h3{font-size:1.12rem;margin:1.2em 0 .4em}
+p{margin:.5em 0 .9em;max-width:78ch}
+.lead{font-size:1.12rem;color:var(--ink-soft)}
+.kicker{font-family:var(--font-mono);font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;color:var(--honey-ink)}
+.hero{padding:40px 0 10px 22px;display:grid;grid-template-columns:1.25fr 1fr;gap:28px;align-items:start}
+.verdict{background:var(--paper);border:1px solid var(--line);border-left:8px solid var(--honey);border-radius:var(--r-card);box-shadow:var(--shadow);padding:22px 24px}
+.verdict h2{font-size:1.25rem;margin:0 0 .4em}
+.verdict ul{margin:.3em 0 0;padding-left:1.1em}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:16px}
+.stat{background:var(--blue);color:#fff;border-radius:var(--r-card);padding:14px 16px}
+.stat b{display:block;font-family:var(--font-display);font-size:1.55rem;line-height:1.1}
+.stat span{font-size:.86rem;opacity:.92}
+.stat.alt{background:var(--sage-wash);color:var(--sage-ink);border:1px solid var(--sage)}
+.stat.alt2{background:var(--honey-wash);color:var(--honey-ink);border:1px solid var(--honey)}
+.note{background:var(--warn-wash);border:1px solid #e7c98a;border-radius:var(--r-card);padding:12px 16px;margin:14px 0;max-width:90ch}
+.note.sage{background:var(--sage-wash);border-color:var(--sage)}
+.tag{display:inline-block;font-family:var(--font-mono);font-size:.72rem;padding:1px 8px;border-radius:999px;border:1px solid var(--line);background:var(--bg-deep);color:var(--ink-soft);vertical-align:middle}
+.tag.unv{background:var(--warn-wash);border-color:#e7c98a;color:var(--honey-ink)}
+.tag.win{background:var(--sage-wash);border-color:var(--sage);color:var(--sage-ink)}
+.tag.bih{background:var(--blue-wash);border-color:#b9c9df;color:var(--blue-deep)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:var(--r-card);box-shadow:var(--shadow);overflow:hidden;display:flex;flex-direction:column}
+.card figure{margin:0;background:var(--bg-deep)}
+.card img{width:100%;height:190px;object-fit:cover}
+.card figcaption{font-size:.75rem;color:var(--ink-soft);padding:4px 12px}
+.card .body{padding:14px 16px 16px}
+.card h3{margin:0 0 .2em}
+.card .meta{font-size:.86rem;color:var(--ink-soft);margin-bottom:.5em}
+.card dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:3px 10px;font-size:.88rem}
+.card dt{font-weight:600;color:var(--blue-deep)}
+.card dd{margin:0}
+.card .why{margin-top:10px;font-size:.9rem;background:var(--sage-wash);border-radius:8px;padding:8px 10px}
+.card .fail{margin-top:6px;font-size:.9rem;background:var(--warn-wash);border-radius:8px;padding:8px 10px}
+.card.top{border:2px solid var(--honey)}
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r-table);background:var(--paper);box-shadow:var(--shadow);margin:12px 0 18px}
+table{border-collapse:collapse;width:100%;font-size:.9rem;min-width:640px}
+caption{text-align:left;padding:10px 12px;font-weight:600;color:var(--blue-deep)}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+thead th{background:var(--blue);color:#fff;font-weight:600;position:sticky;top:0}
+tbody tr:nth-child(even){background:#faf7ee}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.total td{background:var(--honey-wash);font-weight:700}
+tr.win td{background:var(--sage-wash)}
+td a{word-break:break-all}
+.score{display:inline-block;min-width:1.8em;text-align:center;border-radius:6px;padding:0 4px;font-weight:700}
+.s5{background:#cfe0cc;color:#24452a}.s4{background:#e1ecdc;color:#2f5134}.s3{background:#f6ebc6;color:#6b4c0a}.s2{background:#f8dcae;color:#6b3f06}.s1{background:#f3cfa3;color:#5d3200}
+.diagram{background:var(--paper);border:1px solid var(--line);border-radius:var(--r-card);box-shadow:var(--shadow);padding:12px;overflow-x:auto}
+.diagram svg{min-width:760px;width:100%;height:auto}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.box{background:var(--paper);border:1px solid var(--line);border-radius:var(--r-card);padding:14px 18px;box-shadow:var(--shadow)}
+.box h3{margin-top:.2em}
+.box ul{padding-left:1.1em;margin:.3em 0}
+code{font-family:var(--font-mono);font-size:.86em;background:var(--bg-deep);padding:1px 5px;border-radius:5px}
+.timeline{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.timeline li{display:grid;grid-template-columns:110px 1fr;gap:14px;background:var(--paper);border:1px solid var(--line);border-radius:var(--r-card);padding:12px 16px}
+.timeline .m{font-family:var(--font-display);font-weight:800;color:var(--blue)}
+.timeline .gate{border-left:6px solid var(--honey)}
+.src{font-size:.88rem;columns:2;column-gap:28px}
+.src li{break-inside:avoid;margin-bottom:4px}
+footer{max-width:1180px;margin:0 auto;padding:20px;color:var(--ink-soft);font-size:.85rem;border-top:1px solid var(--line)}
+@media (max-width:900px){.hero,.grid2{grid-template-columns:1fr}.src{columns:1}}
+@media (max-width:560px){main::before{display:none}section,.hero{padding-left:0}section>h2::before{display:none}.stats{grid-template-columns:1fr}.timeline li{grid-template-columns:1fr;gap:4px}}
+</style>
+</head>
+<body>
+<a class="skip" href="#icerik">İçeriğe geç</a>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="home" href="index.html">← Ana sayfa</a>
+    <nav class="toc" aria-label="Sayfa bölümleri">
+      <a href="#ilham">Robotlar</a>
+      <a href="#karsilastirma">Karşılaştırma</a>
+      <a href="#puan">Puan tahmini</a>
+      <a href="#karar">Karar</a>
+      <a href="#diyagram">Diyagram</a>
+      <a href="#parcalar">Parçalar</a>
+      <a href="#yazilim">Yazılım</a>
+      <a href="#roller">Roller</a>
+      <a href="#takvim">Takvim</a>
+      <a href="#riskler">Riskler</a>
+      <a href="#kaynaklar">Kaynaklar</a>
+    </nav>
+  </div>
+</header>
+
+<main id="icerik">
+<div class="hero">
+  <div>
+    <p class="kicker">Robotour 2027 · karar sayfası · 9 Aralık 2026</p>
+    <h1>Tek hoverboard, üç teker: rotayı GNSS ve jiroskop sürer, kamera şeritte tutar</h1>
+    <p class="lead">En ucuz ve en kolay yapılan, puan alma şansı da en yüksek tasarım bu. 2026'da en çok puanı alan Unidroids'in hoverboard tabanı (arkada iki çekiş tekeri, önde 20 cm serbest teker) ve dört kez birinci olan Istrobotics'in "ucuz GPS + pusula + OSM rotası + lidar" düzeni birleşiyor. Rotayı ve kavşak kararını GNSS, jiroskop ve harita verir. Ucuz GPS'in 3-4 m'lik hatası bir park yolundan geniş olduğu için ilk aşamada yolda kalmayı kamera (ve lidarla yol kenarı) sağlar; RTK gelince kamera gerçekten yardımcıya iner. Parçaların çoğu Bosna'dan; yurt dışından lidar, 12 V çevirici ve iki BNO085 jiroskop geliyor. Çok bantlı RTK, Mart 2027 karar kapısına bağlı ikinci aşama.</p>
+    <p>Bu sayfa web araştırmasıyla hazırlandı. Hiçbir şey satın alınmadı, form doldurulmadı, satıcıya yazılmadı. Doğrulanamayan her bilgi <span class="tag unv">DOĞRULANMADI</span> etiketi taşıyor. Fiyatlar 9 Aralık 2026'da sayfalarda görüldü ve değişebilir.</p>
+  </div>
+  <aside class="verdict" aria-labelledby="karar-ozet">
+    <h2 id="karar-ozet">Karar: (a) tek hoverboard üç teker, GNSS öncelikli, RTK'ya hazır</h2>
+    <ul>
+      <li>Taban: 1 hoverboard (yalnızca STM32F103RCT6 / GD32F103RCT6 kartlı, EFeru FOC), çekiş tekerleri arkada, önde ≥ 200 mm döner teker. Şase ikinci aksı alacak şekilde yapılır: Nisan rampa testi kötü çıkarsa aynı ilandaki ikinci hoverboard takılır ve robot (b)'ye döner.</li>
+      <li>Konum: M8N GPS + iyi jiroskop (BNO085, bir yedekli) + tekerlek turu. OSM rotası Dijkstra ile, hedef rotanın birkaç metre ilerisindeki nokta.</li>
+      <li>Kamera: yol maskesinden yanal düzeltme ve yol dışı cezası. M8N ile yanal referans kameradır; kamera güvenini kaybederse robot yavaşlar, gerekirse ışık yakıp durur (cezasız). Kamerasız sürüş ancak RTK aşamasından sonra.</li>
+      <li>Engel: RPLidar C1 ve 3 ultrasonik. Bilgisayar Intel NUC i5-8259U, 36 V paketten Pololu 12 V çeviriciyle.</li>
+      <li>Mart 2027 kapısı: M8N ağaç altında tutmazsa UM980 + geodezik anten + düzeltme servisi (FBiHPOS ya da PointPerfect) alınır.</li>
+    </ul>
+    <div class="stats">
+      <div class="stat"><b>1.960 KM</b><span>linkli parçalar (BiH 1.386 + ithal 574)</span></div>
+      <div class="stat alt2"><b>≈ 2.210 KM</b><span>linki bulunamayan kalemlerin tahminiyle (+250). RTK ikinci aşaması dahil değil</span></div>
+      <div class="stat alt"><b>4 → 14</b><span>taban oran → hedef. İlk yılındaki robotlar genelde 1-4 puan alır. Hedef: bir turda yükleme noktası (11) + üç turda otonom alan (3). İlk 5 için 2026'da 24 gerekiyordu</span></div>
+      <div class="stat alt"><b>Nisan-Mayıs 2027</b><span>homologasyon videosu hedefi</span></div>
+    </div>
+  </aside>
+</div>
+
+<section id="ilham" aria-labelledby="h-ilham">
+  <h2 id="h-ilham">Benzer yarışmaların robotları: neyle kazandılar, neden düştüler</h2>
+  <p>Her kartta tekerlek düzeni, sensörler, bilgisayar, yazılım, bilinen maliyet ve sonuç var. En önemli satır, robotun neden puan aldığını ya da neden kaybettiğini anlatan satır. Turuncu kutular bozulma nedenlerini gösteriyor. Görseller yalnızca adresi <code>image/*</code> döndüren ve bu oturumda kontrol edilen kaynaklardan çekiliyor, hiçbiri indirilmedi.</p>
+
+  <h3>Robotour (Çekya, Slovakya, Almanya)</h3>
+  <div class="cards">
+    <article class="card top">
+      <figure><img src="https://raw.githubusercontent.com/lnx-git/istro-rt/master/ppt/istro_robot.jpg" alt="Istrobotics robotu: Traxxas E-Maxx tabanlı, kamera ve lidarlı teslimat robotu" loading="lazy" width="600" height="190"><figcaption>Görsel: github.com/lnx-git/istro-rt</figcaption></figure>
+      <div class="body">
+        <h3>Istrobotics (SK) <span class="tag win">en çok ilham</span></h3>
+        <p class="meta">1. 2016 (612), 1. 2021 (64), 2. 2022 (54), 1. 2023 (54), 1. 2025 (34), 4. 2026 (44)</p>
+        <dl>
+          <dt>Taban</dt><dd>Traxxas E-Maxx 4x4 RC araç</dd>
+          <dt>Sensör</dt><dd>2020: Holux M-215+ GPS (40 EUR), BNO055 pusula, RPLIDAR A1, RealSense D435, 5 sonar. 2026: 1 Hz tüketici GPS, BNO055, RPLIDAR, D435i + D435</dd>
+          <dt>Bilgisayar</dt><dd>2020-21 Jetson Nano, 2026 Jetson Orin Nano Super 8 GB</dd>
+          <dt>Yazılım</dt><dd>2020: C++, ResNet yol ayırma, OSM'den Dijkstra, rotanın 10 m ilerisine yönelme. 2026: <a href="https://github.com/lnx-git/istrorsx-rt">istrorsx-rt</a> (ROS 2 Jazzy, C++17, MIT lisanslı), SegFormer-B0 TensorRT + YOLO11s-seg</dd>
+          <dt>Maliyet</dt><dd>Toplam 1.300 EUR (2020 sunumu)</dd>
+        </dl>
+        <p class="why">Neden kazandı: belgelenen yıllarda (2020 sunumu, 2026 deposu) ucuz GPS + pusula + OSM rotası + lidar + kamerayla yol tutma; RTK belgelenmiyor. 2016'da yalnızca HSV renk ayırma vardı, üst seviye navigasyon yarışta kullanılmadı. Yıllarca veri topladılar: 14 park, 50 sürüş günü, 400 deneme. Ucuz GPS'e metal kalkan ekleyince hata 3 m'ye indi.</p>
+        <p class="fail">Kayıplar: geri giderken çimene girmek (2022, 2023), açık kamyonet kapısını görmemek (2023), köprü yaklaşımında fıçı düşmesi ve yeni siyah çiçek tarhını yol sanmak (2025). Eski <code>istro-rt</code> deposunda lisans yok; yalnızca fikir için okunur.</p>
+      </div>
+    </article>
+
+    <article class="card">
+      <figure><img src="https://robotika.cz/competitions/robotour/2025/unidroids.jpg" alt="Unidroids robotu, Robotour 2025" loading="lazy" width="600" height="190"><figcaption>Görsel: robotika.cz, Robotour 2025</figcaption></figure>
+      <div class="body">
+        <h3>Unidroids (CZ)</h3>
+        <p class="meta">2025: 0 puan · 2026: en çok puan (tabloda 164, blogda "156(???)"); analiz/04'e göre kupa MRVK'ye gitti, nedeni <span class="tag unv">DOĞRULANMADI</span></p>
+        <dl>
+          <dt>Taban</dt><dd>Hoverboard tahrikli üç tekerlekli robot: 10" tekerlekler arkada, iz 530 mm, önde 20 cm serbest teker, çıkarılabilir kafa</dd>
+          <dt>Sensör</dt><dd>UM980 + disk anten, 2 × UM982 helis anten, u-blox F9R ham IMU, Unitree L2 (yalnızca güvenlik), 220° iki kamera (2026'da kapalı)</dd>
+          <dt>Bilgisayar</dt><dd>Jetson Orin Nano 8 GB</dd>
+          <dt>Yazılım</dt><dd>ROS yok. Python/C/Kotlin mikroservisler, TCP komut, ZeroMQ veri</dd>
+          <dt>Maliyet</dt><dd>Birebir klon ≈ 6.500 KM, ucuz sürüm ≈ 2.500 KM (unidroids_klon_maliyet.md, tahmin)</dd>
+        </dl>
+        <p class="why">Neden en çok puanı aldı: GNSS ile sürdü, yol ayırma ağı hazır olmadı. Asıl iş UM980 + geodezik "dish" anten yaptı: 0,1 sn'de 25 cm'den büyük sıçrama yalnızca 4 kez (helis antenli UM982'lerde 62-63 kez, en çok 5,66 m). Kendi dersi: "anten seçimi kilit" ve "robota kaliteli jiroskop gerekir" (bir etapta 215 m'nin 173 m'si jiroyla). Eski 10 eksenli IMU yarıştan 14 gün önce bozuldu, F9R ile değişti. 8 fıçıdan 7'sini teslim etti. Kod: <a href="https://github.com/unidroids/robot-platform">robot-platform</a> (MIT).</p>
+        <p class="fail">2025'te robotta kameralar ve yol ayırma vardı, ama 0 puan aldı ve servis alanından fiilen çıkamadı. Organizatör bunu GPS'e dayanmaya bağlıyor; gerçek neden belgelenmemiş <span class="tag unv">DOĞRULANMADI</span>. 2026'da Cuma akşamı kaydedilen GPS izlerini kullandı ve bu tartışma yarattı. Organizatör bu yöntemi "OSM'siz" bulabilir <span class="tag unv">2027 kuralı belirsiz</span>.</p>
+      </div>
+    </article>
+
+    <article class="card">
+      <div class="body">
+        <h3>MRVK Team, FEI STU (SK)</h3>
+        <p class="meta">2026: kupa (analiz/04), puan sıralamasında 3., 84 puan (kendi sunumunda turlar 51/1/21/11; robotika.cz tablosunda 4. tur 21 <span class="tag unv">tutarsız</span>)</p>
+        <dl>
+          <dt>Taban</dt><dd>2009 yapımı 4 tekerlekli kayarak dönen (skid steer) şase, 2 × Baumüller 24 V motor, iki vitesli dişli kutusu</dd>
+          <dt>Sensör</dt><dd>Livox Horizon + Hesai XT16 lidar, Basler kamera, ZED-F9P RTK (sponsorlu SKPOS lisansı)</dd>
+          <dt>Bilgisayar</dt><dd>Belgede Jetson Orin NX, sunumda AGX Orin 64 GB <span class="tag unv">çelişkili</span></dd>
+          <dt>Yazılım</dt><dd>ROS 2 Humble, FAST-LIVO2, Nav2 MPPI, yol ayırma (belgede SegFormer, sunumda SAM 3 ile otomatik etiketlenmiş DDRNet-slim)</dd>
+          <dt>Maliyet</dt><dd>Açıklanmamış, sensörlerle birkaç bin EUR (tahmin)</dd>
+        </dl>
+        <p class="why">Güçlü yanı: 1. turda tam rota ve bonus, yaklaşık 20 dakikada 51/51.</p>
+        <p class="fail">Kayıplar: H-köprü ve sol aks arızası, sert ışıkta yol ayırma hatası, Y kavşağından sonra yamaçta devrilme, OSM'de "yol" diye işaretli restoran terası. H-köprü modeli belgede MD03, sunumda MD04. Ders: pahalı sensör, mekanik arızayı telafi etmiyor.</p>
+      </div>
+    </article>
+
+    <article class="card">
+      <figure><img src="https://robotika.cz/competitions/robotour/2025/helhest-on-bridge.jpg" alt="Helhest robotu köprü üzerinde, Robotour 2025" loading="lazy" width="600" height="190"><figcaption>Görsel: robotika.cz, Robotour 2025</figcaption></figure>
+      <div class="body">
+        <h3>Helhest (CZ, eski adı BeMaTo)</h3>
+        <p class="meta">2026: 2. (144 puan, iki tane 51), "OSM tabanlı çözüm" ödülü</p>
+        <dl>
+          <dt>Taban</dt><dd>Büyük üç tekerlekli arazi robotu (ČVUT spin-off'u)</dd>
+          <dt>Sensör / yazılım</dt><dd>Ayrıntı yayımlanmamış <span class="tag unv">DOĞRULANMADI</span></dd>
+        </dl>
+        <p class="why">Neden puan aldı: OSM ile çalışan bir sistem kurdu. Kanıtladığı şey, OSM ve iyi bir konumlamayla 51 puanlık turların mümkün olduğu.</p>
+        <p class="fail">Organizatör robotu boyut sınırını aşmakla, dönerken çocuğa çarpabilecek arka "kuyruğuyla" eleştirdi. OSM'deki bir kavşağın yaklaşık 7 m kaymış olduğunu söyledi ama haritayı düzeltmedi.</p>
+      </div>
+    </article>
+
+    <article class="card">
+      <div class="body">
+        <h3>Smelý Zajko (SK)</h3>
+        <p class="meta">1. 2014 (230 puan, yağmurda), 2. 2019</p>
+        <dl>
+          <dt>Taban</dt><dd>El yapımı ahşap ve alüminyum, Parallax tekerlek kiti, HB25 sürücüler</dd>
+          <dt>Sensör</dt><dd>Hokuyo UST-10LX, u-blox GNSS, HMC6343 pusula, 9 ultrasonik, kamera olarak Android telefon</dd>
+          <dt>Bilgisayar</dt><dd>ThinkPad T430 + Jetson TX2 + 2 Arduino Nano</dd>
+          <dt>Yazılım</dt><dd>ROS, sinir ağıyla yol ayırma (açık kod: Adman/road-segmentation)</dd>
+        </dl>
+        <p class="why">Neden kazandı: 2010'dan beri her yıl katıldı, organizatör dayanıklılığını ve sabrını öne çıkardı. Robotour'da sinir ağı kullanan ilk robotlardan biri (2014). Etiketli veri setini Istrobotics'e verdi.</p>
+      </div>
+    </article>
+
+    <article class="card">
+      <div class="body">
+        <h3>Eduro Team (CZ)</h3>
+        <p class="meta">1. 2010</p>
+        <dl>
+          <dt>Sensör</dt><dd>SICK LMS100 lidar, balıkgözü IP kamera, 1 Hz GPS, 3B pusula, tekerlek turu</dd>
+          <dt>Bilgisayar</dt><dd>ALIX tek kartlı bilgisayar</dd>
+          <dt>Yöntem</dt><dd>Kamerayla yol tanıma ve engel kaçınma</dd>
+        </dl>
+        <p class="why">Ders: takım "GPS olmadan belki daha iyi çalışır" diye yazmış. Yolu kamerayla izlemek yıllardır puan getiren yöntem.</p>
+      </div>
+    </article>
+
+    <article class="card">
+      <figure><img src="https://robotika.cz/competitions/robotour/2023/arbot.jpg" alt="ARBot robotu, Robotour 2023" loading="lazy" width="600" height="190"><figcaption>Görsel: robotika.cz, Robotour 2023</figcaption></figure>
+      <div class="body">
+        <h3>ARBot (CZ)</h3>
+        <p class="meta">2022: 1. (84 puan, metinden çıkarım <span class="tag unv">DOĞRULANMADI</span>); Maraton 2023: 4,09 km</p>
+        <dl>
+          <dt>Taban</dt><dd>İki tahrikli teker + pasif üçüncü teker (üç tekerlekli), kontrplak gövde</dd>
+          <dt>Sensör</dt><dd>u-blox NEO-7M GPS, VN-100 AHRS, stereo kamera</dd>
+          <dt>Yazılım</dt><dd>C# / .NET, OsmNav (LPA*), EKF; yol ayırma modeli NPU'da 2,7 ms. Kod: <a href="https://github.com/AlesRuda/ARBot3">ARBot3</a> (MIT)</dd>
+        </dl>
+        <p class="why">Ucuz tek bantlı GPS (±2 m) ve iyi bir AHRS (VN-100) ile yarış kazanılmış.</p>
+        <p class="fail">2023'te asfalttan kuma geçişte ve kenar basamağında takıldı. Üç tekerlekli robotta ön/arka teker çapı ve kenar geçişi önemli.</p>
+      </div>
+    </article>
+
+    <article class="card">
+      <div class="body">
+        <h3>JECC Fesl (DE) ve Cogito (CH/CZ)</h3>
+        <p class="meta">JECC Fesl: 1. 2018 ve 2019, Maraton 2017/18 4.182 m · Cogito: 1. 2017</p>
+        <dl>
+          <dt>JECC Fesl</dt><dd>Endüstriyel PC + GPU, sinir ağıyla görüntü işleme. Başka ayrıntı yok <span class="tag unv">DOĞRULANMADI</span></dd>
+          <dt>Cogito</dt><dd>Step motorlar, stereo kamera, lidarlar, pusula, GPS, Intel NUC. 2026'da yeni simetrik robot "Helga": 24 puan</dd>
+        </dl>
+        <p class="why">Organizatörün 2017 yorumu: Cogito "en çok test eden" takımdı. 2016'dan beri kazananların çoğu yolda kalmak için kamera kullanıyor, rotayı GPS ve haritayla seçiyor.</p>
+      </div>
+    </article>
+
+    <article class="card">
+      <figure><img src="https://robotika.cz/competitions/robotour/2025/artemis.jpg" alt="Artemis robotu, Robotour 2025" loading="lazy" width="600" height="190"><figcaption>Görsel: robotika.cz, Robotour 2025</figcaption></figure>
+      <div class="body">
+        <h3>İlk yılındaki takımlar (2025-2026)</h3>
+        <p class="meta">Artemis, BestBase, Matty-maticians, Ultimo Minuto, SynthCat: toplam 0-4 puan</p>
+        <dl>
+          <dt>Artemis</dt><dd>AgileX Hunter SE, 2 × RealSense D435, Septentrio GPS, ROS 2 Jazzy + Nav2</dd>
+          <dt>BestBase</dt><dd>Oyuncak araba, Raspberry Pi 5, ROS 2. Direksiyon açısını lidarla ölçtü</dd>
+          <dt>Matty</dt><dd>OAK-D Pro stereo kamera, osgar. Yükleme noktasından önceki son dönemeçte kaldı</dd>
+          <dt>Ultimo Minuto</dt><dd>Demir şase, 24 V DC motor, tek kamera, Windows laptop, Python</dd>
+        </dl>
+        <p class="fail">Ders: 2026'da 12 takımın 6'sı toplam 4 puan veya altında kaldı. Hazır şase, pahalı derinlik kamerası ya da Nav2 tek başına puan getirmiyor. Puan, sahada saatlerce test edilmiş bir sistemden geliyor.</p>
+      </div>
+    </article>
+  </div>
+
+  <h3>Tsukuba Challenge, Nakanoshima, IGVC ve diğerleri</h3>
+  <div class="cards">
+    <article class="card">
+      <div class="body">
+        <h3>Tsukuba Challenge genel tablo (JP)</h3>
+        <p class="meta">2024: 78 robot koştu, 14'ü bitirdi · 2026: 93 robot, 17 bitiren</p>
+        <dl>
+          <dt>Sensör</dt><dd>2024'te 67 robotta 3B lidar, 29 robotta GNSS (çoğu u-blox)</dd>
+          <dt>Yazılım</dt><dd>ROS 2 + Nav2 ilk kez ROS 1'i geçti. SLAM için en çok GLIM, konum bulmada çoğunlukla lidar harita eşleştirme</dd>
+        </dl>
+        <p class="fail">En sık hata engel algılama ve kaçınma, sonra konumlama. Tsukuba'da parkur önceden haritalanabiliyor. Robotour yalnızca OSM'e izin veriyor, bu yüzden lidarla haritadan konum bulma (seçenek d) doğrudan aktarılamıyor.</p>
+      </div>
+    </article>
+    <article class="card">
+      <div class="body">
+        <h3>TERAKATA Robotics, TERABO (JP)</h3>
+        <p class="meta">2025: yaklaşık 500 m'lik onay bölümü tamamlandı (kendi sunumu)</p>
+        <dl>
+          <dt>Taban</dt><dd>42 kg, Oriental Motor motorlar, dizüstü bilgisayar</dd>
+          <dt>Sensör</dt><dd>Velodyne VLP-16, Hokuyo UST-30LX, Witmotion IMU, USB GNSS, kamera</dd>
+          <dt>Yazılım</dt><dd>ROS 2 Humble, Docker, Nav2 + DWB (0,45 m/s), GLIM harita, NDT konum (Apache-2.0)</dd>
+          <dt>Maliyet</dt><dd>7 arkadaş kendi cebinden ödüyor, tutar yok</dd>
+        </dl>
+        <p class="why">Ders: düşük hız, Docker ile tekrarlanabilir kurulum, her yıl için ayrı bir kod dalı (<code>tsukuba2025</code>).</p>
+        <p class="fail">Ucuz IMU titreşim ve elektrik gürültüsünden bozuldu, odometri durdu. Yalnızca yüksekteki lidar bordürü görmedi, alçak 2B lidar eklendi.</p>
+      </div>
+    </article>
+    <article class="card">
+      <div class="body">
+        <h3>Gunma Üniv. / REVAST (Kanuki, Ohta) ve MG-11 (MITSUBA)</h3>
+        <p class="meta">2018-2021 dört yıl üst üste Tsukuba Belediye Başkanı Ödülü</p>
+        <dl>
+          <dt>Yöntem</dt><dd>3B nokta bulutu yerine görüntü benzeri 2B veriyle harita eşleştirme. Trafik ışığı için derin öğrenme değil, klasik renk işleme</dd>
+          <dt>MG-11</dt><dd>"En az donanım" ilkesiyle yapıldı (2B harita eşleştirme, ikili görüntü işleme), görevi tamamladı</dd>
+        </dl>
+        <p class="why">Ders: 2014'ten beri aynı temel düzen, "en yeni değil en mantıklı teknoloji". Basit ve değişmeyen bir robot yıl yıl olgunlaşıyor.</p>
+      </div>
+    </article>
+    <article class="card">
+      <div class="body">
+        <h3>CIT ORNE / i-Cart mini ve Shibaura (JP)</h3>
+        <dl>
+          <dt>ORNE</dt><dd>Chiba Institute of Technology'nin açık ROS 1 navigasyon paketleri (BSD-2): yürütücü, kurtarma davranışı, durma noktası yöneticisi. Eski ama mimari fikir veriyor</dd>
+          <dt>Shibaura</dt><dd>RTK-GNSS ile NDT lidar konumu arasında kesintisiz geçiş. 2026'da parkuru ve beş isteğe bağlı görevin hepsini bitirdi</dd>
+        </dl>
+        <p class="why">Ders: GNSS iyi olduğunda GNSS'e, kötü olduğunda başka bir kaynağa geçmek. Bizde bu ikinci kaynak kamera ve tekerlek turu.</p>
+      </div>
+    </article>
+    <article class="card">
+      <div class="body">
+        <h3>Navit(oo)n, Nakanoshima (JP)</h3>
+        <p class="meta">Nakanoshima'da tüm görevleri bitirdi (JRM 2023)</p>
+        <dl>
+          <dt>Taban</dt><dd>Kolay bulunan parçalarla yapılabilen açık robot (CAD, devre, yazılım açık)</dd>
+          <dt>Yazılım</dt><dd>ROS navigasyonu. Sensör listesi özette yok <span class="tag unv">DOĞRULANMADI</span></dd>
+        </dl>
+        <p class="why">Ders: piyasada bulunan parçalarla yapılmış basit bir taban parkta görevleri tamamlayabiliyor.</p>
+      </div>
+    </article>
+    <article class="card">
+      <figure><img src="https://www.ou.edu/content/dam/news/images/articles/2025/july/sooner-robotics.jpg" alt="University of Oklahoma Sooner Robotics takımı ve Twistopher robotu" loading="lazy" width="600" height="190"><figcaption>Görsel: ou.edu</figcaption></figure>
+      <div class="body">
+        <h3>IGVC AutoNav: Twistopher (Univ. of Oklahoma)</h3>
+        <p class="meta">2025 AutoNav birincisi (2:20), üst üste 3. galibiyet</p>
+        <dl>
+          <dt>Taban</dt><dd>360° swerve sürüş</dd>
+          <dt>Sensör</dt><dd>Dört yanda kamera, direkte ek kamera ve sensörler</dd>
+          <dt>Yazılım / maliyet</dt><dd>Yayımlanmamış <span class="tag unv">DOĞRULANMADI</span></dd>
+        </dl>
+        <p class="why">Ders: kameralar etrafı görüyor, elektronik hava şartlarına karşı korunmuş, her şey belgelenmiş. Swerve sürüş bizim bütçemiz için gereksiz. 2026 AutoNav kazananı <span class="tag unv">DOĞRULANMADI</span>.</p>
+      </div>
+    </article>
+    <article class="card">
+      <div class="body">
+        <h3>RoboOrienteering (CZ) ve Kamaro (DE)</h3>
+        <dl>
+          <dt>RoboOrienteering</dt><dd>Konilerle işaretli GNSS noktalarını gezme. Sayfada kazanan ve robot ayrıntısı yok. Istrobotics bu yarış için görüntü işlemeyi turuncu koniyi bulacak şekilde değiştirdi</dd>
+          <dt>Kamaro</dt><dd>Karlsruhe takımı, Field Robot Event'te yarışıyor (Betelgeuse: Jetson Xavier NX + RealSense, 3-7 FPS). Robotour'a katıldığına dair kanıt bulunamadı</dd>
+        </dl>
+      </div>
+    </article>
+  </div>
+  <div class="note sage"><b>Ortak sonuç.</b> Kazanan iki tarif var. Tarif A (çok yıllık kanıt): ucuz GPS + pusula ya da jiroskop + OSM rotası + lidar, kamera yolda tutar (Istrobotics 2016-2025, ARBot 2022). Tarif B (bir yıllık kanıt): RTK + kaliteli jiroskop, kamera yok (Unidroids 2026). İkisinde de konum ve rota GNSS'ten geliyor; kamera tek başına kazanan bir yöntem olarak kanıtlanmadı (MRVK'nin ağı sert ışıkta bozuldu, Istrobotics'inki çiçek tarhını yol sandı). Ortak şart iyi bir jiroskop: Unidroids ve TERAKATA ucuz IMU yüzünden sorun yaşadı. İlk yılındaki takımlar genelde 1-4 puanda kaldı. Fark donanımda değil, saha testi saatinde. (Kaynak: analiz/02, 03, 05.)</div>
+</section>
+
+<section id="karsilastirma" aria-labelledby="h-kars">
+  <h2 id="h-kars">Dört mimari, tek tablo</h2>
+  <p>Puanlar 1 (kötü) ile 5 (iyi) arası. Maliyet BiH'den alım öncelikli hesaplandı. (b)'nin maliyeti <code>iki_hoverboard_robot.md</code> dosyasından: yaklaşık 1.812 KM (kaynakçı işçiliği ve 30x30 profil hariç). O sepette MPU-9250 var, yedek akü yok; BNO085 siparişi ve yedek akü eklenince karşılaştırılabilir tutar yaklaşık 2.120 KM.</p>
+  <div class="tablewrap">
+  <table>
+    <caption>Aday mimariler: maliyet ve zorluk puanları</caption>
+    <thead><tr><th scope="col">Mimari</th><th scope="col" class="num">Maliyet (KM)</th><th scope="col">Maliyet</th><th scope="col">Yapım kolaylığı</th><th scope="col">Yazılım kolaylığı</th><th scope="col">Robotour arazisinde güvenilirlik</th><th scope="col">Beklenen puan</th><th scope="col">Video süresi</th><th scope="col" class="num">Toplam</th></tr></thead>
+    <tbody>
+      <tr class="win"><th scope="row">(a) Tek hoverboard üç teker (≥ 200 mm ön teker) + M8N GPS + BNO085 jiroskop + tekerlek turu + OSM rotası; kamera yardımcı; RPLidar C1</th><td class="num">1.960 linkli<br><small>+ ≈ 250 tahmin (şase, beşik)</small></td><td><span class="score s4">4</span><br><small>iki hoverboard dahil</small></td><td><span class="score s4">4</span><br><small>tek kart, şase ikinci aksa hazır</small></td><td><span class="score s4">4</span><br><small>rota takibi basit, kamera şart değil</small></td><td><span class="score s3">3</span><br><small>M8N ağaç altında, 2WD rampada</small></td><td><span class="score s4">4</span><br><small>≈ 20 (model)</small></td><td><span class="score s4">4</span><br><small>Nisan-Mayıs</small></td><td class="num"><b>23</b></td></tr>
+      <tr><th scope="row">(b) İki hoverboard 4 tekerlekli skid steer, aks başına bir kart, iki ayrı paket (<code>iki_hoverboard_robot.md</code>)</th><td class="num">≈ 1.812 dosyada<br><small>BNO085 + yedek akü ile ≈ 2.120; kaynak işçiliği hariç</small></td><td><span class="score s4">4</span></td><td><span class="score s3">3</span><br><small>iki kart, kaynaklı şase; iki kartlı kurulum ROS sürücülerinde denenmemiş</small></td><td><span class="score s3">3</span><br><small>kayarak dönüşte odometri bozulur</small></td><td><span class="score s4">4</span><br><small>kum ve rampada iyi; asfaltta yerinde dönüş zor</small></td><td><span class="score s3">3</span><br><small>≈ 19 (model)</small></td><td><span class="score s3">3</span><br><small>Mayıs-Haziran</small></td><td class="num">20</td></tr>
+      <tr><th scope="row">(c) GNSS-RTK ağırlıklı, kamerasız ("Unidroids tarzı": UM980 + geodezik anten + kaliteli jiroskop + lidar)</th><td class="num">≈ 2.500-3.500<br><small>(a) + RTK aşaması; ucuz AliExpress yolu linksiz</small></td><td><span class="score s2">2</span></td><td><span class="score s4">4</span></td><td><span class="score s4">4</span><br><small>waypoint takibi basit</small></td><td><span class="score s3">3</span><br><small>Stromovka'da kanıtlı; ağaç ve bakır çatı yansıması, düzeltme servisi sözleşmesi</small></td><td><span class="score s3">3</span><br><small>≈ 16 (model), iki uçlu</small></td><td><span class="score s4">4</span><br><small>Nisan-Mayıs</small></td><td class="num">20</td></tr>
+      <tr><th scope="row">(d) Lidar ağırlıklı, MRVK tarzı (3B lidar + RTK + Jetson + ROS 2 Nav2 + yol ayırma)</th><td class="num">≈ 4.000-4.500<br><small>tahmin</small></td><td><span class="score s1">1</span></td><td><span class="score s2">2</span></td><td><span class="score s1">1</span><br><small>FAST-LIVO2, MPPI ayarı</small></td><td><span class="score s3">3</span></td><td><span class="score s2">2</span><br><small>≈ 12</small></td><td><span class="score s1">1</span><br><small>Temmuz ve sonrası</small></td><td class="num">10</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p><b>(a) mı (b) mi: çakıl ve döner teker.</b> <code>iki_hoverboard_robot.md</code>, 125 mm döner tekerin kumda ve çakılda gömüleceğini, bordürde takılacağını söylüyor. Bu doğru, ama hesap 125 mm teker için. analiz/05'in hesabına göre 125 mm teker yaklaşık 4 cm'lik basamakta takılır, 200 mm teker 5 cm'yi ağırlığın 0,43'ü kadar itişle geçer. Bu durumda sınırı ön teker değil, çekiş tekerleri koyar: 6,5" ve 8,5" tekerlek 5 cm'lik kenara 2WD'de de 4WD'de de pratikte çıkamaz. Bu yüzden (a)'da ön teker ≥ 200 mm, çekiş tekerleri arkada (Unidroids düzeni) ve rota planlayıcı kaldırımı engel sayar. Dikkat: bu hesap basamak çıkma hesabı. Gevşek çakılda 200/50 tekerin gömülmesi hesaplanmadı ve denenmedi; Nisan testinde ayrıca bakılır. (b)'nin gerçek üstünlüğü rampada: 40 kg, 8,5" teker ve 10° eğimde 2WD teker başına yaklaşık 7 A çeker, bir kullanıcının verdiği sürekli güvenli sınır yaklaşık 5 A; 4WD bunu yarıya indirir (hesap, ölçüm değil). Stromovka rampalarının eğimi bilinmiyor <span class="tag unv">DOĞRULANMADI</span>. Karşılığında (b)'de iki kartlı kurulum hiçbir ROS sürücüsünde denenmiş değil, kayarak dönüş asfaltta zor (Helhest yerinde dönemedi) ve odometri bozulur. Karar: (a) ile başla, şaseyi ikinci aksı alacak şekilde yap, ikinci hoverboard'u aynı ilandan al. Nisan'daki rampa ve kum testinde akım sınırı aşılırsa ikinci aks takılır.</p>
+  <p><b>(c) ve (d) neden şimdilik değil.</b> (c)'nin kanıtı güçlü ama tek yıllık ve pahalı: linki doğrulanan UM980 kartı (DigiKey, 410,22 EUR KDV hariç) ve geodezik anten (200,70 EUR KDV hariç, stokta yok) ithalatla yaklaşık 1.510 KM. Unidroids'in AliExpress yolu (yaklaşık 200 EUR) daha ucuz ama linki doğrulanamadı. RTK FIX bayrağı konumun doğru olduğunu garanti etmiyor; düzeltme servisi Bosna'da FBiHPOS (100 KM kayıt + tarife, tarife tutarı bulunamadı), Prag'da CZEPOS (saati 60 CZK, imzalı başvuru; yabancı takımın kaydı belirsiz). Bu yüzden RTK, (a)'nın üstüne Mart kapısıyla eklenecek ikinci aşama. (d)'nin dayandığı lidar harita eşleştirme Tsukuba'da işe yarıyor ama orada parkur önceden haritalanabiliyor; Robotour'da yalnızca OSM var.</p>
+</section>
+
+<section id="puan" aria-labelledby="h-puan">
+  <h2 id="h-puan">Beklenen puan: gerçekçi hesap</h2>
+  <p>Fıçı kategorisinde bir turdan alınabilecek puanlar: otonom alana giriş 1, yükleme noktası 10, boşaltma noktası 10, servis alanına dönüş 10, tekrar teslimat 20. Tur başına en fazla 51, dört tur puanlanıyor. Yoldan çıkma, çarpma ya da acil stopa basılması -5 puan, ama tur puanı sıfırın altına düşmüyor ve robot kendisi durursa ceza yok. Bu yüzden yazılım kendinden emin olmadığı anda durup ışık yakmalı.</p>
+  <p>Taban oranlar (analiz/01): 2026'da 12 takımın yalnızca 6'sı yükleme noktasına, 4'ü boşaltma noktasına ulaştı, 3'ü tam döngü yaptı. 2026 medyanı 8,5 puan. İlk 5 için 24, podyum için en az 84 puan gerekti. 2025-2026'da yeni takımlar genelde yalnızca otonom alan puanını (tur başına 1) aldı, toplamları 1-4 oldu; bir istisna Unidroids'in ikinci yılı (2025'te 0, 2026'da 164). Yani asıl kilometre taşı <b>yükleme noktasına varmak</b>. Aşağıdaki olasılıklar benim tahminim ve test planının tutacağını varsayıyor.</p>
+  <div class="tablewrap">
+  <table>
+    <caption>Aşama olasılıkları (her aşama bir öncekine bağlı) ve beklenen puan</caption>
+    <thead><tr><th scope="col">Mimari</th><th scope="col" class="num">Otonom alan</th><th scope="col" class="num">Yükleme</th><th scope="col" class="num">Boşaltma</th><th scope="col" class="num">Dönüş</th><th scope="col" class="num">Tekrar</th><th scope="col" class="num">Tur başı</th><th scope="col" class="num">4 tur (beklenen)</th><th scope="col">Düşük / medyan / yüksek</th></tr></thead>
+    <tbody>
+      <tr class="win"><th scope="row">(a)</th><td class="num">0,90</td><td class="num">0,25</td><td class="num">0,50</td><td class="num">0,50</td><td class="num">0,20</td><td class="num">5,1</td><td class="num"><b>≈ 20</b></td><td>3 / 14 / 50+</td></tr>
+      <tr><th scope="row">(a) + RTK (Mart kapısı "evet")</th><td class="num">0,90</td><td class="num">0,25</td><td class="num">0,60</td><td class="num">0,65</td><td class="num">0,40</td><td class="num">6,1</td><td class="num">≈ 24</td><td>3 / 14 / 80+</td></tr>
+      <tr><th scope="row">(b)</th><td class="num">0,90</td><td class="num">0,22</td><td class="num">0,55</td><td class="num">0,55</td><td class="num">0,20</td><td class="num">4,8</td><td class="num">≈ 19</td><td>3 / 12 / 50+</td></tr>
+      <tr><th scope="row">(c)</th><td class="num">0,90</td><td class="num">0,15</td><td class="num">0,60</td><td class="num">0,65</td><td class="num">0,40</td><td class="num">4,0</td><td class="num">≈ 16</td><td>0 / 4 / 80+</td></tr>
+      <tr><th scope="row">(d)</th><td class="num">0,85</td><td class="num">0,12</td><td class="num">0,60</td><td class="num">0,60</td><td class="num">0,30</td><td class="num">3,1</td><td class="num">≈ 12</td><td>0 / 3 / 50</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p>Hesap: tur puanı = P(otonom) × [1 + P(yükleme) × (10 + P(boşaltma) × (10 + P(dönüş) × (10 + P(tekrar) × 20)))]. (a) için medyan 14 puan şu anlama geliyor: dört turun birinde yükleme noktasına varmak (11 puan), diğer üç turda otonom alana girmek (3 puan). Bu skor 2026 medyanının (8,5) üstünde, ilk 5 eşiğinin (24) altında. Tek bir tam teslimat ve dönüş (31 puan) 2026'da ilk 5'e yeterdi. Dikkat: bu rakamlar turları birbirinden bağımsız sayan bir modelden geliyor. Gerçekçi beklenti taban orana yakın, yani 4 civarı; 14 hedef, 24+ iddialı hedef. Taban oranın üstüne çıkarabilecek tek şey Mayıs-Ağustos arasında haftada iki gün park testi olur. Istrobotics bu yöntemle 400 deneme biriktirdi. (c) satırı kamerasız bir RTK robotu için: OSM kayması ve kural riski yüzünden yükleme noktasına varma olasılığını düşük tuttum. "(a) + RTK" satırı Mart kapısı "evet" derse geçerli: kamera ile RTK birlikte.</p>
+</section>
+
+<section id="karar" aria-labelledby="h-karar">
+  <h2 id="h-karar">Neden (a)? Kanıtlar ve karşı kanıtlar</h2>
+  <div class="grid2">
+    <div class="box">
+      <h3>Lehine</h3>
+      <ul>
+        <li><b>Ucuz GPS'li düzen dört kez birinci oldu.</b> Istrobotics 2016, 2021, 2023 ve 2025'te 1. oldu. Robot 1.300 EUR'luk bir RC araçtı, GPS'i tüketici sınıfı (2020'de 40 EUR'luk Holux, 2026'da 1 Hz). 2020'de belgelenen yöntem: OSM'den Dijkstra rotası, rotanın 10 m ilerisine yönelme, pusula, lidarla engelden kaçma, kamera yolda tutma.</li>
+        <li><b>2026'da en çok puanı hoverboard tabanı aldı.</b> Unidroids'in tabanı hoverboard, arkada iki çekiş tekeri ve önde 20 cm serbest teker. Bosna'da hoverboard 50-130 KM.</li>
+        <li><b>GNSS rotayı verir, kamera yolda tutar.</b> 2026'da en çok puan alan robot kamerasız, RTK ile sürdü. Bizde kavşak ve hedef kararı GNSS + jiroskop + tekerlek turu + OSM'den gelir; kameranın tek işi yanal düzeltme ve yol dışı cezası. Kamera güvenini kaybederse robot yavaşlar ya da ışık yakıp durur. RTK eklenince kameranın yükü azalır.</li>
+        <li><b>RTK'ya giden yol açık.</b> Aynı tabana Mart'ta UM980 + geodezik anten eklenirse robot Tarif B'ye (Unidroids) geçer; yazılım değişmez, yalnızca konum kaynağı iyileşir.</li>
+        <li><b>Üç tekerlek en basit düzen.</b> Tek motor kartı, kayarak dönme yok, odometri ve jiroskop birbirini doğrular.</li>
+      </ul>
+    </div>
+    <div class="box">
+      <h3>Karşı kanıtlar ve cevaplar</h3>
+      <ul>
+        <li><b>Unidroids 2025'te 0 aldı, 2026'da RTK ile en çok puanı topladı. MRVK kupayı kamera segmentasyonuyla aldı ama kendi dersi "kamera yetmez".</b> Cevap: 2025'teki sıfırın nedeni belgelenmemiş. MRVK'nin ağı ağaç altı sert ışıkta ve çiğnenmiş toprakta yanıldı, kavşakta GPS'e dayandı. İkisi birlikte, kamerayı tek kaynak yapmamayı ve konumu iyi GNSS + jiroskopla kurmayı söylüyor. Bizde başlangıç tüketici GPS'i (Istrobotics yolu), RTK ikinci aşama.</li>
+        <li><b>Ucuz IMU odometriyi bozar</b> (TERAKATA; Unidroids'in IMU'su yarıştan 14 gün önce bozuldu). Cevap: MPU-9250 yerine BNO085 (Adafruit 4754, kendi füzyonu olan 9 eksen), bir yedekli. Titreşimden ayrılmış, kauçuk takozlu montaj.</li>
+        <li><b>M8N GPS ağaç altında 5 m'den fazla sapabilir. Yükleme alanının çapı 10 m</b> (İngilizce metin; Çekçe metin yarıçap diyor). Cevap: konumu tekerlek turu ve jiroskop taşır, GPS düzeltir, kamera yanal kaymayı düzeltir. Unidroids gibi hAcc eşiği aşılınca hız düşer ya da robot durur. Mart ölçümü kötü çıkarsa UM980 + geodezik anten alınır.</li>
+        <li><b>ARBot'un üç tekerlekli robotu 2023'te kenarda takıldı; (b) dosyası döner tekerin çakılda gömüleceğini söylüyor.</b> Cevap: ön teker ≥ 200 mm (125-150 mm değil), çekiş tekerleri arkada, kaldırım rotada engel. Nisan'da kum, çakıl ve rampa testi; kötü çıkarsa ikinci aks.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="note"><b>GPS karar kapısı (Mart 2027).</b> M8N'yi robotun üstünde, metal kalkan ve zemin plakasıyla (Istrobotics yöntemi) Sarajevo'da ağaçlı bir park yolunda 30 dakika kaydet, BNO085 + tekerlek turuyla birleştir ve bilinen bir yolla karşılaştır. Hataların %95'i 4 m'nin altındaysa M8N ile devam edilir. Üstündeyse RTK aşaması alınır: tek frekanslı değil çok bantlı UM980 ve <b>geodezik (dört noktadan beslemeli) anten</b>. Helis anten alınmaz: Unidroids'te UM982 helis antenleri 3-5 m sıçradı, UM980 + geodezik anten 36 cm'yi geçmedi. Düzeltme: Sarajevo'da test için FBiHPOS (100 KM kayıt, form ve ödeme kullanıcıda) ya da u-blox PointPerfect (UM980 ile hangi ürünün uyumlu olduğu <span class="tag unv">DOĞRULANMADI</span>); Prag için CZEPOS'a önceden yazılmalı. Linkler ve tutar aşağıdaki "RTK ikinci aşaması" tablosunda; toplamlara dahil değil. (Kaynak: analiz/04 bölüm 2.1, 4-7.)</div>
+</section>
+
+<section id="diyagram" aria-labelledby="h-diyagram">
+  <h2 id="h-diyagram">Blok diyagram: seçilen robot</h2>
+  <div class="diagram">
+  <svg viewBox="0 0 980 560" role="img" aria-labelledby="svgt svgd" xmlns="http://www.w3.org/2000/svg">
+    <title id="svgt">Seçilen robotun blok diyagramı</title>
+    <desc id="svgd">Solda güç zinciri: 36 V hoverboard aküsü, DC şalter-sigorta, kırmızı acil stop ve kontaktör üzerinden hoverboard ana kartına gider, kart arkadaki iki göbek motorunu sürer, önde 200 mm döner teker var. Ortada Intel NUC bilgisayar (36 V hattından, DC şalterden sonra ama kontaktörden önce, Pololu 12 V çeviriciyle beslenir; acil stop bilgisayarı kapatmaz) USB hub ile kamera, RPLidar C1, M8N GPS (ileride UM980 RTK), Arduino Nano ve hoverboard seri hattına bağlanır. Arduino Nano BNO085 jiroskopu, üç ultrasonik sensörü, yeşil yükleme düğmesini ve röleler üzerinden siren ile ışığı yönetir. Sağda yazılım katmanları: konum (GNSS, jiroskop, tekerlek turu), OSM rotası, yardımcı kamera algılaması, görev durum makinesi ve hareket kontrolü.</desc>
+    <defs>
+      <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1f4e8c"/></marker>
+      <marker id="arh" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b5820f"/></marker>
+    </defs>
+    <style>
+      .bx{fill:#fffdf7;stroke:#1f4e8c;stroke-width:2;rx:10}
+      .pw{fill:#f8ecc9;stroke:#e0a526;stroke-width:2}
+      .sw{fill:#e4ecdf;stroke:#8aa889;stroke-width:2}
+      .es{fill:#fbe0d0;stroke:#b33a1f;stroke-width:2.5}
+      .t{font:600 14px "Segoe UI",system-ui,sans-serif;fill:#1d2a3a}
+      .s{font:12px "Segoe UI",system-ui,sans-serif;fill:#46546a}
+      .h{font:700 13px "Segoe UI",system-ui,sans-serif;fill:#163a69;letter-spacing:.06em}
+      .ln{stroke:#1f4e8c;stroke-width:2;fill:none;marker-end:url(#ar)}
+      .lp{stroke:#b5820f;stroke-width:3;fill:none;marker-end:url(#arh)}
+    </style>
+    <text x="20" y="28" class="h">GÜÇ VE TAHRİK</text>
+    <text x="330" y="28" class="h">ALGILAMA VE G/Ç</text>
+    <text x="745" y="28" class="h">YAZILIM (NUC)</text>
+
+    <rect x="20" y="45" width="230" height="56" rx="10" class="pw"/><text x="34" y="68" class="t">Hoverboard aküsü 36 V</text><text x="34" y="88" class="s">+ yedek akü, 42 V şarj</text>
+    <rect x="20" y="125" width="230" height="44" rx="10" class="pw"/><text x="34" y="152" class="t">DC şalter-sigorta 2P C20</text>
+    <rect x="20" y="193" width="230" height="56" rx="10" class="es"/><text x="34" y="216" class="t">Kırmızı acil stop (40 mm, NC)</text><text x="34" y="236" class="s">kontaktör bobinini keser</text>
+    <rect x="20" y="273" width="230" height="56" rx="10" class="pw"/><text x="34" y="296" class="t">Kontaktör (24 V bobin)</text><text x="34" y="316" class="s">bobin: LM2596HVS 24 V</text>
+    <rect x="20" y="353" width="230" height="56" rx="10" class="bx"/><text x="34" y="376" class="t">Hoverboard ana kartı</text><text x="34" y="396" class="s">EFeru FOC, UART hız komutu</text>
+    <rect x="20" y="433" width="230" height="56" rx="10" class="bx"/><text x="34" y="456" class="t">2 × göbek motoru (arkada)</text><text x="34" y="476" class="s">Hall sensörü = tekerlek turu</text>
+    <rect x="20" y="503" width="230" height="44" rx="10" class="bx"/><text x="34" y="530" class="t">≥ 200 mm ön döner teker</text>
+    <path d="M135 101 V123" class="lp"/><path d="M135 169 V191" class="lp"/><path d="M135 249 V271" class="lp"/><path d="M135 329 V351" class="lp"/><path d="M135 409 V431" class="lp"/>
+
+    <rect x="330" y="45" width="190" height="50" rx="10" class="bx"/><text x="344" y="67" class="t">Logitech C922</text><text x="344" y="85" class="s">yardımcı: yol maskesi, QR</text>
+    <rect x="330" y="105" width="190" height="50" rx="10" class="bx"/><text x="344" y="127" class="t">RPLidar C1</text><text x="344" y="145" class="s">360° engel, 12 m</text>
+    <rect x="330" y="165" width="190" height="50" rx="10" class="bx"/><text x="344" y="187" class="t">M8N GPS</text><text x="344" y="205" class="s">Mart kapısı: UM980 RTK</text>
+    <rect x="330" y="225" width="190" height="50" rx="10" class="bx"/><text x="344" y="247" class="t">Hoverboard UART</text><text x="344" y="265" class="s">CP2102, hız ve tur verisi</text>
+    <rect x="330" y="300" width="190" height="64" rx="10" class="bx"/><text x="344" y="323" class="t">Arduino Nano</text><text x="344" y="341" class="s">BNO085 jiroskop, 3 sonar,</text><text x="344" y="356" class="s">yeşil yükleme düğmesi</text>
+    <rect x="330" y="384" width="190" height="56" rx="10" class="pw"/><text x="344" y="406" class="t">2 röle: siren + ışık</text><text x="344" y="426" class="s">LM2596HVS 12 V</text>
+    <path d="M425 364 V382" class="ln"/>
+    <path d="M250 381 H290 V250 H328" class="ln"/>
+
+    <rect x="560" y="150" width="150" height="120" rx="12" class="bx"/><text x="574" y="176" class="t">USB hub</text><text x="574" y="196" class="s">7 port, kısa kablo,</text><text x="574" y="212" class="s">sabit udev adları</text>
+    <path d="M520 70 H536 V162 H558" class="ln"/><path d="M520 130 H546 V178 H558" class="ln"/><path d="M520 196 H558" class="ln"/><path d="M520 246 H558" class="ln"/><path d="M520 332 H546 V262 H558" class="ln"/>
+
+    <path d="M250 160 H310 V447 H635 V444" class="lp"/><rect x="560" y="400" width="150" height="42" rx="10" class="pw"/><text x="572" y="418" class="s">Pololu 36 V → 12 V</text><text x="572" y="434" class="s">kontaktörden önce</text><path d="M635 400 V392" class="lp"/>
+    <rect x="560" y="300" width="150" height="90" rx="12" class="sw"/><text x="574" y="326" class="t">Intel NUC 8i5</text><text x="574" y="346" class="s">i5-8259U, Ubuntu,</text><text x="574" y="362" class="s">OpenVINO</text>
+    <path d="M635 270 V298" class="ln"/>
+
+    <rect x="745" y="45" width="215" height="58" rx="10" class="sw"/><text x="759" y="68" class="t">Konum (ana)</text><text x="759" y="88" class="s">GNSS + BNO085 + tur, EKF</text>
+    <rect x="745" y="115" width="215" height="58" rx="10" class="sw"/><text x="759" y="138" class="t">OSM rotası</text><text x="759" y="158" class="s">Dijkstra, ilerideki hedef nokta</text>
+    <rect x="745" y="185" width="215" height="58" rx="10" class="sw"/><text x="759" y="208" class="t">Kamera (yardımcı)</text><text x="759" y="228" class="s">yanal düzeltme, yol dışı ceza</text>
+    <rect x="745" y="255" width="215" height="58" rx="10" class="sw"/><text x="759" y="278" class="t">Görev durum makinesi</text><text x="759" y="298" class="s">yükle → teslim → dön, dur-işaret</text>
+    <rect x="745" y="325" width="215" height="58" rx="10" class="sw"/><text x="759" y="348" class="t">Hareket kontrolü</text><text x="759" y="368" class="s">lidar engel, hız ≤ 1,5 m/s</text>
+    <rect x="745" y="395" width="215" height="58" rx="10" class="sw"/><text x="759" y="418" class="t">Kayıt ve web panosu</text><text x="759" y="438" class="s">her kare, her ölçüm loglanır</text>
+    <path d="M852 103 V113" class="ln"/><path d="M852 173 V183" class="ln"/><path d="M852 243 V253" class="ln"/><path d="M852 313 V323" class="ln"/>
+    <path d="M710 345 H743" class="ln"/>
+    <text x="290" y="520" class="s">Hız komutu: hareket kontrolü → USB hub → CP2102 → hoverboard kartı (UART)</text>
+    <rect x="330" y="455" width="380" height="30" rx="8" fill="#f8ecc9" stroke="#e0a526"/><text x="344" y="475" class="s">Üstte fıçı beşiği (5 l fıçı, aletsiz yükleme), gövde ≥ fıçı boyu</text>
+  </svg>
+  </div>
+</section>
+
+<section id="parcalar" aria-labelledby="h-parcalar">
+  <h2 id="h-parcalar">Parça listesi (her satırda link var)</h2>
+  <p>Fiyatlar 9 Aralık 2026'da ilan ve ürün sayfalarında görüldü. 1 EUR = 1,95583 KM. İthalat: mal + kargo tahmini, üstüne %2,5 gümrük (tahmin), sonra (mal + kargo + gümrük) üzerinden %17 KDV ve sipariş başına 30 KM işlem ücreti (tahmin). OLX ilanları fatura vermiyor olabilir: okul adına alınacaksa satıcıya önceden sorulmalı. Satış ya da mesaj işlemi yapılmadı.</p>
+  <div class="tablewrap">
+  <table>
+    <caption>Bosna-Hersek'ten alınacaklar</caption>
+    <thead><tr><th scope="col">#</th><th scope="col">Parça</th><th scope="col" class="num">Adet</th><th scope="col" class="num">KM</th><th scope="col">Link</th><th scope="col">Not</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>Hoverboard (2 motor, ana kart, akü, şarj aleti)</td><td class="num">1</td><td class="num">130,00</td><td><a href="https://olx.ba/artikal/hoverboard-original-64324169">olx.ba/artikal/hoverboard-original-64324169</a></td><td>Almadan önce kart fotoğrafı iste: tek parça kart, STM32F103RCT6 ya da GD32F103RCT6 olmalı; AT32 kart EFeru ile uyumsuz. Teker boyu ilanda yok: 8,5" tercih, 6,5" ilk sürüm için kabul</td></tr>
+      <tr><td>2</td><td>İkinci hoverboard (aynı ilan, siyah, "daha az bakımlı")</td><td class="num">1</td><td class="num">100,00</td><td><a href="https://olx.ba/artikal/hoverboard-original-64324169">aynı ilan, metinde 100 KM</a></td><td>Aynı model: yedek kart ve motor (MOSFET arızası en sık arıza), gerekirse ikinci aks ((b)'ye geçiş)</td></tr>
+      <tr><td>3</td><td>Yedek 36 V akü (5,2 Ah, yeni)</td><td class="num">1</td><td class="num">120,00</td><td><a href="https://olx.ba/artikal/hoverboard-baterija-hoverbord-howerboard-36v-52ah-skuter-77681535">olx.ba/…-36v-52ah-skuter-77681535</a></td><td>Turlar arasında değiştirmek için</td></tr>
+      <tr><td>4</td><td>42 V 2 A şarj aleti</td><td class="num">1</td><td class="num">28,00</td><td><a href="https://olx.ba/artikal/punjac-42v-2a-za-el-romobile-trotinete-hoverboarde-81047401">olx.ba/…-hoverboarde-81047401</a></td><td>İkinci akü için. Fiş tipini sor</td></tr>
+      <tr><td>5</td><td>Bilgisayar: Intel NUC 8i5BEH, i5-8259U, 12 GB / 256 GB</td><td class="num">1</td><td class="num">280,00</td><td><a href="https://olx.ba/artikal/intel-nuc-8i5beh-mini-pc-i5-8259u-12256gb-81956738">olx.ba/…-i5-8259u-12256gb-81956738</a></td><td>Kullanılmış, adaptör yazmıyor. 12 V'u #28 Pololu verir. BIOS'ta güç sınırı (yaklaşık 25-28 W). analiz/05'in fps tahminleri bu işlemci için</td></tr>
+      <tr><td>6</td><td>5,5×2,5 mm fişli 10 A kablo (NUC besleme ucu)</td><td class="num">1</td><td class="num">15,50</td><td><a href="https://olx.ba/artikal/punjac-za-auto-sa-konektorom-55x25-7-12v-10a-a13-63b-017817-47703364">olx.ba/…-55x25-…-47703364</a></td><td>Çakmak fişi kesilir, kablo ve fiş kullanılır. NUC fişinin 5,5×2,5 olduğunu doğrula</td></tr>
+      <tr><td>7</td><td>Kamera: Logitech C922 (sıfır, garantili)</td><td class="num">1</td><td class="num">141,99</td><td><a href="https://olx.ba/artikal/logitech-c922-hd-pro-stream-hd-52438520">olx.ba/…-c922-hd-pro-stream-hd-52438520</a></td><td>Yardımcı algılama ve QR. Pozlama elle kilitlenir</td></tr>
+      <tr><td>8</td><td>GPS: Radiolink TS100 M8N</td><td class="num">1</td><td class="num">90,00</td><td><a href="https://olx.ba/artikal/gps-modul-radiolink-ts100-m8n-za-dron-rc-avion-79669205">olx.ba/…-m8n-za-dron-rc-avion-79669205</a></td><td>Tek bantlı. Metal kalkan ve zemin plakasıyla, robotun en üstüne (Istrobotics yöntemi). Mart kapısında ölçülür</td></tr>
+      <tr><td>9</td><td>Arduino Nano V3</td><td class="num">1</td><td class="num">24,00</td><td><a href="https://www.electronic.ba/p/mikrokontroler-arduino-nano-usb-v3">electronic.ba/p/mikrokontroler-arduino-nano-usb-v3</a></td><td>BNO085, sonarlar, düğme ve röleler. "Dostupno"</td></tr>
+      <tr><td>10</td><td>Su geçirmez ultrasonik JSN-SR04T</td><td class="num">3</td><td class="num">57,00</td><td><a href="https://olx.ba/artikal/arduino-senzor-jsn-sr04t-ultrasonic-vodootporni-59059171">olx.ba/…-vodootporni-59059171</a></td><td>Tanesi 19 KM. Alçak bordür ve lidarın kör bölgesi (TERAKATA dersi)</td></tr>
+      <tr><td>11</td><td>DC-DC LM2596HVS (giriş 4,5-53 V, 3 A)</td><td class="num">2</td><td class="num">30,00</td><td><a href="https://www.electronic.ba/p/modul-padajuci-dc-dc-lm2596hvs">electronic.ba/p/modul-padajuci-dc-dc-lm2596hvs</a></td><td>Biri 24 V (kontaktör bobini), biri 12 V (siren, ışık). "Dostupno"</td></tr>
+      <tr><td>12</td><td>DC sigorta-şalter (MCB), 500 V DC'ye kadar, 2P C20 istenecek</td><td class="num">1</td><td class="num">30,00</td><td><a href="https://olx.ba/artikal/dc-automatski-osigurac-prekidaci-10a-16a-20a-40a-63a-77124370">olx.ba/…-dc-automatski-osigurac-…-77124370</a></td><td>Ana şalter ve akü sigortası. Kutup sayısı ilanda yok, sor. DC MCB'ler kutupludur, + ve - yönüne dikkat</td></tr>
+      <tr><td>13</td><td>Acil stop: Schneider XA2ES542, 40 mm, kırmızı, 1NC</td><td class="num">1</td><td class="num">11,35</td><td><a href="https://olx.ba/artikal/nuzni-izklopgljiva-prekidac-dia-40-1nc-schneider-xa2es542-71250588">olx.ba/…-xa2es542-71250588</a></td><td>Kural: kırmızı, sabit, en az 2 cm çaplı daire</td></tr>
+      <tr><td>14</td><td>Kontaktör, 24 V DC bobin, 12 A</td><td class="num">1</td><td class="num">62,30</td><td><a href="https://olx.ba/artikal/sklopnik-kontaktor-dc-24v-55kw-12a400v-1no-3p-s00-76173534">olx.ba/…-s00-76173534</a></td><td>36 V DC kesme kapasitesi <span class="tag unv">DOĞRULANMADI</span>. Elektrikçiye onaylatılmalı</td></tr>
+      <tr><td>15</td><td>Yükleme düğmesi: Schneider XA2EA31, yeşil, 22 mm</td><td class="num">1</td><td class="num">9,00</td><td><a href="https://www.electronic.ba/p/taster-prekidac-schneider-xa2ea31-zeleni">electronic.ba/p/taster-prekidac-schneider-xa2ea31-zeleni</a></td><td>Hakem yüklemenin bittiğini bununla bildirir</td></tr>
+      <tr><td>16</td><td>Röle modülü OKY3011</td><td class="num">2</td><td class="num">31,00</td><td><a href="https://www.electronic.ba/p/relej-arduino-oky3011">electronic.ba/p/relej-arduino-oky3011</a></td><td>Siren ve ışık için</td></tr>
+      <tr><td>17</td><td>12 V 105 dB siren</td><td class="num">1</td><td class="num">14,00</td><td><a href="https://olx.ba/artikal/glasan-alarm-12v-105db-sirena-buzzer-protivprovalni-sigurnosni-64076719">olx.ba/…-sigurnosni-64076719</a></td><td>Varış sinyali (kural gereği)</td></tr>
+      <tr><td>18</td><td>12 V sinyal lambası</td><td class="num">1</td><td class="num">25,00</td><td><a href="https://olx.ba/artikal/auto-kamp-sistemska-signalna-lampa-12v-65728513">olx.ba/…-lampa-12v-65728513</a></td><td>Robot kendisi durduğunda yanan ışık (cezasız bitiriş)</td></tr>
+      <tr><td>19</td><td>XT60H konnektör</td><td class="num">2</td><td class="num">10,00</td><td><a href="https://olx.ba/artikal/xt60h-konektor-xt60-h-baterija-dron-65131888">olx.ba/…-dron-65131888</a></td><td>Tanesi 5 KM</td></tr>
+      <tr><td>20</td><td>12 AWG silikon kablo</td><td class="num">1</td><td class="num">10,00</td><td><a href="https://olx.ba/artikal/silikonski-kabal-termootporni-za-baterije-12awg-72571173">olx.ba/…-12awg-72571173</a></td><td>Uzunluk ilanda net değil</td></tr>
+      <tr><td>21</td><td>ST-Link V2</td><td class="num">1</td><td class="num">15,00</td><td><a href="https://olx.ba/artikal/stlink-v2-programator-st-link-67840109">olx.ba/…-st-link-67840109</a></td><td>FOC yazılımını yüklemek için</td></tr>
+      <tr><td>22</td><td>USB-UART CP2102</td><td class="num">2</td><td class="num">20,00</td><td><a href="https://olx.ba/artikal/modul-pretvarac-usb-uart-33-5vdc-cp2102-usb-028332-59889499">olx.ba/…-cp2102-usb-028332-59889499</a></td><td>Biri hoverboard kartı, biri GPS için</td></tr>
+      <tr><td>23</td><td>Gembird 7 portlu USB hub</td><td class="num">1</td><td class="num">52,00</td><td><a href="https://olx.ba/artikal/gembird-7-port-usb-hub-1-x-usb-32-6-x-usb-20-grey-uhb-acm-u3p-81989387">olx.ba/…-uhb-acm-u3p-81989387</a></td><td>2023'te Short Circuits'i bozulan bir USB hub bitirdi: kısa kablo, sabitlenmiş hub</td></tr>
+      <tr><td>24</td><td>Kablolu Xbox 360 kumanda</td><td class="num">1</td><td class="num">20,00</td><td><a href="https://olx.ba/artikal/zicani-xbox-360-kontroler-81082452">olx.ba/artikal/zicani-xbox-360-kontroler-81082452</a></td><td>Elle sürüş ve veri toplama. Kullanılmış, USB kablolu</td></tr>
+      <tr><td>25</td><td>Ön döner teker 200 mm ("200/50/100")</td><td class="num">1</td><td class="num">25,00</td><td><a href="https://olx.ba/artikal/tocakkotac-okretni-20050100-54107588">olx.ba/…-okretni-20050100-54107588</a></td><td>Yeni. Malzeme ve taşıma yükü ilanda yok, sor. Havalı 200 mm döner teker olx'ta bulunamadı; bulunursa o tercih (titreşim azalır)</td></tr>
+      <tr><td>26</td><td>Lehim seti (havya, kalay, pompa, multimetre)</td><td class="num">1</td><td class="num">35,00</td><td><a href="https://olx.ba/artikal/set-alata-za-lemljenje-lemilica-letkon-unimer-kalaj-pum-58314713">olx.ba/…-kalaj-pum-58314713</a></td><td></td></tr>
+      <tr class="total"><td></td><td colspan="2">Bosna toplamı (26 satır)</td><td class="num">1.386,14</td><td colspan="2"></td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="tablewrap">
+  <table>
+    <caption>Yurt dışından, sipariş 1: RobotShop EU</caption>
+    <thead><tr><th scope="col">#</th><th scope="col">Parça</th><th scope="col" class="num">Fiyat</th><th scope="col" class="num">KM</th><th scope="col">Link</th><th scope="col">Not</th></tr></thead>
+    <tbody>
+      <tr><td>27</td><td>Lidar: Slamtec RPLidar C1 (360°, dToF, 12 m)</td><td class="num">75,90 EUR</td><td class="num">148,45</td><td><a href="https://eu.robotshop.com/products/slamtec-rplidar-c1-360-dtof-laser-scanner">eu.robotshop.com/products/slamtec-rplidar-c1-360-dtof-laser-scanner</a></td><td>"In stock". Kutuda USB adaptörü olduğu sayfada yazmıyor</td></tr>
+      <tr><td>28</td><td>12 V çevirici: Pololu D36V50F12 (en çok 50 V giriş, 4,5 A)</td><td class="num">43,95 EUR</td><td class="num">85,96</td><td><a href="https://eu.robotshop.com/products/12v-45a-step-down-voltage-regulator-d36v50f12">eu.robotshop.com/products/12v-45a-step-down-voltage-regulator-d36v50f12</a></td><td>"Available on backorder", bekleme süresini sor. 42 V dolu pakette çalışır. Yalnızca NUC'u besler. Eski sepetteki AMPUL çeviricisinin yerine (AMPUL Bosna'ya göndermiyor)</td></tr>
+      <tr><td></td><td>Kargo (tahmin, 25 EUR)</td><td class="num"></td><td class="num">48,90</td><td>-</td><td>Bosna'ya kargo ödeme sayfasında kontrol edilmeli <span class="tag unv">tahmin</span></td></tr>
+      <tr><td></td><td>Gümrük %2,5 (mal + kargo)</td><td class="num"></td><td class="num">7,08</td><td>-</td><td>Oran tahmin</td></tr>
+      <tr><td></td><td>KDV %17 (mal + kargo + gümrük)</td><td class="num"></td><td class="num">49,37</td><td>-</td><td>Sayfa fiyatın AB KDV'si içerip içermediğini yazmıyor</td></tr>
+      <tr><td></td><td>Posta / acente işlem ücreti</td><td class="num"></td><td class="num">30,00</td><td>-</td><td><span class="tag unv">tahmin</span></td></tr>
+      <tr class="total"><td></td><td colspan="2">Sipariş 1 toplamı</td><td class="num">369,76</td><td colspan="2"></td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="tablewrap">
+  <table>
+    <caption>Yurt dışından, sipariş 2: DigiKey (jiroskop)</caption>
+    <thead><tr><th scope="col">#</th><th scope="col">Parça</th><th scope="col" class="num">Fiyat</th><th scope="col" class="num">KM</th><th scope="col">Link</th><th scope="col">Not</th></tr></thead>
+    <tbody>
+      <tr><td>29</td><td>IMU: Adafruit 4754, BNO085 9 eksen, kendi füzyonu (I²C, UART-RVC)</td><td class="num">2 × 27,11 EUR</td><td class="num">106,05</td><td><a href="https://www.digikey.ie/en/products/detail/adafruit-industries-llc/4754/13426653">digikey.ie/…/adafruit-industries-llc/4754/13426653</a></td><td>KDV hariç birim fiyat, 7.395 adet stokta. İkincisi yedek: Unidroids'in IMU'su yarıştan 14 gün önce bozuldu. olx.ba'da BNO085 ve BNO055 ilanı yok</td></tr>
+      <tr><td></td><td>Kargo (tahmin, 20 EUR)</td><td class="num"></td><td class="num">39,12</td><td>-</td><td>Bosna'ya gönderim ve kargo ücreti ödeme sayfasında kontrol edilmeli <span class="tag unv">tahmin</span></td></tr>
+      <tr><td></td><td>Gümrük %2,5 (mal + kargo)</td><td class="num"></td><td class="num">3,63</td><td>-</td><td>Oran tahmin</td></tr>
+      <tr><td></td><td>KDV %17 (mal + kargo + gümrük)</td><td class="num"></td><td class="num">25,30</td><td>-</td><td></td></tr>
+      <tr><td></td><td>Posta / acente işlem ücreti</td><td class="num"></td><td class="num">30,00</td><td>-</td><td><span class="tag unv">tahmin</span></td></tr>
+      <tr class="total"><td></td><td colspan="2">Sipariş 2 toplamı</td><td class="num">204,10</td><td colspan="2"></td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="tablewrap">
+  <table>
+    <caption>Toplamlar</caption>
+    <thead><tr><th scope="col">Kalem</th><th scope="col" class="num">KM</th><th scope="col" class="num">EUR karşılığı</th></tr></thead>
+    <tbody>
+      <tr><td>Bosna (26 satır)</td><td class="num">1.386,14</td><td class="num">708,72</td></tr>
+      <tr><td>İthalat (iki sipariş, kargo + gümrük + KDV + işlem dahil)</td><td class="num">573,86</td><td class="num">293,41</td></tr>
+      <tr class="total"><td>Linkli parçaların toplamı</td><td class="num">1.960,00</td><td class="num">1.002,13</td></tr>
+      <tr><td>Linki bulunamayan kalemler için tahmin (aşağıdaki not, toplamın içinde DEĞİL)</td><td class="num">≈ 250</td><td class="num">≈ 128</td></tr>
+      <tr class="total"><td>Tahminle birlikte</td><td class="num">≈ 2.210</td><td class="num">≈ 1.130</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="tablewrap">
+  <table>
+    <caption>RTK ikinci aşaması: yalnızca Mart kapısı "evet" derse (toplamlara dahil değil)</caption>
+    <thead><tr><th scope="col">#</th><th scope="col">Parça</th><th scope="col" class="num">Fiyat</th><th scope="col" class="num">KM</th><th scope="col">Link</th><th scope="col">Not</th></tr></thead>
+    <tbody>
+      <tr><td>R1</td><td>ArduSimple simpleRTK3B UM980 kartı (AS-RTK3B-UM980-L125-NH), anten yok</td><td class="num">410,22 EUR</td><td class="num">802,32</td><td><a href="https://www.digikey.ie/en/products/detail/ardusimple/AS-RTK3B-UM980-L125-NH/26255744">digikey.ie/…/AS-RTK3B-UM980-L125-NH/26255744</a></td><td>KDV hariç, 11 adet stokta. Unidroids'in kullandığı modül (UM980)</td></tr>
+      <tr><td>R2</td><td>ArduSimple budget survey üç bantlı GNSS anteni (AS-ANT3B-BUDSUR-L1L2L5-25SMA), IP66, 2,5 m kablo</td><td class="num">200,70 EUR</td><td class="num">392,54</td><td><a href="https://www.digikey.ie/en/products/detail/ardusimple/AS-ANT3B-BUDSUR-L1L2L5-25SMA/26255752">digikey.ie/…/AS-ANT3B-BUDSUR-L1L2L5-25SMA/26255752</a></td><td>KDV hariç, stokta yok (6 hafta). Konnektör sayfada TNC dişi yazıyor, karttaki konnektörle eşleştir. Helis değil, "survey" tipi</td></tr>
+      <tr><td></td><td>Kargo 20 EUR + gümrük %2,5 + KDV %17 + işlem</td><td class="num"></td><td class="num">314,99</td><td>-</td><td>39,12 + 30,85 + 215,02 + 30 <span class="tag unv">tahmin</span></td></tr>
+      <tr class="total"><td></td><td colspan="2">RTK donanımı (üst sınır)</td><td class="num">1.509,85</td><td colspan="2"></td></tr>
+      <tr><td></td><td>Düzeltme: FBiHPOS kaydı (tek seferlik) + kullanım tarifesi</td><td class="num"></td><td class="num">100 + ?</td><td><a href="https://www.fgu.com.ba/bs/ukratko.html">fgu.com.ba/bs/ukratko.html</a></td><td>analiz/04'ten; tarife tutarı bulunamadı. Başvuru ve ödeme kullanıcıda</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="note"><b>Linki bulunamadı</b> (tablolara girmedi):
+    <ul>
+      <li>Şase: kare çelik boru ve kaynak, Sarajevo'da bir atölyede (≈ 150 KM). İkinci aks için bağlantı plakaları baştan konur.</li>
+      <li>Fıçı beşiği: kenarlı, kayışlı, hakem aletsiz yükleyip boşaltabilmeli (≈ 40 KM).</li>
+      <li>Vida, kelepçe, makaron, GPS metal kalkanı ve zemin plakası, BNO085 için kauçuk takoz (≈ 60 KM).</li>
+      <li>8,5" teker garantili hoverboard: olx.ba'da "hoverboard 8.5" araması 0 sonuç verdi. Satıcıya teker boyunu sor.</li>
+      <li>Havalı (şişme) 200 mm döner teker: olx.ba'da "pneumatski točak okretni" 0 sonuç.</li>
+      <li>Ucuz RTK yolu: Unidroids'in AliExpress'ten aldığı UM980 modül (≈ 3.000 CZK, ≈ 120 EUR) ve dört noktadan beslemeli "dish" anten (≈ 2.000 CZK, ≈ 80 EUR). Fiyatlar Unidroids sunumundan (analiz/04), resmi kanal değil, satıcı linki doğrulanamadı. İthalatla ≈ 520 KM olur (tahmin); R1-R2'nin üçte biri.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="yazilim" aria-labelledby="h-yazilim">
+  <h2 id="h-yazilim">Yazılım: neyi hazır alıyoruz</h2>
+  <p>Öneri: ROS 2 değil, düz Python. Her parça ayrı bir süreç, aralarında ZeroMQ (Unidroids düzeni). Gerekçe: 2025-2026'da ROS 2 + Nav2 kullanan yeni takımlar (Artemis, BestBase) puan alamadı, birinci yılda ROS 2 öğrenmek zaman alıyor. Nav2'ye geçiş 2028 için açık. Kod ödünç alırken yalnızca MIT lisanslı depolar kullanılır: <a href="https://github.com/unidroids/robot-platform">unidroids/robot-platform</a>, <a href="https://github.com/AlesRuda/ARBot3">AlesRuda/ARBot3</a>, <a href="https://github.com/lnx-git/istrorsx-rt">lnx-git/istrorsx-rt</a>, <a href="https://github.com/robotika/osgar">robotika/osgar</a> (<code>osgar/lib/route.py</code>). <code>istro-rt</code>, <code>Adman/road-segmentation</code> ve <code>smely-zajko</code> depolarında lisans yok: yalnızca fikir için okunur, kullanmak için yazarlardan izin gerekir (ulaşma işini kullanıcı yapar). (Kaynak: analiz/02.)</p>
+  <div class="grid2">
+    <div class="box">
+      <h3>Alt katman</h3>
+      <ul>
+        <li><a href="https://github.com/EFeru/hoverboard-firmware-hack-FOC">EFeru/hoverboard-firmware-hack-FOC</a>: <code>VARIANT_USART</code>, FOC hız kipi. Wiki'nin test sırası: tekerlekler havada önce SIN + ADC, sonra FOC gerilim, sonra FOC hız. Tekerlek tick'i için <a href="https://github.com/hoverboard-robotics/hoverboard-firmware-hack-FOC">hoverboard-robotics</a> çatalı. <code>config.h</code>: <code>SERIAL_TIMEOUT</code> düşük, <code>I_MOT_MAX</code> başta 8-10 A, <code>INACTIVITY_TIMEOUT</code> kapalı. Eğimde dururken konum tutma test edilir (Unidroids'te reset hatası vardı).</li>
+        <li>Arduino Nano: BNO085 (I²C ya da UART-RVC), 3 sonar, düğme ve röleler. NUC'a basit seri protokol.</li>
+        <li><a href="https://github.com/Slamtec/rplidar_sdk">Slamtec/rplidar_sdk</a> (C1 destekli) ya da bir Python sürücüsü.</li>
+        <li><code>pyserial</code> + <code>pynmea2</code> (GPS, hAcc dahil), OpenCV QR okuyucu (<code>geo:lat,lon</code>), <code>pyzmq</code>.</li>
+      </ul>
+    </div>
+    <div class="box">
+      <h3>Konum ve rota (ana yol)</h3>
+      <ul>
+        <li>Konum: tekerlek turu + BNO085 yönü ile ölü hesap; GNSS düzeltmesi EKF ile (<code>filterpy</code>). Unidroids'in dersi: yalnızca mesafe karşılaştırması yetmez, iki kaynak birbirini doğrulamalı. hAcc büyükse hız düşer, çok büyükse dur ve ışık yak (Unidroids 700 mm'de duruyordu; M8N için eşik saha testiyle seçilir).</li>
+        <li>OSM: Overpass ya da <code>osmium</code> ile park; yalnızca footway, path, track. Rota Dijkstra (<code>networkx</code>), <code>osgar/lib/route.py</code> örnek alınır. Hedef nokta rotanın ilerisinde (Istrobotics 10 m, Unidroids 2 m; aralık testle seçilir), sağ şerit kayması eklenir.</li>
+        <li>Yarışma alanının OSM'i önceden kontrol edilip kurallara uygun düzeltilir. Elle düzenlenmiş JSON harita (Unidroids 2026) itiraz aldı; OSM dışı harita kullanılmaz.</li>
+      </ul>
+    </div>
+    <div class="box">
+      <h3>Kamera (yardımcı)</h3>
+      <ul>
+        <li>Görev: yol maskesinden yanal hata (görüntü uzayında orta çizgi) ve yol dışı pikselleri "pahalı" sayan bir maliyet haritası. Kavşak kararı haritanın, kamera yalnızca doğrular.</li>
+        <li>1. adım: HSV ile robotun önündeki yamadan renk modeli. 2. adım: SegFormer-B0 ya da YOLO11n-seg, OpenVINO ile NUC CPU'sunda. analiz/05'in tahmini 256×448 girişte 13-20 fps, 512×512'de 6-9 fps <span class="tag unv">ölçülmeli</span> (ilk iş <code>benchmark_app</code>).</li>
+        <li>Veri: RUGD park/patika alt kümesi + kendi rotalarımızdan 300-500 kare (ilk model), sonra 1.000-1.500 kare. Etiket SAM 2 / Grounded-SAM 2 ile otomatik, elle düzeltme. Gölge ve parlaklık artırma, kilitli pozlama, "yol dışı koyu yüzey" sınıfı (Istrobotics'in çiçek tarhı hatası).</li>
+        <li>M8N ile kamera yanal referanstır. Güveni düşükse robot yavaşlar, uzun sürerse ışık yakıp durur. RTK aşamasından sonra güveni düşük kamera yok sayılıp GNSS rotasıyla devam edilebilir.</li>
+      </ul>
+    </div>
+    <div class="box">
+      <h3>Görev ve kayıt</h3>
+      <ul>
+        <li>Görev durum makinesi: başla → yükleme noktası → siren → düğme → QR → teslim → siren → düğme → servis alanına dön. Emin değilse dur ve ışık yak (cezasız bitiriş). Yükleme noktasında sağdan git, bekle, yol ver.</li>
+        <li>Hız: 1-1,5 m/s, yazılımda 2,0 m/s sınırı. Dönüşler yay çizerek.</li>
+        <li>Kayıt: her tur görüntü, lidar, GNSS, IMU ve komutlar. Basit web panosu. USB aygıtlarına sabit udev adları. TERAKATA'daki gibi "sensör veri gönderiyor mu" kontrolü.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="roller" aria-labelledby="h-roller">
+  <h2 id="h-roller">4-5 kişilik takımda roller</h2>
+  <div class="tablewrap">
+  <table>
+    <caption>Roller ve sorumluluklar</caption>
+    <thead><tr><th scope="col">Rol</th><th scope="col">Sorumluluk</th><th scope="col">İlk teslim</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">1. Takım lideri, entegrasyon ve test</th><td>Haftalık plan, saha testlerini yönetmek, log arşivi, kayıt videosu ve HW/SW açıklaması, organizatöre sorular, 18 yaş üstü sorumlu kişi ve hakem kişiyi belirlemek</td><td>Ocak: test protokolü ve log klasör yapısı</td></tr>
+      <tr><th scope="row">2. Mekanik ve güç</th><td>Şase (atölye, ikinci aks bağlantısı hazır), 200 mm ön teker, fıçı beşiği, akü değişimi, acil stop + kontaktör, DC şalter, Pololu 12 V hattı, kablolama, su ve toz koruması, GPS kalkanı</td><td>Şubat: kumandayla sürülen, acil stopu çalışan robot</td></tr>
+      <tr><th scope="row">3. Gömülü yazılım ve sürüş</th><td>EFeru yazılımını yüklemek, UART hız kontrolü, tekerlek tick'i, Arduino (BNO085, sonar, düğme, röle), hız sınırı, akım telemetrisi</td><td>Ocak: masada dönen tekerlek, Şubat: odometri</td></tr>
+      <tr><th scope="row">4. Görüntü (yardımcı) ve veri</th><td>Veri toplama (kumandayla sürüş), otomatik etiket + düzeltme, HSV ve sonra SegFormer-B0 / YOLO-seg, NUC'ta fps ölçümü, yanal hata çıkışı, QR okuma, pozlama</td><td>Nisan: GNSS rotasındaki robotu yanal olarak düzelten kamera</td></tr>
+      <tr><th scope="row">5. Navigasyon, GNSS ve harita (ana yol)</th><td>GNSS + BNO085 + tur EKF, hAcc kuralları, Mart GPS ölçümü ve RTK kararı, OSM çıkarma ve düzeltme, rota, lidar engel kaçınma, görev durum makinesi</td><td>Mart: 300 m'lik OSM rotasını kavşak hatası olmadan izleyen robot (yanal düzeltme HSV ile)</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p>4 kişilik takımda 4. rol lidere ya da 3. role geçer: kamera yardımcı olduğu için en son eklenen parça o. Navigasyon rolü bölünmez. Herkes ayda en az iki saha gününe gelir.</p>
+</section>
+
+<section id="takvim" aria-labelledby="h-takvim">
+  <h2 id="h-takvim">Aralık 2026 - Eylül 2027 takvimi</h2>
+  <ol class="timeline">
+    <li><span class="m">Aralık 2026</span><span>Organizatöre sorular (kullanıcı gönderir): 2027 tarihi, kurallar, alan yarıçapı mı çapı mı, kaydedilmiş GPS izi serbest mi. Hoverboardları al (kart fotoğrafı ve teker boyu önce sorulur), ST-Link ile EFeru yazılımını yükle, tekerlekleri havada döndür. BNO085 siparişi. Telefonla Sarajevo park yollarının videosunu çekmeye başla.</span></li>
+    <li><span class="m">Ocak 2027</span><span>Şase atölyede yapılır (ikinci aks bağlantısı dahil). Acil stop, kontaktör, DC şalter, Pololu ile NUC beslemesi. Kumandayla sürüş. NUC'a Ubuntu, Python süreç iskeleti, kayıt sistemi. Robotour <code>master</code> kurallarını yeniden oku.</span></li>
+    <li><span class="m">Şubat</span><span>BNO085 + tur ölü hesap ve GNSS EKF. Kampüste kayıtlı noktalara GNSS ile sürüş. HSV yol maskesiyle ilk yanal düzeltme. Lidarla engelde durma. Taslak video: 10 m sürüş, engelde durma, acil stop. Kamera için veri toplamaya başla.</span></li>
+    <li class="gate"><span class="m">Mart</span><span><b>GPS karar kapısı</b> (yukarıda): M8N yeterli mi, RTK siparişi ve FBiHPOS kaydı gerekir mi. OSM rotası ve ileri hedef. Parkta ilk 300 m'lik otonom rota (kavşaklar GNSS + OSM, yanal düzeltme HSV).</span></li>
+    <li class="gate"><span class="m">Nisan</span><span>Kamera yardımcısı v1 (RUGD + 300-500 Sarajevo karesi), NUC'ta fps ölçümü. Schengen vizesi randevusunu al (aylar önceden). <b>Taban kapısı:</b> kum, çakıl, kenar ve rampa testi; teker akımı sürekli 5 A'yı aşarsa ya da ön teker gevşek çakılda gömülürse ikinci aks takılır. <b>Homologasyon videosu v1</b> (organizatör robot hareket eder etmez video gönderilebileceğini söylüyor).</span></li>
+    <li><span class="m">Mayıs</span><span>QR okuma, siren, yeşil düğme, görev durum makinesi. İlk tam döngü: yükleme, teslim, dönüş. 60 dakikalık akü testi.</span></li>
+    <li><span class="m">Haziran</span><span>Haftada 2 park günü. Yeri bilinmeyen QR kodlarıyla sahte turlar. Hata listesi ve düzeltme. Farklı ışıkta veri toplayıp modeli yeniden eğitme.</span></li>
+    <li class="gate"><span class="m">Temmuz</span><span><b>Kayıt e-postası ve son YouTube videosu</b>, yeni robot için ayrıntılı HW/SW açıklaması (2026 düzeninde son tarih Temmuz sonuydu). Yedek parça seti.</span></li>
+    <li><span class="m">Ağustos</span><span>Ağaç altında, ıslak zeminde, yaya arasında testler. Yarışma yeri açıklanınca oranın OSM'ini incele ve düzelt. Seyahat ve konaklama (vize başvurusu Nisan'da yapılmış olmalı).</span></li>
+    <li><span class="m">Eylül</span><span>Yarışma (genelde Eylül ortası Cumartesi, homologasyon önceki Cuma). Sonrasında log analizi ve yayın.</span></li>
+  </ol>
+</section>
+
+<section id="riskler" aria-labelledby="h-riskler">
+  <h2 id="h-riskler">En büyük riskler ve önlemler</h2>
+  <div class="tablewrap">
+  <table>
+    <caption>Riskler, kanıt ve önlem</caption>
+    <thead><tr><th scope="col">Risk</th><th scope="col">Kanıt</th><th scope="col">Önlem</th></tr></thead>
+    <tbody>
+      <tr><td>Yol ayırma sert ışıkta, gölgede ve yaprakta bozulur</td><td>MRVK 2026, Istrobotics 2025 çiçek tarhı</td><td>Güveni düşükse robot yavaşlar ya da ışık yakıp durur (cezasız). Lidarla yol kenarı ikinci referans. Çok mevsimli veri, gölge artırma, kilitli pozlama. Kalıcı çözüm RTK aşaması.</td></tr>
+      <tr><td>IMU bozulur ya da gürültüden odometri durur</td><td>TERAKATA; Unidroids'in IMU'su yarıştan 14 gün önce bozuldu</td><td>BNO085, bir yedek, kauçuk takozlu montaj, motor kablolarından uzak. Kayıtta IMU sağlık kontrolü.</td></tr>
+      <tr><td>RTK FIX gösterir ama konum yanlıştır</td><td>Unidroids: üç anten de hep FIX, helis antenler 3-5 m sıçradı; bakır çatı yakınında bozulma</td><td>Geodezik anten, jiroskop ve tur ile tutarlılık kontrolü, hAcc eşiği.</td></tr>
+      <tr><td>2WD rampada akım sınırını aşar</td><td>Hesap: 40 kg, 8,5", 10° için teker başı ≈ 7 A, sürekli güvenli ≈ 5 A (analiz/05)</td><td>Nisan rampa testi, telemetriden akım izleme, gerekirse ikinci aks (aynı ilandan ikinci hoverboard).</td></tr>
+      <tr><td>M8N ağaç altında sapar, yükleme alanını kaçırır ya da yanlış kavşağa girer</td><td>R-team 2026'da GPS'in zıpladığı görüldü. Alan çapı 10 m</td><td>Odometri + BNO085, metal kalkan ve zemin plakası, hAcc kuralı. Mart karar kapısında gerekirse UM980 + geodezik anten.</td></tr>
+      <tr><td>OSM hataları</td><td>MRVK'nin turu restoran terası yüzünden bitti, Helhest'in kavşağı 7 m kayıktı</td><td>Yarışma alanı OSM'ini önceden kontrol edip düzelt. Rota filtreleri.</td></tr>
+      <tr><td>Hoverboard kartı yazılımla uyumsuz çıkar ya da bozulur</td><td>Kart türleri değişken. ND Team 2025 motor arızası</td><td>Almadan önce kart fotoğrafı iste: yalnızca tek parça STM32F103RCT6 / GD32F103RCT6. Aynı modelden ikinci hoverboard yedek.</td></tr>
+      <tr><td>USB, kablo ya da kamera arızası</td><td>Short Circuits 2023 USB hub, ARBot 2025 USB kamera</td><td>Kısa kablo, gerilim azaltıcı bağlantı, sabit udev adları, yedek kamera, sabitlenmiş hub.</td></tr>
+      <tr><td>Döner teker kumda, çakılda ya da kenarda takılır</td><td>ARBot 2023; <code>iki_hoverboard_robot.md</code> (125 mm teker için)</td><td>Önde ≥ 200 mm teker, çekiş arkada (Unidroids düzeni), kaldırım rotada engel. Nisan testi kötü çıkarsa ikinci aks.</td></tr>
+      <tr><td>Fıçı düşer</td><td>Istrobotics 2025, köprü yaklaşımı</td><td>Kenarlı beşik, kayış, rampada test.</td></tr>
+      <tr><td>Tek kullanılmış paket hem motorları hem NUC'u besler; paket değişiminde NUC kapanır</td><td>60 dakikalık tur, kullanılmış akü</td><td>Yeni yedek paket (#3), 60 dakikalık akü testi (Mayıs), NUC beslemesi kontaktörden önce (acil stop bilgisayarı kapatmaz), paket yalnızca turlar arasında değişir, otomatik açılış ve hızlı başlangıç betiği.</td></tr>
+      <tr><td>Kontaktör 36 V DC akımı kesemez</td><td>Kesme kapasitesi doğrulanmadı</td><td>Elektrikçi onayı, gerekirse DC kontaktör. Homologasyondan önce acil stop testi.</td></tr>
+      <tr><td>Yükleme noktasında kilitlenme ya da çarpışma</td><td>2026'da 4. turda 4 takım kilitlendi, MRVK ile Cogito kafa kafaya çarpıştı</td><td>Sağdan gitme kuralı, bekleme ve yol verme davranışı, lidarla yavaşlama.</td></tr>
+      <tr><td>2027 kuralları, tarih ya da yer değişir</td><td>Organizatör GPS'e dayalı çözümü ve robot boyunu tartışıyor</td><td>Ocak'ta ve Haziran'da kuralları yeniden oku. Yalnızca OSM kullan, kayıtlı GPS izine dayanma.</td></tr>
+      <tr><td>Vize ve seyahat</td><td>Türk vatandaşları için Schengen vizesi gerekli</td><td>Randevuyu aylar önce al, okul ve organizatörden destek mektubu iste.</td></tr>
+      <tr><td>Takımın zamanı yetmez</td><td>Istrobotics 400 denemeyle kazandı</td><td>Kapsam küçük: önce tek teslimat. Tekrar teslimatı en sona bırak.</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<section id="kaynaklar" aria-labelledby="h-kaynaklar">
+  <h2 id="h-kaynaklar">Kaynaklar</h2>
+  <ul class="src">
+    <li>Kurallar: <a href="https://raw.githubusercontent.com/robotika/robotour/master/rules/rules.md">robotika/robotour rules.md (master)</a></li>
+    <li>2026 raporu ve puanlar: <a href="https://robotika.cz/competitions/robotour/2026/cs">robotika.cz/competitions/robotour/2026/cs</a></li>
+    <li>2025: <a href="https://robotika.cz/competitions/robotour/2025/en">…/2025/en</a> · 2023: <a href="https://robotika.cz/competitions/robotour/2023/en">…/2023/en</a></li>
+    <li>2014 sonuçları: <a href="https://robotika.cz/competitions/robotour/2014/results/en">…/2014/results/en</a></li>
+    <li>2018 ve 2019 takımları: <a href="https://robotika.cz/competitions/robotour/2018/teams/en">…/2018/teams/en</a>, <a href="https://robotika.cz/competitions/robotour/2019/teams/en">…/2019/teams/en</a></li>
+    <li>2011 takımları (Eduro): <a href="https://robotika.gitlab.io/competitions/robotour/2011/teams/en">robotika.gitlab.io …/2011/teams/en</a></li>
+    <li>Istrobotics kodu: <a href="https://github.com/lnx-git/istro-rt">istro-rt</a> (lisans yok), <a href="https://github.com/lnx-git/istrorsx-rt">istrorsx-rt</a> (MIT)</li>
+    <li>ARBot3: <a href="https://github.com/AlesRuda/ARBot3">github.com/AlesRuda/ARBot3</a> (MIT) · OSGAR rota: <a href="https://github.com/robotika/osgar">github.com/robotika/osgar</a> (MIT)</li>
+    <li>Istrobotics 2020 sunumu (maliyet, yöntem): <a href="https://robotika.sk/seminar/2021/RobotourIstrobotics.pdf">robotika.sk/seminar/2021/RobotourIstrobotics.pdf</a></li>
+    <li>Istrobotics 2016 sunumu: <a href="https://robotika.gitlab.io/competitions/robotour/2016/workshop/robotour2016-istrobotics.pdf">robotour2016-istrobotics.pdf</a></li>
+    <li>Yol ayırma: <a href="https://github.com/Adman/road-segmentation">github.com/Adman/road-segmentation</a> · Smelý Zajko: <a href="https://github.com/Robotics-DAI-FMFI-UK/smely-zajko-ros">smely-zajko-ros</a></li>
+    <li>Unidroids: <a href="https://github.com/unidroids/robot-platform">github.com/unidroids/robot-platform</a>, <a href="https://robotika.sk/seminar/2026/prezentaciaUnidroids.pdf">2026 sunumu</a></li>
+    <li>MRVK: <a href="https://robotika.cz/competitions/robotour/2026/mrvk_hw_sw_description.pdf">HW/SW açıklaması</a>, <a href="https://robotika.sk/seminar/2026/prezentaciaMRVK.pdf">2026 sunumu</a></li>
+    <li>Helhest: <a href="https://www.helhest.com/">helhest.com</a></li>
+    <li>Tsukuba 2024 anketi: <a href="https://www.docswell.com/s/ystk_hara/Z22VL9-tsukuba-challenge-2024-survey">docswell.com (Y. Hara)</a></li>
+    <li>TERAKATA: <a href="https://github.com/TERAKATA-Robotics/terabo-navigation">terabo-navigation</a></li>
+    <li>Kanuki, Ohta, Nakazawa (JRM 2023): <a href="https://www.jstage.jst.go.jp/article/jrobomech/35/2/35_279/_article/-char/en">J-STAGE</a> · MG-11: <a href="https://www.fujipress.jp/jrm/rb/robot002600020225/">fujipress.jp</a></li>
+    <li>ORNE: <a href="https://github.com/open-rdc/orne_navigation">open-rdc/orne_navigation</a> · Shibaura: <a href="https://www.fujipress.jp/?p=14564">fujipress.jp</a></li>
+    <li>Navit(oo)n: <a href="https://doi.org/10.20965/jrm.2023.p1540">doi.org/10.20965/jrm.2023.p1540</a></li>
+    <li>IGVC Twistopher: <a href="https://ou.edu/news/articles/2025/july/students-robotics-third-straight-win-igvc">ou.edu</a></li>
+    <li>RoboOrienteering: <a href="https://robotika.cz/competitions/roboorienteering/en">robotika.cz/competitions/roboorienteering/en</a></li>
+    <li>Kamaro: <a href="https://www.kfg.kit.edu/img/University%20Club/02%20Kamaro%20KFG.pdf">KIT University Club sunumu</a></li>
+    <li>Yazılım: <a href="https://github.com/EFeru/hoverboard-firmware-hack-FOC">EFeru FOC</a>, <a href="https://github.com/EFeru/hoverboard-firmware-hack-FOC/wiki/Firmware-Compatibility">uyumluluk wiki</a>, <a href="https://github.com/hoverboard-robotics/hoverboard-firmware-hack-FOC">hoverboard-robotics çatalı</a>, <a href="https://github.com/Slamtec/rplidar_sdk">rplidar_sdk</a></li>
+    <li>Düzeltme servisleri: <a href="https://www.fgu.com.ba/bs/ukratko.html">FBiHPOS (FGU)</a>, <a href="https://czepos.cuzk.gov.cz/">CZEPOS</a>, <a href="https://geoportal.cuzk.gov.cz/Dokumenty/CENIK.pdf">CZEPOS fiyat listesi</a> (analiz/04'ten)</li>
+    <li>Parça sayfaları: <a href="https://www.digikey.ie/en/products/detail/adafruit-industries-llc/4754/13426653">BNO085 (DigiKey)</a>, <a href="https://www.digikey.ie/en/products/detail/ardusimple/AS-RTK3B-UM980-L125-NH/26255744">UM980 kartı (DigiKey)</a>, <a href="https://www.digikey.ie/en/products/detail/ardusimple/AS-ANT3B-BUDSUR-L1L2L5-25SMA/26255752">survey anten (DigiKey)</a>, <a href="https://www.pololu.com/product/4095">Pololu D36V50F12</a></li>
+    <li>Önceki çalışmalar (bu klasör): robotour_briefing.md, benzer_yarismalar.md, sepet.md, unidroids_klon_maliyet.md, iki_hoverboard_robot.md</li>
+    <li>Derin analizler (analiz/): 01_robotour_sonuc_tarihcesi.md (puan dağılımı, taban oranlar), 02_robotour_takim_dosyalari.md (takım dosyaları, iki tarif, lisanslar), 03_tsukuba_nakanoshima.md (TERAKATA, Tsukuba anketi), 04_igvc_ve_digerleri.md (ucuz RTK, anten dersi, CZEPOS ve FBiHPOS), 05_hoverboard_ve_kamera.md (kart uyumu, teker boyu, döner teker hesabı, NUC fps tahmini)</li>
+  </ul>
+  <div class="note"><b>Doğrulanamayanlar.</b> 2027 tarihi, yeri ve kuralları. Yükleme alanının çapı mı yarıçapı mı olduğu. Unidroids'in 164 / 156 puanı, MRVK'nin 84 / 94 puanı. Stromovka rampalarının eğimi ve kenar yükseklikleri. Hoverboard kartının işlemcisi ve teker boyu. 200 mm döner tekerin malzemesi ve taşıma yükü. Kargo, gümrük ve acente tutarları, RobotShop ve DigiKey'in Bosna'ya gönderimi. Kontaktörün DC kesme kapasitesi. NUC'ta yol ayırma hızı (yalnızca tahmin). FBiHPOS tarifesi, CZEPOS'un yabancı takıma hesap açıp açmadığı, PointPerfect'in UM980 ile uyumu ve "ayda 40 saat ücretsiz" iddiası. Teker akımı için 5 A sınırı (tek kullanıcı yorumu). Bütün olasılık ve puan tahminleri bana ait.</div>
+</section>
+</main>
+<footer>IUS Engineering Club · Robotour 2027 çalışma dosyası · Hazırlanma 9 Aralık 2026 · Fiyatlar bilgi amaçlıdır, satın almadan önce yeniden kontrol edin. <a href="index.html">← Ana sayfa</a></footer>
+</body>
+</html>
