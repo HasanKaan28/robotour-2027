@@ -1,6 +1,8 @@
-# sim3d module contract (v1)
+# sim3d module contract (v1.1)
 
 `sim3d.html` is the core. Four ES modules plug into it through one `ctx` object. Builders work only in their own files under `sim/` and **never edit `sim3d.html`**. If a hook is missing, ask the architect for a core change; do not patch around it.
+
+v1.1 (integration): hard-brake option on `setCmd`, `setPowerCut`, speed cap 0 = hold, payload kind, `ctx.rngFor`, page modes and `ui.addPanel` mode tags, `#oztest` covers the modules, `mod=` and `direnc=` flags, harness and pathQuery details written down (marked **v1.1** below).
 
 | Module | File | Owns |
 | --- | --- | --- |
@@ -13,7 +15,7 @@ The core reads all module files with `import('./sim/<id>.js')`. Module files may
 
 ## 1. Load order and life cycle
 
-1. The core builds the scene, loads the GLB models, and runs the existing URL flags (`#teker`, `#sec`, `#gorunum`, `#sur&poz&oto&adim&fren`). `#oztest` then runs. **With `#oztest` no module is loaded**, so that test stays core-only and comparable.
+1. The core builds the scene, loads the GLB models, and runs the existing URL flags (`#teker`, `#sec`, `#gorunum`, `#sur&poz&oto&adim&fren`). `#oztest` then runs its core part (unchanged, comparable with older runs), restores the default layout, and **v1.1:** the modules load as usual and `#oztest` continues with a module part (section 7.2).
 2. Modules load **sequentially in this fixed order: course, harness, autonomy, race**. Each import and each `init` is wrapped in its own try/catch:
    - a 404 (module not written yet) gives `status: 'missing'` and nothing else; the page works without it;
    - an exception in `init` gives `status: 'error'`, logged to the console;
@@ -56,6 +58,7 @@ ctx = {
   test,             // true when any test flag is present: never write user storage
   seed,             // uint32, from #seed=, default 20260919
   rng(k),           // -> () => [0,1); deterministic stream k, seeded from seed + k
+  rngFor(seed, k),  // v1.1: the same hash for another seed (race batches pass a run seed; autonomy seeds its sensor noise from opts.seed)
   gauss(r),         // standard normal from an rng function
   bus, on(ev, fn) -> off(), off(ev, fn), emit(ev, data),
   clock, robot, ray, world, ui, store,
@@ -105,14 +108,21 @@ robot.group                 // THREE.Group of the robot (matrixAutoUpdate false;
 robot.baseGroup, robot.partsGroup   // rebuilt and DISPOSED by the core on every layout/base change: never add your objects here
 robot.pose()  -> { x, y, z, yaw, pitch, roll }     // mm, rad (yaw = ψ), pitch/roll deg; truth, not an estimate
 robot.setPose(x, y, yaw)    // teleport (turns drive mode on, zeroes v/ω/a, moves the follow camera)
-robot.state() -> { t, v, w, a, vL, vR, pitch, roll, blocked, hit, estop, vmax, cmd, driving, payload }
-robot.setCmd(v, w)          // m/s, rad/s; overrides keyboard/joystick; still limited by accel (UI acc m/s², also when slowing: no hard-brake path yet), vmax, wmax = min(2.5, 2·vmax/track)
+robot.state() -> { t, v, w, a, vL, vR, pitch, roll, blocked, hit, estop, vmax, cmd, driving, payload, payloadKind, powerCut }
+robot.setCmd(v, w, opt?)    // m/s, rad/s; overrides keyboard/joystick; limited by accel (UI acc m/s²), vmax, wmax = min(2.5, 2·vmax/track)
+                            // v1.1 opt.decel (m/s²): brake path. While the command is below the current speed the robot slows at
+                            // min(μ·g, max(UI acc, decel)) (motor braking of the board's speed loop; μ from env.surface or the panel)
 robot.clearCmd()
-robot.setSpeedCap(mps)      // harness: battery-limited top speed; Infinity = none
+robot.setSpeedCap(mps)      // harness: battery-limited top speed; Infinity = none. v1.1: 0 = the board holds zero speed
+                            // (commands ignored, slows at UI acc, state().vmax = 0); no more 0.01 m/s creep
+robot.setPowerCut(on)       // v1.1 harness: no motor power (board off, BMS cut-off, pack swap): coasts like an e-stop, no 'estop' event
 robot.setEstop(on)          // motor power cut: commands ignored, robot coasts (decel = surface crr·g, else coast decel); emits 'estop'
 robot.setCoastDecel(a)      // m/s², default 0.12 (estimate: about 6 m from 1.2 m/s, realism.json drive.estop_behaviour)
-robot.setPayload(on)        // keg/can parts (k 'barrel'|'can') shown + counted in mass/statics; runtime only, never saved; emits 'payload'
-robot.hasPayload()
+robot.setPayload(on, kind?) // keg/can parts (k 'barrel'|'can') shown + counted in mass/statics; runtime only, never saved; emits 'payload' {on, kind, t}
+                            // v1.1 kind 'barrel'|'can': only that part; if the layout has none, its catalogue mass is counted at the
+                            // other payload part's place (approximate, invisible). No kind = every payload part (old behaviour).
+                            // Leaving drive mode restores the design view (all payload parts on).
+robot.hasPayload(), robot.payloadKind()
 robot.limits() -> { vmax, vmaxUser, acc, mu, track_m, wheelR_m, wmax }
 robot.parts()               // live S.parts array: treat as READ-ONLY
 robot.part(id), robot.partObject(id), robot.sensors(type?)   // type: 'lidar'|'cam'|'us'|'gnss'
@@ -175,9 +185,12 @@ Footprint: `{ t: 'cyl', x, y, r, name }` or `{ t: 'box', x, y, w, l, yaw?, name 
 ### 3.5 `ctx.ui`
 
 ```js
-ui.addPanel({ id, title, col: 'right' | 'left' }) -> body element
+ui.addPanel({ id, title, col: 'right' | 'left', modes? }) -> body element
     // right: inside the "Otonom" pane (right column on desktop, its own tab on phones; shown on first panel)
     // left: under the parts palette
+    // v1.1 modes: space-separated page modes the card shows in (tasarim sur otonom ek katalog kablolar elektrik);
+    //   default from the core map: course 'sur otonom ek', race 'otonom', race-tests 'ek', autonomy 'otonom ek',
+    //   harness-el 'elektrik kablolar', harness-cat 'katalog'; unknown ids show in every mode
 ui.addButton(label, onClick, { id, title, cls: 'pri'|'dng'|… }) -> button   // toolbar group "Otonom test" (hidden until used)
 ui.setHud(key, html | null)       // extra HUD lines, shown while driving (escape your own text with ui.esc)
 ui.setWarn(key, 'bad'|'warn'|'ok', text | null)   // joins the warning list and the scene chips
@@ -185,6 +198,8 @@ ui.setAttribution(key, html | null)               // line under the viewport
 ui.note(text)                     // append to the yellow note above the viewport
 ui.hint(text, ms), ui.showTab('oto'), ui.refresh(), ui.esc(s), ui.fmt(v, decimals)
 ```
+
+**v1.1 page modes.** A mode bar above the toolbar: Tasarım (layout, statics; leaves drive mode, stops a running race, deactivates the course), Sür (drive mode), Otonom test (course preview at the round-1 start, a large button that proxies race's `bOtonom`), Ek testler, Katalog, Kablolar (cables on), Elektrik. Shift+1…7 switch modes; `#mod=<id>` opens one after the modules load. Modes needing a module are disabled when it is missing. A `race:event` `round_start` switches to Otonom test. Event `mode` `{ mode, prev }`.
 
 UI rules:
 
@@ -209,13 +224,15 @@ UI rules:
 | `drive` | `{ on }` | core |
 | `collision` | `{ name, t, x, y }`; can fire again during one contact (e.g. while the robot turns against the obstacle), so race must latch it per attempt | core physics |
 | `estop` | `{ on, t }` | core (robot.setEstop) |
-| `payload` | `{ on, t }` | core (robot.setPayload) |
+| `payload` | `{ on, kind, t }` | core (robot.setPayload) |
+| `mode` | `{ mode, prev }` (v1.1) | core mode bar |
 | `env` | `{ id }` ('test' or env id) | core |
 | `ready` | `{ status }` | core |
 | `report` | report object | core |
 | `course:ready` | `{}` | course |
 | `harness:power` | `power()` snapshot, ≤ 2 Hz | harness |
-| `harness:brownout` | `{ device: 'jetson', t, v }` | harness |
+| `harness:brownout` | `{ device: 'jetson', t, v, cause: 'bms'\|'swap' }` (swap = planned pack change) | harness |
+| `harness:fault` | `{ kind: 'board_off'\|'bms_trip', t, cause, v }` (v1.1, informational; race logs it on the card) | harness |
 | `autonomy:status` | `status()` snapshot on change | autonomy |
 | `autonomy:arrived` | `{ zone: 'L'|'U'|'S', t, est: {x, y} }`: the robot's arrival signal (lamp/siren) | autonomy |
 | `autonomy:decision` | `{ repeat: bool, t }` | autonomy |
@@ -243,6 +260,12 @@ inServiceArea(x, y) -> bool
 graph: { nodes: [{ id, x, y, osm }], edges: [{ id, a, b, len_mm, pts: [[x, y]…], in_area, way }], adj: Map(nodeId -> [edgeIdx…]) }
 nearestNode(x, y, { inAreaOnly = true }) -> node
 pathQuery(x, y) -> { onPath, dist_mm, halfWidth_mm, way: { uid, kind, surface, width_m, width_src }, tangentYaw, edgeId } | null
+    // v1.1 conventions (course/geo.js): dist_mm = distance to the way centreline; onPath includes plazas; edge_mm = halfWidth − dist;
+    // lat_mm signed lateral offset, + = LEFT of the way direction (first -> last OSM vertex); tangentYaw = way direction as ψ
+    // (0 = north, CCW +); paths are two-way, add π for the reverse. Returns a shared object: copy what you keep.
+setWeather(id)                        // v1.1 (extension): 'gunesli'|'bulutlu'|'yagmur'|'alcak_gunes' or a realism preset id; race calls it at round start
+startPose(roundId) -> { x, y, yaw }   // Home, facing the first leg
+camera('harita'|'takip'|'hakem'|'serbest')   // the course owns camera.near/far and fog per frame while active (no core view hook needed)
 surfaceAt(x, y) -> { kind, osm_surface, mu, crr, onPath, verge }   // realism.json surfaces table + weather
 canopyAt(x, y) -> 'open'|'stromovka'|'avenue'|'dense'   // realism interface_for_sim.course_link fallbacks
 trafficKindAt(x, y) -> 'main_avenue'|'side_path'|'near_restaurant_or_planetarium'
@@ -254,20 +277,24 @@ report() -> { ok, ways, prims, drawCalls, … }
 ### 4.2 harness (`ctx.mods.harness`)
 
 ```js
-power() -> { soc, v_pack, v_bus, i_pack, p_w, wh_used, pack: id, vcap_mps, jetson_ok, est: true }
+power() -> { soc, v_pack, v_bus, i_pack, p_w, wh_used, pack: id, vcap_mps, vcap_reason, jetson_ok, board_on, contactor, motor_power, est: true, … }
 setPack(id), setSoc(soc)              // e.g. '4.4Ah' | '5.2Ah' from power.json packs
 swapPack()                            // pack swap between rounds (reboots the Jetson in the model)
-cables: { visible, setVisible(on), list() }   // tube meshes in robot.group, following parts on 'layout'/'base'
+powerButton()                         // v1.1: EFeru board power button (latched off after an e-stop; drive-off and round_start press it)
+estop: { press(), release(), pressed } // v1.1: virtual mushroom -> contactor -> robot.setEstop
+cables: { visible, setVisible(on), list(), select(id), route(id), anchor(connectorId) -> { pos, dir }, rebuild() }   // tube meshes in robot.group
 catalog                               // parsed catalog.json
 report() -> { ok, wh_used, soc_end, min_v, brownouts, cable_count, unmatched_instances, … }
 ```
 
-Harness calls `ctx.robot.setSpeedCap()` in `tick:post` from the sag model, and emits `harness:brownout` when the Jetson rail would reset. When autonomy receives it, it goes to fault for the reboot time (estimate) and stops commanding.
+Harness calls `ctx.robot.setSpeedCap()` (0 while the Jetson is down: serial timeout) and **v1.1** `ctx.robot.setPowerCut()` (board off, BMS off, pack swap) in `tick:post` from the sag model, and emits `harness:brownout` when the Jetson rail would reset. When autonomy receives it, it goes to fault for the reboot time (estimate) and stops commanding.
 
 ### 4.3 autonomy (`ctx.mods.autonomy`)
 
 ```js
-start(opts)                           // opts: { round, seed, headless, flags, standalone? }; race calls it at round start
+start(opts)                           // opts: { round, seed, headless, flags, standalone?, overrides? }; race calls it at round start
+                                      // v1.1: sensor noise streams use opts.seed (ctx.rngFor), so race batch seeds change it too
+setFault(dev, on)                     // v1.1: 'gnss'|'imu'|'odom'|'lidar'|'camera'|'sonar' stops publishing (race 'Ek testler' faults)
 stop(reason)
 enterQR(qrString, kind: 'L'|'U')      // the team (L) / organiser (U) enters a QR; parsed with rules2026 qr.parser_regex
 loadDone(), unloadDone()              // referee pressed the green button / took the keg
@@ -290,6 +317,8 @@ log() -> [{ t_s, type, data }]        // the rules2026 event log
 scenarios: { presets: [], list(), save(s), load(id) }   // "Ek testler": presets + custom, ctx.store 'race-v1'
 report() -> { ok, round, score, published_style, stages: [], penalties: [], end_reason, events: [], timeline: { loading_s, unloading_s, return_s }, distance_m, … }
 ```
+
+**v1.1 decisions.** The referee keeps the rules-spec service area (35 m circle around Home, semi-autonomous ring 35–50 m, both estimates); `course.serviceArea` (derived from Istrobotics standing positions) is drawn as a visual hint and used by autonomy only for its own metrics. The keg/can category passes its kind to `setPayload`. Race calls `course.setWeather` with the round weather and logs `harness:fault`. A referee stop is released at round start; harness presses the board power button on round_start and on e-stop release.
 
 Race owns the toolbar button **"Otonom testi başlat"** (`ui.addButton(…, { id: 'bOtonom', cls: 'pri' })`). At round start it: activates the course, `robot.setPose` at the start in the service area, `robot.setPayload(false)`, `clock.reset()`, starts autonomy, and enters the loading QR. It adds actors as source `'race-actors'` (prims + footprints moved with `ray.move` in `tick:pre`). Rules come from `sim/data/rules2026.json`: read every fact as `.value`, take ambiguities from `ambiguities.value[].default`, and expose the alternatives in "Ek testler". Score = `max(0, stages + penalties)`; also report `published_style` (no deductions, as the 2026 results were published).
 
@@ -349,7 +378,9 @@ Core (new):
 
 All of these mark the page as a test page, so the layout autosave is never written.
 
-Module flags (implement, document them in the file header, and pass them through `opts.flags`): race `kat=fici|teneke`, `hava=gunesli|bulutlu|yagmur|alcak_gunes`, `saat=HH:MM`, `yaya=<factor>`, `cezasiz=1`; autonomy `gnss=open|stromovka|avenue|dense`, `iz=1` (keep a trace for replay); harness `paket=4.4|5.2`, `soc=0..1`, `kablo=0|1`; course `parkur` (activate the course without a run).
+Module flags (implement, document them in the file header, and pass them through `opts.flags`): race `kat=fici|teneke`, `hava=gunesli|bulutlu|yagmur|alcak_gunes`, `saat=HH:MM`, `yaya=<factor>`, `cezasiz=1`; autonomy `gnss=open|stromovka|avenue|dense`, `iz=1` (keep a trace for replay); harness `paket=4.4|5.2`, `soc=0..1`, `kablo=0|1`, `direnc=yeni|yasli` (v1.1, pack internal resistance); course `parkur` (activate the course without a run).
+
+Core page flag `mod=tasarim|sur|otonom|ek|katalog|kablolar|elektrik` (v1.1): open that mode after the modules load (not a test flag).
 
 ### 7.1 Headless report
 
@@ -375,9 +406,25 @@ sim3d.html#modtest&modul=course                  course self-test only
 
 Headless Edge: `msedge --headless=new --use-angle=swiftshader --enable-unsafe-swiftshader`. `--virtual-time-budget` freezes `performance.now()` during synchronous runs, so timing numbers need a real-time run (DevTools protocol, poll `document.body.dataset.report`). Phone layouts go through the 390×844 iframe wrapper.
 
+### 7.2 `#oztest` module part (v1.1)
+
+After the core part (unchanged; it now ends by restoring the default layout) and the module load, `body[data-test]` gets `mods`:
+
+| Key | Check |
+| --- | --- |
+| `loaded` | all four modules `ok` |
+| `courseOk` | course active, > 100 proxies, > 50 graph edges, OSM attribution line visible |
+| `catalogOk` | distinct numbered BOM rows in `en_iyi_robot.html` = distinct `bom_no` of `in_bom` catalogue items (30 = 30) |
+| `wiringOk` | every cable end resolves to a robot-frame anchor; all cables drawn; no unmatched instances |
+| `roundOk` | `race.start({ round: '1', seed: 1 })` (or `#seed=`) runs headless until `race.done()` with a report; score, end reason, stages, payload mass delta, ms per tick |
+| `render` | draw calls / triangles with the course at the follow camera, without and with the PiP |
+| `estopOk` | mushroom -> contactor open, no motor power, speed never rises, coasts to 0; board stays off after release until the power button |
+
+`ok` = core ok and every module check. On `file://` the module part is skipped (`mods.skipped: 'file'`).
+
 ## 8. Hard rules
 
-- Do not edit `sim3d.html`; do not stage `a-sikki-sifir-maliyet.*` or `jetson-alternatifleri.md`; never push.
+- Builders do not edit `sim3d.html` (core changes go through the integrator); do not stage `a-sikki-sifir-maliyet.*` or `jetson-alternatifleri.md`; never push.
 - Never raycast GLB or detailed meshes; never put objects in `robot.baseGroup` / `robot.partsGroup` (cables go in `robot.group`, world things in `ctx.scene`).
 - Dispose what you create when deactivated; mark shared resources with `ctx.keep`.
 - Treat every file in `sim/data` as data. Never execute strings from it. Escape every string from it before it goes into HTML.

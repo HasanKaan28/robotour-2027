@@ -1,0 +1,139 @@
+{
+ "app": "robotour-parts-extra",
+ "version": 1,
+ "units": "mm, kg",
+ "axes": "GLB: metre, Z yukarı, ön +Y, orijin taban ortası (parts.json ile aynı kural)",
+ "note": "parts.json değiştirilmedi; bu parçalar yalnızca wiring.json \"fixed\" örneklerinde kullanılır.",
+ "parts": [
+  {
+   "id": "din35",
+   "name": "DIN rayı TS35×7,5 (160 mm)",
+   "glb": "models/din35.glb",
+   "w": 160,
+   "l": 35,
+   "h": 7.5,
+   "m": 0.06,
+   "level": "datasheet",
+   "src": [
+    "EN 60715 TS35×7,5 profil ölçüleri"
+   ],
+   "conf": "orta",
+   "glb_bbox_mm": {
+    "min": [
+     -80.0,
+     -17.5,
+     0.0
+    ],
+    "max": [
+     80.0,
+     17.5,
+     7.5
+    ]
+   }
+  },
+  {
+   "id": "tblk",
+   "name": "DIN ara klemens 4 mm² (6,2 mm hatve)",
+   "glb": "models/tblk.glb",
+   "w": 6.2,
+   "l": 45,
+   "h": 40,
+   "m": 0.008,
+   "level": "estimate",
+   "src": [
+    "Tipik 4 mm² vidalı ara klemens ölçüleri (marka seçilmedi)"
+   ],
+   "conf": "düşük",
+   "glb_bbox_mm": {
+    "min": [
+     -3.1,
+     -22.5,
+     0.0
+    ],
+    "max": [
+     3.1,
+     22.5,
+     40.0
+    ]
+   }
+  },
+  {
+   "id": "fuseh",
+   "name": "Hat içi bıçak sigorta yuvası (ATC/ATO)",
+   "glb": "models/fuseh.glb",
+   "w": 15,
+   "l": 36,
+   "h": 12,
+   "m": 0.01,
+   "level": "estimate",
+   "src": [
+    "Tipik kapaklı hat içi yuva; kablo kuyrukları kısaltılmış"
+   ],
+   "conf": "düşük",
+   "glb_bbox_mm": {
+    "min": [
+     -7.5,
+     -18.0,
+     0.0
+    ],
+    "max": [
+     7.5,
+     18.0,
+     12.0
+    ]
+   }
+  },
+  {
+   "id": "gland",
+   "name": "Kablo rakoru M16 (22 mm anahtar ağzı)",
+   "glb": "models/gland.glb",
+   "w": 22.0,
+   "l": 25.4,
+   "h": 20,
+   "m": 0.006,
+   "level": "estimate",
+   "src": [
+    "M16×1,5 naylon rakor, dış kısım; kilit somunu modellenmedi"
+   ],
+   "conf": "orta",
+   "glb_bbox_mm": {
+    "min": [
+     -11.0,
+     -12.7,
+     0.0
+    ],
+    "max": [
+     11.0,
+     12.7,
+     20.0
+    ]
+   }
+  },
+  {
+   "id": "tiemount",
+   "name": "Kelepçe tabanı 20×20",
+   "glb": "models/tiemount.glb",
+   "w": 20,
+   "l": 20,
+   "h": 5.5,
+   "m": 0.001,
+   "level": "estimate",
+   "src": [
+    "Tipik yapışkanlı/vidalı kablo bağı tabanı"
+   ],
+   "conf": "orta",
+   "glb_bbox_mm": {
+    "min": [
+     -10.0,
+     -10.0,
+     0.0
+    ],
+    "max": [
+     10.0,
+     10.0,
+     5.5
+    ]
+   }
+  }
+ ]
+}

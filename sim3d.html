@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>3D robot yerleşimi ve simülasyon | Robotour 2027 dosyası</title>
-<meta name="description" content="Robotun gerçek ölçekli 3D modeli: parçaları yapboz gibi yerleştir, ağırlık merkezini, teker yüklerini, devrilme sınırlarını ve sensör görüşünü canlı gör, test parkurunda sür.">
+<meta name="description" content="Robotun gerçek ölçekli 3D modeli ve Robotour 2026 (Stromovka, Prag) yarışmasının benzetimi: parça yerleşimi ve statik, elle sürüş, kurallara göre otonom tur, ek testler, malzeme kataloğu, kablo demeti ve elektrik modeli.">
 <link rel="icon" href="data:,">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -65,7 +65,7 @@
 .srcbox summary { cursor: pointer; color: var(--ink); font-weight: 600; }
 .chip .cdot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 5px; vertical-align: 1px; }
 .piplab { position: absolute; right: 10px; font-size: .72rem; font-weight: 600; color: #fff; background: rgba(29, 42, 58, .82); padding: 2px 8px; border-radius: 6px 6px 0 0; pointer-events: none; }
-.hud { position: absolute; left: 10px; bottom: 10px; background: rgba(255, 253, 247, .94); border: 1px solid var(--line); border-radius: 10px; padding: 6px 10px; font-family: var(--font-mono); font-size: .76rem; line-height: 1.5; pointer-events: none; box-shadow: var(--shadow); }
+.hud { position: absolute; left: 10px; bottom: 10px; background: rgba(255, 253, 247, .94); border: 1px solid var(--line); border-radius: 10px; padding: 6px 10px; font-family: var(--font-mono); font-size: .76rem; line-height: 1.5; pointer-events: none; box-shadow: var(--shadow); max-width: calc(58% - 24px); }
 .joy { position: absolute; left: 14px; bottom: 120px; width: 116px; height: 116px; border-radius: 50%; background: rgba(31, 78, 140, .12); border: 2px solid rgba(31, 78, 140, .45); touch-action: none; }
 .joy i { position: absolute; left: 50%; top: 50%; width: 46px; height: 46px; margin: -23px 0 0 -23px; border-radius: 50%; background: var(--blue); opacity: .85; }
 .joy b { position: absolute; left: 0; right: 0; top: -20px; text-align: center; font-size: .7rem; color: var(--ink-soft); font-weight: 600; }
@@ -108,6 +108,30 @@
 .tabs { display: none; }
 .attrline { margin: 0; padding: 4px 10px; font-size: .72rem; color: var(--ink-soft); border-top: 1px solid var(--line); background: var(--bg); }
 #pane-oto { margin-top: 10px; }
+.modes { display: flex; flex-wrap: wrap; gap: 5px; padding: 8px 8px 7px; border-bottom: 1px solid var(--line); background: var(--paper); align-items: center; }
+.modes .mlab { font-size: .72rem; font-weight: 700; color: var(--ink-soft); text-transform: uppercase; letter-spacing: .05em; margin-right: 2px; }
+.modes button { font: inherit; font-size: .82rem; font-weight: 600; padding: 5px 12px; border-radius: 9px; border: 1.5px solid var(--line); background: var(--bg); color: var(--ink); cursor: pointer; min-height: 34px; white-space: nowrap; }
+.modes button:hover { border-color: var(--blue); }
+.modes button[aria-selected=true] { background: var(--ink); border-color: var(--ink); color: #fff; }
+.modes button:disabled { opacity: .45; cursor: default; }
+.modes button kbd { font-family: var(--font-mono); font-size: .66rem; opacity: .6; margin-left: 5px; }
+.mhide { display: none !important; }
+.hero { border-left: 5px solid var(--blue); }
+.leadmore { margin: -4px 0 10px; max-width: 96ch; font-size: .88rem; }
+.leadmore summary { cursor: pointer; font-weight: 600; color: var(--blue); }
+.leadmore .lead { margin-top: 6px; }
+.s3 .lead.osm { font-size: .8rem; margin-top: -4px; }
+.col-right { display: flex; flex-direction: column; }
+body:not([data-mode=tasarim]):not([data-mode=katalog]) #pane-oto { order: -1; margin: 0 0 10px; }
+@media (min-width: 901px) {
+  .s3-grid.noleft { grid-template-columns: minmax(0, 1fr) 340px; }
+  .s3-grid.noleft .col-left { display: none; }
+}
+.hero .big { font: inherit; font-size: 1.02rem; font-weight: 700; width: 100%; min-height: 48px; border-radius: 12px; border: 0; background: var(--blue); color: #fff; cursor: pointer; margin: 4px 0 6px; }
+.hero .big:hover { background: var(--blue-deep); }
+.hero .big.stop { background: #a63a2c; }
+.hero .big:disabled { opacity: .5; cursor: default; }
+.hero ol { margin: 4px 0 0; padding-left: 18px; font-size: .78rem; color: var(--ink-soft); line-height: 1.45; }
 details.base summary { cursor: pointer; font-family: var(--font-display); font-weight: 700; font-size: .98rem; }
 details.base[open] summary { margin-bottom: 6px; }
 @media (max-width: 1180px) {
@@ -131,6 +155,9 @@ details.base[open] summary { margin-bottom: 6px; }
   .vp { height: 58vh; min-height: 360px; }
   .tools { flex-wrap: nowrap; overflow-x: auto; }
   .tools .grp { flex-wrap: nowrap; }
+  .modes { flex-wrap: nowrap; overflow-x: auto; }
+  .modes button { min-height: 40px; }
+  .modes button kbd { display: none; }
   .tb { min-height: 38px; }
   .palette { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
   .joy { bottom: 110px; }
@@ -169,22 +196,36 @@ details.base[open] summary { margin-bottom: 6px; }
 
 <main id="icerik" class="s3">
   <h1>3D robot yerleşimi ve simülasyon</h1>
-  <p class="lead"><b>Parça ölçüleri ve kütleleri datasheet'lerden, yoksa satıcı verisinden alındı; kalanı tahmin. Her parçanın güven düzeyi ve kaynak bağlantısı "Seçili parça" panelinde. Tahmin olanları parça gelince ölçüp düzeltin. Simülasyon basit statik/kinematik hesaptır, gerçek test yerine geçmez.</b> Parçalar gerçek ölçüde 3D modellerdir (models/ klasörü, Blender). Şase kutusu, güverte, kol ve direkler takımın tasarımıdır, ölçüleri "Taban" panelinden değişir. Seçilen tasarım (A): önde iki hoverboard tekeri, arkada 200 mm döner teker. Soldan parça seç, robotta bir yüzeye tıkla ya da dokun. Parçayı sürükleyerek taşı, sağda her ölçüyü değiştir. Sonuçlar her değişiklikte yeniden hesaplanır, yerleşim bu tarayıcıda otomatik saklanır.</p>
+  <p class="lead"><b>Robotun gerçek ölçekli 3D modeli ve Robotour 2026 yarışmasının (Stromovka, Prag, 19 Eylül 2026) benzetimi.</b> Sahnenin üstündeki mod düğmeleriyle geçin: <b>Tasarım</b> parça yerleşimi ve statik hesap (kütle, ağırlık merkezi, teker yükleri, devrilme); <b>Sür</b> klavye ya da sürüş koluyla test parkurunda veya Stromovka'da elle sürüş; <b>Otonom test</b> 2026 kurallarıyla tam tur (servis alanı, QR girişi, yükleme, boşaltma, tekrar, dönüş, puan ve ceza); <b>Ek testler</b> kalabalık park, yağmur, alçak güneş, kötü GNSS, sensör arızası, yol kapalı gibi senaryolar ve toplu koşu; <b>Katalog</b> tüm malzeme ve sensörler (fiyat, bağlantı, datasheet); <b>Kablolar</b> kablo demetinin robottaki yeri; <b>Elektrik</b> batarya, gerilim düşümü, hız sınırı ve acil stop zinciri.</p>
+  <details class="leadmore"><summary>Ne gerçek, ne tahmin? Nasıl kullanılır?</summary>
+  <p class="lead"><b>Gerçek veri:</b> parça ölçüleri (datasheet ya da satıcı), 2026 kuralları (v11), 2026 QR yükleme ve boşaltma noktaları, düzenleyicinin 2026 OSM haritası, 2026 takım puanları. <b>Yaklaşık ya da tahmin:</b> yol genişlikleri, ağaçların çoğu, bina yükseklikleri, servis alanı ve yarışma çokgeni sınırı (resimden çıkarıldı, ±2 m), yaya ve rakip robot davranışı, sensör gürültüsü (GNSS, kamera şerit güveni, güneşte lidar), batarya iç direnci, hakem davranışı. Bunlar panellerde "tahmin" diye işaretli. Otonom yığın gerçek robot yazılımı değil, onun benzetimidir: kamera piksel işlemez, şerit hatası haritadan ve bir güven modelinden üretilir. Sonuçlar hazırlık ve karşılaştırma içindir, gerçek saha testinin yerine geçmez. Tasarım modunda soldan parça seç, robotta bir yüzeye tıkla; parçayı sürükleyerek taşı, sağda ölçüleri değiştir. Yerleşim bu tarayıcıda otomatik saklanır. </p>
+  </details>
+  <p class="lead osm">Parkur haritası: <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors (ODbL)</a>. Değerlerin çoğu tahmindir ve panellerde öyle işaretlidir; sonuçlar saha testinin yerine geçmez.</p>
 
   <div class="s3-grid">
     <aside class="col col-left pane on" data-pane="pal" id="pane-pal" aria-label="Parça paleti">
-      <div class="card">
+      <div class="card" data-modes="tasarim">
         <h2>Parça paleti</h2>
         <div id="palette"></div>
         <p class="note">Parçaya tıkla, sonra robotta bir yüzeye tıkla. Parçalar güvertenin, kutunun, birbirinin üstüne ya da yan yüzlere oturur. Kutunun içine koymak için "Güverte" kutusunu kapat.</p>
       </div>
-      <div class="card">
+      <div class="card" data-modes="tasarim">
         <h2>Yerleştirilenler</h2>
         <ul class="list" id="itemList"></ul>
       </div>
     </aside>
 
     <section class="stage" aria-label="3D sahne">
+      <div class="modes" role="tablist" aria-label="Mod" id="modes">
+        <span class="mlab" aria-hidden="true">Mod</span>
+        <button type="button" role="tab" data-mode="tasarim" aria-selected="true" title="Parça yerleşimi ve statik (Shift+1)">Tasarım<kbd>⇧1</kbd></button>
+        <button type="button" role="tab" data-mode="sur" aria-selected="false" title="Elle sürüş (Shift+2)">Sür<kbd>⇧2</kbd></button>
+        <button type="button" role="tab" data-mode="otonom" aria-selected="false" title="Robotour 2026 kurallarıyla otonom tur (Shift+3)" data-need="race">Otonom test<kbd>⇧3</kbd></button>
+        <button type="button" role="tab" data-mode="ek" aria-selected="false" title="Senaryolar ve toplu koşu (Shift+4)" data-need="race">Ek testler<kbd>⇧4</kbd></button>
+        <button type="button" role="tab" data-mode="katalog" aria-selected="false" title="Malzeme ve sensör kataloğu (Shift+5)" data-need="harness">Katalog<kbd>⇧5</kbd></button>
+        <button type="button" role="tab" data-mode="kablolar" aria-selected="false" title="Kablo demeti (Shift+6)" data-need="harness">Kablolar<kbd>⇧6</kbd></button>
+        <button type="button" role="tab" data-mode="elektrik" aria-selected="false" title="Batarya ve güç modeli (Shift+7)" data-need="harness">Elektrik<kbd>⇧7</kbd></button>
+      </div>
       <div class="tools" role="toolbar" aria-label="Sahne araçları">
         <div class="grp" aria-label="Görünüm">
           <button class="tb" type="button" data-view="ust" title="Kısayol 1">Üst</button>
@@ -199,7 +240,7 @@ details.base[open] summary { margin-bottom: 6px; }
           <label class="chk"><input type="checkbox" id="cFollow" checked> Takip</label>
         </div>
         <div class="grp" id="grpOto" aria-label="Otonom test" hidden></div>
-        <div class="grp" aria-label="Düzenleme">
+        <div class="grp" aria-label="Düzenleme" data-modes="tasarim">
           <button class="tb" type="button" id="bGizT" aria-pressed="false" title="Kısayol T">Serbest taşı</button>
           <button class="tb" type="button" id="bGizR" aria-pressed="false" title="Kısayol E">Döndür</button>
           <button class="tb" type="button" id="bUndo" title="Ctrl+Z">Geri al</button>
@@ -241,6 +282,8 @@ details.base[open] summary { margin-bottom: 6px; }
             <dt>1 2 3 4, F</dt><dd>Üst, yan, ön, perspektif, sığdır</dd>
             <dt>W A S D, oklar</dt><dd>Sür modunda ileri, geri, dönüş</dd>
             <dt>Boşluk</dt><dd>Sür modunda sert fren (tutunma sınırında)</dd>
+            <dt>Shift+1 … Shift+7</dt><dd>Mod: Tasarım, Sür, Otonom test, Ek testler, Katalog, Kablolar, Elektrik</dd>
+            <dt>Telefonda</dt><dd>Mod düğmeleri sahnenin üstünde; paneller sahnenin altındaki sekmelerde</dd>
           </dl>
         </div>
       </div>
@@ -256,12 +299,12 @@ details.base[open] summary { margin-bottom: 6px; }
     </div>
 
     <aside class="col col-right" aria-label="Ayarlar ve sonuçlar">
-      <div class="card pane" data-pane="sel" id="pane-sel">
+      <div class="card pane" data-pane="sel" id="pane-sel" data-modes="tasarim katalog">
         <h2>Seçili parça</h2>
         <div id="selPanel"></div>
       </div>
 
-      <div class="card pane" data-pane="sim" id="pane-sim">
+      <div class="card pane" data-pane="sim" id="pane-sim" data-modes="tasarim sur otonom">
         <h2>Canlı sonuç</h2>
         <div class="layers" role="group" aria-label="Sahnede göster">
           <label class="chk"><input type="checkbox" id="sCom" checked> KM ve üçgen</label>
@@ -293,9 +336,16 @@ details.base[open] summary { margin-bottom: 6px; }
         <p class="note">Destek üçgeni: iki tahrik tekerinin temas noktası ve caster teker temas noktası (ileri sürüşte pivotun arkasında, ofset kadar). Devrilme açısı, ağırlık merkezinin yere izdüşümü üçgenden çıkana kadar robotun o yöne eğilebileceği açı.</p>
       </div>
 
-      <div class="pane" data-pane="oto" id="pane-oto" hidden></div>
+      <div class="pane" data-pane="oto" id="pane-oto" hidden>
+        <div class="card hero" id="otoHero" data-modes="otonom">
+          <h2>Otonom test</h2>
+          <button type="button" class="big" id="bOtoBig" disabled>Otonom testi başlat</button>
+          <ol><li>Robot servis alanında (Home QR noktası) başlar; takım yükleme QR kodunu girer.</li><li>Robot kendi sensörleriyle (GNSS, IMU, odometri, lidar, kamera, sonar) OSM haritasında yükleme noktasına gider, hakem fıçıyı yükler (+5,6 kg, statik değişir).</li><li>Boşaltma, tekrar kararı ve servis alanına dönüş; hakem 2026 kurallarıyla puanlar. Sonunda rapor kartı ve tekrar oynatma.</li></ol>
+          <p class="note" id="otoHeroNote">Tur seçimi, kategori ve ayarlar aşağıdaki "Otonom yarış" panelinde. Yaya, rakip robot ve hakem davranışı tahmindir.</p>
+        </div>
+      </div>
 
-      <div class="card pane" data-pane="base" id="pane-base">
+      <div class="card pane" data-pane="base" id="pane-base" data-modes="tasarim">
         <details class="base" open>
           <summary>Taban ayarları</summary>
           <div class="form" id="baseForm"></div>
@@ -320,6 +370,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { TransformControls } from 'three/addons/controls/TransformControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 window.__sim3dOK = true;
 THREE.Object3D.DEFAULT_UP.set(0, 0, 1);
@@ -563,7 +614,8 @@ function massList() {
     { m: b.mBox, x: 0, y: (g.boxTop + g.boxBot) / 2, z: (g.boxZ0 + g.deckZ1) / 2 },
     { m: b.mTail, x: 0, y: (g.tailY1 + g.contactY) / 2, z: (g.casterTop + 30) / 2 }
   ];
-  for (const p of S.parts) { if (RT.noPayload && PAYLOAD_K.has(p.k)) continue; L.push({ m: p.m, x: p.x, y: p.y, z: p.z }); }
+  for (const p of S.parts) { if (!payloadOn(p)) continue; L.push({ m: p.m, x: p.x, y: p.y, z: p.z }); }
+  const px = payloadProxy(); if (px) L.push(px);
   return L;
 }
 function triEdges() {
@@ -824,8 +876,16 @@ const BUS = (() => {
   };
   return bus;
 })();
-const RT = { noPayload: false };              // çalışma anı durumu (kaydedilmez)
+const RT = { noPayload: false, payloadKind: null };   // çalışma anı durumu (kaydedilmez); payloadKind: 'barrel' | 'can' | null (hepsi)
 const PAYLOAD_K = new Set(['barrel', 'can']);   // yük parçaları: hakem yükler/indirir
+// yük parçası şu an robotta mı (görünür ve kütlede): yük kapalıysa hayır; tür seçiliyse yalnız o tür
+function payloadOn(p) { return !PAYLOAD_K.has(p.k) || (!RT.noPayload && (!RT.payloadKind || p.k === RT.payloadKind)); }
+// seçilen türde parça yerleşimde yoksa kütlesi diğer yük parçasının yerinde sayılır (yaklaşık, görünmez)
+function payloadProxy() {
+  if (RT.noPayload || !RT.payloadKind || S.parts.some((q) => q.k === RT.payloadKind)) return null;
+  const host = S.parts.find((q) => PAYLOAD_K.has(q.k)), c = CBY[RT.payloadKind]; if (!host || !c) return null;
+  return { m: c.m, x: host.x, y: host.y, z: host.z - halfExt(host, 2) + c.h / 2 };
+}
 
 /* ---- ışın vekilleri: sensör ışınları GLB ağlarına değil basit biçimlere atılır ---- */
 // prim: { k: 'box' | 'cyl' | 'cvx', ax, m, inv, bs: [x, y, z, r], name, pid, robot, fp? }
@@ -1195,11 +1255,32 @@ function boxOf(obj, skipRe) {
   obj.updateMatrixWorld(true);
   const b = new THREE.Box3(), t = new THREE.Box3();
   obj.traverse((c) => {
-    if (!c.isMesh || c.material === MAT.hidden || (skipRe && isSkipped(c, skipRe))) return;
+    if (!c.isMesh || c.material === MAT.hidden || c.userData.shadowOnly || (skipRe && isSkipped(c, skipRe))) return;
     if (!c.geometry.boundingBox) c.geometry.computeBoundingBox();
     t.copy(c.geometry.boundingBox).applyMatrix4(c.matrixWorld); b.union(t);
   });
   return b;
+}
+// gölge vekili: bir modelin tüm parçaları tek konum geometrisinde birleşir ve yalnız gölge haritasına çizilir (renk ve derinlik
+// yazmaz); modelin kendi ağları gölge atmaz. Modellerin her parçası ayrı malzemeli olduğu için gölge geçişi parça sayısı kadar
+// çizim çağrısından bire iner. Hareketli düğümü olan modeller (caster, hoverboard tekeri) ve gövde (aks çıkıntısı ölçü dışı) hariç.
+const NO_SHADOW_PROXY = new Set(['caster', 'hbWheel', 'hbBody']);
+const MAT_SHADOW = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false });
+function shadowProxy(root0) {
+  root0.updateMatrixWorld(true);
+  const inv = new THREE.Matrix4().copy(root0.matrixWorld).invert(), rel = new THREE.Matrix4(), geos = [];
+  root0.traverse((c) => {
+    if (!c.isMesh || !c.geometry || !c.geometry.attributes.position || c.isSkinnedMesh || c.isInstancedMesh) return;
+    if (Array.isArray(c.material) ? c.material.some((m) => m.transparent) : c.material.transparent) return;
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', c.geometry.attributes.position.clone()); if (c.geometry.index) g.setIndex(c.geometry.index.clone());
+    geos.push(g.applyMatrix4(rel.multiplyMatrices(inv, c.matrixWorld)));
+  });
+  if (geos.length < 2) { geos.forEach((g) => g.dispose()); return null; }
+  const ix = geos.every((g) => g.index), all = ix ? geos : geos.map((g) => (g.index ? g.toNonIndexed() : g));
+  const mg = mergeGeometries(all, false); geos.forEach((g) => g.dispose()); if (!ix) all.forEach((g) => g.dispose());
+  if (!mg) return null;
+  const m = new THREE.Mesh(mg, MAT_SHADOW); m.name = 'golge_vekili'; m.userData.shadowOnly = true; m.castShadow = true; m.receiveShadow = false; m.renderOrder = -1;
+  return m;
 }
 function prepGlb(id, root0) {
   const wrap = new THREE.Group(); wrap.name = id + '_frame'; wrap.rotation.x = Math.PI / 2; wrap.scale.setScalar(1000); wrap.add(root0);
@@ -1212,8 +1293,12 @@ function prepGlb(id, root0) {
   });
   const box = boxOf(root, /axle_stub/);
   const size = box.getSize(new THREE.Vector3());
-  // küçük parçalar gölge atmaz (gölge haritası maliyeti)
-  root.traverse((c) => { if (c.isMesh) c.castShadow = Math.max(size.x, size.y, size.z) > 30; });
+  // küçük parçalar gölge atmaz (gölge haritası maliyeti); büyükler tek gölge vekiliyle atar
+  const casts = Math.max(size.x, size.y, size.z) > 30;
+  let sp = null;
+  if (casts && !NO_SHADOW_PROXY.has(id)) { try { sp = shadowProxy(root0); } catch (e) { sp = null; } }
+  root.traverse((c) => { if (c.isMesh) c.castShadow = casts && !sp; });
+  if (sp) { keep(sp.geometry); sp.userData.shared = true; root0.add(sp); }
   return { root, box, size, ctr: box.getCenter(new THREE.Vector3()) };
 }
 function loadGlb(id, url) {
@@ -1385,7 +1470,7 @@ function buildPart(p, ghost) {
   grp.userData = { pid: p.id, body, glb: !!vis };
   if (p.sen && !ghost) addSensorVis(p, grp);
   placeObj(grp, p);
-  if (!ghost && RT.noPayload && PAYLOAD_K.has(p.k)) grp.visible = false;
+  if (!ghost && !payloadOn(p)) grp.visible = false;
   return grp;
 }
 function placeObj(o, p) { o.position.set(p.x, p.y, p.z); o.rotation.set(p.rx * D2R, p.ry * D2R, p.rz * D2R, 'ZXY'); o.updateMatrixWorld(true); }
@@ -1571,9 +1656,10 @@ function gnssCheck() {
 }
 
 /* ================= sürüş ================= */
-// cmd: dış komut {v m/s, w rad/s} (otonom); vcap: hız tavanı (batarya); estop: motor gücü kesik, robot serbest yuvarlanır (coast m/s², tahmin)
+// cmd: dış komut {v m/s, w rad/s, decel?} (otonom); vcap: hız tavanı (batarya; 0 = motor kartı sıfır hız tutar); estop: motor gücü kesik, robot serbest yuvarlanır (coast m/s², tahmin)
+// powerCut: kart ya da BMS kapalı (e-stop olayı yok), robot yine serbest yuvarlanır
 const D = { X: 0, Y: 0, psi: 0, v: 0, w: 0, a: 0, keys: new Set(), jx: 0, jy: 0, auto: null, blocked: '', hit: '', pitch: 0, roll: 0, ge: { x: 0, y: 0, z: -1 }, g0: { x: 0, y: 0, z: -1 }, mid: new THREE.Vector3(),
-  cmd: null, vcap: Infinity, estop: false, coast: 0.12, lastHit: '' };
+  cmd: null, vcap: Infinity, estop: false, powerCut: false, coast: 0.12, lastHit: '' };
 function wheelZ(px, py, dx, dy, r) {
   let zc = -Infinity;
   for (let i = -4; i <= 4; i++) { const s = i / 4 * r * 0.95; const z = terrain(px + dx * s, py + dy * s) + Math.sqrt(r * r - s * s); if (z > zc) zc = z; }
@@ -1663,17 +1749,20 @@ function stepDrive(dt) {
   if (D.auto) { thr = D.auto[0]; turn = D.auto[1]; }
   thr = clamp(thr, -1, 1); turn = clamp(turn, -1, 1);
   const vmax = Math.max(0.01, Math.min(clamp(UI.vmax, 0.1, 2.5), D.vcap)), t = S.base.track / 1000, brake = k.has(' ');
+  const coast = D.estop || D.powerCut, hold = D.vcap <= 0;   // hold: tavan 0, kart tekerleri sıfır hıza getirir
   const sf = ENV && ENV.surface ? ENV.surface(D.X, D.Y) : null, mu = sf && isFinite(sf.mu) ? sf.mu : UI.mu;
-  const aLim = D.estop ? (sf && isFinite(sf.crr) ? sf.crr * GACC : D.coast) : brake ? mu * GACC : UI.acc;
+  const aLim = coast ? (sf && isFinite(sf.crr) ? sf.crr * GACC : D.coast) : brake ? mu * GACC : UI.acc;
   const wmax = Math.min(2.5, 2 * vmax / t);
   let vT = brake ? 0 : thr * vmax, wT = brake ? 0 : turn * wmax;
   if (D.cmd && !brake) { vT = clamp(D.cmd.v, -vmax, vmax); wT = clamp(D.cmd.w, -wmax, wmax); }
-  if (D.estop) vT = wT = 0;
-  const dv = clamp(vT - D.v, -aLim * dt, aLim * dt);
-  const alpha = brake || D.estop ? 4 * aLim / t : 2 * UI.acc / t;
+  if (coast || hold) vT = wT = 0;
+  // otonom komutun fren yolu: yavaşlarken kartın hız döngüsü motor freni yapar, tutunma sınırına kadar
+  const aV = !coast && !brake && D.cmd && D.cmd.decel > 0 && Math.abs(vT) < Math.abs(D.v) ? Math.min(mu * GACC, Math.max(UI.acc, D.cmd.decel)) : aLim;
+  const dv = clamp(vT - D.v, -aV * dt, aV * dt);
+  const alpha = brake || coast ? 4 * aLim / t : 2 * UI.acc / t;
   const dw = clamp(wT - D.w, -alpha * dt, alpha * dt);
   let v = D.v + dv, w = D.w + dw;
-  const kk = (Math.abs(v) + Math.abs(w) * t / 2) / vmax; if (kk > 1) { v /= kk; w /= kk; }
+  const kk = (Math.abs(v) + Math.abs(w) * t / 2) / vmax; if (kk > 1 && !hold && !coast) { v /= kk; w /= kk; }
   const a = dt > 0 ? (v - D.v) / dt : 0;
   const psi2 = D.psi + w * dt, X2 = D.X - Math.sin(psi2) * v * dt * 1000, Y2 = D.Y + Math.cos(psi2) * v * dt * 1000;
   const blk = stepBlocked(D.X, D.Y, D.psi, Math.abs(v) > 1e-4 ? Math.sign(v) : 0);
@@ -2167,12 +2256,16 @@ function setDrive(on) {
   $('bDrive').setAttribute('aria-pressed', String(on)); $('bDrive').textContent = on ? 'Sürüşü bitir' : 'Sür';
   $('bHome').disabled = !on; $('joy').hidden = !on; $('hud').hidden = !on;
   if (on) { cancelPlacing(); if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); renderer.domElement.focus({ preventScroll: true }); D.v = D.w = D.a = 0; D.blocked = D.hit = ''; hint(matchMedia('(pointer: coarse)').matches ? 'Sürüş kolunu sürükle: yukarı ileri, yanlar dönüş.' : 'W A S D ya da oklarla sür, Boşluk sert fren. Dokunmatikte sürüş kolunu kullan.', 3500); }
-  else { D.X = D.Y = D.psi = D.v = D.w = D.a = 0; D.keys.clear(); D.auto = null; D.cmd = null; D.estop = false; setCasterYaw(0); sun.position.set(-1800, -1400, 4200); sun.target.position.set(0, 0, 0); sun.target.updateMatrixWorld(); }
+  else { D.X = D.Y = D.psi = D.v = D.w = D.a = 0; D.keys.clear(); D.auto = null; D.cmd = null; D.estop = false; D.powerCut = false; if (RT.noPayload || RT.payloadKind) setPayloadRT(false, null); setCasterYaw(0); sun.position.set(-1800, -1400, 4200); sun.target.position.set(0, 0, 0); sun.target.updateMatrixWorld(); }
   poseRobot(); attachGizmo(); updateSelBox(); sensorsDirty = true; refreshSim(true); layoutOverlays();
   if (!on) setView('persp');
   BUS.emit('drive', { on });
 }
-$('bDrive').addEventListener('click', () => setDrive(!UI.drive));
+$('bDrive').addEventListener('click', () => {
+  setDrive(!UI.drive);
+  if (UI.drive && UI.mode === 'tasarim') setMode('sur', true);
+  else if (!UI.drive && UI.mode === 'sur') { UI.mode = 'tasarim'; applyMode(); }
+});
 $('bHome').addEventListener('click', () => { const prev = D.mid.clone(); D.X = D.Y = D.psi = D.v = D.w = D.a = 0; poseRobot(); if (UI.follow) { const d = D.mid.clone().sub(prev); camera.position.add(d); controls.target.add(d); } refreshSim(); });
 $('cFollow').addEventListener('change', (e) => { UI.follow = e.target.checked; save(); });
 function setGizmo(m, force) {
@@ -2244,6 +2337,57 @@ function showTab(k, focus) {
 }
 document.querySelector('.tabs').addEventListener('click', (e) => { const b = e.target.closest('[data-tab]'); if (b) showTab(b.getAttribute('data-tab'), false); });
 
+/* ---- modlar: Tasarım, Sür, Otonom test, Ek testler, Katalog, Kablolar, Elektrik ---- */
+const MODE_LIST = ['tasarim', 'sur', 'otonom', 'ek', 'katalog', 'kablolar', 'elektrik'];
+// modül panellerinin hangi modda görüneceği (ui.addPanel id -> modlar); bilinmeyen panel her modda görünür
+const MODE_OF = { 'mod-course': 'sur otonom ek', 'mod-race': 'otonom', 'mod-race-tests': 'ek', 'mod-autonomy': 'otonom ek', 'mod-harness-el': 'elektrik kablolar', 'mod-harness-cat': 'katalog' };
+// telefonda sekmeler: hangi modda hangi sekme anlamlı; ilk sekme modun açılış sekmesi
+const TAB_MODES = { pal: 'tasarim katalog', sel: 'tasarim katalog', sim: 'tasarim sur otonom', base: 'tasarim', oto: 'sur otonom ek kablolar elektrik' };
+const MODE_TAB = { tasarim: 'pal', sur: 'oto', otonom: 'oto', ek: 'oto', katalog: 'pal', kablolar: 'oto', elektrik: 'oto' };
+UI.mode = 'tasarim';
+function applyMode() {
+  const m = UI.mode;
+  document.querySelectorAll('[data-modes]').forEach((el) => el.classList.toggle('mhide', !el.dataset.modes.split(' ').includes(m)));
+  document.querySelectorAll('#modes [data-mode]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.mode === m)));
+  document.querySelectorAll('.tabs [data-tab]').forEach((b) => { const k = b.getAttribute('data-tab'); b.classList.toggle('mhide', !(TAB_MODES[k] || '').split(' ').includes(m)); });
+  document.body.dataset.mode = m;
+  const g = document.querySelector('.s3-grid'); if (g) g.classList.toggle('noleft', m !== 'tasarim' && m !== 'katalog');
+}
+function modeReady(m) { const b = document.querySelector('#modes [data-mode="' + m + '"]'); return !!b && !b.disabled; }
+function raceRunning() { const r = ctx.mods.race; try { return !!(r && r.state && r.state().phase && !['idle', 'done', 'finished'].includes(r.state().phase) && !r.state().finished); } catch (e) { return false; } }
+function setMode(m, quiet) {
+  if (!MODE_LIST.includes(m) || !modeReady(m)) return false;
+  const prev = UI.mode; UI.mode = m; applyMode();
+  const c = ctx.mods.course, h = ctx.mods.harness;
+  if (m === 'tasarim') {
+    if (raceRunning()) { try { ctx.mods.race.stop('mode'); } catch (e) { /* yarış yok */ } }
+    if (UI.drive) setDrive(false);
+    if (c && c.active && typeof c.deactivate === 'function') c.deactivate();
+  } else if (m === 'sur') { if (!UI.drive) setDrive(true); }
+  else if (m === 'otonom' || m === 'ek') {
+    // önizleme: parkur açık, robot 1. turun başlangıcında (yarış çalışmıyorsa)
+    if (c && !c.active && !raceRunning() && typeof c.activate === 'function') {
+      c.activate(); const sp = typeof c.startPose === 'function' ? c.startPose('1') : null;
+      if (sp) ROBOT.setPose(sp.x, sp.y, sp.yaw); else if (!UI.drive) setDrive(true);
+      if (typeof c.camera === 'function') c.camera('takip');
+    }
+  } else if (m === 'kablolar') {
+    if (h && h.cables && !h.cables.visible) h.cables.setVisible(true);
+    if (!UI.drive) fitView();
+  }
+  if (matchMedia('(max-width: 900px)').matches) showTab(MODE_TAB[m] === 'oto' && $('pane-oto').hidden ? 'sim' : MODE_TAB[m], false);
+  if (!quiet && prev !== m) { const b = document.querySelector('#modes [data-mode="' + m + '"]'); hint((b ? b.textContent.replace(/⇧\d/, '') : m) + ' modu', 1200); }
+  layoutOverlays(); markDirty(); BUS.emit('mode', { mode: m, prev });
+  return true;
+}
+$('modes').addEventListener('click', (e) => { const b = e.target.closest('[data-mode]'); if (b && !b.disabled) setMode(b.dataset.mode); });
+$('modes').addEventListener('keydown', (e) => {
+  if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+  const bs = [...document.querySelectorAll('#modes [data-mode]')].filter((b) => !b.disabled), i = bs.indexOf(document.activeElement); if (i < 0) return;
+  const nb = bs[(i + (e.key === 'ArrowRight' ? 1 : bs.length - 1)) % bs.length]; nb.focus(); e.preventDefault();
+});
+applyMode();
+
 /* ---- klavye ---- */
 function isTyping(t) {
   if (!t || !t.tagName) return false;
@@ -2258,6 +2402,7 @@ document.addEventListener('keydown', (e) => {
   if ((e.ctrlKey || e.metaKey) && (k === 'y' || (k === 'z' && e.shiftKey))) { e.preventDefault(); redo(); return; }
   if ((e.ctrlKey || e.metaKey) && k === 'd') { e.preventDefault(); dupSel(); return; }
   if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.shiftKey && /^Digit[1-7]$/.test(e.code)) { e.preventDefault(); setMode(MODE_LIST[+e.code.slice(5) - 1]); return; }
   if (UI.drive && DRIVE_KEYS.has(k)) { e.preventDefault(); D.keys.add(k); return; }
   if (k === 'escape') { if (placing.part) cancelPlacing(); else if (!$('keysPop').hidden) { $('keysPop').hidden = true; $('bKeys').setAttribute('aria-expanded', 'false'); } else select(null); return; }
   if ((k === 'delete' || k === 'backspace') && UI.sel !== null) { e.preventDefault(); delSel(); return; }
@@ -2292,23 +2437,34 @@ function pipCamera() {
   if (!p) return null;
   const o = partObj.get(p.id); return o ? o.getObjectByName('pipcam') : null;
 }
-function renderFrame() {
+// kamera görüntüsü (PiP) bir hedef dokuya çizilir: sürüşte en çok 10 Hz (ana görüntü her karede), sonra tek bir dörtgenle ekrana
+const PIP = { rt: null, t: -1e9, scene: new THREE.Scene(), cam: new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 2), quad: null, every: 100 };
+PIP.quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.MeshBasicMaterial({ depthTest: false, depthWrite: false })); PIP.scene.add(PIP.quad); PIP.cam.position.set(0, 0, 1);
+function renderFrame(force) {
   const W = vp.clientWidth, H = vp.clientHeight;
   renderer.shadowMap.needsUpdate = true;
   renderer.setScissorTest(false); renderer.setViewport(0, 0, W, H);
   renderer.render(scene, camera);
   const pc = pipCamera(), lab = $('pipLab');
   if (pc) {
-    const pw = Math.round(Math.min(340, W * 0.42)), ph = Math.round(pw / pc.aspect);
-    pc.updateMatrixWorld(true);
-    const tv = tcHelper.visible, sv = selBox.visible; tcHelper.visible = false; selBox.visible = false;
+    const pw = Math.round(Math.min(340, W * 0.42)), ph = Math.round(pw / pc.aspect), pr = renderer.getPixelRatio();
+    const rw = Math.max(1, Math.round(pw * pr)), rh = Math.max(1, Math.round(ph * pr)), now = performance.now();
+    if (!PIP.rt) { PIP.rt = new THREE.WebGLRenderTarget(rw, rh, { samples: 0 }); PIP.quad.material.map = PIP.rt.texture; PIP.quad.material.needsUpdate = true; PIP.t = -1e9; }
+    if (PIP.rt.width !== rw || PIP.rt.height !== rh) { PIP.rt.setSize(rw, rh); PIP.t = -1e9; }
+    if (force || !UI.drive || now - PIP.t >= PIP.every) {
+      PIP.t = now; pc.updateMatrixWorld(true);
+      const tv = tcHelper.visible, sv = selBox.visible; tcHelper.visible = false; selBox.visible = false;
+      renderer.setRenderTarget(PIP.rt); renderer.clear(); renderer.render(scene, pc); renderer.setRenderTarget(null);
+      tcHelper.visible = tv; selBox.visible = sv;
+    }
     renderer.setScissorTest(true); renderer.setScissor(W - pw - 10, 10, pw, ph); renderer.setViewport(W - pw - 10, 10, pw, ph);
-    renderer.render(scene, pc);
+    renderer.render(PIP.scene, PIP.cam);
     renderer.setScissorTest(false); renderer.setViewport(0, 0, W, H);
-    tcHelper.visible = tv; selBox.visible = sv;
     lab.hidden = false; lab.style.bottom = (10 + ph) + 'px';
   } else lab.hidden = true;
 }
+// bir karenin çizim çağrısı ve üçgen sayısı (PiP dahil, zorla yenilenir)
+function renderStats(pip) { renderer.info.autoReset = false; renderer.info.reset(); renderFrame(pip !== false); renderer.info.autoReset = true; return { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures }; }
 function resize() {
   const W = vp.clientWidth, H = vp.clientHeight; if (!W || !H) return;
   renderer.setSize(W, H, false); camera.aspect = W / H; camera.updateProjectionMatrix(); markDirty();
@@ -2369,20 +2525,21 @@ const ROBOT = {
   state() {
     const t = S.base.track / 1000;
     return { t: SIM.t, v: D.v, w: D.w, a: D.a, vL: D.v - D.w * t / 2, vR: D.v + D.w * t / 2, pitch: D.pitch, roll: D.roll, blocked: D.blocked, hit: D.hit, estop: D.estop,
-      vmax: Math.max(0.01, Math.min(clamp(UI.vmax, 0.1, 2.5), D.vcap)), cmd: D.cmd ? { ...D.cmd } : null, driving: UI.drive, payload: !RT.noPayload };
+      vmax: D.vcap <= 0 ? 0 : Math.max(0.01, Math.min(clamp(UI.vmax, 0.1, 2.5), D.vcap)), cmd: D.cmd ? { ...D.cmd } : null, driving: UI.drive, payload: !RT.noPayload,
+      payloadKind: RT.noPayload ? null : RT.payloadKind, powerCut: D.powerCut };
   },
-  setCmd(v, w) { D.cmd = { v: +v || 0, w: +w || 0 }; },
+  // opt.decel (m/s²): fren yolu; komut mevcut hızdan düşükken bu ivmeyle yavaşlar (en az panel ivmesi, en çok μ·g)
+  setCmd(v, w, opt) { D.cmd = { v: +v || 0, w: +w || 0, decel: opt && opt.decel > 0 ? +opt.decel : 0 }; },
   clearCmd() { D.cmd = null; },
-  setSpeedCap(v) { D.vcap = v > 0 ? +v : 0; },
+  setSpeedCap(v) { D.vcap = v > 0 ? +v : 0; },   // 0: kart sıfır hız tutar (komutlar etkisiz, panel ivmesiyle durur)
+  setPowerCut(on) { D.powerCut = !!on; },          // motor gücü yok (kart/BMS kapalı): e-stop olayı olmadan serbest yuvarlanma
   setEstop(on) { const was = D.estop; D.estop = !!on; if (was !== D.estop) BUS.emit('estop', { on: D.estop, t: SIM.t }); },
   setCoastDecel(a) { D.coast = Math.max(0.01, +a || 0.12); },
-  setPayload(on) {
-    RT.noPayload = !on;
-    for (const p of S.parts) if (PAYLOAD_K.has(p.k)) { const o = partObj.get(p.id); if (o) o.visible = !RT.noPayload; }
-    SELF.dirty = true; sensorsDirty = true; refreshSim(true); BUS.emit('payload', { on: !RT.noPayload, t: SIM.t });
-  },
+  // kind: 'barrel' (fıçı) | 'can' (teneke) | yok = yerleşimdeki tüm yük parçaları
+  setPayload(on, kind) { setPayloadRT(on, kind); },
   hasPayload: () => !RT.noPayload,
-  limits: () => ({ vmax: Math.max(0.01, Math.min(clamp(UI.vmax, 0.1, 2.5), D.vcap)), vmaxUser: UI.vmax, acc: UI.acc, mu: UI.mu, track_m: S.base.track / 1000, wheelR_m: S.base.wheelD / 2000, wmax: Math.min(2.5, 2 * Math.min(clamp(UI.vmax, 0.1, 2.5), D.vcap) / (S.base.track / 1000)) }),
+  payloadKind: () => (RT.noPayload ? null : RT.payloadKind),
+  limits: () => ({ vmax: D.vcap <= 0 ? 0 : Math.max(0.01, Math.min(clamp(UI.vmax, 0.1, 2.5), D.vcap)), vmaxUser: UI.vmax, acc: UI.acc, mu: UI.mu, track_m: S.base.track / 1000, wheelR_m: S.base.wheelD / 2000, wmax: Math.min(2.5, 2 * Math.min(clamp(UI.vmax, 0.1, 2.5), D.vcap) / (S.base.track / 1000)) }),
   parts: () => S.parts,
   part: (id) => byId(id),
   partObject: (id) => partObj.get(id) || null,
@@ -2405,6 +2562,11 @@ const ROBOT = {
   extents: () => extents(),
   colliders() { if (SELF.dirty) buildSelfPrims(); return SELF.prims; }
 };
+function setPayloadRT(on, kind) {
+  RT.noPayload = !on; RT.payloadKind = kind === 'barrel' || kind === 'can' ? kind : null;
+  for (const p of S.parts) if (PAYLOAD_K.has(p.k)) { const o = partObj.get(p.id); if (o) o.visible = payloadOn(p); }
+  SELF.dirty = true; sensorsDirty = true; refreshSim(true); BUS.emit('payload', { on: !RT.noPayload, kind: RT.payloadKind, t: SIM.t });
+}
 const RAY = { cast: castRay, scanPlanar, test: rayPrim, last: RH, box: primBox, cyl: primCyl, convex: primConvex, fromMatrix: primFrom, move: movePrim, index: makeIndex };
 const ENV0 = { far: camera.far, fogNear: scene.fog.near, fogFar: scene.fog.far, maxDistance: controls.maxDistance };
 const WORLD = {
@@ -2435,9 +2597,10 @@ const UIX = {
     const card = document.createElement('div'); card.className = 'card'; card.id = 'mod-' + (o.id || 'x');
     const h = document.createElement('h2'); h.textContent = o.title || ''; card.appendChild(h);
     const body = document.createElement('div'); card.appendChild(body);
+    card.dataset.modes = o.modes || MODE_OF[card.id] || MODE_LIST.join(' ');
     if (o.col === 'left') $('pane-pal').appendChild(card);
     else { $('pane-oto').appendChild(card); $('pane-oto').hidden = false; $('tabOto').hidden = false; }
-    return body;
+    applyMode(); return body;
   },
   addButton(label, fn, o) {
     o = o || {};
@@ -2456,8 +2619,10 @@ const UIX = {
 };
 // tohumlu rastgele sayı: akış k, tohum seed + k (realism.json rng)
 const SEED = (() => { const v = Math.round(n(HASH.get('seed'), 20260919)); return v >>> 0; })();
-function rngStream(k) {
-  let a = (SEED + (k | 0)) >>> 0; a = Math.imul(a ^ (a >>> 16), 0x45d9f3b) >>> 0; a = Math.imul(a ^ (a >>> 16), 0x45d9f3b) >>> 0; a = (a ^ (a >>> 16)) >>> 0;
+function rngStream(k) { return rngFor(SEED, k); }
+// aynı karma, verilen tohum için (yarış toplu koşuları ve otonomi koşu tohumu)
+function rngFor(seed, k) {
+  let a = ((seed >>> 0) + (k | 0)) >>> 0; a = Math.imul(a ^ (a >>> 16), 0x45d9f3b) >>> 0; a = Math.imul(a ^ (a >>> 16), 0x45d9f3b) >>> 0; a = (a ^ (a >>> 16)) >>> 0;
   return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 }
 function gauss(r) { let u = 0; while (u === 0) u = r(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * r()); }
@@ -2470,7 +2635,7 @@ const MOD_ORDER = ['course', 'harness', 'autonomy', 'race'];
 const MODSTAT = {};
 const ctx = {
   version: 1, THREE, scene, renderer, camera, controls,
-  flags: HASH, test: TEST, seed: SEED, rng: rngStream, gauss,
+  flags: HASH, test: TEST, seed: SEED, rng: rngStream, rngFor, gauss,
   bus: BUS, on: BUS.on, off: BUS.off, emit: BUS.emit,
   clock: CLOCK, robot: ROBOT, ray: RAY, world: WORLD, ui: UIX, store: STORE,
   fetchJSON, mods: {}, status: MODSTAT,
@@ -2490,6 +2655,88 @@ function publishReport(extra) {
   if (window.parent !== window) window.parent.postMessage({ simReport: R }, '*');
   BUS.emit('report', R);
   return R;
+}
+
+/* ================= modlar: modüller yüklenince ================= */
+function modesAfterLoad() {
+  document.querySelectorAll('#modes [data-need]').forEach((b) => {
+    const need = b.dataset.need, st = MODSTAT[need] && MODSTAT[need].status, ok = st === 'ok';
+    b.disabled = !ok;
+    if (!ok) b.title = (st === 'file' ? 'Sayfa dosyadan açıldı: bu mod için siteyi açın' : 'Bu mod için ' + need + ' modülü gerekli (' + (st || 'yok') + ')');
+  });
+  const big = $('bOtoBig'), src = $('bOtonom');
+  if (big && src) {
+    big.disabled = false;
+    const sync = () => { big.textContent = src.textContent; big.classList.toggle('stop', /durdur/i.test(src.textContent)); };
+    big.addEventListener('click', () => { src.click(); sync(); });
+    new MutationObserver(sync).observe(src, { childList: true, characterData: true, subtree: true }); sync();
+  } else if (big) { big.title = 'Yarış modülü yüklenmedi'; $('otoHeroNote').textContent = 'Yarış modülü (sim/race.js) yüklenmedi; otonom test çalışmaz.'; }
+  // yarış başlayınca (panelden ya da araç çubuğundan) Otonom test moduna geç
+  BUS.on('race:event', (e) => { if (e && e.type === 'round_start' && UI.mode !== 'otonom' && UI.mode !== 'ek') setMode('otonom', true); });
+}
+
+/* ================= oztest: modül sınaması ================= */
+// modüller yüklü, parkur kuruldu, tohum 1 ile tam 1. tur (rapor), katalog = BOM, her kablo ucu çözüldü, acil stop sürüşü keser
+async function ozModules() {
+  const O = { status: MODSTAT }, w0 = performance.now();
+  if (location.protocol === 'file:') { O.skipped = 'file'; O.ok = false; return O; }
+  try {
+    O.loaded = MOD_ORDER.every((id) => MODSTAT[id] && MODSTAT[id].status === 'ok');
+    const c = ctx.mods.course, h = ctx.mods.harness, r = ctx.mods.race, a = ctx.mods.autonomy;
+    // parkur
+    if (c) { c.activate(); const cr = c.report(); O.course = { active: !!c.active, ways: cr.ways, prims: cr.prims, nodes: c.graph && c.graph.nodes.length, edges: c.graph && c.graph.edges.length, drawCalls: cr.drawCalls, triangles: cr.triangles, textures: cr.textures, attribution: !!$('attr').textContent.match(/OpenStreetMap/) };
+      O.courseOk = O.course.active && cr.prims > 100 && O.course.edges > 50 && O.course.attribution && cr.ok !== false; }
+    // katalog = BOM (en_iyi_robot.html numaralı satırlar)
+    if (h && h.catalog) {
+      const items = h.catalog.items || [], bomCat = new Set(items.filter((i) => i.in_bom && /^\d+$/.test(String(i.bom_no || ''))).map((i) => +i.bom_no));
+      let bomSite = null;
+      try {
+        const html = await (await fetch('en_iyi_robot.html', { cache: 'no-cache' })).text(), doc = new DOMParser().parseFromString(html, 'text/html'), nums = new Set();
+        doc.querySelectorAll('#parcalar ~ * table tr, table tr').forEach((tr) => { const td = tr.querySelector('td'); const t = td && td.textContent.trim(); if (t && /^\d{1,3}$/.test(t)) nums.add(+t); });
+        bomSite = nums.size;
+      } catch (e) { O.bomErr = String(e); }
+      O.catalog = { items: items.length, bom_catalog: bomCat.size, bom_site: bomSite, panelRows: document.querySelectorAll('#mod-harness-cat [data-id], #mod-harness-cat .m-harness-item').length };
+      O.catalogOk = bomSite !== null && bomCat.size === bomSite && items.length >= bomSite;
+    }
+    // kablo uçları
+    if (h && h.wiring) {
+      const W = h.wiring, ids = new Set(W.connectors.map((q) => q.id)), bad = [];
+      for (const cb of W.cables) for (const end of [cb.from, cb.to]) { const an = ids.has(end) && h.cables.anchor ? h.cables.anchor(end) : null; if (!an || !an.pos || !an.pos.every || !an.pos.every(isFinite)) bad.push(cb.id + ':' + end); }
+      const hr = h.report();
+      O.wiring = { cables: W.cables.length, connectors: W.connectors.length, unresolved: bad, drawn: hr.cables_drawn, unmatched: (hr.unmatched_instances || []).length, anchor_max_err_mm: hr.anchors && hr.anchors.max_err_mm };
+      O.wiringOk = bad.length === 0 && hr.cables_drawn === W.cables.length && O.wiring.unmatched === 0;
+    }
+    // tam tur: tohum 1 (adres #seed= verilmişse o), 1. tur, yarış bitene dek
+    if (r && a) {
+      const seed = HASH.has('seed') ? SEED : 1, t0 = performance.now();
+      await r.start({ round: '1', seed, headless: true, flags: new URLSearchParams('tur=1') });
+      const ticks = CLOCK.runUntil(() => !!r.done(), 4200 * SIM.hz), wall = performance.now() - t0, rr = r.report(), cur = rr.current || {};
+      O.round = { seed, done: !!r.done(), ticks, simTime_s: +SIM.t.toFixed(1), wall_ms: Math.round(wall), ms_per_tick: ticks ? +(wall / ticks).toFixed(4) : 0,
+        score: rr.score, published_style: rr.published_style, end_reason: rr.end_reason, stages: (rr.stages || []).map((q) => q.id + '@' + Math.round(q.t_s)), penalties: (rr.penalties || []).map((q) => q.id + (q.reason ? ':' + q.reason : '')),
+        deliveries: cur.deliveries, payload_mass: cur.payload_mass || null, driver: rr.driver, report_ok: rr.ok, events: (rr.events || []).length };
+      O.roundOk = O.round.done && rr.ok !== false && O.round.events > 3 && typeof rr.score === 'number';
+      // parkurla çizim yükü: takip kamerası
+      try { if (c && c.camera) c.camera('takip'); controls.update(); scene.updateMatrixWorld(true); const sp = UI.show.pip; UI.show.pip = false; const f0 = renderStats(); UI.show.pip = sp; O.render = { noPip: f0, withPip: renderStats(true) }; } catch (e) { O.render = { error: String(e) }; }
+    }
+    // acil stop zinciri: mantar -> kontaktör -> motor gücü yok -> robot serbest yuvarlanır, komut etkisiz
+    if (h && h.estop) {
+      if (c && c.active) c.deactivate();
+      if (h.estop.pressed) h.estop.release(); ROBOT.setEstop(false); ROBOT.setPowerCut(false); if (h.setSoc) h.setSoc(0.9); h.powerButton();
+      ROBOT.setPose(0, -200000, Math.PI); ROBOT.setCmd(0.8, 0); CLOCK.step(150);
+      const v0 = D.v; h.estop.press(); CLOCK.step(1); const p1 = h.power(), s1 = ROBOT.state();
+      let vMax = 0; const x0 = D.X, y0 = D.Y; CLOCK.step(600, () => { vMax = Math.max(vMax, D.v); return false; });
+      const vEnd = D.v, coast_m = Math.hypot(D.X - x0, D.Y - y0) / 1000;
+      h.estop.release(); CLOCK.step(100); const vLatched = D.v, pL = h.power();
+      h.powerButton(); CLOCK.step(150); const vBack = D.v;
+      ROBOT.clearCmd(); setDrive(false);
+      O.estop = { v_before: +v0.toFixed(3), estop: s1.estop, contactor: p1.contactor, motor_power: p1.motor_power, v_max_after: +vMax.toFixed(3), v_end: +vEnd.toFixed(3), coast_m: +coast_m.toFixed(2),
+        v_after_release_board_off: +vLatched.toFixed(3), board_on_after_release: pL.board_on, v_after_power_button: +vBack.toFixed(3) };
+      O.estopOk = v0 > 0.5 && s1.estop && !p1.contactor && !p1.motor_power && vMax <= v0 + 1e-6 && vEnd < 0.02 && vLatched < 0.02 && vBack > 0.5;
+    }
+    O.ok = !!(O.loaded && O.courseOk && O.catalogOk && O.wiringOk && O.roundOk && O.estopOk);
+  } catch (e) { O.error = String(e && e.stack || e); O.ok = false; }
+  O.wall_ms = Math.round(performance.now() - w0);
+  return O;
 }
 
 /* ================= başlat ================= */
@@ -2558,7 +2805,9 @@ if (HASH.has('sur')) {
   // paylaşılan sürüş bağlantısında sahne görünür olsun (telefonda sayfa başı uzun)
   if (matchMedia('(max-width: 900px)').matches) vp.scrollIntoView({ block: 'end' });
 }
-// oztest: etkileşim kodunu sırayla çalıştırıp sonucu body[data-test] içine yazar (yalnızca test için)
+// oztest: etkileşim kodunu sırayla çalıştırıp sonucu body[data-test] içine yazar (yalnızca test için).
+// Önce çekirdek (aşağıda), sonra modüller yüklenip modül sınaması (ozModules) çalışır; sonuç en sonda yazılır.
+let OZ = null;
 if (HASH.has('oztest')) {
   const R = {}, cnt = () => S.parts.length, find = (lbl) => S.parts.find((p) => p.label === lbl);
   const r1 = (v) => Math.round(v * 100) / 100;
@@ -2646,13 +2895,14 @@ if (HASH.has('oztest')) {
     R.ok = R.import2d.n === 2 && R.import2d.onDeck && R.drop.n === 1 && R.rot.seated && R.dup === 2 && R.del === 1 && R.undo1 === 2 && R.undo2 === 1 && R.redo === 2 && R.base.gnssDz === 50 && R.base.barrelDz === 50 && R.base.jetsonDz === 0 && R.follow === 100 &&
       R.undoSel && R.redoSel && R.pick === '5 L fıçı (dolu)' && R.casterOk && R.models.missing.length === 0 && R.bbox.bad.length === 0 && R.layout.overlaps.length === 0 && R.migrate;
   } catch (err) { R.error = String(err && err.stack || err); }
-  document.body.dataset.test = JSON.stringify(R);
-  if (window.parent !== window) window.parent.postMessage({ oztest: R }, '*');
+  // modül sınaması için varsayılan yerleşime dön (çekirdek sınaması 2D içe aktarmayla bitti)
+  try { cancelPlacing(); UI.sel = null; defaults(); buildBase(); applyAnchors(); rebuildParts(); poseRobot(); sensorsDirty = true; refreshSim(true); } catch (err) { R.restoreError = String(err); }
+  OZ = R;
 }
 
 /* ================= modüller: sim/*.js (sözleşme: sim/CONTRACT.md) ================= */
-// sırayla yüklenir; biri yoksa ya da hata verirse sayfa onsuz çalışır. #oztest yalnız çekirdeği sınar.
-if (!HASH.has('oztest')) {
+// sırayla yüklenir; biri yoksa ya da hata verirse sayfa onsuz çalışır. #oztest önce çekirdeği, sonra modülleri sınar.
+{
   const want = HASH.has('modul') ? HASH.get('modul').split(',').map((s) => s.trim()) : MOD_ORDER;
   for (const id of MOD_ORDER) {
     if (location.protocol === 'file:') { MODSTAT[id] = { status: 'file' }; continue; }
@@ -2667,7 +2917,16 @@ if (!HASH.has('oztest')) {
     } catch (e) { MODSTAT[id] = { status: 'error', err: String(e && e.stack || e) }; console.error('[sim3d] modül ' + id, e); }
   }
   window.__simReady = true; document.body.dataset.ready = JSON.stringify(MODSTAT);
+  modesAfterLoad();
   BUS.emit('ready', { status: MODSTAT });
+  if (HASH.has('oztest')) {
+    const R = OZ || { error: 'çekirdek sınaması çalışmadı' };
+    R.coreOk = !!R.ok;
+    R.mods = await ozModules();
+    R.ok = R.coreOk && (R.mods.ok || R.mods.skipped === 'file');
+    document.body.dataset.test = JSON.stringify(R);
+    if (window.parent !== window) window.parent.postMessage({ oztest: R }, '*');
+  } else if (HASH.has('mod')) setMode(HASH.get('mod'), true);
   // başsız test: #otonom&tur=1&adim=N | sure=S | rapor=1 (yarış bitene dek), seed=..., modtest
   if (HASH.has('otonom') || HASH.has('modtest')) {
     const extra = {}, w0 = performance.now();
@@ -2691,6 +2950,7 @@ if (!HASH.has('oztest')) {
           extra.core = { ticks, simTime_s: +SIM.t.toFixed(3), wall_ms: Math.round(wall), ms_per_tick: ticks ? +(wall / ticks).toFixed(4) : 0,
             pose: { x: +P.x.toFixed(1), y: +P.y.toFixed(1), yaw: +P.yaw.toFixed(5) }, v: +D.v.toFixed(4), hit: D.hit, blocked: D.blocked };
           scanSensors(); refreshSim(true); markDirty();
+          try { controls.update(); scene.updateMatrixWorld(true); extra.core.render = renderStats(); } catch (e) { /* başsız WebGL yok */ }
         }
       }
     } catch (e) { extra.error = String(e && e.stack || e); }

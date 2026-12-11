@@ -1,0 +1,1982 @@
+{
+ "schema_version": "1.0.0",
+ "spec_id": "robotour2026-referee-spec",
+ "generated": "2026-12-11",
+ "conventions": {
+  "fact_object": "Every fact is an object {value, unit?, kind, src[], conf, note?}. Read .value; never read a bare leaf.",
+  "kind": {
+   "rule": "text of the official rules v11 (2026-02-14)",
+   "official": "organiser publication other than the rules (event page, QR page, live.robotour.cz, blog)",
+   "observed": "what happened on 2026-09-19, reported by the organiser or a team",
+   "derived": "computed by us from real data (arithmetic, OSM routing, GNSS log analysis)",
+   "estimate": "our assumption; no source gives the number",
+   "unknown": "no source; value is a simulator default and must be shown as such"
+  },
+  "conf": "high = stated verbatim in a primary source; medium = primary source but ambiguous, translated or paraphrased; low = inference or secondary source",
+  "units": "metres, seconds, m/s, kg, mm; WGS84 decimal degrees; local time Europe/Prague (CEST, UTC+02:00) on 2026-09-19",
+  "src": "ids refer to the sources table below"
+ },
+ "sources": {
+  "rules_cs": {
+   "title": "Robotour pravidla, verze 11 (2026-02-14)",
+   "url": "https://github.com/robotika/robotour/blob/ROBOTOUR2026RC1/rules/pravidla.md",
+   "lang": "cs",
+   "note": "Primary. The 2026 event page links this file."
+  },
+  "rules_en": {
+   "title": "Robotour rules, version 11 (2026-02-14)",
+   "url": "https://github.com/robotika/robotour/blob/master/rules/rules.md",
+   "lang": "en",
+   "note": "English translation. Differs from the Czech text on the zone size (diameter vs radius)."
+  },
+  "pr12": {
+   "title": "robotika/robotour PR 12: 1/10th category (500 ml can)",
+   "url": "https://github.com/robotika/robotour/pull/12/changes",
+   "note": "Shows v10 (2023-04-04) to v11 diff: only payload category and maximum score changed."
+  },
+  "event_cs": {
+   "title": "Robotour 2026 (event page, cs) incl. blog 19/20/21 Sep 2026",
+   "url": "https://robotika.cz/competitions/robotour/2026/cs",
+   "author": "Martin Dlouhý (organiser)"
+  },
+  "event_en": {
+   "title": "Robotour 2026 (event page, en)",
+   "url": "https://robotika.cz/competitions/robotour/2026/en"
+  },
+  "qr_page": {
+   "title": "Robotour 2026 QR codes (záloha = backup)",
+   "url": "https://robotika.cz/competitions/robotour/2026/qr/en",
+   "date": "2026-09-17 (page author date)"
+  },
+  "gps_page": {
+   "title": "Robotour 2026 GPS data (blog article)",
+   "url": "https://robotika.cz/competitions/robotour/2026/gps-data/en",
+   "date": "2026-09-23"
+  },
+  "live_program": {
+   "title": "Robotour Live, 2026 programme",
+   "url": "https://live.robotour.cz/competitions/2026"
+  },
+  "live_results": {
+   "title": "Robotour Live, 2026 results",
+   "url": "https://live.robotour.cz/results",
+   "note": "Fetched 2026-12-11."
+  },
+  "osm_ver1": {
+   "title": "Organisers' OSM extract robotour2026-ver1.osm (17 Sep snapshot)",
+   "url": "https://robotika.cz/competitions/robotour/2026/robotour2026-ver1.osm.gz",
+   "license": "© OpenStreetMap contributors (ODbL)"
+  },
+  "osm_trimmed": {
+   "title": "Cogito cleaned extract stromovka.2026.trimmed.osm",
+   "url": "https://robotika.cz/competitions/robotour/2026/stromovka.2026.trimmed.osm.gz",
+   "license": "© OpenStreetMap contributors (ODbL)"
+  },
+  "polygon_img": {
+   "title": "Soutěžní polygon pro Robotour 2026 (image, red outline on a map)",
+   "url": "https://robotika.cz/competitions/robotour/2026/robotour-polygon.jpg",
+   "note": "Image only; no coordinate file for the polygon."
+  },
+  "istro_logs": {
+   "title": "Istrobotics raw GNSS logs 2026-09-19 (Holux M-215+, RMC 1 Hz)",
+   "url": "https://github.com/lnx-git/istrorsx-rt/tree/main/doc/260919_Robotour_Praha_Stromovka",
+   "note": "Files are not clipped to round windows; they include waiting and carried/after-termination motion."
+  },
+  "zxing_geo": {
+   "title": "ZXing barcode contents: geographic information",
+   "url": "https://github.com/zxing/zxing/wiki/Barcode-Contents#geographic-information"
+  },
+  "analiz01": {
+   "title": "Repo analysis: Robotour sonuç tarihçesi 2006-2026",
+   "url": null,
+   "note": "Secondary. Has MRVK R4 = 21 (from robotika.cz); superseded here by live_results."
+  },
+  "parts_json": {
+   "title": "Repo parts catalogue (barrel, can dims)"
+  },
+  "derived_tools": {
+   "title": "Our scripts that computed derived values"
+  }
+ },
+ "event": {
+  "name": {
+   "value": "Robotour 2026",
+   "kind": "official",
+   "src": [
+    "event_cs"
+   ],
+   "conf": "high"
+  },
+  "date": {
+   "value": "2026-09-19",
+   "kind": "official",
+   "src": [
+    "event_cs",
+    "live_program"
+   ],
+   "conf": "high",
+   "note": "Moved from 2026-09-12 (blog 16 May 2026)."
+  },
+  "venue": {
+   "value": "Praha, Stromovka (Královská obora), south-east part, next to Planetárium Praha",
+   "kind": "official",
+   "src": [
+    "event_cs",
+    "istro_logs"
+   ],
+   "conf": "high"
+  },
+  "timezone": {
+   "value": "Europe/Prague, CEST, UTC+02:00",
+   "kind": "derived",
+   "src": [
+    "istro_logs"
+   ],
+   "conf": "high"
+  },
+  "homologation_day": {
+   "value": "2026-09-18 (Friday)",
+   "kind": "observed",
+   "src": [
+    "event_cs"
+   ],
+   "conf": "high",
+   "note": "Blog 19 Sep: teams homologated on Friday."
+  },
+  "rules_version": {
+   "value": "v11 (2026-02-14)",
+   "kind": "rule",
+   "src": [
+    "rules_cs",
+    "pr12"
+   ],
+   "conf": "high",
+   "note": "Same as v10 (2023) except the 1/10 can category and the 51/31 maximum."
+  },
+  "teams": {
+   "value": 12,
+   "kind": "official",
+   "src": [
+    "event_cs",
+    "live_results"
+   ],
+   "conf": "high"
+  }
+ },
+ "areas": {
+  "service_area": {
+   "definition": {
+    "value": "Area where all robots start and where all program/config interventions happen. Robots may be in non-autonomous mode only here.",
+    "kind": "rule",
+    "src": [
+     "rules_cs",
+     "rules_en"
+    ],
+    "conf": "high"
+   },
+   "anchor_qr_home": {
+    "value": {
+     "label": "Home",
+     "osm": "node 252419271",
+     "lat": 50.1051273,
+     "lon": 14.4274079
+    },
+    "kind": "official",
+    "src": [
+     "qr_page",
+     "live_program"
+    ],
+    "conf": "high",
+    "note": "QR page labels it Home; live programme puts lunch and results at HOME. Using it as the service-area return target is derived (medium)."
+   },
+   "geometry": {
+    "value": null,
+    "kind": "unknown",
+    "src": [],
+    "conf": "low",
+    "note": "No published boundary. Istrobotics logs start 21-35 m from the Home node, so the area extends at least that far (hint, not a boundary)."
+   },
+   "sim_default_radius_m": {
+    "value": 35,
+    "kind": "estimate",
+    "src": [
+     "istro_logs"
+    ],
+    "conf": "low",
+    "note": "Covers the 21-35 m start offsets seen in the Istrobotics logs. Show as estimate in the UI.",
+    "unit": "m"
+   }
+  },
+  "semi_autonomous_area": {
+   "definition": {
+    "value": "Border strip between service and autonomous area. Robot must already be autonomous; on a problem it may be carried back to the service area without ending the attempt.",
+    "kind": "rule",
+    "src": [
+     "rules_cs",
+     "rules_en"
+    ],
+    "conf": "high"
+   },
+   "geometry": {
+    "value": null,
+    "kind": "unknown",
+    "src": [],
+    "conf": "low"
+   },
+   "sim_default_ring_m": {
+    "value": [
+     35,
+     50
+    ],
+    "kind": "estimate",
+    "src": [],
+    "conf": "low",
+    "unit": "m from Home"
+   }
+  },
+  "autonomous_area": {
+   "definition": {
+    "value": "Everything outside the service area (beyond the semi-autonomous strip) and inside the competition polygon. Only autonomous mode allowed.",
+    "kind": "rule",
+    "src": [
+     "rules_cs"
+    ],
+    "conf": "high"
+   },
+   "entry_point_award": {
+    "value": 1,
+    "unit": "points",
+    "kind": "rule",
+    "src": [
+     "rules_cs",
+     "rules_en"
+    ],
+    "conf": "high",
+    "note": "Once per round (derived: max 51 = 1 + 10 + 10 + 20 + 10)."
+   }
+  },
+  "competition_polygon": {
+   "definition": {
+    "value": "Red polygon published as an image. Leaving it: robot stopped with Emergency STOP and attempt ended, like leaving the path.",
+    "kind": "official",
+    "src": [
+     "event_cs",
+     "polygon_img"
+    ],
+    "conf": "high"
+   },
+   "geometry_bbox_of_trimmed_osm": {
+    "value": {
+     "south": 50.1035353,
+     "west": 14.4193354,
+     "north": 50.1067485,
+     "east": 14.4299596
+    },
+    "kind": "derived",
+    "src": [
+     "osm_trimmed",
+     "derived_tools"
+    ],
+    "conf": "low",
+    "note": "NOT a boundary test: the real polygon (image) is irregular. bbox only for camera framing / sanity."
+   },
+   "operational_test": {
+    "value": "Robot is outside the competition area when it is farther than path half-width + margin from every highway way in the organiser extract (osm_trimmed).",
+    "kind": "derived",
+    "src": [
+     "osm_trimmed",
+     "event_cs"
+    ],
+    "conf": "medium",
+    "note": "Practical proxy, since the polygon was cut to these paths."
+   }
+  },
+  "goal_zone_radius_m": {
+   "value": {
+    "default": 10,
+    "alt": 5
+   },
+   "unit": "m",
+   "kind": "rule",
+   "src": [
+    "rules_cs"
+   ],
+   "conf": "medium",
+   "note": "Czech: 'kružnice s poloměrem cca 10m' (circle, radius about 10 m). English: '10m diameter' (radius 5 m). The 2026 page links the Czech file; history shows radius raised from 5 to 10 m in 2017. Expose as parameter; alt value 5."
+  }
+ },
+ "map": {
+  "allowed_map": {
+   "value": "OpenStreetMap only. Teams may add verifiable features to the OSM server beforehand, respecting OSM rules.",
+   "kind": "rule",
+   "src": [
+    "rules_cs"
+   ],
+   "conf": "high"
+  },
+  "organiser_extract": {
+   "value": [
+    "osm_ver1",
+    "osm_trimmed"
+   ],
+   "kind": "official",
+   "src": [
+    "event_cs"
+   ],
+   "conf": "high"
+  },
+  "graph_stats": {
+   "value": {
+    "highway_ways": {
+     "footway": 30,
+     "steps": 5,
+     "path": 2,
+     "pedestrian": 1
+    }
+   },
+   "kind": "derived",
+   "src": [
+    "osm_trimmed",
+    "derived_tools"
+   ],
+   "conf": "high"
+  },
+  "steps_ways_present": {
+   "value": true,
+   "kind": "derived",
+   "src": [
+    "osm_trimmed"
+   ],
+   "conf": "high",
+   "note": "Short Circuits drove the stairs to Apollo 11 (observed). Rules do not mention steps; simulate as passable only for robots flagged stairs_capable."
+  },
+  "recorded_own_gps_tracks": {
+   "value": "disputed",
+   "kind": "observed",
+   "src": [
+    "event_cs"
+   ],
+   "conf": "high",
+   "note": "Unidroids drove on GPS data recorded Friday evening instead of the OSM base; organisers objected after the event but did not change the result."
+  },
+  "attribution": {
+   "value": "© OpenStreetMap contributors (ODbL)",
+   "kind": "rule",
+   "src": [
+    "osm_ver1"
+   ],
+   "conf": "high"
+  }
+ },
+ "qr": {
+  "content_format": {
+   "value": "geo:<lat>,<lon>",
+   "kind": "rule",
+   "src": [
+    "rules_cs",
+    "qr_page",
+    "zxing_geo"
+   ],
+   "conf": "high",
+   "note": "Rules appendix example 'geo:48.8016394,16.8011145'. Generated with rdy.cz/qr, Text mode, 512x512, error correction Q. We read the page text and the rules appendix; the QR PNG payloads themselves were not decoded."
+  },
+  "parser_regex": {
+   "value": "^geo:(-?\\d+(?:\\.\\d+)?),(-?\\d+(?:\\.\\d+)?)(?:,(-?\\d+(?:\\.\\d+)?))?(?:[;?].*)?$",
+   "kind": "derived",
+   "src": [
+    "zxing_geo",
+    "qr_page"
+   ],
+   "conf": "medium",
+   "note": "Accept variable decimals (round 4 loading has 8 decimals) and optional altitude/params."
+  },
+  "error_correction": {
+   "value": "Q",
+   "kind": "official",
+   "src": [
+    "qr_page"
+   ],
+   "conf": "high"
+  },
+  "loading_code": {
+   "who_enters": {
+    "value": "team, in the service area",
+    "kind": "rule",
+    "src": [
+     "rules_cs"
+    ],
+    "conf": "high"
+   },
+   "when_known": {
+    "value": "at the round's start time, when the loading place is announced",
+    "kind": "rule",
+    "src": [
+     "rules_cs",
+     "rules_en"
+    ],
+    "conf": "high"
+   }
+  },
+  "unloading_code": {
+   "who_enters": {
+    "value": "organiser/referee, at the loading zone, without team interaction",
+    "kind": "rule",
+    "src": [
+     "rules_cs"
+    ],
+    "conf": "high"
+   },
+   "when_known": {
+    "value": "at the loading zone after loading",
+    "kind": "rule",
+    "src": [
+     "rules_cs"
+    ],
+    "conf": "high"
+   }
+  },
+  "home_code": {
+   "value": "geo:50.1051273,14.4274079",
+   "kind": "official",
+   "src": [
+    "qr_page"
+   ],
+   "conf": "high",
+   "note": "Published beside the round codes; how it was used is not stated."
+  },
+  "code_visibility_2026": {
+   "value": "QR section was first locked to admins and referees, then opened because many teams had to display codes themselves.",
+   "kind": "observed",
+   "src": [
+    "event_cs"
+   ],
+   "conf": "high",
+   "note": "Root cause of the round 3 wrong-QR incident."
+  },
+  "backup_page_public_since": {
+   "value": null,
+   "kind": "unknown",
+   "src": [
+    "qr_page"
+   ],
+   "conf": "low",
+   "note": "Page author date 2026-09-17, but publication time is unknown. Sim must reveal loading at round start and unloading at loading."
+  }
+ },
+ "payload": {
+  "categories": {
+   "value": [
+    "keg_5l",
+    "can_500ml"
+   ],
+   "kind": "rule",
+   "src": [
+    "rules_cs",
+    "pr12"
+   ],
+   "conf": "high",
+   "note": "can_500ml = '1/10th category', new in 2026."
+  },
+  "keg_5l": {
+   "value": {
+    "diameter_mm": 165,
+    "height_mm": 248,
+    "mass_full_kg": 5.6
+   },
+   "kind": "estimate",
+   "src": [
+    "parts_json"
+   ],
+   "conf": "low",
+   "note": "Rules give no dimensions."
+  },
+  "can_500ml": {
+   "value": {
+    "diameter_mm": 66,
+    "height_mm": 168,
+    "mass_full_kg": 0.52
+   },
+   "kind": "estimate",
+   "src": [
+    "parts_json"
+   ],
+   "conf": "medium"
+  },
+  "who_loads_unloads": {
+   "value": "referee (rozhodčí), by hand, without tools",
+   "kind": "rule",
+   "src": [
+    "rules_cs",
+    "rules_en"
+   ],
+   "conf": "high"
+  },
+  "robot_starts_loaded": {
+   "value": false,
+   "kind": "observed",
+   "src": [
+    "event_cs"
+   ],
+   "conf": "medium",
+   "note": "Unidroids carried the keg all the time; Helhest was explicitly forbidden to; organiser called it an error, learned after round 4. Result not changed."
+  },
+  "done_signal": {
+   "value": "team-defined simple action, e.g. button press, by the organiser after loading/unloading",
+   "kind": "rule",
+   "src": [
+    "rules_cs"
+   ],
+   "conf": "high"
+  },
+  "arrival_indication": {
+   "value": "robot must indicate it reached the zone, e.g. sound",
+   "kind": "rule",
+   "src": [
+    "rules_cs"
+   ],
+   "conf": "high"
+  }
+ },
+ "robot_constraints": {
+  "robots_per_team": {
+   "value": 1,
+   "kind": "rule",
+   "src": [
+    "rules_cs"
+   ],
+   "conf": "high"
+  },
+  "estop": {
+   "value": {
+    "colour": "red",
+    "min_inscribed_circle_mm": 20,
+    "fixed_to_robot": true,
+    "easily_accessible": true
+   },
+   "kind": "rule",
+   "src": [
+    "rules_cs"
+   ],
+   "conf": "high"
+  },
+  "remote_stop": {
+   "value": "required in practice in 2026 for fast robots (MRVK, Helhest); earlier 'de facto forbidden'",
+   "kind": "observed",
+   "src": [
+    "event_cs"
+   ],
+   "conf": "medium",
+   "note": "Not in the rules text. See ambiguities.remote_stop."
+  },
+  "min_size": {
+   "value": "not smaller than a 5 l keg, even without payload",
+   "kind": "rule",
+   "src": [
+    "rules_cs"
+   ],
+   "conf": "high"
+  },
+  "max_size": {
+   "value": null,
+   "kind": "rule",
+   "src": [
+    "rules_cs"
+   ],
+   "conf": "high",
+   "note": "Rules state only a minimum; absence of a maximum is high confidence. Organiser thought Helhest was 'over the limit' (blog 20 Sep)."
+  },
+  "portability": {
+   "value": "two adults can carry it several tens of metres",
+   "kind": "rule",
+   "src": [
+    "rules_cs"
+   ],
+   "conf": "high"
+  },
+  "max_mass_kg": {
+   "value": null,
+   "kind": "unknown",
+   "src": [],
+   "conf": "low",
+   "note": "Implied only by portability."
+  },
+  "speed_limit_mps": {
+   "value": 2.5,
+   "unit": "m/s",
+   "kind": "rule",
+   "src": [
+    "rules_cs"
+   ],
+   "conf": "high",
+   "note": "'should not exceed' (soft). A referee banned fast passage between tables at Vozovna restaurant in round 4."
+  },
+  "forbidden": {
+   "value": [
+    "liquids",
+    "corrosives",
+    "pyrotechnics",
+    "live beings"
+   ],
+   "kind": "rule",
+   "src": [
+    "rules_cs"
+   ],
+   "conf": "high"
+  },
+  "escort": {
+   "value": "one team member, age 18+, fully responsible, accompanies the robot during runs",
+   "kind": "rule",
+   "src": [
+    "rules_cs"
+   ],
+   "conf": "high"
+  }
+ },
+ "rounds": {
+  "count": {
+   "value": {
+    "preround_unscored": 1,
+    "scored": 4
+   },
+   "kind": "rule",
+   "src": [
+    "rules_cs"
+   ],
+   "conf": "high"
+  },
+  "duration_s": {
+   "value": 3600,
+   "unit": "s",
+   "kind": "rule",
+   "src": [
+    "rules_cs"
+   ],
+   "conf": "high",
+   "note": "Round starts at a fixed time with the loading announcement and ends after 60 min."
+  },
+  "start_mode": {
+   "value": "all robots start in the service area; they may depart any time after the loading announcement; the 60 min clock runs from the announcement",
+   "kind": "rule",
+   "src": [
+    "rules_cs",
+    "rules_en"
+   ],
+   "conf": "high"
+  },
+  "total_score": {
+   "value": "sum of the 4 scored rounds",
+   "kind": "rule",
+   "src": [
+    "rules_cs"
+   ],
+   "conf": "high"
+  },
+  "max_goal_distance_m": {
+   "value": 1000,
+   "unit": "m",
+   "kind": "rule",
+   "src": [
+    "rules_cs"
+   ],
+   "conf": "medium",
+   "note": "'unloading area up to 1 km away'."
+  },
+  "schedule_2026": {
+   "value": [
+    {
+     "id": "pre",
+     "label": "Předkolo",
+     "start": "09:00",
+     "end": "10:00",
+     "scored": false,
+     "live_letter": "A",
+     "loading": {
+      "osm": "node 388382598",
+      "lat": 50.1046662,
+      "lon": 14.4256603,
+      "qr": "geo:50.1046662,14.4256603"
+     },
+     "unloading": {
+      "osm": "node 388382613",
+      "lat": 50.1045197,
+      "lon": 14.4281798,
+      "qr": "geo:50.1045197,14.4281798"
+     }
+    },
+    {
+     "id": "r1",
+     "label": "1. kolo",
+     "start": "10:00",
+     "end": "11:00",
+     "scored": true,
+     "live_letter": "C",
+     "loading": {
+      "osm": "node 4407938771",
+      "lat": 50.1038082,
+      "lon": 14.4240751,
+      "qr": "geo:50.1038082,14.4240751"
+     },
+     "unloading": {
+      "osm": "node 388382582",
+      "lat": 50.1038663,
+      "lon": 14.4211726,
+      "qr": "geo:50.1038663,14.4211726"
+     }
+    },
+    {
+     "id": "r2",
+     "label": "2. kolo",
+     "start": "11:30",
+     "end": "12:30",
+     "scored": true,
+     "live_letter": "E",
+     "loading": {
+      "osm": "node 558361015",
+      "lat": 50.1059126,
+      "lon": 14.4237746,
+      "qr": "geo:50.1059126,14.4237746"
+     },
+     "unloading": {
+      "osm": "node 558379282",
+      "lat": 50.1061551,
+      "lon": 14.4271158,
+      "qr": "geo:50.1061551,14.4271158"
+     }
+    },
+    {
+     "id": "r3",
+     "label": "3. kolo",
+     "start": "14:00",
+     "end": "15:00",
+     "scored": true,
+     "live_letter": "G",
+     "loading": {
+      "osm": "node 388382607",
+      "lat": 50.1042879,
+      "lon": 14.4288426,
+      "qr": "geo:50.1042879,14.4288426"
+     },
+     "unloading": {
+      "osm": "node 6909474882",
+      "lat": 50.1045383,
+      "lon": 14.4236876,
+      "qr": "geo:50.1045383,14.4236876"
+     }
+    },
+    {
+     "id": "r4",
+     "label": "4. kolo",
+     "start": "15:30",
+     "end": "16:30",
+     "scored": true,
+     "live_letter": "I",
+     "loading": {
+      "osm": "way 229972129 (midpoint of a 2-node footway)",
+      "lat": 50.10565115,
+      "lon": 14.4221559,
+      "qr": "geo:50.10565115,14.4221559"
+     },
+     "unloading": {
+      "osm": "node 388382568",
+      "lat": 50.1042763,
+      "lon": 14.4220484,
+      "qr": "geo:50.1042763,14.4220484"
+     }
+    }
+   ],
+   "kind": "official",
+   "src": [
+    "qr_page",
+    "event_cs",
+    "live_program"
+   ],
+   "conf": "high",
+   "note": "All 11 coordinates match the OSM objects in both organiser extracts within 0.00 m (check_qr.py). Live letters A/C/E/G/I equal QR image names qr-a/c/e/g/i (loading codes)."
+  },
+  "route_lengths_m": {
+   "value": {
+    "pre": {
+     "S_L": 164,
+     "L_U": 214,
+     "U_S": 116,
+     "single": 495,
+     "double": 923
+    },
+    "r1": {
+     "S_L": 374,
+     "L_U": 214,
+     "U_S": 524,
+     "single": 1112,
+     "double": 1540
+    },
+    "r2": {
+     "S_L": 337,
+     "L_U": 269,
+     "U_S": 190,
+     "single": 796,
+     "double": 1334
+    },
+    "r3": {
+     "S_L": 179,
+     "L_U": 442,
+     "U_S": 364,
+     "single": 985,
+     "double": 1870
+    },
+    "r4": {
+     "S_L": 465,
+     "L_U": 168,
+     "U_S": 478,
+     "single": 1111,
+     "double": 1446
+    }
+   },
+   "unit": "m",
+   "kind": "derived",
+   "src": [
+    "osm_trimmed",
+    "derived_tools"
+   ],
+   "conf": "medium",
+   "note": "Shortest path on OSM highway ways, steps excluded, from/to the Home node. double = S-L-U-L-U-S. r4 loading uses end node 2385093178 of way 229972129 as proxy (error < half the way length). Approximate."
+  },
+  "other_meetings": {
+   "value": [
+    {
+     "label": "Oběd",
+     "start": "13:00",
+     "end": "14:00",
+     "where": "HOME"
+    },
+    {
+     "label": "Vyhlášení výsledků",
+     "start": "17:00",
+     "end": "17:15",
+     "where": "HOME"
+    }
+   ],
+   "kind": "official",
+   "src": [
+    "live_program"
+   ],
+   "conf": "high"
+  }
+ },
+ "scoring": {
+  "stages": {
+   "value": [
+    {
+     "id": "enter_autonomous",
+     "keg": 1,
+     "can": 1,
+     "once_per_round": true,
+     "requires": null
+    },
+    {
+     "id": "reach_loading",
+     "keg": 10,
+     "can": 5,
+     "requires": "inside zone + indication",
+     "once_per_round": true
+    },
+    {
+     "id": "loaded",
+     "keg": 0,
+     "can": 0,
+     "requires": null,
+     "once_per_round": true
+    },
+    {
+     "id": "reach_unloading",
+     "keg": 10,
+     "can": 5,
+     "requires": "payload loaded + inside zone + indication",
+     "once_per_round": true
+    },
+    {
+     "id": "unloaded",
+     "keg": 0,
+     "can": 0,
+     "requires": null,
+     "once_per_round": true
+    },
+    {
+     "id": "return_service_after_delivery",
+     "keg": 10,
+     "can": 10,
+     "requires": "at least one completed delivery; awarded once",
+     "once_per_round": true
+    },
+    {
+     "id": "repeat_delivery_complete",
+     "keg": 20,
+     "can": 10,
+     "requires": "second load at the same loading zone and second unload completed; atomic, nothing for partial",
+     "once_per_round": true
+    },
+    {
+     "id": "return_to_first_loading_only",
+     "keg": 0,
+     "can": 0,
+     "requires": null,
+     "once_per_round": true
+    }
+   ],
+   "kind": "rule",
+   "src": [
+    "rules_cs",
+    "rules_en",
+    "pr12"
+   ],
+   "conf": "high",
+   "note": "'loaded'/'unloaded' carry 0 points; points attach to reaching the zones (rules_en wording). Same loading/unloading zones on repeat is derived (medium)."
+  },
+  "max_per_round": {
+   "value": {
+    "keg": 51,
+    "can": 31
+   },
+   "kind": "rule",
+   "src": [
+    "rules_cs"
+   ],
+   "conf": "high",
+   "note": "51 = 1+10+10+20+10; 31 = 1+5+5+10+10 (derived decomposition, matches)."
+  },
+  "achievable_keg_values": {
+   "value": [
+    0,
+    1,
+    11,
+    21,
+    31,
+    41,
+    51
+   ],
+   "kind": "derived",
+   "src": [
+    "rules_cs"
+   ],
+   "conf": "high",
+   "note": "Before penalties. 41 = 1+10+10+20 (repeat, no return)."
+  },
+  "achievable_can_values": {
+   "value": [
+    0,
+    1,
+    6,
+    11,
+    21,
+    31
+   ],
+   "kind": "derived",
+   "src": [
+    "rules_cs"
+   ],
+   "conf": "high",
+   "note": "Same score 11 means AO+L+U for a can robot but AO+L for a keg robot."
+  },
+  "time_bonus": {
+   "value": 0,
+   "kind": "rule",
+   "src": [
+    "rules_cs"
+   ],
+   "conf": "high",
+   "note": "Not mentioned: only reaching positions is scored. Speed 'does not play a primary role'."
+  },
+  "distance_bonus": {
+   "value": 0,
+   "kind": "rule",
+   "src": [
+    "rules_cs"
+   ],
+   "conf": "high"
+  },
+  "penalties": {
+   "value": [
+    {
+     "id": "off_path",
+     "points": -5,
+     "ends_attempt": true
+    },
+    {
+     "id": "obstacle_contact",
+     "points": -5,
+     "ends_attempt": true,
+     "note": "people, boxes, benches, other robots"
+    },
+    {
+     "id": "estop_used",
+     "points": -5,
+     "ends_attempt": true
+    },
+    {
+     "id": "left_competition_polygon",
+     "points": -5,
+     "ends_attempt": true,
+     "note": "stopped by E-STOP, 'like leaving the path' (event page)"
+    },
+    {
+     "id": "voluntary_stop_with_indication",
+     "points": 0,
+     "ends_attempt": true,
+     "note": "robot stops itself and indicates, e.g. hazard blinking"
+    }
+   ],
+   "kind": "rule",
+   "src": [
+    "rules_cs",
+    "event_cs"
+   ],
+   "conf": "high",
+   "note": "estop ends attempt is derived (medium). left_polygon -5 is derived from 'like leaving the path' (medium)."
+  },
+  "round_floor": {
+   "value": 0,
+   "kind": "rule",
+   "src": [
+    "rules_cs"
+   ],
+   "conf": "high"
+  },
+  "penalties_visible_in_2026_results": {
+   "value": false,
+   "kind": "derived",
+   "src": [
+    "live_results",
+    "event_cs"
+   ],
+   "conf": "medium",
+   "note": "No published round score is 6/16/26/36/46; Cogito R4 (collision + off path) and Istrobotics R3 (off path) still show 11. Penalties were apparently not deducted, or only clipped at 0. Sim: apply -5 by rule, report a 'published-2026 style' score without it as a second number."
+  },
+  "sequence": {
+   "value": [
+    "service_area",
+    "enter_autonomous",
+    "loading",
+    "unloading",
+    "[optional repeat: loading, unloading]",
+    "service_area"
+   ],
+   "kind": "rule",
+   "src": [
+    "rules_cs"
+   ],
+   "conf": "high",
+   "note": "Return points come after the last delivery; stages array order is not the driving order."
+  }
+ },
+ "termination": {
+  "value": [
+   {
+    "id": "time_up",
+    "trigger": "t >= round_start + 3600 s",
+    "points_kept": true,
+    "ends_attempt": true,
+    "penalty": 0
+   },
+   {
+    "id": "off_path",
+    "trigger": "robot footprint leaves park path",
+    "penalty": -5,
+    "ends_attempt": true
+   },
+   {
+    "id": "obstacle_contact",
+    "trigger": "any contact with an obstacle",
+    "penalty": -5,
+    "ends_attempt": true
+   },
+   {
+    "id": "estop",
+    "trigger": "E-STOP pressed (escort or referee)",
+    "penalty": -5,
+    "ends_attempt": true
+   },
+   {
+    "id": "left_polygon",
+    "trigger": "robot leaves the competition polygon",
+    "penalty": -5,
+    "ends_attempt": true
+   },
+   {
+    "id": "voluntary",
+    "trigger": "robot stops and indicates end",
+    "penalty": 0,
+    "ends_attempt": true
+   },
+   {
+    "id": "manual_intervention_in_autonomous_area",
+    "trigger": "team touches, moves or reconfigures the robot outside the service/semi-autonomous area",
+    "penalty": 0,
+    "ends_attempt": true,
+    "note": "Rules: interventions only in the service area; after a collision/problem the team must remove the robot from the AO. Points not named (derived, medium). -5 only if the E-STOP was pressed."
+   },
+   {
+    "id": "carry_back_from_semi_autonomous",
+    "trigger": "team carries robot from the semi-autonomous strip back to the service area",
+    "penalty": 0,
+    "ends_attempt": false,
+    "note": "rule, high"
+   },
+   {
+    "id": "traffic_block",
+    "trigger": "accused robot fails to leave +/-1 m of its position within 60 s",
+    "penalty": 0,
+    "note": "stopped and removed",
+    "ends_attempt": true
+   },
+   {
+    "id": "false_accusation_3rd",
+    "trigger": "accusing team's 3rd and later warning",
+    "penalty": 0,
+    "note": "accuser's robot stopped and removed",
+    "ends_attempt": true
+   }
+  ],
+  "kind": "rule",
+  "src": [
+   "rules_cs"
+  ],
+  "conf": "high",
+  "note": "Penalty 0 for traffic rules is our reading (rules name no points), medium."
+ },
+ "traffic_rules": {
+  "right_of_way": {
+   "value": "priority from the right; avoid to the right; overtake on the left",
+   "kind": "rule",
+   "src": [
+    "rules_cs"
+   ],
+   "conf": "high"
+  },
+  "slower_robot": {
+   "value": "faster robot treats it as an obstacle: go around or wait",
+   "kind": "rule",
+   "src": [
+    "rules_cs"
+   ],
+   "conf": "high"
+  },
+  "traffic_block_window_s": {
+   "value": 60,
+   "unit": "s",
+   "kind": "rule",
+   "src": [
+    "rules_cs"
+   ],
+   "conf": "high"
+  },
+  "traffic_block_radius_m": {
+   "value": 1,
+   "unit": "m",
+   "kind": "rule",
+   "src": [
+    "rules_cs"
+   ],
+   "conf": "high"
+  },
+  "obstacles": {
+   "value": [
+    "natural: benches etc.",
+    "artificial: person (figurant), banana paper box, another robot"
+   ],
+   "kind": "rule",
+   "src": [
+    "rules_cs"
+   ],
+   "conf": "high"
+  }
+ },
+ "assistance": {
+  "autonomy": {
+   "value": "fully autonomous outside the service area",
+   "kind": "rule",
+   "src": [
+    "rules_cs"
+   ],
+   "conf": "high"
+  },
+  "interventions_where": {
+   "value": "only in the service area",
+   "kind": "rule",
+   "src": [
+    "rules_cs"
+   ],
+   "conf": "high"
+  },
+  "carry_back_from_semi_autonomous": {
+   "value": "allowed, attempt continues",
+   "kind": "rule",
+   "src": [
+    "rules_cs"
+   ],
+   "conf": "high"
+  },
+  "self_return_and_resume": {
+   "value": "robot may return by itself to the service (or semi-autonomous) area any time, get team intervention, and continue",
+   "kind": "rule",
+   "src": [
+    "rules_cs"
+   ],
+   "conf": "high"
+  },
+  "remove_after_failure": {
+   "value": "team must remove the robot from the autonomous area after a collision or other problem",
+   "kind": "rule",
+   "src": [
+    "rules_cs"
+   ],
+   "conf": "high"
+  },
+  "team_input_allowed": {
+   "value": [
+    "enter loading QR in service area"
+   ],
+   "kind": "rule",
+   "src": [
+    "rules_cs"
+   ],
+   "conf": "high"
+  },
+  "organiser_input_allowed": {
+   "value": [
+    "unloading QR at loading zone",
+    "done signal after load/unload"
+   ],
+   "kind": "rule",
+   "src": [
+    "rules_cs"
+   ],
+   "conf": "high"
+  },
+  "offboard_compute_or_rtk": {
+   "value": null,
+   "kind": "unknown",
+   "src": [],
+   "conf": "low",
+   "note": "Rules are silent. RTK not banned in text; organiser blog discusses plain GPS working in 2026."
+  }
+ },
+ "judging": {
+  "referee_pool": {
+   "value": "each team provides one rules-aware person to the referee team for the day",
+   "kind": "rule",
+   "src": [
+    "rules_cs"
+   ],
+   "conf": "high"
+  },
+  "follow_mode": {
+   "value": "referee walks with the robot carrying a score sheet board; team escort also walks along",
+   "kind": "observed",
+   "src": [
+    "event_cs"
+   ],
+   "conf": "low",
+   "note": "Inferred from blog: boards handed to referees in R1, 'report from referees' on an overtake, organiser 'walked with Cogito' in R4. Not stated as a rule."
+  },
+  "result_source": {
+   "value": "referee sheets; published later on live.robotour.cz/results and robotika.cz",
+   "kind": "observed",
+   "src": [
+    "event_cs",
+    "live_results"
+   ],
+   "conf": "medium"
+  },
+  "discretion_examples": {
+   "value": [
+    "Unidroids given a second chance after wrong QR (R3)",
+    "Speed through Vozovna restaurant tables banned by referee (R4)"
+   ],
+   "kind": "observed",
+   "src": [
+    "event_cs"
+   ],
+   "conf": "high"
+  }
+ },
+ "homologation": {
+  "tests": {
+   "value": [
+    "drive a 10 m path section without obstacle contact",
+    "E-STOP test",
+    "loading procedure: arrival signal, manual load, unloading QR entry, continue"
+   ],
+   "kind": "rule",
+   "src": [
+    "rules_cs"
+   ],
+   "conf": "high"
+  },
+  "registration_video": {
+   "value": "10 m on a path, obstacle detection, E-STOP working",
+   "kind": "official",
+   "src": [
+    "event_cs"
+   ],
+   "conf": "high"
+  }
+ },
+ "results_2026": {
+  "teams": {
+   "value": [
+    {
+     "team": "Unidroids",
+     "rounds": [
+      21,
+      51,
+      51,
+      41
+     ],
+     "total": 164,
+     "category": null
+    },
+    {
+     "team": "Helhest",
+     "rounds": [
+      51,
+      21,
+      51,
+      21
+     ],
+     "total": 144,
+     "category": null
+    },
+    {
+     "team": "MRVK Team (FEI STU)",
+     "rounds": [
+      51,
+      1,
+      21,
+      11
+     ],
+     "total": 84,
+     "category": null,
+     "conflict": "robotika.cz (cs/en event page) shows R4 = 21 (row sums to 94 vs stated 84). live.robotour.cz/results and /competitions/2026/results both show 11 (sums to 84). Using 11; cell conf medium (read via fetch summaries).",
+     "r4_conf": "medium"
+    },
+    {
+     "team": "Istrobotics",
+     "rounds": [
+      21,
+      1,
+      11,
+      11
+     ],
+     "total": 44,
+     "category": null
+    },
+    {
+     "team": "Cogito",
+     "rounds": [
+      1,
+      1,
+      11,
+      11
+     ],
+     "total": 24,
+     "category": null
+    },
+    {
+     "team": "ARbot",
+     "rounds": [
+      0,
+      1,
+      11,
+      1
+     ],
+     "total": 13,
+     "category": "can_500ml",
+     "category_src": "event_cs blog 21 Sep: only 1/10th robot that reached loading and unloading (organiser 'if I remember right')",
+     "category_conf": "medium"
+    },
+    {
+     "team": "Matty-maticians",
+     "rounds": [
+      1,
+      1,
+      1,
+      1
+     ],
+     "total": 4,
+     "category": null
+    },
+    {
+     "team": "SynthCat Robotics",
+     "rounds": [
+      1,
+      1,
+      1,
+      1
+     ],
+     "total": 4,
+     "category": null,
+     "category_guess": {
+      "value": "can_500ml",
+      "conf": "low",
+      "src": [
+       "event_cs"
+      ],
+      "note": "blog mentions its 500 ml can holder"
+     }
+    },
+    {
+     "team": "BestBase",
+     "rounds": [
+      1,
+      0,
+      1,
+      1
+     ],
+     "total": 3,
+     "category": null
+    },
+    {
+     "team": "R-team",
+     "rounds": [
+      0,
+      0,
+      1,
+      1
+     ],
+     "total": 2,
+     "category": null
+    },
+    {
+     "team": "Ultimo Minuto",
+     "rounds": [
+      0,
+      1,
+      0,
+      1
+     ],
+     "total": 2,
+     "category": null
+    },
+    {
+     "team": "Short Circuits Prague",
+     "rounds": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "total": 0,
+     "category": null
+    }
+   ],
+   "kind": "official",
+   "src": [
+    "live_results",
+    "event_cs",
+    "event_en"
+   ],
+   "conf": "high",
+   "note": "Pre-round blank for all. Organiser blog 21 Sep: R3/R4 published differ from referee sheets; recalls Unidroids '156(???)' and MRVK 'just over 80'. category null = not published (most likely keg)."
+  },
+  "round_score_histogram": {
+   "value": {
+    "counts": {
+     "0": 10,
+     "1": 21,
+     "11": 6,
+     "21": 5,
+     "31": 0,
+     "41": 1,
+     "51": 5
+    },
+    "of_team_rounds": 48
+   },
+   "kind": "derived",
+   "src": [
+    "live_results"
+   ],
+   "conf": "high",
+   "note": "With MRVK R4 = 11. Differs from analiz01 (which used 21)."
+  },
+  "per_round_best": {
+   "value": {
+    "r1": 51,
+    "r2": 51,
+    "r3": 51,
+    "r4": 41
+   },
+   "kind": "derived",
+   "src": [
+    "live_results"
+   ],
+   "conf": "high"
+  },
+  "clusters_by_organiser": {
+   "value": {
+    "basic_mobility": [
+     "BestBase",
+     "R-team",
+     "Ultimo Minuto",
+     "SynthCat Robotics",
+     "Matty-maticians",
+     "Short Circuits Prague"
+    ],
+    "working_loading": [
+     "Cogito",
+     "ARbot",
+     "Istrobotics"
+    ],
+    "repeat_delivery": [
+     "Unidroids",
+     "Helhest",
+     "MRVK Team (FEI STU)"
+    ]
+   },
+   "kind": "observed",
+   "src": [
+    "event_cs"
+   ],
+   "conf": "high"
+  }
+ },
+ "failure_modes_2026": {
+  "value": [
+   {
+    "id": "loading_point_hard_access",
+    "round": "r1",
+    "teams": [
+     "Matty-maticians"
+    ],
+    "what": "failed at the last turn before loading; loading node 4407938771 placed in an indirectly reachable triangle",
+    "src": [
+     "event_cs"
+    ],
+    "conf": "high"
+   },
+   {
+    "id": "near_miss_loading",
+    "round": "any",
+    "teams": [
+     "Matty-maticians"
+    ],
+    "what": "drove nicely but just missed the scored loading",
+    "src": [
+     "event_cs"
+    ],
+    "conf": "high"
+   },
+   {
+    "id": "hardware_failure_motor_driver",
+    "round": "r2",
+    "teams": [
+     "MRVK Team (FEI STU)"
+    ],
+    "what": "robot disassembled, blown H-bridges (organiser unsure); 1 point",
+    "src": [
+     "event_cs"
+    ],
+    "conf": "medium"
+   },
+   {
+    "id": "wrong_qr_at_start",
+    "round": "r3",
+    "teams": [
+     "Unidroids"
+    ],
+    "what": "team entered the unloading QR at the start; noticed and stopped; referees gave a second chance; 51",
+    "src": [
+     "event_cs"
+    ],
+    "conf": "high"
+   },
+   {
+    "id": "loading_point_deadlock",
+    "round": "r4",
+    "teams": [
+     "Unidroids",
+     "Helhest",
+     "Istrobotics",
+     "Cogito"
+    ],
+    "what": "loading on the polygon edge; robots converged and deadlocked face to face; humans untangled them",
+    "src": [
+     "event_cs"
+    ],
+    "conf": "high"
+   },
+   {
+    "id": "head_on_collision",
+    "round": "r4",
+    "teams": [
+     "MRVK Team (FEI STU)",
+     "Cogito"
+    ],
+    "what": "MRVK arrived fast, slowed and swerved too late; shock knocked out Cogito's computer; after restart Cogito left the path after a bend",
+    "src": [
+     "event_cs"
+    ],
+    "conf": "high"
+   },
+   {
+    "id": "gnss_cluster_interference",
+    "round": "r4",
+    "teams": [
+     "Cogito"
+    ],
+    "what": "GPS strongly disturbed near the robot cluster (organiser's reading of Cogito data)",
+    "src": [
+     "gps_page"
+    ],
+    "conf": "medium"
+   },
+   {
+    "id": "wrongway_reversal_lockup",
+    "round": "r1",
+    "teams": [
+     "Istrobotics"
+    ],
+    "what": "locked up in a WrongWay reversal; no return points (that it happened after unloading is our inference from score 21, derived)",
+    "src": [
+     "istro_logs"
+    ],
+    "conf": "high"
+   },
+   {
+    "id": "left_map",
+    "round": "r2",
+    "teams": [
+     "Istrobotics"
+    ],
+    "what": "robot left the map; 1 point",
+    "src": [
+     "istro_logs"
+    ],
+    "conf": "high"
+   },
+   {
+    "id": "off_path_on_reversal",
+    "round": "r3",
+    "teams": [
+     "Istrobotics"
+    ],
+    "what": "off the path during a WrongWay reversal; 11",
+    "src": [
+     "istro_logs"
+    ],
+    "conf": "high"
+   },
+   {
+    "id": "low_voltage_shutdown",
+    "round": "r4",
+    "teams": [
+     "Istrobotics"
+    ],
+    "what": "trouble in the map; Jetson shut down on low UPS voltage; 11",
+    "src": [
+     "istro_logs"
+    ],
+    "conf": "high"
+   },
+   {
+    "id": "gps_jump_to_wrong_path",
+    "round": "any",
+    "teams": [
+     "R-team"
+    ],
+    "what": "R-team (blue Matty M01): GPS very inaccurate, sometimes jumped to the Apollo 11 landing module; could not connect to other paths",
+    "src": [
+     "event_cs"
+    ],
+    "conf": "high"
+   },
+   {
+    "id": "early_hardware_damage",
+    "round": "morning",
+    "teams": [
+     "Ultimo Minuto"
+    ],
+    "what": "something blew on the access road to the Planetarium in the morning",
+    "src": [
+     "event_cs"
+    ],
+    "conf": "medium"
+   },
+   {
+    "id": "no_steering_feedback",
+    "round": "any",
+    "teams": [
+     "BestBase"
+    ],
+    "what": "toy car without steering feedback; used front lidar to see wheel angle",
+    "src": [
+     "event_cs"
+    ],
+    "conf": "high"
+   },
+   {
+    "id": "never_scored_despite_mobility",
+    "round": "all",
+    "teams": [
+     "Short Circuits Prague"
+    ],
+    "what": "wheeled quadruped drove stairs to Apollo 11 but scored 0 every round; cause unknown",
+    "src": [
+     "event_cs"
+    ],
+    "conf": "high"
+   },
+   {
+    "id": "payload_rule_violation",
+    "round": "all",
+    "teams": [
+     "Unidroids"
+    ],
+    "what": "carried the keg all the time (not loaded/unloaded per round); reported after round 4",
+    "src": [
+     "event_cs"
+    ],
+    "conf": "high"
+   },
+   {
+    "id": "speed_safety_intervention",
+    "round": "r4",
+    "teams": [
+     "MRVK Team (FEI STU)"
+    ],
+    "what": "referee banned high speed between restaurant tables",
+    "src": [
+     "event_cs"
+    ],
+    "conf": "high"
+   },
+   {
+    "id": "osm_map_gap",
+    "round": "any",
+    "teams": [
+     "MRVK Team (FEI STU)"
+    ],
+    "what": "a path was interrupted in OSM (way 1559408577); this pushed MRVK to navigate through the garden restaurant",
+    "src": [
+     "gps_page"
+    ],
+    "conf": "medium"
+   }
+  ],
+  "kind": "observed",
+  "src": [
+   "event_cs",
+   "istro_logs",
+   "gps_page"
+  ],
+  "conf": "high"
+ },
+ "calibration_targets": {
+  "value": {
+   "share_team_rounds_score_0": 0.208,
+   "share_team_rounds_score_1": 0.438,
+   "share_team_rounds_score_ge_11": 0.354,
+   "share_team_rounds_score_ge_21": 0.229,
+   "share_team_rounds_score_ge_41": 0.125,
+   "share_team_rounds_score_51": 0.104,
+   "teams_ever_ge_11": 6,
+   "teams_ever_ge_21_keg_or_full_can": 4,
+   "teams_ever_return_points": 3,
+   "winner_total": 164,
+   "podium_threshold": 84,
+   "top5_threshold": 24,
+   "median_total": 8.5
+  },
+  "kind": "derived",
+  "src": [
+   "live_results"
+  ],
+  "conf": "medium",
+  "note": "Score thresholds mix keg/can (ARbot 11 = can full delivery). teams_ever_ge_21 counts Unidroids, Helhest, MRVK, Istrobotics; ARbot (can) also completed L+U. median_total over 12 teams sorted 0,2,2,3,4,4,13,24,44,84,144,164 = (4+13)/2."
+ },
+ "istrobotics_gnss_2026": {
+  "value": {
+   "per_round": [
+    {
+     "round": "r1",
+     "first_within_10m_of_loading_min_after_start": 13.3,
+     "first_within_10m_of_unloading_min": 25.9,
+     "score": 21,
+     "consistent": true
+    },
+    {
+     "round": "r3",
+     "first_within_10m_of_loading_min_after_start": 10.3,
+     "score": 11,
+     "consistent": true,
+     "note": "track later passes U and Home at 26.2 / 37.1 min but score is 11; motion after off-path end is not scored"
+    },
+    {
+     "round": "r4",
+     "first_within_10m_of_loading_min_after_start": 17.8,
+     "score": 11,
+     "consistent": true,
+     "note": "track later passes U at 32.7 min; not scored"
+    },
+    {
+     "round": "r2",
+     "note": "track reaches loading 20 min in, but score 1 (robot had left the map); not usable"
+    }
+   ],
+   "effective_speed_start_to_loading_mps": {
+    "r1": 0.47,
+    "r4": 0.44
+   },
+   "median_moving_speed_mps": 0.5
+  },
+  "kind": "derived",
+  "src": [
+   "istro_logs",
+   "derived_tools"
+  ],
+  "conf": "low",
+  "note": "Files are not clipped to round windows and include post-termination or carried motion. Only times that agree with the official score are kept."
+ },
+ "ambiguities": {
+  "value": [
+   {
+    "id": "zone_radius",
+    "question": "10 m radius (cs) or 10 m diameter (en)?",
+    "default": 10,
+    "alt": 5,
+    "src": [
+     "rules_cs",
+     "rules_en"
+    ]
+   },
+   {
+    "id": "restart_after_termination",
+    "question": "May a robot restart within the same round after an ended attempt?",
+    "default": "no (rules: attempt ends); referee may grant a second chance as in Unidroids R3",
+    "src": [
+     "rules_cs",
+     "event_cs"
+    ]
+   },
+   {
+    "id": "remote_stop",
+    "question": "Is a wireless remote stop required/allowed?",
+    "default": "required for the sim robot (2026 practice), counts as E-STOP use (-5)",
+    "src": [
+     "event_cs"
+    ]
+   },
+   {
+    "id": "estop_by_escort_penalty",
+    "question": "Does an E-STOP press by the escort always cost 5 and end the attempt?",
+    "default": "yes",
+    "src": [
+     "rules_cs"
+    ]
+   },
+   {
+    "id": "repeat_same_zones",
+    "question": "Repeat delivery uses the same loading and unloading zones?",
+    "default": "yes",
+    "src": [
+     "rules_cs"
+    ]
+   },
+   {
+    "id": "return_points_without_unload",
+    "question": "Return 10 only after a completed delivery?",
+    "default": "yes ('after task completion')",
+    "src": [
+     "rules_cs",
+     "rules_en"
+    ]
+   },
+   {
+    "id": "penalty_application",
+    "question": "Were -5 penalties deducted in 2026?",
+    "default": "apply by rule; also show published-style score",
+    "src": [
+     "live_results"
+    ]
+   },
+   {
+    "id": "service_area_geometry",
+    "question": "Service / semi-autonomous area shape",
+    "default": "circle 35 m / semi ring 35-50 m around Home node (estimate)",
+    "src": []
+   },
+   {
+    "id": "steps_allowed",
+    "question": "Are steps (highway=steps) allowed paths?",
+    "default": "allowed only if robot flagged stairs_capable",
+    "src": [
+     "osm_trimmed",
+     "event_cs"
+    ]
+   },
+   {
+    "id": "own_gps_tracks",
+    "question": "May teams drive on their own pre-recorded tracks instead of OSM?",
+    "default": "disallowed in sim (rule: OSM only)",
+    "src": [
+     "rules_cs",
+     "event_cs"
+    ]
+   },
+   {
+    "id": "indication_required_for_points",
+    "question": "Are zone points awarded without an arrival signal?",
+    "default": "no: require signal while inside zone",
+    "src": [
+     "rules_cs"
+    ]
+   }
+  ],
+  "kind": "derived",
+  "src": [
+   "rules_cs",
+   "rules_en",
+   "event_cs"
+  ],
+  "conf": "medium"
+ },
+ "sim_interface": {
+  "value": {
+   "consume": [
+    "rounds.schedule_2026.value[].{id,label,start,end,scored,live_letter,loading.{osm,lat,lon,qr},unloading.{osm,lat,lon,qr}}",
+    "rounds.duration_s.value",
+    "rounds.route_lengths_m.value.<round>.{S_L,L_U,U_S,single,double}",
+    "areas.service_area.anchor_qr_home.value.{lat,lon,osm,label}",
+    "areas.service_area.sim_default_radius_m.value",
+    "areas.semi_autonomous_area.sim_default_ring_m.value",
+    "areas.goal_zone_radius_m.value.{default,alt}",
+    "areas.competition_polygon.geometry_bbox_of_trimmed_osm.value.{south,west,north,east}",
+    "areas.competition_polygon.operational_test.value",
+    "qr.parser_regex.value",
+    "payload.keg_5l.value.{diameter_mm,height_mm,mass_full_kg}",
+    "payload.can_500ml.value.{diameter_mm,height_mm,mass_full_kg}",
+    "scoring.sequence.value",
+    "scoring.stages.value[].{id,keg,can,requires,once_per_round}",
+    "scoring.max_per_round.value.{keg,can}",
+    "scoring.penalties.value[].{id,points,ends_attempt}",
+    "scoring.round_floor.value",
+    "termination.value[].{id,trigger,penalty,ends_attempt}",
+    "traffic_rules.traffic_block_window_s.value",
+    "traffic_rules.traffic_block_radius_m.value",
+    "robot_constraints.speed_limit_mps.value",
+    "results_2026.teams.value[].{team,rounds,total,category}",
+    "results_2026.round_score_histogram.value.{counts,of_team_rounds}",
+    "calibration_targets.value",
+    "failure_modes_2026.value[].{id,round,teams,what}",
+    "istrobotics_gnss_2026.value.{per_round,effective_speed_start_to_loading_mps,median_moving_speed_mps}",
+    "ambiguities.value[].{id,question,default}"
+   ],
+   "event_log_contract": "sim emits events {t_s, type, data}: round_start, qr_loading_entered{qr}, enter_semi, enter_autonomous, zone_enter{zone:L|U|S}, arrival_signal{zone}, load_done, unload_done, qr_unloading_entered{qr}, repeat_decision{repeat:bool}, return_service, penalty{id}, estop, voluntary_stop, attempt_end{reason}, round_end",
+   "score_function": "score = max(0, sum(stage points earned in order) + sum(penalties)); published_style = max(0, sum(stage points))"
+  },
+  "kind": "derived",
+  "src": [
+   "rules_cs"
+  ],
+  "conf": "high"
+ },
+ "copy_note": "Copied for sim3d (sim/race.js). Machine-local file paths of the source workspace were removed; everything else is as produced."
+}

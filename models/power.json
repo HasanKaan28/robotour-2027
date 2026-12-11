@@ -1,0 +1,1255 @@
+{
+ "app": "robotour-power",
+ "version": 1,
+ "generated": "2026-12-11",
+ "units": {
+  "v": "V",
+  "i": "A",
+  "p": "W",
+  "e": "Wh",
+  "r": "mΩ (aksi yazılmadıkça)"
+ },
+ "battery": {
+  "config": "10S2P 18650",
+  "cells_series": 10,
+  "cells_parallel": 2,
+  "v_nominal": 36.0,
+  "v_full": 42.0,
+  "v_bms_cutoff_approx": 30.0,
+  "v_bms_cutoff_note": "≈ 3,0 V/hücre, tahmin (BMS bilinmiyor)",
+  "firmware": {
+   "BAT_CELLS": 10,
+   "BAT_LVL5": 3.9,
+   "BAT_LVL4": 3.8,
+   "BAT_LVL3": 3.7,
+   "BAT_LVL2": 3.6,
+   "BAT_LVL1": 3.5,
+   "BAT_DEAD": 3.37,
+   "unit": "V/hücre",
+   "src": "EFeru hoverboard-firmware-hack-FOC Inc/config.h varsayılanları",
+   "level": "datasheet",
+   "note": "BAT_DEAD: \"undervoltage poweroff while not driving\"; LVL2 hafif bip, LVL1 hızlı bip"
+  },
+  "soc_at_bat_dead": 0.05,
+  "ocv_curve_cell": {
+   "points": [
+    [
+     1.0,
+     4.2
+    ],
+    [
+     0.9,
+     4.06
+    ],
+    [
+     0.8,
+     3.98
+    ],
+    [
+     0.7,
+     3.9
+    ],
+    [
+     0.6,
+     3.83
+    ],
+    [
+     0.5,
+     3.77
+    ],
+    [
+     0.4,
+     3.72
+    ],
+    [
+     0.3,
+     3.67
+    ],
+    [
+     0.2,
+     3.6
+    ],
+    [
+     0.1,
+     3.48
+    ],
+    [
+     0.05,
+     3.37
+    ],
+    [
+     0.0,
+     3.0
+    ]
+   ],
+   "level": "estimate",
+   "note": "Genel NMC 18650 dinlenme eğrisi; paket ölçümüyle güncellenecek"
+  },
+  "r_internal_ohm": {
+   "new": 0.3,
+   "aged": 0.5,
+   "level": "estimate",
+   "note": "10S2P: 10 × R_hücre / 2 + BMS + uçlar; R_hücre 40-80 mΩ varsayıldı. Ölç: yük altında ΔV/ΔI."
+  },
+  "packs": [
+   {
+    "id": "bat",
+    "name_tr": "Ana paket (hoverboard ile gelen)",
+    "capacity_ah": 4.4,
+    "level": "datasheet",
+    "src": "Hoverboard kılavuzu: 36 V 4,4 Ah; parts.json bat: 10S2P, 2200 mAh hücre",
+    "nominal_wh": 158.4,
+    "usable_wh_new": 158.8,
+    "usable_wh_derated": 135.0
+   },
+   {
+    "id": "spare",
+    "name_tr": "Yedek paket (BOM #3)",
+    "capacity_ah": 5.2,
+    "level": "distributor",
+    "src": "olx ilanı: 36 V 5,2 Ah",
+    "nominal_wh": 187.2,
+    "usable_wh_new": 187.6,
+    "usable_wh_derated": 159.5
+   }
+  ],
+  "derate_note": "usable_wh_new = OCV eğrisinin %100 → BAT_DEAD (33,7 V) arası integrali (dinlenme gerilimi, yük kaybı yok; 36 V × Ah değerinden biraz yüksek çıkabilir). usable_wh_derated = × 0,85 (yaşlanma, soğuk, iç direnç kaybı; tahmin)"
+ },
+ "rails": [
+  {
+   "id": "bat36",
+   "name_tr": "Paket uçları (BMS sonrası)",
+   "v_nom": 36.0,
+   "v_range": [
+    30.0,
+    42.0
+   ],
+   "source": "bat",
+   "protection": "BMS (değer bilinmiyor)"
+  },
+  {
+   "id": "bus36",
+   "name_tr": "MCB sonrası bara (kontaktör öncesi)",
+   "v_nom": 36.0,
+   "v_range": [
+    30.0,
+    42.0
+   ],
+   "source": "mcb",
+   "protection": "mcb C20 (2P)"
+  },
+  {
+   "id": "mot36",
+   "name_tr": "Kontaktör sonrası (hoverboard kartı)",
+   "v_nom": 36.0,
+   "v_range": [
+    30.0,
+    42.0
+   ],
+   "source": "cont",
+   "protection": "mcb C20; acil stop kontaktörü"
+  },
+  {
+   "id": "v12_jet",
+   "name_tr": "Jetson 12 V",
+   "v_nom": 12.0,
+   "source": "pololu",
+   "protection": "fuse_jet 5 A (giriş)"
+  },
+  {
+   "id": "v24_coil",
+   "name_tr": "Kontaktör bobini 24 V (acil stop döngüsü)",
+   "v_nom": 24.0,
+   "source": "lm24",
+   "protection": "fuse_lm24 1 A (giriş)"
+  },
+  {
+   "id": "v12_aux",
+   "name_tr": "Siren ve lamba 12 V",
+   "v_nom": 12.0,
+   "source": "lm12",
+   "protection": "fuse_lm12 2 A (giriş)"
+  },
+  {
+   "id": "v5_usb",
+   "name_tr": "5 V USB (Jetson portu → hub)",
+   "v_nom": 5.0,
+   "source": "jet_usb",
+   "protection": "Jetson USB port sınırı (doğrulanmadı)"
+  }
+ ],
+ "converters": [
+  {
+   "id": "pololu",
+   "in_rail": "bus36",
+   "out_rail": "v12_jet",
+   "vout": 12.0,
+   "i_out_max_a": 4.5,
+   "eff": 0.9,
+   "p_quiescent_w": 0.1,
+   "vin_range": [
+    13.3,
+    50
+   ],
+   "level": "datasheet (aralık) / estimate (verim)"
+  },
+  {
+   "id": "lm24",
+   "in_rail": "bus36",
+   "out_rail": "v24_coil",
+   "vout": 24.0,
+   "i_out_max_a": 3.0,
+   "eff": 0.85,
+   "p_quiescent_w": 0.2,
+   "vin_range": [
+    26.0,
+    53
+   ],
+   "level": "distributor (aralık) / estimate (verim, 24 V için en düşük giriş ~26 V)"
+  },
+  {
+   "id": "lm12",
+   "in_rail": "bus36",
+   "out_rail": "v12_aux",
+   "vout": 12.0,
+   "i_out_max_a": 3.0,
+   "eff": 0.8,
+   "p_quiescent_w": 0.2,
+   "vin_range": [
+    14.0,
+    53
+   ],
+   "level": "distributor / estimate"
+  },
+  {
+   "id": "jet_usb",
+   "in_rail": "v12_jet",
+   "out_rail": "v5_usb",
+   "vout": 5.0,
+   "i_out_max_a": null,
+   "eff": 0.9,
+   "p_quiescent_w": 0.0,
+   "level": "estimate",
+   "note": "Jetson taşıyıcısının 5 V üretimi; USB yükü Jetson girişine eklenir."
+  },
+  {
+   "id": "mcb",
+   "in_rail": "bat36",
+   "out_rail": "bus36",
+   "series_r_mohm": 8.0,
+   "level": "estimate"
+  },
+  {
+   "id": "cont",
+   "in_rail": "bus36",
+   "out_rail": "mot36",
+   "series_r_mohm": 6.0,
+   "level": "estimate",
+   "note": "3 kutup seri, kutup başına ~2 mΩ (tahmin)"
+  }
+ ],
+ "loads": [
+  {
+   "id": "jet",
+   "part": "jet",
+   "rail": "v12_jet",
+   "idle_w": 5.0,
+   "typ_w": 15.0,
+   "peak_w": 27.0,
+   "level": "estimate",
+   "note": "Site: modül 7-25 W güç modları; taşıyıcı + fan ~2 W. Gerçek değer tegrastats + girişte ölçülmeli."
+  },
+  {
+   "id": "lidar",
+   "part": "lidar",
+   "rail": "v5_usb",
+   "idle_w": 0.5,
+   "typ_w": 1.15,
+   "peak_w": 4.0,
+   "level": "datasheet",
+   "note": "Datasheet: 5 V 230 mA tipik, 260 mA en çok, başlangıç 800 mA. Boşta (tarama kapalı) değer tahmin."
+  },
+  {
+   "id": "cam",
+   "part": "cam",
+   "rail": "v5_usb",
+   "idle_w": 0.5,
+   "typ_w": 1.25,
+   "peak_w": 2.5,
+   "level": "estimate",
+   "note": "USB 2.0 kamera; 0,25 A tipik, 0,5 A sınır (tahmin)."
+  },
+  {
+   "id": "gnss",
+   "part": "gnss",
+   "rail": "v5_usb",
+   "idle_w": 0.25,
+   "typ_w": 0.25,
+   "peak_w": 0.5,
+   "level": "estimate",
+   "note": "~50 mA (tahmin)."
+  },
+  {
+   "id": "cp2102_hb",
+   "part": "cp2102",
+   "rail": "v5_usb",
+   "idle_w": 0.1,
+   "typ_w": 0.1,
+   "peak_w": 0.1,
+   "level": "estimate",
+   "note": "~20 mA."
+  },
+  {
+   "id": "cp2102_gnss",
+   "part": "cp2102",
+   "rail": "v5_usb",
+   "idle_w": 0.1,
+   "typ_w": 0.1,
+   "peak_w": 0.1,
+   "level": "estimate",
+   "note": "~20 mA."
+  },
+  {
+   "id": "nano",
+   "part": "nano",
+   "rail": "v5_usb",
+   "idle_w": 0.1,
+   "typ_w": 0.1,
+   "peak_w": 0.1,
+   "level": "estimate",
+   "note": "~20 mA."
+  },
+  {
+   "id": "imu1",
+   "part": "imu",
+   "rail": "v5_usb",
+   "idle_w": 0.075,
+   "typ_w": 0.075,
+   "peak_w": 0.075,
+   "level": "estimate",
+   "note": "~15 mA (Nano 5 V pininden)."
+  },
+  {
+   "id": "sonar_x3",
+   "part": "us_board",
+   "rail": "v5_usb",
+   "idle_w": 0.075,
+   "typ_w": 0.15,
+   "peak_w": 0.45,
+   "level": "distributor",
+   "note": "3 × (5 mA boşta, ~30 mA ölçüm anında); Nano 5 V pininden."
+  },
+  {
+   "id": "relay_siren",
+   "part": "relay",
+   "rail": "v5_usb",
+   "idle_w": 0.0,
+   "typ_w": 0.02,
+   "peak_w": 0.36,
+   "level": "estimate",
+   "note": "Bobin ~72 mA çekili; ortalama düşük görev oranı."
+  },
+  {
+   "id": "relay_lamp",
+   "part": "relay",
+   "rail": "v5_usb",
+   "idle_w": 0.0,
+   "typ_w": 0.05,
+   "peak_w": 0.36,
+   "level": "estimate",
+   "note": "Bobin ~72 mA çekili."
+  },
+  {
+   "id": "hub",
+   "part": "hub",
+   "rail": "v5_usb",
+   "idle_w": 0.25,
+   "typ_w": 0.25,
+   "peak_w": 0.25,
+   "level": "estimate",
+   "note": "Hub kendi tüketimi (tahmin)."
+  },
+  {
+   "id": "cont_coil",
+   "part": "cont",
+   "rail": "v24_coil",
+   "idle_w": 4.0,
+   "typ_w": 4.0,
+   "peak_w": 4.0,
+   "level": "estimate",
+   "note": "Kontaktör kapalıyken; S00 DC bobin ~4 W (tahmin). Acil stop basılıyken 0."
+  },
+  {
+   "id": "siren",
+   "part": "siren",
+   "rail": "v12_aux",
+   "idle_w": 0.0,
+   "typ_w": 0.05,
+   "peak_w": 2.4,
+   "level": "estimate",
+   "note": "0,2 A çalışırken; tur başına birkaç saniye."
+  },
+  {
+   "id": "lamp",
+   "part": "lamp",
+   "rail": "v12_aux",
+   "idle_w": 0.0,
+   "typ_w": 0.3,
+   "peak_w": 12.0,
+   "level": "estimate",
+   "note": "Bilinmeyen lamba: 0,5-1 A yer tutucu; çoğu zaman kapalı."
+  },
+  {
+   "id": "hbmb_idle",
+   "part": "hbmb",
+   "rail": "mot36",
+   "idle_w": 2.5,
+   "typ_w": 2.5,
+   "peak_w": 2.5,
+   "level": "estimate",
+   "note": "Kart boşta (MCU, sürücüler); sürüş gücü drive_model."
+  }
+ ],
+ "hotel_summary": {
+  "idle": {
+   "bat36": 0.0,
+   "bus36": 0.0,
+   "mot36": 2.5,
+   "v12_jet": 5.0,
+   "v24_coil": 4.0,
+   "v12_aux": 0.0,
+   "v5_usb": 1.95,
+   "v12_jet_total": 7.17,
+   "bus36_hotel": 13.17,
+   "mot36_idle": 2.5,
+   "total_hotel_w": 15.67
+  },
+  "typ": {
+   "bat36": 0.0,
+   "bus36": 0.0,
+   "mot36": 2.5,
+   "v12_jet": 15.0,
+   "v24_coil": 4.0,
+   "v12_aux": 0.35,
+   "v5_usb": 3.5,
+   "v12_jet_total": 18.88,
+   "bus36_hotel": 26.62,
+   "mot36_idle": 2.5,
+   "total_hotel_w": 29.12
+  },
+  "peak": {
+   "bat36": 0.0,
+   "bus36": 0.0,
+   "mot36": 2.5,
+   "v12_jet": 27.0,
+   "v24_coil": 4.0,
+   "v12_aux": 14.4,
+   "v5_usb": 8.79,
+   "v12_jet_total": 36.77,
+   "bus36_hotel": 64.06,
+   "mot36_idle": 2.5,
+   "total_hotel_w": 66.56
+  }
+ },
+ "drive_model": {
+  "mass": {
+   "total_kg": 28.6,
+   "includes_barrel": true,
+   "barrel_kg": 5.6,
+   "without_barrel_kg": 23.0,
+   "src": "sim3d.html defaults(): mHb 12,5 + mBox 3 + mTail 3,5 + yerleştirilen parçalar 9,58 kg (fıçı 5,6 dahil) = 28,58 kg"
+  },
+  "wheel_r_m": 0.125,
+  "crr": {
+   "asfalt": 0.015,
+   "sıkışık çakıl (mlat)": 0.03,
+   "gevşek çakıl": 0.06,
+   "çim": 0.08
+  },
+  "kt_nm_per_a": 0.6,
+  "r_phase_ohm": 0.25,
+  "c_v_w_per_mps": 4.0,
+  "eta_inverter": 0.95,
+  "p_board_idle_w": 2.5,
+  "level": "estimate",
+  "note": "Kt, R_faz ve kayıp katsayısı yayınlanmış veri değil: hoverboard göbek motoru sınıfı tahmini. Nisan testinde akım-hız ölçümüyle güncellenecek.",
+  "formula": "F = m·g·(Crr·cosθ + sinθ) + m·a;  T_teker = F·r/2;  I_faz = T_teker/Kt;  P_batt = (F·v + 2·R_faz·I_faz² + c_v·v)/η_inv + P_kart_boşta;  I_batt = P_batt / V_uç;  V_uç = OCV(SoC)·10 - I_batt·R_iç",
+  "firmware_limits": {
+   "I_MOT_MAX_a": 15,
+   "I_DC_MAX_a": 17,
+   "N_MOT_MAX_rpm": 1000,
+   "recommended_I_DC_MAX_a": 12,
+   "src": "EFeru config.h varsayılanları",
+   "note": "1000 rpm × 0,785 m çevre = 13 m/s; robot 1,5 m/s ile ~115 rpm"
+  },
+  "check_rows": [
+   {
+    "v_mps": 0.5,
+    "slope_pct": 0,
+    "surface": "asfalt",
+    "force_n": 4.2,
+    "torque_per_wheel_nm": 0.26,
+    "i_phase_a": 0.44,
+    "p_batt_w": 6.9,
+    "i_batt_a_at_36v": 0.19
+   },
+   {
+    "v_mps": 0.5,
+    "slope_pct": 5,
+    "surface": "asfalt",
+    "force_n": 18.2,
+    "torque_per_wheel_nm": 1.14,
+    "i_phase_a": 1.9,
+    "p_batt_w": 16.1,
+    "i_batt_a_at_36v": 0.45
+   },
+   {
+    "v_mps": 0.5,
+    "slope_pct": 10,
+    "surface": "asfalt",
+    "force_n": 32.1,
+    "torque_per_wheel_nm": 2.01,
+    "i_phase_a": 3.34,
+    "p_batt_w": 27.4,
+    "i_batt_a_at_36v": 0.76
+   },
+   {
+    "v_mps": 0.5,
+    "slope_pct": 0,
+    "surface": "sıkışık çakıl (mlat)",
+    "force_n": 8.4,
+    "torque_per_wheel_nm": 0.53,
+    "i_phase_a": 0.88,
+    "p_batt_w": 9.4,
+    "i_batt_a_at_36v": 0.26
+   },
+   {
+    "v_mps": 0.5,
+    "slope_pct": 5,
+    "surface": "sıkışık çakıl (mlat)",
+    "force_n": 22.4,
+    "torque_per_wheel_nm": 1.4,
+    "i_phase_a": 2.34,
+    "p_batt_w": 19.3,
+    "i_batt_a_at_36v": 0.54
+   },
+   {
+    "v_mps": 0.5,
+    "slope_pct": 10,
+    "surface": "sıkışık çakıl (mlat)",
+    "force_n": 36.3,
+    "torque_per_wheel_nm": 2.27,
+    "i_phase_a": 3.78,
+    "p_batt_w": 31.2,
+    "i_batt_a_at_36v": 0.87
+   },
+   {
+    "v_mps": 0.5,
+    "slope_pct": 0,
+    "surface": "gevşek çakıl",
+    "force_n": 16.8,
+    "torque_per_wheel_nm": 1.05,
+    "i_phase_a": 1.75,
+    "p_batt_w": 15.1,
+    "i_batt_a_at_36v": 0.42
+   },
+   {
+    "v_mps": 0.5,
+    "slope_pct": 5,
+    "surface": "gevşek çakıl",
+    "force_n": 30.8,
+    "torque_per_wheel_nm": 1.93,
+    "i_phase_a": 3.21,
+    "p_batt_w": 26.3,
+    "i_batt_a_at_36v": 0.73
+   },
+   {
+    "v_mps": 0.5,
+    "slope_pct": 10,
+    "surface": "gevşek çakıl",
+    "force_n": 44.7,
+    "torque_per_wheel_nm": 2.79,
+    "i_phase_a": 4.65,
+    "p_batt_w": 39.5,
+    "i_batt_a_at_36v": 1.1
+   },
+   {
+    "v_mps": 0.5,
+    "slope_pct": 0,
+    "surface": "çim",
+    "force_n": 22.4,
+    "torque_per_wheel_nm": 1.4,
+    "i_phase_a": 2.34,
+    "p_batt_w": 19.3,
+    "i_batt_a_at_36v": 0.54
+   },
+   {
+    "v_mps": 0.5,
+    "slope_pct": 5,
+    "surface": "çim",
+    "force_n": 36.4,
+    "torque_per_wheel_nm": 2.28,
+    "i_phase_a": 3.79,
+    "p_batt_w": 31.4,
+    "i_batt_a_at_36v": 0.87
+   },
+   {
+    "v_mps": 0.5,
+    "slope_pct": 10,
+    "surface": "çim",
+    "force_n": 50.3,
+    "torque_per_wheel_nm": 3.14,
+    "i_phase_a": 5.23,
+    "p_batt_w": 45.5,
+    "i_batt_a_at_36v": 1.26
+   },
+   {
+    "v_mps": 1.0,
+    "slope_pct": 0,
+    "surface": "asfalt",
+    "force_n": 4.2,
+    "torque_per_wheel_nm": 0.26,
+    "i_phase_a": 0.44,
+    "p_batt_w": 11.2,
+    "i_batt_a_at_36v": 0.31
+   },
+   {
+    "v_mps": 1.0,
+    "slope_pct": 5,
+    "surface": "asfalt",
+    "force_n": 18.2,
+    "torque_per_wheel_nm": 1.14,
+    "i_phase_a": 1.9,
+    "p_batt_w": 27.8,
+    "i_batt_a_at_36v": 0.77
+   },
+   {
+    "v_mps": 1.0,
+    "slope_pct": 10,
+    "surface": "asfalt",
+    "force_n": 32.1,
+    "torque_per_wheel_nm": 2.01,
+    "i_phase_a": 3.34,
+    "p_batt_w": 46.4,
+    "i_batt_a_at_36v": 1.29
+   },
+   {
+    "v_mps": 1.0,
+    "slope_pct": 0,
+    "surface": "sıkışık çakıl (mlat)",
+    "force_n": 8.4,
+    "torque_per_wheel_nm": 0.53,
+    "i_phase_a": 0.88,
+    "p_batt_w": 16.0,
+    "i_batt_a_at_36v": 0.44
+   },
+   {
+    "v_mps": 1.0,
+    "slope_pct": 5,
+    "surface": "sıkışık çakıl (mlat)",
+    "force_n": 22.4,
+    "torque_per_wheel_nm": 1.4,
+    "i_phase_a": 2.34,
+    "p_batt_w": 33.2,
+    "i_batt_a_at_36v": 0.92
+   },
+   {
+    "v_mps": 1.0,
+    "slope_pct": 10,
+    "surface": "sıkışık çakıl (mlat)",
+    "force_n": 36.3,
+    "torque_per_wheel_nm": 2.27,
+    "i_phase_a": 3.78,
+    "p_batt_w": 52.4,
+    "i_batt_a_at_36v": 1.46
+   },
+   {
+    "v_mps": 1.0,
+    "slope_pct": 0,
+    "surface": "gevşek çakıl",
+    "force_n": 16.8,
+    "torque_per_wheel_nm": 1.05,
+    "i_phase_a": 1.75,
+    "p_batt_w": 26.0,
+    "i_batt_a_at_36v": 0.72
+   },
+   {
+    "v_mps": 1.0,
+    "slope_pct": 5,
+    "surface": "gevşek çakıl",
+    "force_n": 30.8,
+    "torque_per_wheel_nm": 1.93,
+    "i_phase_a": 3.21,
+    "p_batt_w": 44.6,
+    "i_batt_a_at_36v": 1.24
+   },
+   {
+    "v_mps": 1.0,
+    "slope_pct": 10,
+    "surface": "gevşek çakıl",
+    "force_n": 44.7,
+    "torque_per_wheel_nm": 2.79,
+    "i_phase_a": 4.65,
+    "p_batt_w": 65.1,
+    "i_batt_a_at_36v": 1.81
+   },
+   {
+    "v_mps": 1.0,
+    "slope_pct": 0,
+    "surface": "çim",
+    "force_n": 22.4,
+    "torque_per_wheel_nm": 1.4,
+    "i_phase_a": 2.34,
+    "p_batt_w": 33.2,
+    "i_batt_a_at_36v": 0.92
+   },
+   {
+    "v_mps": 1.0,
+    "slope_pct": 5,
+    "surface": "çim",
+    "force_n": 36.4,
+    "torque_per_wheel_nm": 2.28,
+    "i_phase_a": 3.79,
+    "p_batt_w": 52.6,
+    "i_batt_a_at_36v": 1.46
+   },
+   {
+    "v_mps": 1.0,
+    "slope_pct": 10,
+    "surface": "çim",
+    "force_n": 50.3,
+    "torque_per_wheel_nm": 3.14,
+    "i_phase_a": 5.23,
+    "p_batt_w": 74.0,
+    "i_batt_a_at_36v": 2.06
+   },
+   {
+    "v_mps": 1.5,
+    "slope_pct": 0,
+    "surface": "asfalt",
+    "force_n": 4.2,
+    "torque_per_wheel_nm": 0.26,
+    "i_phase_a": 0.44,
+    "p_batt_w": 15.6,
+    "i_batt_a_at_36v": 0.43
+   },
+   {
+    "v_mps": 1.5,
+    "slope_pct": 5,
+    "surface": "asfalt",
+    "force_n": 18.2,
+    "torque_per_wheel_nm": 1.14,
+    "i_phase_a": 1.9,
+    "p_batt_w": 39.5,
+    "i_batt_a_at_36v": 1.1
+   },
+   {
+    "v_mps": 1.5,
+    "slope_pct": 10,
+    "surface": "asfalt",
+    "force_n": 32.1,
+    "torque_per_wheel_nm": 2.01,
+    "i_phase_a": 3.34,
+    "p_batt_w": 65.4,
+    "i_batt_a_at_36v": 1.82
+   },
+   {
+    "v_mps": 1.5,
+    "slope_pct": 0,
+    "surface": "sıkışık çakıl (mlat)",
+    "force_n": 8.4,
+    "torque_per_wheel_nm": 0.53,
+    "i_phase_a": 0.88,
+    "p_batt_w": 22.5,
+    "i_batt_a_at_36v": 0.62
+   },
+   {
+    "v_mps": 1.5,
+    "slope_pct": 5,
+    "surface": "sıkışık çakıl (mlat)",
+    "force_n": 22.4,
+    "torque_per_wheel_nm": 1.4,
+    "i_phase_a": 2.34,
+    "p_batt_w": 47.1,
+    "i_batt_a_at_36v": 1.31
+   },
+   {
+    "v_mps": 1.5,
+    "slope_pct": 10,
+    "surface": "sıkışık çakıl (mlat)",
+    "force_n": 36.3,
+    "torque_per_wheel_nm": 2.27,
+    "i_phase_a": 3.78,
+    "p_batt_w": 73.6,
+    "i_batt_a_at_36v": 2.04
+   },
+   {
+    "v_mps": 1.5,
+    "slope_pct": 0,
+    "surface": "gevşek çakıl",
+    "force_n": 16.8,
+    "torque_per_wheel_nm": 1.05,
+    "i_phase_a": 1.75,
+    "p_batt_w": 37.0,
+    "i_batt_a_at_36v": 1.03
+   },
+   {
+    "v_mps": 1.5,
+    "slope_pct": 5,
+    "surface": "gevşek çakıl",
+    "force_n": 30.8,
+    "torque_per_wheel_nm": 1.93,
+    "i_phase_a": 3.21,
+    "p_batt_w": 62.9,
+    "i_batt_a_at_36v": 1.75
+   },
+   {
+    "v_mps": 1.5,
+    "slope_pct": 10,
+    "surface": "gevşek çakıl",
+    "force_n": 44.7,
+    "torque_per_wheel_nm": 2.79,
+    "i_phase_a": 4.65,
+    "p_batt_w": 90.7,
+    "i_batt_a_at_36v": 2.52
+   },
+   {
+    "v_mps": 1.5,
+    "slope_pct": 0,
+    "surface": "çim",
+    "force_n": 22.4,
+    "torque_per_wheel_nm": 1.4,
+    "i_phase_a": 2.34,
+    "p_batt_w": 47.1,
+    "i_batt_a_at_36v": 1.31
+   },
+   {
+    "v_mps": 1.5,
+    "slope_pct": 5,
+    "surface": "çim",
+    "force_n": 36.4,
+    "torque_per_wheel_nm": 2.28,
+    "i_phase_a": 3.79,
+    "p_batt_w": 73.9,
+    "i_batt_a_at_36v": 2.05
+   },
+   {
+    "v_mps": 1.5,
+    "slope_pct": 10,
+    "surface": "çim",
+    "force_n": 50.3,
+    "torque_per_wheel_nm": 3.14,
+    "i_phase_a": 5.23,
+    "p_batt_w": 102.6,
+    "i_batt_a_at_36v": 2.85
+   }
+  ],
+  "curb_push": {
+   "note_tr": "Faz akımı sınırında (I_MOT_MAX 15 A × 2) 0,3 m/s itiş: bordür/engel zorlaması",
+   "force_n": 144.0,
+   "p_batt_w": 167.7,
+   "i_batt_a_at_34v": 4.93,
+   "curb_note_tr": "250 mm teker 50 mm basamak için teker yükünün ~1,33 katı itiş ister (geometri). Teker başına ~10 kg yükte (tahmin) ~130 N → ~16 Nm → ~27 A faz > 15 A: basamağa çıkamaz, planlayıcı bordürü engel sayar (site kararıyla uyumlu)."
+  }
+ },
+ "day": {
+  "real_profile": {
+   "src": "Istrobotics (başka takımın robotu) Robotour 2026 Stromovka ham NMEA RMC kayıtları, 2026-09-19; mesafe/hız/saat bu kayıtlardan hesaplandı (1 Hz, >0,2 m/s hareket sayıldı)",
+   "level": "real (başka robot)",
+   "rounds": [
+    {
+     "name": "Ön tur (homologasyon)",
+     "start": "09:12",
+     "end": "09:43",
+     "distance_m": 326,
+     "moving_min": 8.7,
+     "mean_moving_speed_mps": 0.62
+    },
+    {
+     "name": "Tur 1 (1a + 1b)",
+     "start": "09:53",
+     "end": "10:47",
+     "distance_m": 1315,
+     "moving_min": 30.0,
+     "mean_moving_speed_mps": 0.73
+    },
+    {
+     "name": "Tur 2 (2a + 2b)",
+     "start": "10:47",
+     "end": "12:25",
+     "distance_m": 1384,
+     "moving_min": 32.3,
+     "mean_moving_speed_mps": 0.71
+    },
+    {
+     "name": "Tur 3",
+     "start": "12:25",
+     "end": "14:39",
+     "distance_m": 1429,
+     "moving_min": 28.2,
+     "mean_moving_speed_mps": 0.84
+    },
+    {
+     "name": "Tur 4",
+     "start": "15:32",
+     "end": "16:10",
+     "distance_m": 783,
+     "moving_min": 23.1,
+     "mean_moving_speed_mps": 0.56
+    }
+   ],
+   "note": "Kayıt pencereleri dönüşleri de kapsar; bazıları 60 dakikayı aşıyor (pencere = dosya aralığı)."
+  },
+  "hotel_typ_w": 29.12,
+  "surface_mix": [
+   [
+    "asfalt",
+    0.6
+   ],
+   [
+    "sıkışık çakıl (mlat)",
+    0.4
+   ]
+  ],
+  "sim_on_real_profile": {
+   "segments": [
+    {
+     "segment": "bekleme",
+     "start": "09:00",
+     "end": "09:12",
+     "energy_wh": 4.9,
+     "pack": "bat",
+     "pack_left_wh": 130.1
+    },
+    {
+     "segment": "Ön tur (homologasyon)",
+     "start": "09:12",
+     "end": "09:43",
+     "energy_wh": 16.1,
+     "pack": "bat",
+     "pack_left_wh": 114.0
+    },
+    {
+     "segment": "bekleme",
+     "start": "09:43",
+     "end": "09:53",
+     "energy_wh": 4.1,
+     "pack": "bat",
+     "pack_left_wh": 109.9
+    },
+    {
+     "segment": "Tur 1 (1a + 1b)",
+     "start": "09:53",
+     "end": "10:47",
+     "energy_wh": 30.5,
+     "pack": "bat",
+     "pack_left_wh": 79.4
+    },
+    {
+     "segment": "Tur 2 (2a + 2b)",
+     "start": "10:47",
+     "end": "12:25",
+     "energy_wh": 52.1,
+     "pack": "bat",
+     "pack_left_wh": 27.3
+    },
+    {
+     "segment": "Tur 3",
+     "start": "12:25",
+     "end": "14:39",
+     "energy_wh": 69.7,
+     "pack": "spare",
+     "pack_left_wh": 89.8
+    },
+    {
+     "segment": "bekleme",
+     "start": "14:39",
+     "end": "15:32",
+     "energy_wh": 21.6,
+     "pack": "spare",
+     "pack_left_wh": 68.2
+    },
+    {
+     "segment": "Tur 4",
+     "start": "15:32",
+     "end": "16:10",
+     "energy_wh": 21.0,
+     "pack": "spare",
+     "pack_left_wh": 47.2
+    },
+    {
+     "segment": "bekleme",
+     "start": "16:10",
+     "end": "16:15",
+     "energy_wh": 2.0,
+     "pack": "spare",
+     "pack_left_wh": 45.2
+    }
+   ],
+   "swaps": [
+    {
+     "before": "Tur 3",
+     "at": "12:25",
+     "pack_left_wh": 27.3
+    }
+   ],
+   "ok": true,
+   "total_wh": 222.0
+  },
+  "design_round": {
+   "desc": "Tasarım turu (60 dk, 50 dk hareket, 1,2 m/s, 3,6 km)",
+   "energy_wh": 40.8,
+   "note": "Kurallar: tur 60 dk, hız ≤ 2,5 m/s, teslim mesafesi ≤ 1 km"
+  },
+  "worst_real_round_energy_wh": 69.7,
+  "runtime_h": {
+   "hotel_only_typ": {
+    "bat": 4.64,
+    "spare": 5.48
+   },
+   "design_rounds_per_pack": {
+    "bat": 3.31,
+    "spare": 3.91
+   }
+  },
+  "plan_tr": "Sabah ana paket; tur aralarında acil stop basılı bekleme (bobin ~4,7 W tasarruf). sim_on_real_profile.swaps'taki noktada servis alanında yedeğe geçilir. Gün boyu ~7 saat açık kalmak iki paketin toplamına yaklaşır: öğle arasında şarj (priz varsa) ya da beklemelerde Jetson'u kapatmak planlanır."
+ },
+ "peaks": [
+  {
+   "device": "mcb",
+   "rating": "C20 (20 A)",
+   "i_case_a": 19.2,
+   "case": "EFeru I_DC_MAX 17 A + otel yükü tepe (30 V'ta)",
+   "ok": true,
+   "note": "Normal sürüşte fizik modeli tepe ~6 A; MCB yalnızca kısa devrede açar."
+  },
+  {
+   "device": "cont",
+   "rating": "AC-3 12 A; DC-1 36-42 V değeri doğrulanmadı",
+   "i_case_a": 17.0,
+   "case": "I_DC_MAX 17 A (firmware üst sınırı)",
+   "ok": false,
+   "note": "I_DC_MAX ≤ 12 A yapılırsa nominal değerin içinde kalır; üç kutup seri."
+  },
+  {
+   "device": "xt60",
+   "rating": "30 A sürekli",
+   "i_case_a": 17.0,
+   "case": "I_DC_MAX",
+   "ok": true
+  },
+  {
+   "device": "wire12",
+   "rating": "20 A (tablo, demet içinde, tahmin)",
+   "i_case_a": 17.0,
+   "case": "I_DC_MAX",
+   "ok": true
+  },
+  {
+   "device": "bms",
+   "rating": "bilinmiyor",
+   "i_case_a": 17.0,
+   "case": "I_DC_MAX",
+   "ok": null,
+   "note": "BMS aşırı akım değeri bilinmiyor; açarsa Jetson da kapanır."
+  },
+  {
+   "device": "fuse_jet",
+   "rating": "5 A",
+   "i_case_a": 1.36,
+   "case": "Jetson tepe + USB tepe, 30 V giriş",
+   "ok": true
+  },
+  {
+   "device": "pololu",
+   "rating": "4,5 A çıkış",
+   "i_case_a": 3.06,
+   "case": "Jetson tepe + USB tepe",
+   "ok": true
+  },
+  {
+   "device": "jet_dc_jack",
+   "rating": "4,2 A (forum, taşıyıcı spesifikasyonuna atıf)",
+   "i_case_a": 3.06,
+   "case": "12 V'ta",
+   "ok": true
+  },
+  {
+   "device": "fuse_lm24",
+   "rating": "1 A",
+   "i_case_a": 0.21,
+   "case": "bobin + LM2596 girişi",
+   "ok": true
+  },
+  {
+   "device": "fuse_lm12",
+   "rating": "2 A",
+   "i_case_a": 0.6,
+   "case": "siren + lamba tepe",
+   "ok": true
+  },
+  {
+   "device": "usb_port_jetson",
+   "rating": "0,9 A (USB 3 portu, standart; Jetson portunun gerçek sınırı doğrulanmadı)",
+   "i_case_a": 1.76,
+   "i_typ_a": 0.7,
+   "case": "tüm USB cihazları tek porttan (bus-powered hub)",
+   "ok": false,
+   "note": "Tipik yük sınıra yakın, tepe (lidar başlangıcı 0,8 A + kamera + röleler) aşar. Lidar ve kamerayı doğrudan Jetson'un diğer USB-A portlarına takmak ya da hub'ı harici 5 V ile beslemek gerekir."
+  },
+  {
+   "device": "nano_5v_pin",
+   "rating": "USB 0,5 A (hub portu)",
+   "i_case_a": 0.289,
+   "case": "Nano + IMU + 3 sonar tepe + 2 röle",
+   "ok": true
+  }
+ ],
+ "voltage_drop": [
+  {
+   "path": "Paket → MCB → kontaktör → hoverboard kartı (P02-P06, gidiş+dönüş)",
+   "awg": 12,
+   "length_mm": 1560,
+   "r_mohm": 31.5,
+   "i_a": 17.0,
+   "drop_v": 0.53,
+   "note": "MCB 8 mΩ, kontaktör 3 kutup 6 mΩ, XT60 0,6 mΩ (tahmin)"
+  },
+  {
+   "path": "Aynı yol, tipik sürüş 1 A",
+   "awg": 12,
+   "length_mm": 1560,
+   "r_mohm": 31.5,
+   "i_a": 1.0,
+   "drop_v": 0.031
+  },
+  {
+   "path": "Paket iç direnci 17 A'de (yeni / yaşlı)",
+   "r_mohm": [
+    300.0,
+    500.0
+   ],
+   "i_a": 17.0,
+   "drop_v": [
+    5.1,
+    8.5
+   ],
+   "note": "%20 SoC (OCV ~36 V) iken 17 A'de uç gerilimi ~30,9 / ~27,5 V: BMS kesimine (≈30 V, tahmin) yakın. I_DC_MAX 12 A ile ~32,4 / ~30 V."
+  },
+  {
+   "cable": "P08",
+   "awg": 18,
+   "length_mm": 300,
+   "i_a": 3.3,
+   "r_mohm": 12.6,
+   "drop_v": 0.042,
+   "path": "Pololu → Jetson 12 V (18 AWG varsayımı)"
+  },
+  {
+   "cable": "P10",
+   "awg": 20,
+   "length_mm": 710,
+   "i_a": 0.17,
+   "r_mohm": 47.3,
+   "drop_v": 0.008,
+   "path": "Acil stop döngüsü 24 V (gidiş-dönüş tek iletken uzunluğu × 2)"
+  },
+  {
+   "cable": "P14",
+   "awg": 20,
+   "length_mm": 860,
+   "i_a": 1.0,
+   "r_mohm": 57.3,
+   "drop_v": 0.057,
+   "path": "12 V lamba kolu P14 (röle → lamba, gidiş + dönüş)"
+  },
+  {
+   "cable": "S02",
+   "awg": 24,
+   "length_mm": 1510,
+   "i_a": 0.1,
+   "r_mohm": 254.3,
+   "drop_v": 0.025,
+   "path": "GNSS 5 V beslemesi (en uzun kablo, CP2102 → M8N), 24 AWG"
+  },
+  {
+   "cable": "U05",
+   "awg": 28,
+   "length_mm": 1030,
+   "i_a": 0.5,
+   "r_mohm": 538.8,
+   "drop_v": 0.269,
+   "path": "Kamera stok USB kablosu (1,5 m sabit; hesap güzergâh boyuyla), 28 AWG varsayımı"
+  },
+  {
+   "cable": "U04",
+   "awg": 24,
+   "length_mm": 960,
+   "i_a": 0.8,
+   "r_mohm": 261.7,
+   "drop_v": 0.209,
+   "path": "Lidar USB kablosu, başlangıç 0,8 A (24 AWG güç damarı + konnektörler ~100 mΩ)",
+   "note": "28 AWG güç damarlı ucuz kabloda düşüm ~0,4 V olur → 5 V - 0,4 = 4,6 V < 4,8 V lidar alt sınırı. 24 AWG güç damarıyla bu satırdaki değer."
+  },
+  {
+   "path": "Lidar USB, 28 AWG güç damarlı (kötü durum)",
+   "awg": 28,
+   "length_mm": 960,
+   "i_a": 0.8,
+   "r_mohm": 509.0,
+   "drop_v": 0.407
+  }
+ ],
+ "flags": [
+  {
+   "sev": "yüksek",
+   "item": "usb_budget",
+   "text_tr": "USB: tipik 0.70 A, tepe 1.76 A tek Jetson portundan (hub harici beslemesi doğrulanmadı). Lidar + kamera doğrudan Jetson portlarına ya da hub'a harici 5 V."
+  },
+  {
+   "sev": "yüksek",
+   "item": "cont",
+   "text_tr": "Kontaktör: 36-42 V DC kesme değeri doğrulanmadı; EFeru varsayılanı I_DC_MAX 17 A > AC-3 12 A. Üç kutup seri + I_DC_MAX ≤ 12 A + elektrikçi onayı. Kapanışta kart kondansatörleri ani akım çeker (kontak kaynaması riski; ön şarj direnci düşünülebilir)."
+  },
+  {
+   "sev": "yüksek",
+   "item": "firmware_cutoff",
+   "text_tr": "EFeru BAT_DEAD 3,37 V/hücre = 33,7 V'ta (dururken) kart kendini kapatır: kullanılabilir enerji paketin ~%95'i; uyarı bipleri 36,0 V (LVL2) ve 35,0 V (LVL1). Yüklü tur başına gereken enerjiye göre paket değişimi planlanır."
+  },
+  {
+   "sev": "orta",
+   "item": "bms",
+   "text_tr": "Paket BMS'inin aşırı akım ve düşük gerilim kesimi bilinmiyor; açarsa Jetson da kapanır (Istrobotics 2026 tur 4: Jetson UPS düşük geriliminde kapandı, README). Pakette yük testiyle ölçülür."
+  },
+  {
+   "sev": "orta",
+   "item": "lidar_usb_drop",
+   "text_tr": "Lidar başlangıç akımı 0,8 A: uzun/ince USB kablosunda gerilim 4,8 V altına düşebilir (voltage_drop)."
+  },
+  {
+   "sev": "orta",
+   "item": "lm24_dropout",
+   "text_tr": "LM2596 24 V çıkış için girişte ~26 V gerekir; paket 17 A'de ~28-31 V'a çökebilir. Bobin tutma gerilimi çekme geriliminden düşük olduğundan kontaktör düşmez (tahmin) ama 26 V altı ölçülmeli."
+  },
+  {
+   "sev": "orta",
+   "item": "pack_swap",
+   "text_tr": "Paket değişimi tek XT60 üzerinden: Jetson yeniden başlar (~1 dk). Yalnızca servis alanında, tur aralarında."
+  },
+  {
+   "sev": "düşük",
+   "item": "upstream_of_mcb",
+   "text_tr": "Paket ucu ve XT60 (batarya) → MCB arası yalnızca BMS ile korunur: kısa, sabit, makaronlu."
+  },
+  {
+   "sev": "düşük",
+   "item": "hub_unknown",
+   "text_tr": "Gembird hub modeli kesin değil (ACM): harici besleme girişi ve port akımı teslimde bakılır."
+  },
+  {
+   "sev": "düşük",
+   "item": "lamp_unknown",
+   "text_tr": "Lamba akımı bilinmiyor (yer tutucu 0,5-1 A)."
+  }
+ ]
+}

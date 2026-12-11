@@ -1,0 +1,2259 @@
+{
+ "app": "robotour-catalog",
+ "version": 1,
+ "generated": "2026-12-11",
+ "currency": "KM",
+ "eur_km": 1.95583,
+ "source": "en_iyi_robot.html#parcalar (fiyatlar 9 Aralık 2026; satış ya da mesaj işlemi yapılmadı)",
+ "categories": [
+  "Bilgisayar",
+  "Sensör",
+  "Güç",
+  "Sürüş",
+  "Güvenlik",
+  "Yük",
+  "Kablo ve bağlantı",
+  "Alet ve yedek"
+ ],
+ "order_groups": [
+  {
+   "id": "bih",
+   "name_tr": "Bosna-Hersek'ten alınacaklar",
+   "total_km_site": 1301.14
+  },
+  {
+   "id": "robotshop",
+   "name_tr": "Yurt dışından, sipariş 1: RobotShop EU",
+   "total_km_site": 369.76
+  },
+  {
+   "id": "digikey",
+   "name_tr": "Yurt dışından, sipariş 2: DigiKey (jiroskop)",
+   "total_km_site": 204.1
+  },
+  {
+   "id": "arrow",
+   "name_tr": "Yurt dışından, sipariş 3: Arrow (Jetson)",
+   "total_km_site": 834.84
+  },
+  {
+   "id": "rtk",
+   "name_tr": "RTK ikinci aşaması (toplamlara dahil değil)",
+   "total_km_site": 1509.85,
+   "optional": true
+  },
+  {
+   "id": "nolink",
+   "name_tr": "Linki bulunamadı (yaklaşık ≈ 250 KM, toplamlara dahil değil)",
+   "total_km_site": null
+  },
+  {
+   "id": "oneri",
+   "name_tr": "Kablo demeti önerisi (BOM dışı, fiyat yok)",
+   "total_km_site": null
+  },
+  {
+   "id": "organizer",
+   "name_tr": "Organizatörün verdiği yük",
+   "total_km_site": null
+  }
+ ],
+ "totals_site": {
+  "bih": 1301.14,
+  "import_total": 1408.7,
+  "linked": 2709.84,
+  "nolink_approx": 250,
+  "with_estimate_approx": 2960
+ },
+ "vat_notes": [
+  {
+   "order_group": "robotshop",
+   "flag": "possible_double_count",
+   "text_tr": "RobotShop EU satırı: sitedeki not \"Sayfa fiyatın AB KDV'si içerip içermediğini yazmıyor\". 75,90 EUR ve 43,95 EUR fiyatlarına AB KDV'si dahilse, üstüne eklenen %17 BiH KDV'si (49,37 KM) ikinci kez KDV sayar. Rakamlar sitedeki gibi bırakıldı, düzeltilmedi."
+  },
+  {
+   "order_group": "digikey",
+   "flag": "possible_double_count",
+   "text_tr": "DigiKey satırı: site birim fiyatı \"KDV hariç\" diye veriyor. DigiKey İrlanda Bosna'ya gönderimde İrlanda KDV'si eklerse (sepette denenmedi) %17 BiH KDV'si (25,30 KM) ikinci kez sayılmış olur. Rakamlar sitedeki gibi bırakıldı, düzeltilmedi."
+  }
+ ],
+ "items": [
+  {
+   "id": "hoverboard",
+   "bom_no": "1",
+   "part_ids": [
+    "hbBody",
+    "hbWheel",
+    "hbmb",
+    "bat"
+   ],
+   "name_tr": "Hoverboard (2 motor, ana kart, akü, şarj aleti)",
+   "category": "Sürüş",
+   "qty": 1,
+   "price_km": 130.0,
+   "price_km_text": "130,00",
+   "price_text_site": null,
+   "link": "https://olx.ba/artikal/hoverboard-original-64324169",
+   "order_group": "bih",
+   "in_bom": true,
+   "optional": false,
+   "mounted": true,
+   "level": "datasheet",
+   "specs": {
+    "interface": "UART (EFeru VARIANT_USART: USART2, 115200 8N1)",
+    "voltage": "36 V nominal (10S); manual: 36 V 4,4 Ah, 330 W",
+    "current_a": {
+     "note": "EFeru config.h varsayılanı: I_MOT_MAX 15 A (motor başına), I_DC_MAX 17 A; N_MOT_MAX 1000 rpm",
+     "level": "datasheet"
+    },
+    "power_w": {
+     "idle": 2.5,
+     "typ": null,
+     "peak": null,
+     "level": "estimate",
+     "note": "Kart boşta ~2,5 W tahmin; sürüş gücü power.json drive_model"
+    },
+    "rate": null,
+    "range": null,
+    "fov": null,
+    "ip": null,
+    "rating": null,
+    "efficiency": null,
+    "note": null,
+    "other": {
+     "firmware": "EFeru hoverboard-firmware-hack-FOC",
+     "mass_kg": 13.5
+    }
+   },
+   "datasheet": [
+    "https://github.com/EFeru/hoverboard-firmware-hack-FOC",
+    "https://www.manualslib.de/manual/436623/Unit-U-Runner-Dual-Runner-G1.html?page=19"
+   ],
+   "hazirlik": "Kart EFeru FOC (VARIANT_USART) ile yüklü; I_DC_MAX 12 A'e indirilmiş derleme kayıtlı. Tekerlekler havada UART hız komutu ve geri bildirim (batVoltage) denenir; kırmızı 15 V teli izoleli.",
+   "note_site": "Almadan önce kart fotoğrafı iste: tek parça kart, STM32F103RCT6 ya da GD32F103RCT6 olmalı; AT32 kart EFeru ile uyumsuz. Teker boyu ilanda yok: 8,5\" tercih, 6,5\" ilk sürüm için kabul"
+  },
+  {
+   "id": "hoverboard2",
+   "bom_no": "2",
+   "part_ids": [],
+   "name_tr": "İkinci hoverboard (aynı ilan, siyah, \"daha az bakımlı\")",
+   "category": "Alet ve yedek",
+   "qty": 1,
+   "price_km": 100.0,
+   "price_km_text": "100,00",
+   "price_text_site": null,
+   "link": "https://olx.ba/artikal/hoverboard-original-64324169",
+   "order_group": "bih",
+   "in_bom": true,
+   "optional": false,
+   "mounted": false,
+   "level": "distributor",
+   "specs": {
+    "interface": null,
+    "voltage": null,
+    "current_a": null,
+    "power_w": null,
+    "rate": null,
+    "range": null,
+    "fov": null,
+    "ip": null,
+    "rating": null,
+    "efficiency": null,
+    "note": "Aynı model: yedek ana kart (MOSFET arızası), yedek motor; gerekirse ikinci aks",
+    "other": {}
+   },
+   "datasheet": [],
+   "hazirlik": "Yedek kart da EFeru ile önceden yüklenmiş ve masada denenmiş olarak yarışa götürülür.",
+   "note_site": "Aynı model: yedek kart ve motor (MOSFET arızası en sık arıza), gerekirse ikinci aks ((b)'ye geçiş)"
+  },
+  {
+   "id": "spare_pack",
+   "bom_no": "3",
+   "part_ids": [
+    "spare"
+   ],
+   "name_tr": "Yedek 36 V akü (5,2 Ah, yeni)",
+   "category": "Alet ve yedek",
+   "qty": 1,
+   "price_km": 120.0,
+   "price_km_text": "120,00",
+   "price_text_site": null,
+   "link": "https://olx.ba/artikal/hoverboard-baterija-hoverbord-howerboard-36v-52ah-skuter-77681535",
+   "order_group": "bih",
+   "in_bom": true,
+   "optional": false,
+   "mounted": false,
+   "level": "distributor",
+   "specs": {
+    "interface": null,
+    "voltage": "36 V nominal, 42 V dolu",
+    "current_a": null,
+    "power_w": null,
+    "rate": null,
+    "range": null,
+    "fov": null,
+    "ip": null,
+    "rating": null,
+    "efficiency": null,
+    "note": null,
+    "other": {
+     "capacity_ah": 5.2,
+     "config": "10S2P (türetilen)",
+     "connector": "bilinmiyor; XT60H dişi takılır"
+    }
+   },
+   "datasheet": [
+    "https://olx.ba/artikal/hoverboard-baterija-hoverbord-howerboard-36v-52ah-skuter-77681535"
+   ],
+   "hazirlik": "Yarış sabahı 42 V'a dolu, XT60H dişi takılı; boşta gerilimi ölçülüp etikete yazılır. Değişim Jetson'u yeniden başlatır: yalnız servis alanında.",
+   "note_site": "Turlar arasında değiştirmek için"
+  },
+  {
+   "id": "charger",
+   "bom_no": "4",
+   "part_ids": [],
+   "name_tr": "42 V 2 A şarj aleti",
+   "category": "Alet ve yedek",
+   "qty": 1,
+   "price_km": 28.0,
+   "price_km_text": "28,00",
+   "price_text_site": null,
+   "link": "https://olx.ba/artikal/punjac-42v-2a-za-el-romobile-trotinete-hoverboarde-81047401",
+   "order_group": "bih",
+   "in_bom": true,
+   "optional": false,
+   "mounted": false,
+   "level": "distributor",
+   "specs": {
+    "interface": null,
+    "voltage": null,
+    "current_a": null,
+    "power_w": null,
+    "rate": null,
+    "range": null,
+    "fov": null,
+    "ip": null,
+    "rating": null,
+    "efficiency": null,
+    "note": "4,4 Ah paketin boştan dolumu ~2,5-3 saat (tahmin)",
+    "other": {
+     "output": "42 V 2 A (ilan)"
+    }
+   },
+   "datasheet": [],
+   "hazirlik": "Fiş paketin 3 pinli şarj ucuna uydurulur. Servis alanında priz olup olmadığı bilinmiyor: organizatöre sorulur, yoksa iki paket dolu getirilir.",
+   "note_site": "İkinci akü için. Fiş tipini sor"
+  },
+  {
+   "id": "ssd",
+   "bom_no": "5",
+   "part_ids": [
+    "ssd"
+   ],
+   "name_tr": "NVMe SSD: Kingston NV3 500 GB, M.2 2280",
+   "category": "Bilgisayar",
+   "qty": 1,
+   "price_km": 195.0,
+   "price_km_text": "195,00",
+   "price_text_site": null,
+   "link": "https://olx.ba/artikal/kingston-nv3-500gb-nvme-m2-5000-mbs-65881078",
+   "order_group": "bih",
+   "in_bom": true,
+   "optional": false,
+   "mounted": true,
+   "level": "datasheet",
+   "specs": {
+    "interface": "M.2 2280 NVMe (PCIe)",
+    "voltage": null,
+    "current_a": null,
+    "power_w": null,
+    "rate": null,
+    "range": null,
+    "fov": null,
+    "ip": null,
+    "rating": null,
+    "efficiency": null,
+    "note": null,
+    "other": {
+     "capacity": "500 GB"
+    }
+   },
+   "datasheet": [
+    "https://www.kingston.com/datasheets/SNV3S_us.pdf"
+   ],
+   "hazirlik": "JetPack SSD'den açılır; kayıt (rosbag) için ≥ 100 GB boş yer bırakılır, önceki günün kayıtları dışarı alınır.",
+   "note_site": "Yeni, satıcı mickey84, fatura ve garanti belirtilmiş. Jetson kitinde SSD olmadığı bilindiği kadarıyla; doğrula. Sistem ve kayıtlar bunda durur"
+  },
+  {
+   "id": "jet_dc_cable",
+   "bom_no": "6",
+   "part_ids": [],
+   "name_tr": "5,5×2,5 mm fişli 10 A kablo (Jetson besleme ucu)",
+   "category": "Kablo ve bağlantı",
+   "qty": 1,
+   "price_km": 15.5,
+   "price_km_text": "15,50",
+   "price_text_site": null,
+   "link": "https://olx.ba/artikal/punjac-za-auto-sa-konektorom-55x25-7-12v-10a-a13-63b-017817-47703364",
+   "order_group": "bih",
+   "in_bom": true,
+   "optional": false,
+   "mounted": true,
+   "level": "distributor",
+   "specs": {
+    "interface": null,
+    "voltage": null,
+    "current_a": null,
+    "power_w": null,
+    "rate": null,
+    "range": null,
+    "fov": null,
+    "ip": null,
+    "rating": "10 A (ilan)",
+    "efficiency": null,
+    "note": "Kesit ve boy ilanda yok",
+    "other": {
+     "connector": "5,5×2,5 mm DC fiş"
+    }
+   },
+   "datasheet": [],
+   "hazirlik": "Jetson jakının 5,5×2,5 olduğu ve merkez + polarite multimetreyle doğrulanır; fiş gevşekse sıcak tutkal/kelepçe.",
+   "note_site": "Çakmak fişi kesilir, kablo ve fiş kullanılır. Jetson jakı doğrulanmalı: 5,5×2,5 mm olduğu doğrulanmadı",
+   "wiring": [
+    "P08"
+   ]
+  },
+  {
+   "id": "cam",
+   "bom_no": "7",
+   "part_ids": [
+    "cam"
+   ],
+   "name_tr": "Kamera: Logitech C922 (sıfır, garantili)",
+   "category": "Sensör",
+   "qty": 1,
+   "price_km": 141.99,
+   "price_km_text": "141,99",
+   "price_text_site": null,
+   "link": "https://olx.ba/artikal/logitech-c922-hd-pro-stream-hd-52438520",
+   "order_group": "bih",
+   "in_bom": true,
+   "optional": false,
+   "mounted": true,
+   "level": "datasheet",
+   "specs": {
+    "interface": "USB 2.0 (UVC), sabit kablo 1,5 m",
+    "voltage": "5 V (USB)",
+    "current_a": {
+     "idle": 0.1,
+     "typ": 0.25,
+     "peak": 0.5,
+     "level": "estimate"
+    },
+    "power_w": null,
+    "rate": "1080p30 / 720p60 (Logitech özelliği; bu çalışmada kaynaktan yeniden doğrulanmadı)",
+    "range": null,
+    "fov": "78° çapraz, 70,42° yatay, 43,3° dikey",
+    "ip": null,
+    "rating": null,
+    "efficiency": null,
+    "note": null,
+    "other": {}
+   },
+   "datasheet": [
+    "https://support.logi.com/hc/en-us/articles/17368770389655-C922-Pro-Stream-Webcam-Technical-Specifications"
+   ],
+   "hazirlik": "Pozlama, kazanç ve beyaz dengesi v4l2-ctl ile kilitlenir; mercek temizlenir; gölgeli park yolunda 1 dakikalık test kaydı alınır.",
+   "note_site": "Yardımcı algılama ve QR. Pozlama elle kilitlenir"
+  },
+  {
+   "id": "gnss",
+   "bom_no": "8",
+   "part_ids": [
+    "gnss",
+    "gplate"
+   ],
+   "name_tr": "GPS: Radiolink TS100 M8N",
+   "category": "Sensör",
+   "qty": 1,
+   "price_km": 90.0,
+   "price_km_text": "90,00",
+   "price_text_site": null,
+   "link": "https://olx.ba/artikal/gps-modul-radiolink-ts100-m8n-za-dron-rc-avion-79669205",
+   "order_group": "bih",
+   "in_bom": true,
+   "optional": false,
+   "mounted": true,
+   "level": "distributor",
+   "specs": {
+    "interface": "UART (TX/RX) + I²C pusula (QMC5883L, kullanılmaz)",
+    "voltage": "5 V",
+    "current_a": {
+     "typ": 0.05,
+     "peak": 0.1,
+     "level": "estimate"
+    },
+    "power_w": null,
+    "rate": "5 Hz ayarlanacak (M8 sınıfı alıcı 10 Hz'e kadar; tahmin)",
+    "range": "Tek bant L1, RTK yok",
+    "fov": null,
+    "ip": null,
+    "rating": null,
+    "efficiency": null,
+    "note": null,
+    "other": {}
+   },
+   "datasheet": [
+    "https://www.racer.lt/item/radiolink-ts100-mini-pix-m8n-gps-flight-control-vibration-damping-by-software-atitude-hold-for-rc-mini-racing-drone-quad-11806.html"
+   ],
+   "hazirlik": "Turdan ≥ 15 dakika önce açık havada fix alınır (soğuk başlatma); UBX ile 5 Hz ve 115200 baud ayarı kalıcı kaydedilir; zemin plakası ve kalkan takılı.",
+   "note_site": "Tek bantlı. Metal kalkan ve zemin plakasıyla, robotun en üstüne (Istrobotics yöntemi). Mart kapısında ölçülür"
+  },
+  {
+   "id": "nano",
+   "bom_no": "9",
+   "part_ids": [
+    "nano"
+   ],
+   "name_tr": "Arduino Nano V3",
+   "category": "Bilgisayar",
+   "qty": 1,
+   "price_km": 24.0,
+   "price_km_text": "24,00",
+   "price_text_site": null,
+   "link": "https://www.electronic.ba/p/mikrokontroler-arduino-nano-usb-v3",
+   "order_group": "bih",
+   "in_bom": true,
+   "optional": false,
+   "mounted": true,
+   "level": "datasheet",
+   "specs": {
+    "interface": "USB mini-B (klon: CH340 olabilir)",
+    "voltage": "5 V (USB)",
+    "current_a": {
+     "typ": 0.02,
+     "level": "estimate"
+    },
+    "power_w": null,
+    "rate": null,
+    "range": null,
+    "fov": null,
+    "ip": null,
+    "rating": null,
+    "efficiency": null,
+    "note": null,
+    "other": {
+     "io": "D2-D11, A4/A5 kullanılır (wiring.json)"
+    }
+   },
+   "datasheet": [
+    "https://docs.arduino.cc/hardware/nano/"
+   ],
+   "hazirlik": "udev kuralıyla sabit ad (/dev/robot_nano); sketch: sonarlar sırayla, düğme süzgeci, açılışta röleler kapalı, yazılım bekçisi (watchdog).",
+   "note_site": "BNO085, sonarlar, düğme ve röleler. \"Dostupno\""
+  },
+  {
+   "id": "sonar",
+   "bom_no": "10",
+   "part_ids": [
+    "us",
+    "us_board"
+   ],
+   "name_tr": "Su geçirmez ultrasonik JSN-SR04T",
+   "category": "Sensör",
+   "qty": 3,
+   "price_km": 57.0,
+   "price_km_text": "57,00",
+   "price_text_site": null,
+   "link": "https://olx.ba/artikal/arduino-senzor-jsn-sr04t-ultrasonic-vodootporni-59059171",
+   "order_group": "bih",
+   "in_bom": true,
+   "optional": false,
+   "mounted": true,
+   "level": "distributor",
+   "specs": {
+    "interface": "TRIG/ECHO (5 V TTL)",
+    "voltage": "5 V",
+    "current_a": {
+     "idle": 0.005,
+     "typ": 0.01,
+     "peak": 0.03,
+     "level": "distributor"
+    },
+    "power_w": null,
+    "rate": "3 sonar sırayla, toplam ~15-20 Hz (tahmin)",
+    "range": "~0,2-4,5 m (kör bölge ~20-25 cm)",
+    "fov": "< 50° (components101); sim 75°",
+    "ip": "başlık su geçirmez (satıcı beyanı), kart değil",
+    "rating": null,
+    "efficiency": null,
+    "note": null,
+    "other": {}
+   },
+   "datasheet": [
+    "https://protosupplies.com/product/jsn-sr04t-v3-0-waterproof-ultrasonic-range-finder/"
+   ],
+   "hazirlik": "Üç sonar aynı anda tetiklenmez (çapraz yankı); ıslak çim, bordür ve insan bacağına karşı mesafe testi; kartlar kuru kutuda.",
+   "note_site": "Tanesi 19 KM. Alçak bordür ve lidarın kör bölgesi (TERAKATA dersi)"
+  },
+  {
+   "id": "lm2596",
+   "bom_no": "11",
+   "part_ids": [
+    "lm24",
+    "lm12"
+   ],
+   "name_tr": "DC-DC LM2596HVS (giriş 4,5-53 V, 3 A)",
+   "category": "Güç",
+   "qty": 2,
+   "price_km": 30.0,
+   "price_km_text": "30,00",
+   "price_text_site": null,
+   "link": "https://www.electronic.ba/p/modul-padajuci-dc-dc-lm2596hvs",
+   "order_group": "bih",
+   "in_bom": true,
+   "optional": false,
+   "mounted": true,
+   "level": "distributor",
+   "specs": {
+    "interface": null,
+    "voltage": "giriş 4,5-53 V (HVS), çıkış ayarlı: 24 V ve 12 V",
+    "current_a": {
+     "peak": 3.0,
+     "level": "distributor",
+     "note": "3 A en çok; soğutucusuz sürekli ~1,5-2 A (tahmin)"
+    },
+    "power_w": null,
+    "rate": null,
+    "range": null,
+    "fov": null,
+    "ip": null,
+    "rating": null,
+    "efficiency": "~0,82-0,88 (tahmin)",
+    "note": null,
+    "other": {}
+   },
+   "datasheet": [
+    "https://envistiamall.com/blogs/learn/lm2596-dc-dc-step-down-buck-converter-user-guide"
+   ],
+   "hazirlik": "Yüke bağlamadan önce trimpotla 24,0 V ve 12,0 V ayarlanır, trimpot sabitlenir; 30 V ve 42 V girişte çıkış ölçülür.",
+   "note_site": "Biri 24 V (kontaktör bobini), biri 12 V (siren, ışık). \"Dostupno\""
+  },
+  {
+   "id": "mcb",
+   "bom_no": "12",
+   "part_ids": [
+    "mcb"
+   ],
+   "name_tr": "DC sigorta-şalter (MCB), 500 V DC'ye kadar, 2P C20 istenecek",
+   "category": "Güç",
+   "qty": 1,
+   "price_km": 30.0,
+   "price_km_text": "30,00",
+   "price_text_site": null,
+   "link": "https://olx.ba/artikal/dc-automatski-osigurac-prekidaci-10a-16a-20a-40a-63a-77124370",
+   "order_group": "bih",
+   "in_bom": true,
+   "optional": false,
+   "mounted": true,
+   "level": "estimate",
+   "specs": {
+    "interface": null,
+    "voltage": null,
+    "current_a": null,
+    "power_w": null,
+    "rate": null,
+    "range": null,
+    "fov": null,
+    "ip": null,
+    "rating": "2P C20, 500 V DC (ilan)",
+    "efficiency": null,
+    "note": "C eğrisi: anlık açma ~5-10 × In (AC tanımı; DC'de daha yüksek olabilir)",
+    "other": {
+     "polarity": "kutuplu: + 1→2, - 3→4 (model işareti)"
+    }
+   },
+   "datasheet": [
+    "https://olx.ba/artikal/dc-automatski-osigurac-prekidaci-10a-16a-20a-40a-63a-77124370"
+   ],
+   "hazirlik": "+ ve - yönü işaretlenir; ana şalter olarak her açılışta kullanılır; klemens vidaları sıkılık kontrolü.",
+   "note_site": "Ana şalter ve akü sigortası. Kutup sayısı ilanda yok, sor. DC MCB'ler kutupludur, + ve - yönüne dikkat"
+  },
+  {
+   "id": "estop",
+   "bom_no": "13",
+   "part_ids": [
+    "estop"
+   ],
+   "name_tr": "Acil stop: Schneider XA2ES542, 40 mm, kırmızı, 1NC",
+   "category": "Güvenlik",
+   "qty": 1,
+   "price_km": 11.35,
+   "price_km_text": "11,35",
+   "price_text_site": null,
+   "link": "https://olx.ba/artikal/nuzni-izklopgljiva-prekidac-dia-40-1nc-schneider-xa2es542-71250588",
+   "order_group": "bih",
+   "in_bom": true,
+   "optional": false,
+   "mounted": true,
+   "level": "datasheet",
+   "specs": {
+    "interface": null,
+    "voltage": null,
+    "current_a": null,
+    "power_w": null,
+    "rate": null,
+    "range": null,
+    "fov": null,
+    "ip": null,
+    "rating": null,
+    "efficiency": null,
+    "note": "Kural: kırmızı, sabit, ≥ 2 cm iç daire",
+    "other": {
+     "contacts": "1NC",
+     "size": "Ø40 mantar, çevirerek bırakma"
+    }
+   },
+   "datasheet": [
+    "https://docs.rs-online.com/e88d/A700000014718530.pdf"
+   ],
+   "hazirlik": "Homologasyonda test edilir: bas → kontaktör düşer, teker serbest; çevir-bırak → kart güç düğmesiyle açılır. Her tur öncesi bir kez denenir.",
+   "note_site": "Kural: kırmızı, sabit, en az 2 cm çaplı daire"
+  },
+  {
+   "id": "cont",
+   "bom_no": "14",
+   "part_ids": [
+    "cont"
+   ],
+   "name_tr": "Kontaktör, 24 V DC bobin, 12 A",
+   "category": "Güç",
+   "qty": 1,
+   "price_km": 62.3,
+   "price_km_text": "62,30",
+   "price_text_site": null,
+   "link": "https://olx.ba/artikal/sklopnik-kontaktor-dc-24v-55kw-12a400v-1no-3p-s00-76173534",
+   "order_group": "bih",
+   "in_bom": true,
+   "optional": false,
+   "mounted": true,
+   "level": "distributor",
+   "specs": {
+    "interface": null,
+    "voltage": null,
+    "current_a": {
+     "coil": 0.17,
+     "level": "estimate"
+    },
+    "power_w": null,
+    "rate": null,
+    "range": null,
+    "fov": null,
+    "ip": null,
+    "rating": "AC-3 12 A / 5,5 kW 400 V; DC-3/DC-5 tek yol 24 V: 20 A, 110 V: 0,1 A; DC-12: 48-60 V 6 A (dağıtıcı arama özeti). 36-42 V DC-1 değeri doğrulanmadı",
+    "efficiency": null,
+    "note": null,
+    "other": {
+     "coil": "24 V DC, ~4 W (tahmin: S00 DC bobin sınıfı)",
+     "contacts": "3 NO ana + 1 NO yardımcı (13-14)"
+    }
+   },
+   "datasheet": [
+    "https://uk.rs-online.com/web/p/contactors/7061181",
+    "https://ie.farnell.com/siemens/3rt2017-1bb41/contactor-3pst-no-24v-panel-dinrail/dp/2828905"
+   ],
+   "hazirlik": "Üç ana kontak seri; 36 V'ta bobin çekme/bırakma ve 13-14 geri bildirimi denenir; elektrikçiye onaylatılır (site).",
+   "note_site": "36 V DC kesme kapasitesi DOĞRULANMADI. Elektrikçiye onaylatılmalı"
+  },
+  {
+   "id": "btn",
+   "bom_no": "15",
+   "part_ids": [
+    "btn"
+   ],
+   "name_tr": "Yükleme düğmesi: Schneider XA2EA31, yeşil, 22 mm",
+   "category": "Güvenlik",
+   "qty": 1,
+   "price_km": 9.0,
+   "price_km_text": "9,00",
+   "price_text_site": null,
+   "link": "https://www.electronic.ba/p/taster-prekidac-schneider-xa2ea31-zeleni",
+   "order_group": "bih",
+   "in_bom": true,
+   "optional": false,
+   "mounted": true,
+   "level": "datasheet",
+   "specs": {
+    "interface": null,
+    "voltage": null,
+    "current_a": null,
+    "power_w": null,
+    "rate": null,
+    "range": null,
+    "fov": null,
+    "ip": null,
+    "rating": null,
+    "efficiency": null,
+    "note": null,
+    "other": {
+     "contacts": "1NO (3-4)",
+     "size": "Ø22"
+    }
+   },
+   "datasheet": [
+    "https://promelectrica.ru/insertfiles/pdf/xa2ea31_.pdf"
+   ],
+   "hazirlik": "Hakemin göreceği yerde, \"YÜKLEME TAMAM\" etiketli; Nano girişinde 50 ms süzgeç denenir.",
+   "note_site": "Hakem yüklemenin bittiğini bununla bildirir"
+  },
+  {
+   "id": "relay",
+   "bom_no": "16",
+   "part_ids": [
+    "relay"
+   ],
+   "name_tr": "Röle modülü OKY3011",
+   "category": "Güvenlik",
+   "qty": 2,
+   "price_km": 31.0,
+   "price_km_text": "31,00",
+   "price_text_site": null,
+   "link": "https://www.electronic.ba/p/relej-arduino-oky3011",
+   "order_group": "bih",
+   "in_bom": true,
+   "optional": false,
+   "mounted": true,
+   "level": "estimate",
+   "specs": {
+    "interface": null,
+    "voltage": "5 V bobin",
+    "current_a": {
+     "coil": 0.072,
+     "level": "estimate",
+     "note": "SRD-05VDC sınıfı ~0,36 W"
+    },
+    "power_w": null,
+    "rate": null,
+    "range": null,
+    "fov": null,
+    "ip": null,
+    "rating": null,
+    "efficiency": null,
+    "note": null,
+    "other": {
+     "contacts": "10 A 30 V DC (röle sınıfı)"
+    }
+   },
+   "datasheet": [
+    "https://www.oomipood.ee/en/product/oky3012_2_kanaliga_releemoodul_5v_12v"
+   ],
+   "hazirlik": "Tetik seviyesi (LOW/HIGH) ölçülür; Nano açılırken rölelerin çekmediği doğrulanır.",
+   "note_site": "Siren ve ışık için"
+  },
+  {
+   "id": "siren",
+   "bom_no": "17",
+   "part_ids": [
+    "siren"
+   ],
+   "name_tr": "12 V 105 dB siren",
+   "category": "Güvenlik",
+   "qty": 1,
+   "price_km": 14.0,
+   "price_km_text": "14,00",
+   "price_text_site": null,
+   "link": "https://olx.ba/artikal/glasan-alarm-12v-105db-sirena-buzzer-protivprovalni-sigurnosni-64076719",
+   "order_group": "bih",
+   "in_bom": true,
+   "optional": false,
+   "mounted": true,
+   "level": "estimate",
+   "specs": {
+    "interface": null,
+    "voltage": "12 V",
+    "current_a": {
+     "typ": 0.2,
+     "peak": 0.3,
+     "level": "estimate"
+    },
+    "power_w": null,
+    "rate": null,
+    "range": null,
+    "fov": null,
+    "ip": null,
+    "rating": null,
+    "efficiency": null,
+    "note": null,
+    "other": {
+     "spl": "105 dB (ilan)"
+    }
+   },
+   "datasheet": [
+    "https://asset.conrad.com/media10/add/160267/c1/-/en/002575690DS00/podatkovna-tablica-2575690-tru-components-tc-10302760-piezo-zujalica-razvoj-buke-105-db-napon-12-v-sirenski-zvuk-1-st.pdf"
+   ],
+   "hazirlik": "Açık havada 10 m'den duyulduğu denenir; varış bildirimi ses + ışık.",
+   "note_site": "Varış sinyali (kural gereği)"
+  },
+  {
+   "id": "lamp",
+   "bom_no": "18",
+   "part_ids": [
+    "lamp"
+   ],
+   "name_tr": "12 V sinyal lambası",
+   "category": "Güvenlik",
+   "qty": 1,
+   "price_km": 25.0,
+   "price_km_text": "25,00",
+   "price_text_site": null,
+   "link": "https://olx.ba/artikal/auto-kamp-sistemska-signalna-lampa-12v-65728513",
+   "order_group": "bih",
+   "in_bom": true,
+   "optional": false,
+   "mounted": true,
+   "level": "estimate",
+   "specs": {
+    "interface": null,
+    "voltage": "12 V",
+    "current_a": {
+     "typ": 0.5,
+     "peak": 1.0,
+     "level": "estimate",
+     "note": "Ölçü ve akım bilinmiyor (yer tutucu)"
+    },
+    "power_w": null,
+    "rate": null,
+    "range": null,
+    "fov": null,
+    "ip": null,
+    "rating": null,
+    "efficiency": null,
+    "note": null,
+    "other": {}
+   },
+   "datasheet": [
+    "https://olx.ba/artikal/auto-kamp-sistemska-signalna-lampa-12v-65728513"
+   ],
+   "hazirlik": "Lamba ölçülür, tartılır, akımı multimetreyle ölçülüp power.json'a yazılır; \"araba gibi yanıp sönme\" deseni denenir.",
+   "note_site": "Robot kendisi durduğunda yanan ışık (cezasız bitiriş)"
+  },
+  {
+   "id": "xt60",
+   "bom_no": "19",
+   "part_ids": [
+    "xt60"
+   ],
+   "name_tr": "XT60H konnektör",
+   "category": "Kablo ve bağlantı",
+   "qty": 2,
+   "price_km": 10.0,
+   "price_km_text": "10,00",
+   "price_text_site": null,
+   "link": "https://olx.ba/artikal/xt60h-konektor-xt60-h-baterija-dron-65131888",
+   "order_group": "bih",
+   "in_bom": true,
+   "optional": false,
+   "mounted": true,
+   "level": "datasheet",
+   "specs": {
+    "interface": null,
+    "voltage": null,
+    "current_a": null,
+    "power_w": null,
+    "rate": null,
+    "range": null,
+    "fov": null,
+    "ip": null,
+    "rating": "30 A sürekli, 500 V DC (XT60H-M çizimi)",
+    "efficiency": null,
+    "note": null,
+    "other": {}
+   },
+   "datasheet": [
+    "https://cdn.eicom.ru/media/PDF/XT60H-M.pdf"
+   ],
+   "hazirlik": "Lehimler makaronlu, kutup işaretli; batarya tarafı dişi. Takıp çıkarma 20 kez denenir, gevşeyen değiştirilir.",
+   "note_site": "Tanesi 5 KM"
+  },
+  {
+   "id": "wire12",
+   "bom_no": "20",
+   "part_ids": [
+    "cable"
+   ],
+   "name_tr": "12 AWG silikon kablo",
+   "category": "Kablo ve bağlantı",
+   "qty": 1,
+   "price_km": 10.0,
+   "price_km_text": "10,00",
+   "price_text_site": null,
+   "link": "https://olx.ba/artikal/silikonski-kabal-termootporni-za-baterije-12awg-72571173",
+   "order_group": "bih",
+   "in_bom": true,
+   "optional": false,
+   "mounted": true,
+   "level": "estimate",
+   "specs": {
+    "interface": null,
+    "voltage": null,
+    "current_a": null,
+    "power_w": null,
+    "rate": null,
+    "range": null,
+    "fov": null,
+    "ip": null,
+    "rating": null,
+    "efficiency": null,
+    "note": "Gereken boy wiring.json'dan ~2 × 1,5 m (kırmızı + siyah)",
+    "other": {
+     "section": "12 AWG ≈ 3,31 mm², 5,21 mΩ/m"
+    }
+   },
+   "datasheet": [],
+   "hazirlik": "Kırmızı ve siyah ayrı alınır; yüksükler 4 mm² ile sıkılır, çekme testi yapılır.",
+   "note_site": "Uzunluk ilanda net değil",
+   "wiring": [
+    "P01",
+    "P02",
+    "P03",
+    "P04",
+    "P05",
+    "P06"
+   ]
+  },
+  {
+   "id": "stlink",
+   "bom_no": "21",
+   "part_ids": [],
+   "name_tr": "ST-Link V2",
+   "category": "Alet ve yedek",
+   "qty": 1,
+   "price_km": 15.0,
+   "price_km_text": "15,00",
+   "price_text_site": null,
+   "link": "https://olx.ba/artikal/stlink-v2-programator-st-link-67840109",
+   "order_group": "bih",
+   "in_bom": true,
+   "optional": false,
+   "mounted": false,
+   "level": "distributor",
+   "specs": {
+    "interface": "SWD (3V3, SWCLK, GND, SWDIO)",
+    "voltage": null,
+    "current_a": null,
+    "power_w": null,
+    "rate": null,
+    "range": null,
+    "fov": null,
+    "ip": null,
+    "rating": null,
+    "efficiency": null,
+    "note": null,
+    "other": {}
+   },
+   "datasheet": [],
+   "hazirlik": "Laptopa STM32CubeProgrammer/OpenOCD kurulu; yarışta derleme ve yükleme bir kez provası yapılmış.",
+   "note_site": "FOC yazılımını yüklemek için"
+  },
+  {
+   "id": "cp2102",
+   "bom_no": "22",
+   "part_ids": [
+    "cp2102"
+   ],
+   "name_tr": "USB-UART CP2102",
+   "category": "Bilgisayar",
+   "qty": 2,
+   "price_km": 20.0,
+   "price_km_text": "20,00",
+   "price_text_site": null,
+   "link": "https://olx.ba/artikal/modul-pretvarac-usb-uart-33-5vdc-cp2102-usb-028332-59889499",
+   "order_group": "bih",
+   "in_bom": true,
+   "optional": false,
+   "mounted": true,
+   "level": "distributor",
+   "specs": {
+    "interface": "USB 2.0 ↔ 3,3 V TTL UART",
+    "voltage": null,
+    "current_a": {
+     "typ": 0.02,
+     "level": "estimate"
+    },
+    "power_w": null,
+    "rate": null,
+    "range": null,
+    "fov": null,
+    "ip": null,
+    "rating": null,
+    "efficiency": null,
+    "note": null,
+    "other": {}
+   },
+   "datasheet": [
+    "https://protosupplies.com/product/cp2102-usb-to-ttl-serial-interface-adapter/"
+   ],
+   "hazirlik": "İkisinin seri numarası farklıysa udev ile sabit ad; aynıysa hub port yoluyla (by-path) eşlenir.",
+   "note_site": "Biri hoverboard kartı, biri GPS için"
+  },
+  {
+   "id": "hub",
+   "bom_no": "23",
+   "part_ids": [
+    "hub"
+   ],
+   "name_tr": "Gembird 7 portlu USB hub",
+   "category": "Bilgisayar",
+   "qty": 1,
+   "price_km": 52.0,
+   "price_km_text": "52,00",
+   "price_text_site": null,
+   "link": "https://olx.ba/artikal/gembird-7-port-usb-hub-1-x-usb-32-6-x-usb-20-grey-uhb-acm-u3p-81989387",
+   "order_group": "bih",
+   "in_bom": true,
+   "optional": false,
+   "mounted": true,
+   "level": "estimate",
+   "specs": {
+    "interface": "1× USB 3.2 + 6× USB 2.0 (ilan)",
+    "voltage": null,
+    "current_a": {
+     "typ": 0.05,
+     "level": "estimate"
+    },
+    "power_w": null,
+    "rate": null,
+    "range": null,
+    "fov": null,
+    "ip": null,
+    "rating": null,
+    "efficiency": null,
+    "note": null,
+    "other": {
+     "power": "harici besleme girişi olup olmadığı DOĞRULANMADI"
+    }
+   },
+   "datasheet": [
+    "https://dcs.dk/en/p/gembird-hub-7-porte-usb-1000909224"
+   ],
+   "hazirlik": "Hub vidayla sabit, kabloları gerilim azaltıcı kelepçeli; tüm cihazlar takılıyken lidar başlangıcında Jetson USB hatası olmadığı (dmesg) kontrol edilir.",
+   "note_site": "2023'te Short Circuits'i bozulan bir USB hub bitirdi: kısa kablo, sabitlenmiş hub"
+  },
+  {
+   "id": "gamepad",
+   "bom_no": "24",
+   "part_ids": [],
+   "name_tr": "Kablolu Xbox 360 kumanda",
+   "category": "Alet ve yedek",
+   "qty": 1,
+   "price_km": 20.0,
+   "price_km_text": "20,00",
+   "price_text_site": null,
+   "link": "https://olx.ba/artikal/zicani-xbox-360-kontroler-81082452",
+   "order_group": "bih",
+   "in_bom": true,
+   "optional": false,
+   "mounted": false,
+   "level": "distributor",
+   "specs": {
+    "interface": "USB (kablolu)",
+    "voltage": null,
+    "current_a": null,
+    "power_w": null,
+    "rate": null,
+    "range": null,
+    "fov": null,
+    "ip": null,
+    "rating": null,
+    "efficiency": null,
+    "note": null,
+    "other": {}
+   },
+   "datasheet": [],
+   "hazirlik": "Elle sürüş modunda ölü adam (deadman) tuşu çalışıyor; yarış turunda çıkarılır.",
+   "note_site": "Elle sürüş ve veri toplama. Kullanılmış, USB kablolu"
+  },
+  {
+   "id": "caster",
+   "bom_no": "25",
+   "part_ids": [
+    "caster"
+   ],
+   "name_tr": "Arka döner teker 200 mm (\"200/50/100\")",
+   "category": "Sürüş",
+   "qty": 1,
+   "price_km": 25.0,
+   "price_km_text": "25,00",
+   "price_text_site": null,
+   "link": "https://olx.ba/artikal/tocakkotac-okretni-20050100-54107588",
+   "order_group": "bih",
+   "in_bom": true,
+   "optional": false,
+   "mounted": true,
+   "level": "datasheet",
+   "specs": {
+    "interface": null,
+    "voltage": null,
+    "current_a": null,
+    "power_w": null,
+    "rate": null,
+    "range": null,
+    "fov": null,
+    "ip": null,
+    "rating": null,
+    "efficiency": null,
+    "note": null,
+    "other": {
+     "size": "Ø200 × 50, H 235, ofset 54 (vekil Blickle LE-VE 200R)",
+     "load": "vekil: 205 kg @ 4 km/h"
+    }
+   },
+   "datasheet": [
+    "https://www.blickle.com.au/product/LE-VE-200R-277749"
+   ],
+   "hazirlik": "Döner yatak gresli, vidalar kontralı; çakılda takılma testi (Nisan).",
+   "note_site": "Yeni. Malzeme ve taşıma yükü ilanda yok, sor. Havalı 200 mm döner teker olx'ta bulunamadı; bulunursa o tercih (titreşim azalır)"
+  },
+  {
+   "id": "solder_kit",
+   "bom_no": "26",
+   "part_ids": [],
+   "name_tr": "Lehim seti (havya, kalay, pompa, multimetre)",
+   "category": "Alet ve yedek",
+   "qty": 1,
+   "price_km": 35.0,
+   "price_km_text": "35,00",
+   "price_text_site": null,
+   "link": "https://olx.ba/artikal/set-alata-za-lemljenje-lemilica-letkon-unimer-kalaj-pum-58314713",
+   "order_group": "bih",
+   "in_bom": true,
+   "optional": false,
+   "mounted": false,
+   "level": "distributor",
+   "specs": {
+    "interface": null,
+    "voltage": null,
+    "current_a": null,
+    "power_w": null,
+    "rate": null,
+    "range": null,
+    "fov": null,
+    "ip": null,
+    "rating": null,
+    "efficiency": null,
+    "note": null,
+    "other": {
+     "content": "havya, kalay, pompa, multimetre"
+    }
+   },
+   "datasheet": [],
+   "hazirlik": "Yarış çantasında: havya, kalay, makaron, yedek XT60, yedek sigortalar, multimetre pili.",
+   "note_site": ""
+  },
+  {
+   "id": "lidar",
+   "bom_no": "27",
+   "part_ids": [
+    "lidar"
+   ],
+   "name_tr": "Lidar: Slamtec RPLidar C1 (360°, dToF, 12 m)",
+   "category": "Sensör",
+   "qty": 1,
+   "price_km": 148.45,
+   "price_km_text": "148,45",
+   "price_text_site": "75,90 EUR",
+   "link": "https://eu.robotshop.com/products/slamtec-rplidar-c1-360-dtof-laser-scanner",
+   "order_group": "robotshop",
+   "in_bom": true,
+   "optional": false,
+   "mounted": true,
+   "level": "datasheet",
+   "specs": {
+    "interface": "3,3 V TTL UART 460800 8N1 (XH2.54-5P); USB için adaptör",
+    "voltage": "5 V (4,8-5,2)",
+    "current_a": {
+     "typ": 0.23,
+     "peak": 0.26,
+     "start": 0.8,
+     "level": "datasheet"
+    },
+    "power_w": null,
+    "rate": "10 Hz tarama (8-12), 5 kHz örnek",
+    "range": "0,05-12 m (beyaz), 0,05-6 m (siyah)",
+    "fov": "360°, 0,72° çözünürlük",
+    "ip": "IP54, 40.000 lux",
+    "rating": null,
+    "efficiency": null,
+    "note": null,
+    "other": {}
+   },
+   "datasheet": [
+    "https://files.waveshare.com/wiki/RPLIDAR-C1/SLAMTEC_rplidar_datasheet_C1_v1.0_en.pdf"
+   ],
+   "hazirlik": "Kutuda USB adaptörü olup olmadığı teslimde bakılır; kablo direğe kelepçeli; güneşte (40.000 lux sınırı) test kaydı.",
+   "note_site": "\"In stock\". Kutuda USB adaptörü olduğu sayfada yazmıyor"
+  },
+  {
+   "id": "pololu",
+   "bom_no": "28",
+   "part_ids": [
+    "pololu"
+   ],
+   "name_tr": "12 V çevirici: Pololu D36V50F12 (en çok 50 V giriş, 4,5 A)",
+   "category": "Güç",
+   "qty": 1,
+   "price_km": 85.96,
+   "price_km_text": "85,96",
+   "price_text_site": "43,95 EUR",
+   "link": "https://eu.robotshop.com/products/12v-45a-step-down-voltage-regulator-d36v50f12",
+   "order_group": "robotshop",
+   "in_bom": true,
+   "optional": false,
+   "mounted": true,
+   "level": "datasheet",
+   "specs": {
+    "interface": null,
+    "voltage": "giriş 13,3-50 V, çıkış 12 V",
+    "current_a": {
+     "peak": 4.5,
+     "level": "datasheet"
+    },
+    "power_w": null,
+    "rate": null,
+    "range": null,
+    "fov": null,
+    "ip": null,
+    "rating": null,
+    "efficiency": "~0,90 (tahmin)",
+    "note": null,
+    "other": {}
+   },
+   "datasheet": [
+    "https://www.pololu.com/product/4095/specs"
+   ],
+   "hazirlik": "42 V dolu ve 30 V boş pakette Jetson tam yükte (MAXN) çalıştırılıp çıkış gerilimi ölçülür.",
+   "note_site": "\"Available on backorder\", bekleme süresini sor. 42 V dolu pakette çalışır. Yalnızca Jetson'u besler; Jetson DC giriş aralığı doğrulanmadı, 12 V uymuyorsa uygun çevirici. Eski sepetteki AMPUL çeviricisinin yerine (AMPUL Bosna'ya göndermiyor)"
+  },
+  {
+   "id": "imu",
+   "bom_no": "29",
+   "part_ids": [
+    "imu"
+   ],
+   "name_tr": "IMU: Adafruit 4754, BNO085 9 eksen, kendi füzyonu (I²C, UART-RVC)",
+   "category": "Sensör",
+   "qty": 2,
+   "price_km": 106.05,
+   "price_km_text": "106,05",
+   "price_text_site": "2 × 27,11 EUR",
+   "link": "https://www.digikey.ie/en/products/detail/adafruit-industries-llc/4754/13426653",
+   "order_group": "digikey",
+   "in_bom": true,
+   "optional": false,
+   "mounted": true,
+   "level": "datasheet",
+   "specs": {
+    "interface": "I²C (STEMMA QT) / UART-RVC / SPI",
+    "voltage": "VIN 3-5 V (kart regülatörlü)",
+    "current_a": {
+     "typ": 0.015,
+     "level": "estimate"
+    },
+    "power_w": null,
+    "rate": "UART-RVC 100 Hz; I²C rotasyon vektörü 100 Hz kullanılacak (tahmin)",
+    "range": null,
+    "fov": null,
+    "ip": null,
+    "rating": null,
+    "efficiency": null,
+    "note": null,
+    "other": {}
+   },
+   "datasheet": [
+    "https://www.adafruit.com/product/4754"
+   ],
+   "hazirlik": "Kauçuk takozlu; manyetik kalibrasyon yarış alanında motorlar açıkken yapılır; yedek BNO085 aynı kodla denenmiş.",
+   "note_site": "KDV hariç birim fiyat, 7.395 adet stokta. İkincisi yedek: Unidroids'in IMU'su yarıştan 14 gün önce bozuldu. olx.ba'da BNO085 ve BNO055 ilanı yok"
+  },
+  {
+   "id": "jet",
+   "bom_no": "30",
+   "part_ids": [
+    "jet"
+   ],
+   "name_tr": "Bilgisayar: NVIDIA Jetson Orin Nano Super Developer Kit (8 GB), AB bölgesi SKU 945-13766-0005-000",
+   "category": "Bilgisayar",
+   "qty": 1,
+   "price_km": 671.12,
+   "price_km_text": "671,12",
+   "price_text_site": "399 USD",
+   "link": "https://www.arrow.com/en/products/945-13766-0005-000/nvidia.html",
+   "order_group": "arrow",
+   "in_bom": true,
+   "optional": false,
+   "mounted": true,
+   "level": "datasheet",
+   "specs": {
+    "interface": "DC jak (9-20 V, forum: taşıyıcı kart spesifikasyonu, en çok 4,2 A), 4× USB-A 3.2, GbE, DP, USB-C, 40 pin",
+    "voltage": "12 V (Pololu)",
+    "current_a": null,
+    "power_w": {
+     "idle": 5,
+     "typ": 15,
+     "peak": 27,
+     "level": "estimate",
+     "note": "Site: 7-25 W modül güç modları; taşıyıcı + fan ~2 W tahmin"
+    },
+    "rate": null,
+    "range": null,
+    "fov": null,
+    "ip": null,
+    "rating": null,
+    "efficiency": null,
+    "note": null,
+    "other": {
+     "compute": "~67 TOPS INT8 seyrek (site)"
+    }
+   },
+   "datasheet": [
+    "https://cdn-reichelt.de/documents/datenblatt/A300/JETSON-ORIN-DATASHEET-NANO-DEVELOPER-KIT-3575392-R24.pdf"
+   ],
+   "hazirlik": "Güç modu (15 W / 25 W) sabit; zaman eşitleme ve kayıt servisi açılışta başlar; ani güç kesiminde dosya sistemi bozulmasın diye kayıtlar SSD'de.",
+   "note_site": "Stokta (1 adet görüldü). 1 USD ≈ 0,86 EUR varsayıldı. Yaklaşık 67 TOPS (INT8, seyrek), 7-25 W. Kitte SSD yok, #5 gerekir"
+  },
+  {
+   "id": "um980",
+   "bom_no": "R1",
+   "part_ids": [],
+   "name_tr": "ArduSimple simpleRTK3B UM980 kartı (AS-RTK3B-UM980-L125-NH), anten yok",
+   "category": "Sensör",
+   "qty": 1,
+   "price_km": 802.32,
+   "price_km_text": "802,32",
+   "price_text_site": "410,22 EUR",
+   "link": "https://www.digikey.ie/en/products/detail/ardusimple/AS-RTK3B-UM980-L125-NH/26255744",
+   "order_group": "rtk",
+   "in_bom": false,
+   "optional": true,
+   "mounted": false,
+   "level": "distributor",
+   "specs": {
+    "interface": null,
+    "voltage": null,
+    "current_a": null,
+    "power_w": null,
+    "rate": null,
+    "range": null,
+    "fov": null,
+    "ip": null,
+    "rating": null,
+    "efficiency": null,
+    "note": "RTK ikinci aşaması, yalnızca Mart kapısı evet derse",
+    "other": {}
+   },
+   "datasheet": [],
+   "hazirlik": "Yalnızca Mart kapısı \"evet\" derse.",
+   "note_site": "KDV hariç, 11 adet stokta. Unidroids'in kullandığı modül (UM980)"
+  },
+  {
+   "id": "rtk_ant",
+   "bom_no": "R2",
+   "part_ids": [],
+   "name_tr": "ArduSimple budget survey üç bantlı GNSS anteni (AS-ANT3B-BUDSUR-L1L2L5-25SMA), IP66, 2,5 m kablo",
+   "category": "Sensör",
+   "qty": 1,
+   "price_km": 392.54,
+   "price_km_text": "392,54",
+   "price_text_site": "200,70 EUR",
+   "link": "https://www.digikey.ie/en/products/detail/ardusimple/AS-ANT3B-BUDSUR-L1L2L5-25SMA/26255752",
+   "order_group": "rtk",
+   "in_bom": false,
+   "optional": true,
+   "mounted": false,
+   "level": "distributor",
+   "specs": {
+    "interface": null,
+    "voltage": null,
+    "current_a": null,
+    "power_w": null,
+    "rate": null,
+    "range": null,
+    "fov": null,
+    "ip": null,
+    "rating": null,
+    "efficiency": null,
+    "note": "Survey tipi üç bantlı anten, TNC dişi",
+    "other": {}
+   },
+   "datasheet": [],
+   "hazirlik": "Yalnızca Mart kapısı \"evet\" derse.",
+   "note_site": "KDV hariç, stokta yok (6 hafta). Konnektör sayfada TNC dişi yazıyor, karttaki konnektörle eşleştir. Helis değil, \"survey\" tipi"
+  },
+  {
+   "id": "chassis",
+   "bom_no": null,
+   "part_ids": [
+    "mast"
+   ],
+   "name_tr": "Şase: kare çelik boru ve kaynak (atölye), ikinci aks bağlantı plakaları; direkler dahil",
+   "category": "Sürüş",
+   "qty": 1,
+   "price_km": null,
+   "price_km_approx": 150,
+   "link": null,
+   "order_group": "nolink",
+   "in_bom": true,
+   "optional": false,
+   "mounted": true,
+   "level": "estimate",
+   "specs": {
+    "interface": null,
+    "voltage": null,
+    "current_a": null,
+    "power_w": null,
+    "rate": null,
+    "range": null,
+    "fov": null,
+    "ip": null,
+    "rating": null,
+    "efficiency": null,
+    "note": null,
+    "other": {}
+   },
+   "datasheet": [],
+   "hazirlik": "Kaynak çatlak kontrolü; direkler sallanmıyor; güverte ve kutu vidaları kontralı.",
+   "note_site": "Sitede \"Linki bulunamadı\" notu; tutar yaklaşık, toplamlara dahil değil."
+  },
+  {
+   "id": "cradle",
+   "bom_no": null,
+   "part_ids": [
+    "cradle"
+   ],
+   "name_tr": "Fıçı beşiği: kenarlı, kayışlı, aletsiz yükleme",
+   "category": "Yük",
+   "qty": 1,
+   "price_km": null,
+   "price_km_approx": 40,
+   "link": null,
+   "order_group": "nolink",
+   "in_bom": true,
+   "optional": false,
+   "mounted": true,
+   "level": "estimate",
+   "specs": {
+    "interface": null,
+    "voltage": null,
+    "current_a": null,
+    "power_w": null,
+    "rate": null,
+    "range": null,
+    "fov": null,
+    "ip": null,
+    "rating": null,
+    "efficiency": null,
+    "note": null,
+    "other": {}
+   },
+   "datasheet": [],
+   "hazirlik": "Hakem fıçıyı aletsiz koyup alabiliyor; rampada (≥ 10°) fıçı kaymıyor.",
+   "note_site": "Sitede \"Linki bulunamadı\" notu; tutar yaklaşık, toplamlara dahil değil."
+  },
+  {
+   "id": "small_parts",
+   "bom_no": null,
+   "part_ids": [
+    "gplate"
+   ],
+   "name_tr": "Vida, kelepçe, makaron, GPS metal kalkanı ve zemin plakası, BNO085 kauçuk takozu",
+   "category": "Kablo ve bağlantı",
+   "qty": 1,
+   "price_km": null,
+   "price_km_approx": 60,
+   "link": null,
+   "order_group": "nolink",
+   "in_bom": true,
+   "optional": false,
+   "mounted": true,
+   "level": "estimate",
+   "specs": {
+    "interface": null,
+    "voltage": null,
+    "current_a": null,
+    "power_w": null,
+    "rate": null,
+    "range": null,
+    "fov": null,
+    "ip": null,
+    "rating": null,
+    "efficiency": null,
+    "note": null,
+    "other": {}
+   },
+   "datasheet": [],
+   "hazirlik": "Yedek vida/kelepçe kutusu yarış çantasında.",
+   "note_site": "Sitede \"Linki bulunamadı\" notu; tutar yaklaşık, toplamlara dahil değil."
+  },
+  {
+   "id": "fuse_holders",
+   "bom_no": null,
+   "part_ids": [
+    "fuseh"
+   ],
+   "name_tr": "Hat içi bıçak sigorta yuvası (ATC/ATO) + sigortalar 5 A, 1 A, 2 A ve yedekleri",
+   "category": "Güvenlik",
+   "qty": 3,
+   "price_km": null,
+   "link": null,
+   "order_group": "oneri",
+   "in_bom": false,
+   "optional": false,
+   "mounted": true,
+   "level": "estimate",
+   "specs": {
+    "interface": null,
+    "voltage": null,
+    "current_a": null,
+    "power_w": null,
+    "rate": null,
+    "range": null,
+    "fov": null,
+    "ip": null,
+    "rating": "5 A (Jetson), 1 A (bobin), 2 A (siren/lamba)",
+    "efficiency": null,
+    "note": null,
+    "other": {}
+   },
+   "datasheet": [],
+   "hazirlik": "Her değerden 2 yedek sigorta çantada.",
+   "note_site": null,
+   "wiring": [
+    "P07",
+    "P09",
+    "P11"
+   ]
+  },
+  {
+   "id": "din_rail",
+   "bom_no": null,
+   "part_ids": [
+    "din35"
+   ],
+   "name_tr": "DIN rayı 35 mm (~160 mm) + uç durdurucular",
+   "category": "Güç",
+   "qty": 1,
+   "price_km": null,
+   "link": null,
+   "order_group": "oneri",
+   "in_bom": false,
+   "optional": false,
+   "mounted": true,
+   "level": "estimate",
+   "specs": {
+    "interface": null,
+    "voltage": null,
+    "current_a": null,
+    "power_w": null,
+    "rate": null,
+    "range": null,
+    "fov": null,
+    "ip": null,
+    "rating": null,
+    "efficiency": null,
+    "note": null,
+    "other": {}
+   },
+   "datasheet": [],
+   "hazirlik": "Ray tabana 3 vidayla.",
+   "note_site": null
+  },
+  {
+   "id": "terminal_blocks",
+   "bom_no": null,
+   "part_ids": [
+    "tblk"
+   ],
+   "name_tr": "DIN ara klemens 4 mm² × 8 + köprü (+36 V ve 0 V baraları)",
+   "category": "Kablo ve bağlantı",
+   "qty": 8,
+   "price_km": null,
+   "link": null,
+   "order_group": "oneri",
+   "in_bom": false,
+   "optional": false,
+   "mounted": true,
+   "level": "estimate",
+   "specs": {
+    "interface": null,
+    "voltage": null,
+    "current_a": null,
+    "power_w": null,
+    "rate": null,
+    "range": null,
+    "fov": null,
+    "ip": null,
+    "rating": "4 mm², ~32 A sınıfı (tahmin)",
+    "efficiency": null,
+    "note": null,
+    "other": {}
+   },
+   "datasheet": [],
+   "hazirlik": "Köprüler sıkı; + bara kırmızı, 0 V bara mavi/siyah etiketli.",
+   "note_site": null
+  },
+  {
+   "id": "glands",
+   "bom_no": null,
+   "part_ids": [
+    "gland"
+   ],
+   "name_tr": "Kablo rakoru M16 (ön duvar 2, güverte 2) + güverte geçit lastikleri (direk dipleri)",
+   "category": "Kablo ve bağlantı",
+   "qty": 4,
+   "price_km": null,
+   "link": null,
+   "order_group": "oneri",
+   "in_bom": false,
+   "optional": false,
+   "mounted": true,
+   "level": "estimate",
+   "specs": {
+    "interface": null,
+    "voltage": null,
+    "current_a": null,
+    "power_w": null,
+    "rate": null,
+    "range": null,
+    "fov": null,
+    "ip": "IP68 sınıfı rakor (tahmin)",
+    "rating": null,
+    "efficiency": null,
+    "note": null,
+    "other": {}
+   },
+   "datasheet": [],
+   "hazirlik": "Rakorlar sıkılı; yağmurda kutuya su girmez (hortum testi).",
+   "note_site": null
+  },
+  {
+   "id": "tie_mounts",
+   "bom_no": null,
+   "part_ids": [
+    "tiemount"
+   ],
+   "name_tr": "Yapışkanlı/vidalı kelepçe tabanı ~60 adet + kablo bağı",
+   "category": "Kablo ve bağlantı",
+   "qty": 60,
+   "price_km": null,
+   "link": null,
+   "order_group": "oneri",
+   "in_bom": false,
+   "optional": false,
+   "mounted": true,
+   "level": "estimate",
+   "specs": {
+    "interface": null,
+    "voltage": null,
+    "current_a": null,
+    "power_w": null,
+    "rate": null,
+    "range": null,
+    "fov": null,
+    "ip": null,
+    "rating": null,
+    "efficiency": null,
+    "note": "wiring.json ties toplamı + %20 yedek; 120 mm aralık",
+    "other": {}
+   },
+   "datasheet": [],
+   "hazirlik": "Titreşim testinden (çakıl, 10 dk) sonra gevşeyen bağ yenilenir.",
+   "note_site": null
+  },
+  {
+   "id": "wire_18",
+   "bom_no": null,
+   "part_ids": [],
+   "name_tr": "18 AWG kırmızı/siyah (Jetson kolu, ~1 m)",
+   "category": "Kablo ve bağlantı",
+   "qty": 1,
+   "price_km": null,
+   "link": null,
+   "order_group": "oneri",
+   "in_bom": false,
+   "optional": false,
+   "mounted": true,
+   "level": "estimate",
+   "specs": {
+    "interface": null,
+    "voltage": null,
+    "current_a": null,
+    "power_w": null,
+    "rate": null,
+    "range": null,
+    "fov": null,
+    "ip": null,
+    "rating": null,
+    "efficiency": null,
+    "note": null,
+    "other": {
+     "section": "0,82 mm²"
+    }
+   },
+   "datasheet": [],
+   "hazirlik": "",
+   "note_site": null
+  },
+  {
+   "id": "wire_20",
+   "bom_no": null,
+   "part_ids": [],
+   "name_tr": "20 AWG koyu mavi, sarı, siyah (acil stop döngüsü, 12 V yardımcı, ~5 m)",
+   "category": "Kablo ve bağlantı",
+   "qty": 1,
+   "price_km": null,
+   "link": null,
+   "order_group": "oneri",
+   "in_bom": false,
+   "optional": false,
+   "mounted": true,
+   "level": "estimate",
+   "specs": {
+    "interface": null,
+    "voltage": null,
+    "current_a": null,
+    "power_w": null,
+    "rate": null,
+    "range": null,
+    "fov": null,
+    "ip": null,
+    "rating": null,
+    "efficiency": null,
+    "note": null,
+    "other": {
+     "section": "0,52 mm²"
+    }
+   },
+   "datasheet": [],
+   "hazirlik": "",
+   "note_site": null
+  },
+  {
+   "id": "dupont",
+   "bom_no": null,
+   "part_ids": [],
+   "name_tr": "Dupont kablo seti, ferrule (yüksük) seti 0,25-4 mm², makaron",
+   "category": "Kablo ve bağlantı",
+   "qty": 1,
+   "price_km": null,
+   "link": null,
+   "order_group": "oneri",
+   "in_bom": false,
+   "optional": false,
+   "mounted": true,
+   "level": "estimate",
+   "specs": {
+    "interface": null,
+    "voltage": null,
+    "current_a": null,
+    "power_w": null,
+    "rate": null,
+    "range": null,
+    "fov": null,
+    "ip": null,
+    "rating": null,
+    "efficiency": null,
+    "note": null,
+    "other": {}
+   },
+   "datasheet": [],
+   "hazirlik": "",
+   "note_site": null
+  },
+  {
+   "id": "usb_ext",
+   "bom_no": null,
+   "part_ids": [],
+   "name_tr": "USB-A uzatma 0,3 m × 2 (CP2102'ler), mini-USB kablo 0,3 m (Nano), 24 AWG güç damarlı USB kablo (lidar adaptörü)",
+   "category": "Kablo ve bağlantı",
+   "qty": 4,
+   "price_km": null,
+   "link": null,
+   "order_group": "oneri",
+   "in_bom": false,
+   "optional": false,
+   "mounted": true,
+   "level": "estimate",
+   "specs": {
+    "interface": null,
+    "voltage": null,
+    "current_a": null,
+    "power_w": null,
+    "rate": null,
+    "range": null,
+    "fov": null,
+    "ip": null,
+    "rating": null,
+    "efficiency": null,
+    "note": null,
+    "other": {}
+   },
+   "datasheet": [],
+   "hazirlik": "",
+   "note_site": null
+  },
+  {
+   "id": "stemma_cable",
+   "bom_no": null,
+   "part_ids": [],
+   "name_tr": "STEMMA QT (JST SH 4 pin) → dişi Dupont kablo",
+   "category": "Kablo ve bağlantı",
+   "qty": 1,
+   "price_km": null,
+   "link": null,
+   "order_group": "oneri",
+   "in_bom": false,
+   "optional": false,
+   "mounted": true,
+   "level": "estimate",
+   "specs": {
+    "interface": null,
+    "voltage": null,
+    "current_a": null,
+    "power_w": null,
+    "rate": null,
+    "range": null,
+    "fov": null,
+    "ip": null,
+    "rating": null,
+    "efficiency": null,
+    "note": null,
+    "other": {}
+   },
+   "datasheet": [],
+   "hazirlik": "",
+   "note_site": null
+  },
+  {
+   "id": "nano_terminal",
+   "bom_no": null,
+   "part_ids": [],
+   "name_tr": "Arduino Nano vidalı klemens adaptörü (5 V / GND dağıtımı için)",
+   "category": "Bilgisayar",
+   "qty": 1,
+   "price_km": null,
+   "link": null,
+   "order_group": "oneri",
+   "in_bom": false,
+   "optional": false,
+   "mounted": true,
+   "level": "estimate",
+   "specs": {
+    "interface": null,
+    "voltage": null,
+    "current_a": null,
+    "power_w": null,
+    "rate": null,
+    "range": null,
+    "fov": null,
+    "ip": null,
+    "rating": null,
+    "efficiency": null,
+    "note": null,
+    "other": {}
+   },
+   "datasheet": [],
+   "hazirlik": "Klemensler sıkılık kontrolü.",
+   "note_site": null
+  },
+  {
+   "id": "gnss_ext",
+   "bom_no": null,
+   "part_ids": [],
+   "name_tr": "GNSS uzatma kablosu, ekranlı 4 damar ~1,6 m",
+   "category": "Kablo ve bağlantı",
+   "qty": 1,
+   "price_km": null,
+   "link": null,
+   "order_group": "oneri",
+   "in_bom": false,
+   "optional": false,
+   "mounted": true,
+   "level": "estimate",
+   "specs": {
+    "interface": null,
+    "voltage": null,
+    "current_a": null,
+    "power_w": null,
+    "rate": null,
+    "range": null,
+    "fov": null,
+    "ip": null,
+    "rating": null,
+    "efficiency": null,
+    "note": null,
+    "other": {}
+   },
+   "datasheet": [],
+   "hazirlik": "",
+   "note_site": null
+  },
+  {
+   "id": "lidar_usb_adapter",
+   "bom_no": null,
+   "part_ids": [],
+   "name_tr": "RPLidar C1 USB adaptörü (kutudan çıkmazsa ayrı alınır)",
+   "category": "Sensör",
+   "qty": 1,
+   "price_km": null,
+   "link": null,
+   "order_group": "oneri",
+   "in_bom": false,
+   "optional": false,
+   "mounted": true,
+   "level": "estimate",
+   "specs": {
+    "interface": null,
+    "voltage": null,
+    "current_a": null,
+    "power_w": null,
+    "rate": null,
+    "range": null,
+    "fov": null,
+    "ip": null,
+    "rating": null,
+    "efficiency": null,
+    "note": "Kutuda olup olmadığı doğrulanmadı (site)",
+    "other": {}
+   },
+   "datasheet": [],
+   "hazirlik": "Teslimde kutu içeriği kontrol edilir.",
+   "note_site": null
+  },
+  {
+   "id": "pololu_cap",
+   "bom_no": null,
+   "part_ids": [],
+   "name_tr": "33-100 µF 63 V elektrolitik kondansatör (Pololu girişi)",
+   "category": "Güç",
+   "qty": 1,
+   "price_km": null,
+   "link": null,
+   "order_group": "oneri",
+   "in_bom": false,
+   "optional": false,
+   "mounted": true,
+   "level": "estimate",
+   "specs": {
+    "interface": null,
+    "voltage": null,
+    "current_a": null,
+    "power_w": null,
+    "rate": null,
+    "range": null,
+    "fov": null,
+    "ip": null,
+    "rating": null,
+    "efficiency": null,
+    "note": "Uzun giriş kablosunda LC gerilim sıçramasına karşı (değer tahmin)",
+    "other": {}
+   },
+   "datasheet": [],
+   "hazirlik": "",
+   "note_site": null
+  },
+  {
+   "id": "pololu24_alt",
+   "bom_no": null,
+   "part_ids": [
+    "pololu24"
+   ],
+   "name_tr": "Seçenek: Pololu D42V55F24 24 V regülatör (LM2596 24 V yerine; BOM'da yok)",
+   "category": "Güç",
+   "qty": 1,
+   "price_km": null,
+   "link": null,
+   "order_group": "oneri",
+   "in_bom": false,
+   "optional": true,
+   "mounted": true,
+   "level": "estimate",
+   "specs": {
+    "interface": null,
+    "voltage": null,
+    "current_a": null,
+    "power_w": null,
+    "rate": null,
+    "range": null,
+    "fov": null,
+    "ip": null,
+    "rating": null,
+    "efficiency": null,
+    "note": "parts.json: 36 V paketten 24 V almak için giriş sınırda (dropout)",
+    "other": {}
+   },
+   "datasheet": [],
+   "hazirlik": "",
+   "note_site": null
+  },
+  {
+   "id": "estopbox_alt",
+   "bom_no": null,
+   "part_ids": [
+    "estopbox"
+   ],
+   "name_tr": "Seçenek: Acil stop kutusu Schneider XALK01 (düğme güverteye panel montajı yerine kutuda)",
+   "category": "Güvenlik",
+   "qty": 1,
+   "price_km": null,
+   "link": null,
+   "order_group": "oneri",
+   "in_bom": false,
+   "optional": true,
+   "mounted": true,
+   "level": "estimate",
+   "specs": {
+    "interface": null,
+    "voltage": null,
+    "current_a": null,
+    "power_w": null,
+    "rate": null,
+    "range": null,
+    "fov": null,
+    "ip": "IP66/67/69K (datasheet)",
+    "rating": null,
+    "efficiency": null,
+    "note": null,
+    "other": {}
+   },
+   "datasheet": [],
+   "hazirlik": "",
+   "note_site": null
+  },
+  {
+   "id": "usb_power_5v",
+   "bom_no": null,
+   "part_ids": [],
+   "name_tr": "Seçenek: hub için 5 V 3 A çevirici (hub harici besleme destekliyorsa) ya da lidar + kamerayı doğrudan Jetson portlarına takmak",
+   "category": "Güç",
+   "qty": 1,
+   "price_km": null,
+   "link": null,
+   "order_group": "oneri",
+   "in_bom": false,
+   "optional": true,
+   "mounted": true,
+   "level": "estimate",
+   "specs": {
+    "interface": null,
+    "voltage": null,
+    "current_a": null,
+    "power_w": null,
+    "rate": null,
+    "range": null,
+    "fov": null,
+    "ip": null,
+    "rating": null,
+    "efficiency": null,
+    "note": "power.json usb_budget bayrağına çözüm",
+    "other": {}
+   },
+   "datasheet": [],
+   "hazirlik": "",
+   "note_site": null
+  },
+  {
+   "id": "barrel",
+   "bom_no": null,
+   "part_ids": [
+    "barrel"
+   ],
+   "name_tr": "5 L fıçı (dolu) — organizatör verir",
+   "category": "Yük",
+   "qty": 1,
+   "price_km": null,
+   "link": null,
+   "order_group": "organizer",
+   "in_bom": false,
+   "optional": false,
+   "mounted": "payload",
+   "level": "estimate",
+   "specs": {
+    "interface": null,
+    "voltage": null,
+    "current_a": null,
+    "power_w": null,
+    "rate": null,
+    "range": null,
+    "fov": null,
+    "ip": null,
+    "rating": null,
+    "efficiency": null,
+    "note": null,
+    "other": {}
+   },
+   "datasheet": [],
+   "hazirlik": "Benzer dolu 5 L fıçıyla (5,6 kg) eğim ve fren testi.",
+   "note_site": null
+  },
+  {
+   "id": "can",
+   "bom_no": null,
+   "part_ids": [
+    "can"
+   ],
+   "name_tr": "500 ml teneke — 1/10 kategori (kullanılmıyor)",
+   "category": "Yük",
+   "qty": 1,
+   "price_km": null,
+   "link": null,
+   "order_group": "organizer",
+   "in_bom": false,
+   "optional": false,
+   "mounted": false,
+   "level": "estimate",
+   "specs": {
+    "interface": null,
+    "voltage": null,
+    "current_a": null,
+    "power_w": null,
+    "rate": null,
+    "range": null,
+    "fov": null,
+    "ip": null,
+    "rating": null,
+    "efficiency": null,
+    "note": null,
+    "other": {}
+   },
+   "datasheet": [],
+   "hazirlik": "",
+   "note_site": null
+  }
+ ],
+ "fee_lines": [
+  {
+   "order_group": "robotshop",
+   "name_tr": "Kargo (tahmin, 25 EUR)",
+   "price_km": 48.9,
+   "price_km_text": "48,90",
+   "link": null,
+   "note_site": "Bosna'ya kargo ödeme sayfasında kontrol edilmeli tahmin"
+  },
+  {
+   "order_group": "robotshop",
+   "name_tr": "Gümrük %2,5 (mal + kargo)",
+   "price_km": 7.08,
+   "price_km_text": "7,08",
+   "link": null,
+   "note_site": "Oran tahmin"
+  },
+  {
+   "order_group": "robotshop",
+   "name_tr": "KDV %17 (mal + kargo + gümrük)",
+   "price_km": 49.37,
+   "price_km_text": "49,37",
+   "link": null,
+   "note_site": "Sayfa fiyatın AB KDV'si içerip içermediğini yazmıyor"
+  },
+  {
+   "order_group": "robotshop",
+   "name_tr": "Posta / acente işlem ücreti",
+   "price_km": 30.0,
+   "price_km_text": "30,00",
+   "link": null,
+   "note_site": "tahmin"
+  },
+  {
+   "order_group": "digikey",
+   "name_tr": "Kargo (tahmin, 20 EUR)",
+   "price_km": 39.12,
+   "price_km_text": "39,12",
+   "link": null,
+   "note_site": "Bosna'ya gönderim ve kargo ücreti ödeme sayfasında kontrol edilmeli tahmin"
+  },
+  {
+   "order_group": "digikey",
+   "name_tr": "Gümrük %2,5 (mal + kargo)",
+   "price_km": 3.63,
+   "price_km_text": "3,63",
+   "link": null,
+   "note_site": "Oran tahmin"
+  },
+  {
+   "order_group": "digikey",
+   "name_tr": "KDV %17 (mal + kargo + gümrük)",
+   "price_km": 25.3,
+   "price_km_text": "25,30",
+   "link": null,
+   "note_site": ""
+  },
+  {
+   "order_group": "digikey",
+   "name_tr": "Posta / acente işlem ücreti",
+   "price_km": 30.0,
+   "price_km_text": "30,00",
+   "link": null,
+   "note_site": "tahmin"
+  },
+  {
+   "order_group": "arrow",
+   "name_tr": "Kargo (100 USD üstü uluslararası standart kargo ücretsiz)",
+   "price_km": 0.0,
+   "price_km_text": "0,00",
+   "link": null,
+   "note_site": "Arrow'da sepette Bosna denenmedi tahmin"
+  },
+  {
+   "order_group": "arrow",
+   "name_tr": "Gümrük %2,5 (mal + kargo)",
+   "price_km": 16.78,
+   "price_km_text": "16,78",
+   "link": null,
+   "note_site": "Oran tahmin. DDP değil: kurye teslimde BiH gümrüğünü ve KDV'yi tahsil eder"
+  },
+  {
+   "order_group": "arrow",
+   "name_tr": "KDV %17 (mal + kargo + gümrük)",
+   "price_km": 116.94,
+   "price_km_text": "116,94",
+   "link": null,
+   "note_site": "Tahmin; sepette Bosna denenmedi"
+  },
+  {
+   "order_group": "arrow",
+   "name_tr": "Posta / acente işlem ücreti",
+   "price_km": 30.0,
+   "price_km_text": "30,00",
+   "link": null,
+   "note_site": "tahmin"
+  },
+  {
+   "order_group": "rtk",
+   "name_tr": "Kargo 20 EUR + gümrük %2,5 + KDV %17 + işlem",
+   "price_km": 314.99,
+   "price_km_text": "314,99",
+   "link": null,
+   "note_site": "39,12 + 30,85 + 215,02 + 30 tahmin"
+  },
+  {
+   "order_group": "rtk",
+   "name_tr": "Düzeltme: FBiHPOS kaydı (tek seferlik) + kullanım tarifesi",
+   "price_km": null,
+   "price_km_text": "100 + ?",
+   "link": "https://www.fgu.com.ba/bs/ukratko.html",
+   "note_site": "analiz/04'ten; tarife tutarı bulunamadı. Başvuru ve ödeme kullanıcıda"
+  }
+ ],
+ "nolink_notes": [
+  "8,5\" teker garantili hoverboard: olx.ba'da arama 0 sonuç; satıcıya teker boyu sorulur.",
+  "Havalı 200 mm döner teker: olx.ba'da 0 sonuç.",
+  "Ucuz RTK yolu (Unidroids, AliExpress UM980 + dish anten): ≈ 520 KM ithalatla (tahmin), satıcı linki doğrulanamadı."
+ ],
+ "field_notes": {
+  "price_km": "Satır tutarı (adet × birim) sitedeki gibi; ithalat satırlarında mal bedeli. Ücret satırları fee_lines'ta.",
+  "level": "datasheet / distributor / estimate (parts.json ile aynı sözlük)",
+  "mounted": "true: robotta; false: robot dışında (alet, yedek, şarj); \"payload\" (metin): organizatörün yükü. Tür karışık: bool ya da \"payload\"",
+  "specs": "Sabit anahtarlar: interface, voltage, current_a, power_w, rate, range, fov, ip, rating, efficiency, note, other (öğeye özgü ek alanlar). Değer yoksa null. current_a / power_w nesne: idle, typ, peak, start, coil, level, note (olanlar)",
+  "part_ids": "models/parts.json kimlikleri (birden çok parça bir BOM satırını paylaşabilir)"
+ }
+}

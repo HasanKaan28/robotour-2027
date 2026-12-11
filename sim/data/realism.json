@@ -1,0 +1,3582 @@
+{
+ "schema": "robotour-sim3d-realism/1",
+ "generated": "2026-12-11",
+ "units": {
+  "length": "m (sim3d page uses mm: multiply by 1000)",
+  "time": "s",
+  "speed": "m/s",
+  "angle": "deg unless the key ends in _rad",
+  "accel": "m/s^2",
+  "field": "uT",
+  "light": "lux"
+ },
+ "param_object": {
+  "shape": "{value, min, max, unit, basis, src[], note?}",
+  "value": "default the simulator uses",
+  "min/max": "range for the extra-test sliders (equal to value when nothing is known to vary)",
+  "basis": "measured | datasheet | distributor | literature | derived | estimate (same vocabulary as models/parts.json conf/level)",
+  "src": "ids into sources[]"
+ },
+ "basis_meaning": {
+  "measured": "computed by us from a real log or file (named in src); real data, but maybe from a proxy device",
+  "datasheet": "manufacturer document",
+  "distributor": "retailer/vendor listing, or a sibling part's datasheet",
+  "literature": "paper, standard reference table or third-party report",
+  "derived": "our calculation from the cited inputs (formula in note)",
+  "estimate": "our engineering estimate; no measurement behind it. Must be replaced by team measurements"
+ },
+ "rng": {
+  "seed": 20260919,
+  "note": "use one seeded PRNG (e.g. mulberry32) per subsystem: seed+1 gnss, +2 imu, +3 odom, +4 lidar, +5 camera, +6 sonar, +7 traffic, so a synchronous headless step reproduces runs"
+ },
+ "noise_convention": "All noise is dt-independent: white noise as sd per sample at the stated rate, or as density per sqrt(s); correlated errors as first-order Gauss-Markov (sigma, tau): x[k+1] = a*x[k] + sqrt(1-a^2)*sigma*N(0,1), a = exp(-dt/tau). Random walks as sigma per sqrt(s).",
+ "event": {
+  "name": "Robotour 2026, Praha Stromovka (reference for 2027 practice)",
+  "date": "2026-09-19",
+  "timezone": "CEST (UTC+2)",
+  "rounds_local": [
+   {
+    "id": "pre",
+    "start": "09:00",
+    "end": "10:00",
+    "scored": false
+   },
+   {
+    "id": "R1",
+    "start": "10:00",
+    "end": "11:00",
+    "scored": true
+   },
+   {
+    "id": "R2",
+    "start": "11:30",
+    "end": "12:30",
+    "scored": true
+   },
+   {
+    "id": "R3",
+    "start": "14:00",
+    "end": "15:00",
+    "scored": true
+   },
+   {
+    "id": "R4",
+    "start": "15:30",
+    "end": "16:30",
+    "scored": true
+   }
+  ],
+  "rounds_src": [
+   "S_BLOG2026"
+  ],
+  "rounds_basis": "measured (organiser schedule)",
+  "round_duration_s": {
+   "value": 3600,
+   "min": 3600,
+   "max": 3600,
+   "unit": "s",
+   "basis": "datasheet",
+   "src": [
+    "S_RULES"
+   ],
+   "note": "rules v11: 1 h per round"
+  },
+  "speed_limit_mps": {
+   "value": 2.5,
+   "min": 2.5,
+   "max": 2.5,
+   "unit": "m/s",
+   "basis": "datasheet",
+   "src": [
+    "S_RULES"
+   ],
+   "note": "rules: should not exceed 2.5 m/s; organiser says this is too fast for parts of the park and may tighten it"
+  },
+  "zone_radius_m": {
+   "value": 10.0,
+   "min": 5.0,
+   "max": 10.0,
+   "unit": "m",
+   "basis": "datasheet",
+   "src": [
+    "S_RULES"
+   ],
+   "note": "CZ rules: radius ~10 m; EN text says 10 m diameter (unresolved). Extra test: 5 m"
+  },
+  "scoring_keg": {
+   "autonomous_area": 1,
+   "pickup": 10,
+   "dropoff": 10,
+   "return_service": 10,
+   "repeat_delivery": 20,
+   "penalty_offpath_collision_estop": -5,
+   "round_min": 0,
+   "round_max": 51,
+   "src": [
+    "S_RULES"
+   ]
+  },
+  "scoring_can": {
+   "autonomous_area": 1,
+   "pickup": 5,
+   "dropoff": 5,
+   "return_service": 10,
+   "repeat_delivery": 10,
+   "round_max": 31,
+   "src": [
+    "S_RULES",
+    "S_ANALIZ01"
+   ]
+  },
+  "traffic_block_rule": {
+   "leave_box_m": 1.0,
+   "within_s": 60,
+   "src": [
+    "S_RULES"
+   ]
+  },
+  "weather_on_the_day": {
+   "state": "sunny / dry",
+   "basis": "measured",
+   "src": [
+    "S_BLOG2026"
+   ],
+   "note": "organiser blog 20 Sep 2026: weather was really great"
+  },
+  "sun_2026_09_19": {
+   "basis": "derived",
+   "src": [
+    "S_SUN"
+   ],
+   "note": "Computed for 50.1045 N, 14.4275 E with a standard low-precision solar formula (declination +1.3 deg). shadow_len_per_m_height = 1/tan(elevation). Azimuth from north, clockwise.",
+   "table": [
+    {
+     "local": "09:00",
+     "elev_deg": 20.4,
+     "azim_deg": 113.8,
+     "shadow_len_per_m_height": 2.69
+    },
+    {
+     "local": "09:30",
+     "elev_deg": 24.7,
+     "azim_deg": 120.5,
+     "shadow_len_per_m_height": 2.17
+    },
+    {
+     "local": "10:00",
+     "elev_deg": 28.7,
+     "azim_deg": 127.6,
+     "shadow_len_per_m_height": 1.83
+    },
+    {
+     "local": "10:30",
+     "elev_deg": 32.3,
+     "azim_deg": 135.3,
+     "shadow_len_per_m_height": 1.58
+    },
+    {
+     "local": "11:00",
+     "elev_deg": 35.4,
+     "azim_deg": 143.5,
+     "shadow_len_per_m_height": 1.41
+    },
+    {
+     "local": "11:30",
+     "elev_deg": 38.0,
+     "azim_deg": 152.3,
+     "shadow_len_per_m_height": 1.28
+    },
+    {
+     "local": "12:00",
+     "elev_deg": 39.9,
+     "azim_deg": 161.6,
+     "shadow_len_per_m_height": 1.2
+    },
+    {
+     "local": "12:30",
+     "elev_deg": 41.0,
+     "azim_deg": 171.4,
+     "shadow_len_per_m_height": 1.15
+    },
+    {
+     "local": "13:00",
+     "elev_deg": 41.3,
+     "azim_deg": 181.3,
+     "shadow_len_per_m_height": 1.14
+    },
+    {
+     "local": "13:30",
+     "elev_deg": 40.7,
+     "azim_deg": 191.2,
+     "shadow_len_per_m_height": 1.16
+    },
+    {
+     "local": "14:00",
+     "elev_deg": 39.4,
+     "azim_deg": 200.9,
+     "shadow_len_per_m_height": 1.22
+    },
+    {
+     "local": "14:30",
+     "elev_deg": 37.3,
+     "azim_deg": 210.1,
+     "shadow_len_per_m_height": 1.31
+    },
+    {
+     "local": "15:00",
+     "elev_deg": 34.6,
+     "azim_deg": 218.7,
+     "shadow_len_per_m_height": 1.45
+    },
+    {
+     "local": "15:30",
+     "elev_deg": 31.3,
+     "azim_deg": 226.7,
+     "shadow_len_per_m_height": 1.64
+    },
+    {
+     "local": "16:00",
+     "elev_deg": 27.6,
+     "azim_deg": 234.2,
+     "shadow_len_per_m_height": 1.91
+    },
+    {
+     "local": "16:30",
+     "elev_deg": 23.5,
+     "azim_deg": 241.2,
+     "shadow_len_per_m_height": 2.3
+    },
+    {
+     "local": "17:00",
+     "elev_deg": 19.2,
+     "azim_deg": 247.8,
+     "shadow_len_per_m_height": 2.87
+    }
+   ]
+  },
+  "path_surface_mix_2026_map": {
+   "basis": "measured",
+   "src": [
+    "S_OSM2026"
+   ],
+   "note": "Length of highway ways (no area=yes) per OSM surface tag in robotour2026-ver1.osm: 93 ways, 4329 m, bbox about 747 x 354 m. \"(untagged)\" needs a default in the sim (we use sett, the dominant tag).",
+   "length_m": {
+    "sett": 1846,
+    "(untagged)": 796,
+    "asphalt": 684,
+    "paving_stones": 429,
+    "dirt": 355,
+    "fine_gravel": 147,
+    "compacted": 48,
+    "wood": 24
+   },
+   "untagged_default": "sett"
+  },
+  "map_features_2026": {
+   "basis": "measured",
+   "src": [
+    "S_OSM2026"
+   ],
+   "benches": 39,
+   "gates": 11,
+   "tram_level_crossings": 3,
+   "tram_crossings": 2,
+   "steps_ways_m": 44,
+   "restaurants": 4,
+   "note": "Tram tracks cross the paths (organiser mentions rails and roots still present). Only 1 natural=tree node and no canopy polygons in this map: canopy must come from another source or be set per segment."
+  },
+  "robot_interaction_2026": {
+   "basis": "measured",
+   "src": [
+    "S_BLOG2026"
+   ],
+   "facts": [
+    "R4: four robots (Unidroids, Helhest, Istrobotics, Cogito) deadlocked at the loading point on the edge of the polygon",
+    "R4: head-on collision MRVK vs Cogito after the cluster dissolved; Cogito computer knocked out",
+    "A judge banned MRVK from driving at its speed between restaurant tables (Vozovna)",
+    "Organiser saw GNSS apparently disturbed when several robots stood together (Cogito video; not measured)"
+   ]
+  }
+ },
+ "gnss": {
+  "device": "u-blox M8N (Radiolink TS100, UBX-M8030), single-band, no RTK; on top of the mast over an aluminium ground plate",
+  "rate_hz": {
+   "value": 5,
+   "min": 1,
+   "max": 10,
+   "unit": "Hz",
+   "basis": "datasheet",
+   "src": [
+    "S_M8"
+   ],
+   "note": "M8: up to 10 Hz with 2 concurrent GNSS, 18 Hz single GNSS. 5 Hz is our planned setting (estimate); Istrobotics drove at 1 Hz"
+  },
+  "latency_s": {
+   "value": 0.1,
+   "min": 0.05,
+   "max": 0.3,
+   "unit": "s",
+   "basis": "estimate",
+   "src": [],
+   "note": "epoch-to-host: nav solution + serial/USB transfer + parsing. Not measured"
+  },
+  "ttff_cold_s": {
+   "value": 26,
+   "min": 26,
+   "max": 90,
+   "unit": "s",
+   "basis": "datasheet",
+   "src": [
+    "S_M8"
+   ],
+   "note": "datasheet 26 s is open sky; under trees longer (max is an estimate)"
+  },
+  "ttff_hot_s": {
+   "value": 1,
+   "min": 1,
+   "max": 5,
+   "unit": "s",
+   "basis": "datasheet",
+   "src": [
+    "S_M8"
+   ],
+   "note": "after a short power loss with valid ephemeris"
+  },
+  "ttff_warm_note": "the datasheet lookup gave only cold (26 s) and hot (1 s); warm start is not modelled: use the cold-start range",
+  "ttff_note": "The Istrobotics pre-round file begins with 1081 consecutive invalid 1 Hz sentences (receiver RTC set to 2007). This is NOT a time-to-first-fix measurement (receiver may have been indoors/in transport); do not use it.",
+  "fix_outage": {
+   "measured_note": "Istrobotics 2026, 13483 valid 1 Hz fixes: zero fix losses while the robot was driven or standing. The only two outages (4 s, 33 s) happened during a transport burst (speeds up to 7 m/s, receiver mode E) that we excluded.",
+   "rate_per_min_by_canopy": {
+    "open": {
+     "value": 0.0,
+     "min": 0.0,
+     "max": 0.0,
+     "unit": "1/min",
+     "basis": "estimate",
+     "src": []
+    },
+    "stromovka": {
+     "value": 0.0,
+     "min": 0.0,
+     "max": 0.05,
+     "unit": "1/min",
+     "basis": "measured",
+     "src": [
+      "S_ISTRO",
+      "S_GNSSANA"
+     ],
+     "note": "max is an extra-test estimate"
+    },
+    "avenue": {
+     "value": 0.01,
+     "min": 0.0,
+     "max": 0.05,
+     "unit": "1/min",
+     "basis": "estimate",
+     "src": []
+    },
+    "dense": {
+     "value": 0.05,
+     "min": 0.0,
+     "max": 0.2,
+     "unit": "1/min",
+     "basis": "estimate",
+     "src": []
+    }
+   },
+   "duration_s": {
+    "value": 5,
+    "min": 2,
+    "max": 30,
+    "unit": "s",
+    "basis": "estimate",
+    "src": []
+   }
+  },
+  "sbas": {
+   "availability": {
+    "value": 0.953,
+    "min": 0.0,
+    "max": 1.0,
+    "unit": "fraction",
+    "basis": "measured",
+    "src": [
+     "S_ISTRO",
+     "S_GNSSANA"
+    ],
+    "note": "Istrobotics: 12855 of 13483 valid fixes in DGPS mode D (EGNOS); 628 fixes in mode A, all in round 4"
+   },
+   "no_sbas_sigma_factor": {
+    "value": 1.2,
+    "min": 1.0,
+    "max": 1.5,
+    "unit": "x",
+    "basis": "estimate",
+    "src": []
+   }
+  },
+  "error_model": {
+   "formula": "pos_meas = pos_true + b + w + j ; b: per-axis (E,N) Gauss-Markov(sigma_by_canopy, tau_by_canopy) passed through first-order output smoothing tau_out; w: white N(0, white_sd) per sample; j: multipath jumps (see jumps). Canopy class comes from the course segment.",
+   "canopy_classes": {
+    "open": {
+     "sigma_m": {
+      "value": 2.1,
+      "min": 1.5,
+      "max": 2.5,
+      "unit": "m",
+      "basis": "derived",
+      "src": [
+       "S_M8"
+      ],
+      "note": "M8 datasheet 2.5 m CEP (2D, open sky); per-axis sigma = CEP/1.1774 = 2.1 m"
+     },
+     "tau_s": {
+      "value": 820,
+      "min": 300,
+      "max": 1800,
+      "unit": "s",
+      "basis": "estimate",
+      "src": [
+       "S_GNSSANA"
+      ],
+      "note": "tau = sigma^2/0.0054 (same drift rate as measured in Stromovka); open-sky tau not measured"
+     },
+     "num_sats": {
+      "value": 18,
+      "min": 14,
+      "max": 24,
+      "unit": "count",
+      "basis": "estimate",
+      "src": [],
+      "note": "GPS+GLONASS concurrent"
+     },
+     "hdop": {
+      "value": 0.8,
+      "min": 0.6,
+      "max": 1.2,
+      "unit": "-",
+      "basis": "estimate",
+      "src": []
+     }
+    },
+    "stromovka": {
+     "sigma_m": {
+      "value": 2.5,
+      "min": 2.1,
+      "max": 3.5,
+      "unit": "m",
+      "basis": "estimate",
+      "src": [
+       "S_M8",
+       "S_ISTRO",
+       "S_GNSSANA"
+      ],
+      "note": "not measurable from the logs: the stationary curve only fixes sigma^2/tau ~= 0.0054 m^2/s. We take sigma >= the open-sky datasheet value (2.1) plus light canopy; estimate inside a derived bound"
+     },
+     "tau_s": {
+      "value": 1150,
+      "min": 600,
+      "max": 2300,
+      "unit": "s",
+      "basis": "derived",
+      "src": [
+       "S_GNSSANA"
+      ],
+      "note": "tau = sigma^2/0.0054; reproduces the measured Holux drift curve (see validation)"
+     },
+     "num_sats": {
+      "value": 14,
+      "min": 9,
+      "max": 20,
+      "unit": "count",
+      "basis": "estimate",
+      "src": []
+     },
+     "hdop": {
+      "value": 1.1,
+      "min": 0.8,
+      "max": 2.0,
+      "unit": "-",
+      "basis": "estimate",
+      "src": []
+     }
+    },
+    "avenue": {
+     "sigma_m": {
+      "value": 3.0,
+      "min": 2.0,
+      "max": 4.5,
+      "unit": "m",
+      "basis": "literature",
+      "src": [
+       "S_CANOPY1",
+       "S_CANOPY2"
+      ],
+      "note": "single-frequency receivers in a kinematic forest test: 2D RMSE 4.2-9.3 m (S_CANOPY1); a tree avenue is lighter than forest, so per-axis 3 m"
+     },
+     "tau_s": {
+      "value": 300,
+      "min": 120,
+      "max": 900,
+      "unit": "s",
+      "basis": "estimate",
+      "src": []
+     },
+     "num_sats": {
+      "value": 10,
+      "min": 6,
+      "max": 15,
+      "unit": "count",
+      "basis": "estimate",
+      "src": []
+     },
+     "hdop": {
+      "value": 1.6,
+      "min": 1.1,
+      "max": 3.0,
+      "unit": "-",
+      "basis": "estimate",
+      "src": []
+     }
+    },
+    "dense": {
+     "sigma_m": {
+      "value": 4.5,
+      "min": 3.0,
+      "max": 6.5,
+      "unit": "m",
+      "basis": "literature",
+      "src": [
+       "S_CANOPY1",
+       "S_CANOPY2"
+      ],
+      "note": "closed canopy, recreation-grade ~9 m (older review); per-axis 4.5-6.5"
+     },
+     "tau_s": {
+      "value": 180,
+      "min": 60,
+      "max": 600,
+      "unit": "s",
+      "basis": "estimate",
+      "src": []
+     },
+     "num_sats": {
+      "value": 7,
+      "min": 4,
+      "max": 11,
+      "unit": "count",
+      "basis": "estimate",
+      "src": []
+     },
+     "hdop": {
+      "value": 2.5,
+      "min": 1.5,
+      "max": 6.0,
+      "unit": "-",
+      "basis": "estimate",
+      "src": []
+     }
+    }
+   },
+   "sats_hdop_note": "the Istrobotics logs contain no satellite count or HDOP; num_sats/hdop are estimates for the UBX NAV-PVT style output and do not feed the error (sigma drives it)",
+   "default_canopy_class": "stromovka",
+   "white_sd_m": {
+    "value": 0.15,
+    "min": 0.05,
+    "max": 0.4,
+    "unit": "m",
+    "basis": "estimate",
+    "src": [],
+    "note": "per sample at rate_hz. Holux step noise (~0.1 m rms) is dominated by NMEA quantisation (0.19 m N, 0.12 m E) and receiver smoothing, so it cannot be used for white noise"
+   },
+   "output_smoothing_tau_s": {
+    "value": 1.0,
+    "min": 0.0,
+    "max": 3.0,
+    "unit": "s",
+    "basis": "estimate",
+    "src": [],
+    "note": "receiver navigation filter; the Holux proxy fits best with 3 s"
+   },
+   "jump_direction": "uniform random azimuth (estimate; real multipath is often across the path towards open sky, not modelled)",
+   "absolute_bias_note": "The logs cannot show the absolute (constant) bias against truth; windows only show variation. Map-vs-GNSS offsets are in xte_upper_bound."
+  },
+  "jumps": {
+   "note": "Step error added when canopy multipath switches; decays exponentially. Measured: in 6637 robot-driven 1 Hz steps (0.3-1.6 m/s) only 1 step deviated >2 m from speed*dt (2.08 m), 0 deviated >5 m (Holux, heavily smoothed). Unidroids reported for UM982 + helical antennas 62-63 jumps >25 cm in a race day, max 3.1 m and 5.66 m; UM980 + geodetic antenna 4 jumps, max 0.36 m.",
+   "rate_per_min_by_canopy": {
+    "open": {
+     "value": 0.0,
+     "min": 0.0,
+     "max": 0.0,
+     "unit": "1/min",
+     "basis": "estimate",
+     "src": []
+    },
+    "stromovka": {
+     "value": 0.05,
+     "min": 0.0,
+     "max": 0.3,
+     "unit": "1/min",
+     "basis": "estimate",
+     "src": [
+      "S_ISTRO",
+      "S_GNSSANA"
+     ],
+     "note": "measured with the smoothed Holux: 1 jump >2 m in ~110 min driving = 0.009/min; M8 is less smoothed, so we assume 0.05"
+    },
+    "avenue": {
+     "value": 0.3,
+     "min": 0.1,
+     "max": 1.0,
+     "unit": "1/min",
+     "basis": "estimate",
+     "src": [
+      "S_ANALIZ02"
+     ]
+    },
+    "dense": {
+     "value": 0.8,
+     "min": 0.3,
+     "max": 2.0,
+     "unit": "1/min",
+     "basis": "estimate",
+     "src": []
+    }
+   },
+   "magnitude_m": {
+    "value": 2.5,
+    "min": 1.0,
+    "max": 8.0,
+    "unit": "m",
+    "basis": "estimate",
+    "src": [
+     "S_ANALIZ02"
+    ],
+    "note": "draw from an exponential with mean = value, truncated to [min, max] (min/max are NOT a slider range here). Organiser hears of up to 7 m with corrected receivers (hearsay)"
+   },
+   "decay_tau_s": {
+    "value": 6,
+    "min": 2,
+    "max": 20,
+    "unit": "s",
+    "basis": "estimate",
+    "src": []
+   }
+  },
+  "velocity": {
+   "speed_sd_mps": {
+    "value": 0.05,
+    "min": 0.03,
+    "max": 0.2,
+    "unit": "m/s",
+    "basis": "estimate",
+    "src": [
+     "S_M8"
+    ],
+    "note": "M8 datasheet lists about 0.05 m/s (not re-verified this session)"
+   },
+   "cog_valid_min_speed_mps": {
+    "value": 0.5,
+    "min": 0.3,
+    "max": 1.0,
+    "unit": "m/s",
+    "basis": "estimate",
+    "src": []
+   },
+   "cog_sd_formula": "cog_sd_deg = deg(atan(speed_sd/v)) for v >= cog_valid_min_speed; undefined below",
+   "measured_note": "Istrobotics: |COG - track bearing| p50 10 deg, p95 41 deg at ~0.5 m/s; mostly a quantisation artefact of the 4-decimal NMEA positions, so not used as a COG noise figure"
+  },
+  "hacc_report": {
+   "ratio_mean": {
+    "value": 1.0,
+    "min": 0.6,
+    "max": 1.6,
+    "unit": "x",
+    "basis": "estimate",
+    "src": [],
+    "note": "reported hAcc / true 2D rms error"
+   },
+   "ratio_sd": {
+    "value": 0.3,
+    "min": 0.1,
+    "max": 0.6,
+    "unit": "x",
+    "basis": "estimate",
+    "src": []
+   },
+   "jump_report_lag_s": {
+    "value": 3,
+    "min": 0,
+    "max": 10,
+    "unit": "s",
+    "basis": "estimate",
+    "src": [],
+    "note": "hAcc grows only after a multipath jump is already in the position"
+   }
+  },
+  "robot_cluster_degradation": {
+   "radius_m": {
+    "value": 3,
+    "min": 0,
+    "max": 6,
+    "unit": "m",
+    "basis": "estimate",
+    "src": [
+     "S_GPSPAGE"
+    ]
+   },
+   "sigma_factor": {
+    "value": 1.5,
+    "min": 1.0,
+    "max": 3.0,
+    "unit": "x",
+    "basis": "estimate",
+    "src": [
+     "S_GPSPAGE"
+    ],
+    "note": "organiser anecdote: GNSS looked disturbed when several robots stood together (unmeasured)"
+   }
+  },
+  "measured_proxy": {
+   "device": "Holux M-215+ (MTK, GPS/GLONASS, 1 Hz, RMC only, 4800 Bd), Istrobotics robot, Stromovka SE part, 2026-09-19",
+   "fields_available": "time, status A/V, lat, lon, speed, course, mode N/A/D/E. NO satellite count, NO HDOP, NO fix quality beyond mode",
+   "valid_fixes": 13483,
+   "mode_totals": {
+    "N": 1113,
+    "D": 12855,
+    "E": 5,
+    "A": 628
+   },
+   "stationary_windows": {
+    "count": 20,
+    "total_s": 3477,
+    "non_drifting_18": {
+     "median_sd_e_m": 0.33,
+     "median_sd_n_m": 0.38,
+     "median_r95_m": 1.12,
+     "median_net_drift_m": 1.46,
+     "median_duration_s": 131
+    },
+    "drifting_2": [
+     {
+      "dur_s": 82,
+      "net_drift_m": 7.83,
+      "sd_n_m": 3.57
+     },
+     {
+      "dur_s": 499,
+      "net_drift_m": 8.45,
+      "sd_e_m": 1.78,
+      "sd_n_m": 1.51
+     }
+    ],
+    "note": "speed <0.15 m/s for >=60 s. The two drifting windows may include slow real motion; kept separate"
+   },
+   "rms_2d_displacement_vs_lag_m_per_window_median": {
+    "1": 0.097,
+    "5": 0.226,
+    "10": 0.381,
+    "30": 0.778,
+    "60": 1.225,
+    "120": 0.869,
+    "300": 1.808,
+    "note": "n windows: 20 up to 60 s, 11 at 120 s, 4 at 300 s"
+   },
+   "structure_fn_per_axis_m2_pooled": {
+    "1": 0.0045,
+    "2": 0.0098,
+    "3": 0.0168,
+    "5": 0.0349,
+    "7": 0.0568,
+    "10": 0.0933,
+    "15": 0.1574,
+    "20": 0.2184,
+    "30": 0.3416,
+    "45": 0.5504,
+    "60": 0.8045,
+    "90": 1.3545,
+    "120": 1.9616,
+    "180": 3.2918,
+    "240": 4.3999,
+    "300": 6.6089
+   },
+   "xte_upper_bound_m": {
+    "note": "distance from each driven fix (0.3-1.6 m/s) to the nearest OSM way centreline. Mixes GNSS error, lane offset on wide paths, OSM error (organiser: one junction maybe ~7 m off) and off-map driving. Upper bound only, not GNSS error.",
+    "all": {
+     "n": 6786,
+     "mean": 2.588,
+     "sd": 2.78,
+     "p50": 1.77,
+     "p90": 5.361,
+     "p95": 8.716,
+     "p99": 14.784,
+     "max": 18.654
+    },
+    "by_surface": {
+     "sett": {
+      "n": 2521,
+      "mean": 2.001,
+      "sd": 2.232,
+      "p50": 1.359,
+      "p90": 4.197,
+      "p95": 5.517,
+      "p99": 12.502,
+      "max": 17.36
+     },
+     "paving_stones": {
+      "n": 1448,
+      "mean": 3.919,
+      "sd": 4.011,
+      "p50": 2.55,
+      "p90": 9.746,
+      "p95": 13.561,
+      "p99": 17.64,
+      "max": 18.654
+     },
+     "asphalt": {
+      "n": 822,
+      "mean": 1.682,
+      "sd": 1.252,
+      "p50": 1.452,
+      "p90": 3.392,
+      "p95": 4.097,
+      "p99": 5.808,
+      "max": 6.575
+     },
+     "?": {
+      "n": 1668,
+      "mean": 3.026,
+      "sd": 2.453,
+      "p50": 2.432,
+      "p90": 6.576,
+      "p95": 8.682,
+      "p99": 10.767,
+      "max": 13.549
+     },
+     "dirt": {
+      "n": 54,
+      "mean": 1.403,
+      "sd": 1.061,
+      "p50": 1.103,
+      "p90": 2.926,
+      "p95": 3.254,
+      "p99": 3.47,
+      "max": 4.096
+     },
+     "fine_gravel": {
+      "n": 273,
+      "mean": 1.224,
+      "sd": 0.931,
+      "p50": 1.024,
+      "p90": 2.789,
+      "p95": 3.057,
+      "p99": 3.697,
+      "max": 4.216
+     }
+    }
+   },
+   "speed_moving_by_file_mps": {
+    "260919_0900_preround": {
+     "p50": 0.525,
+     "p90": 0.823,
+     "n": 467
+    },
+    "260919_1034_round_1a": {
+     "p50": 0.504,
+     "p90": 0.617,
+     "n": 1213
+    },
+    "260919_1046_round_1b": {
+     "p50": 1.111,
+     "p90": 1.389,
+     "n": 489
+    },
+    "260919_1207_round_2a": {
+     "p50": 0.633,
+     "p90": 0.962,
+     "n": 1457
+    },
+    "260919_1225_round_2b": {
+     "p50": 0.684,
+     "p90": 0.895,
+     "n": 348
+    },
+    "260919_1438_round_3": {
+     "p50": 0.746,
+     "p90": 1.091,
+     "n": 1507
+    },
+    "260919_1610_round_4": {
+     "p50": 0.514,
+     "p90": 0.612,
+     "n": 1317
+    }
+   },
+   "validation_of_default_model": {
+    "model": "stromovka class: sigma 2.5 m, tau 1150 s, output smoothing 3 s (Holux-like), white 0, resampled at 1 Hz, quantised like the NMEA",
+    "predicted_rms_2d_m": {
+     "1": 0.099,
+     "5": 0.249,
+     "10": 0.396,
+     "30": 0.744,
+     "60": 1.066,
+     "120": 1.448
+    },
+    "degeneracy": "sigma 1.8/tau 600 and sigma 2.1/tau 820 give the same curve (within 0.01-0.08 m): the logs fix only sigma^2/tau ~= 0.0054 m^2/s. A free least-squares fit ran to the grid edge (tau 900 s, white 0) and was rejected",
+    "measured_rms_2d_m": {
+     "1": 0.097,
+     "5": 0.226,
+     "10": 0.381,
+     "30": 0.778,
+     "60": 1.225,
+     "120": 0.869
+    },
+    "note": "agreement within ~15 % up to 60 s; 120 s has only 11 windows"
+   }
+  }
+ },
+ "imu": {
+  "device": "BNO085 (Adafruit 4754) x2, one spare; on the Arduino Nano (I2C or UART-RVC)",
+  "heading_source_default": "game_rotation_vector",
+  "game_rotation_vector": {
+   "heading_drift_deg_per_min": {
+    "value": 0.5,
+    "min": 0.2,
+    "max": 2.0,
+    "unit": "deg/min",
+    "basis": "distributor",
+    "src": [
+     "S_BNO"
+    ],
+    "note": "BNO08x table via SparkFun BNO086 listing (same core); max is an extra test for a hot/vibrating mount"
+   },
+   "dynamic_error_deg": {
+    "value": 2.5,
+    "min": 2.5,
+    "max": 2.5,
+    "unit": "deg",
+    "basis": "distributor",
+    "src": [
+     "S_BNO"
+    ]
+   },
+   "static_error_deg": {
+    "value": 1.5,
+    "min": 1.5,
+    "max": 1.5,
+    "unit": "deg",
+    "basis": "distributor",
+    "src": [
+     "S_BNO"
+    ]
+   },
+   "drift_model": "heading_err = integral of b(t) dt, b = Gauss-Markov rate bias with sigma such that the drift is heading_drift_deg_per_min (use sigma = drift/60 deg/s, tau = 300 s) + white N(0, 0.05 deg) per sample"
+  },
+  "rotation_vector_9axis": {
+   "dynamic_error_deg": {
+    "value": 3.5,
+    "min": 3.5,
+    "max": 3.5,
+    "unit": "deg",
+    "basis": "distributor",
+    "src": [
+     "S_BNO"
+    ]
+   },
+   "static_error_deg": {
+    "value": 2.0,
+    "min": 2.0,
+    "max": 2.0,
+    "unit": "deg",
+    "basis": "distributor",
+    "src": [
+     "S_BNO"
+    ]
+   },
+   "note": "uses the magnetometer: add the magnetic disturbance model. Forum users report 45-90 deg heading jumps in 9-axis mode (anecdote)"
+  },
+  "rate_hz": {
+   "value": 100,
+   "min": 50,
+   "max": 400,
+   "unit": "Hz",
+   "basis": "estimate",
+   "src": [],
+   "note": "report rate we request; the Nano forwards at 50-100 Hz"
+  },
+  "latency_s": {
+   "value": 0.02,
+   "min": 0.01,
+   "max": 0.05,
+   "unit": "s",
+   "basis": "estimate",
+   "src": []
+  },
+  "yaw_rate_scale_error": {
+   "value": 0.005,
+   "min": 0.0,
+   "max": 0.02,
+   "unit": "fraction",
+   "basis": "estimate",
+   "src": []
+  },
+  "magnetic_disturbance": {
+   "earth_horizontal_uT": {
+    "value": 19.7,
+    "min": 19.7,
+    "max": 19.7,
+    "unit": "uT",
+    "basis": "estimate",
+    "src": [],
+    "note": "Prague, from memory of the WMM; verify with the NOAA calculator. Inclination ~66 deg, declination ~+5 deg E"
+   },
+   "heading_error_formula": "err_deg = deg(atan2(dB_perp, H + dB_par)) with dB = static_residual + current_coupling*I_total + rotor_ripple*sin(2*pi*f_wheel*t)",
+   "wire_field_formula": "B_uT = 0.2 * I_A / r_m (straight wire, mu0*I/(2*pi*r)); 10 A at 0.10 m = 20 uT (= H: heading error ~45 deg); at 0.30 m = 6.7 uT (~19 deg). Twisting +/- leads cancels most of it",
+   "static_residual_uT": {
+    "value": 2.0,
+    "min": 0.5,
+    "max": 8.0,
+    "unit": "uT",
+    "basis": "estimate",
+    "src": [],
+    "note": "hard-iron residual after calibration (motor magnets, steel, contactor coil)"
+   },
+   "current_coupling_uT_per_A": {
+    "value": 0.1,
+    "min": 0.02,
+    "max": 1.0,
+    "unit": "uT/A",
+    "basis": "estimate",
+    "src": [],
+    "note": "twisted 36 V leads ~25 cm away; untwisted single lead at 10 cm would be 2 uT/A"
+   },
+   "rotor_ripple_uT": {
+    "value": 1.0,
+    "min": 0.2,
+    "max": 5.0,
+    "unit": "uT",
+    "basis": "estimate",
+    "src": [],
+    "note": "outer-rotor hub motors carry magnets; field rotates with the wheel (f_wheel = v / (pi*0.25 m), ~1.9 Hz at 1.5 m/s)"
+   },
+   "contactor_coil_uT": {
+    "value": 1.0,
+    "min": 0,
+    "max": 5,
+    "unit": "uT",
+    "basis": "estimate",
+    "src": [],
+    "note": "DC field when the contactor is energised (on/off step)"
+   },
+   "basis_note": "physics is derived; every magnitude is an estimate. Rule for the build: keep the BNO085 >= 30 cm from power leads and motors, use the game rotation vector, and correct heading with GNSS course when v > 0.7 m/s"
+  },
+  "vibration": {
+   "sett_accel_noise_factor": {
+    "value": 2.0,
+    "min": 1.0,
+    "max": 4.0,
+    "unit": "x",
+    "basis": "estimate",
+    "src": [],
+    "note": "cobbles (43 % of 2026 paths) shake the frame; raises gyro noise and camera blur"
+   }
+  }
+ },
+ "surfaces": {
+  "keys": "exact OSM surface strings found in the 2026 map and course2026.json ways (sett, asphalt, paving_stones, compacted, gravel, dirt, fine_gravel, wood, ground, concrete, metal, paved) plus grass for off-path",
+  "lookup_rule": "surface null/missing OR any string not in table -> surface_default",
+  "surface_default": "sett",
+  "basis_note": "crr ranges are anchored on the Engineering Toolbox rolling-resistance table (car tyres; literature). mu, slip and yaw_slip are estimates to be replaced by a measured run on each surface (drive 20 m straight, compare wheel distance to tape).",
+  "table": {
+   "asphalt": {
+    "crr": {
+     "value": 0.012,
+     "min": 0.008,
+     "max": 0.02,
+     "unit": "-",
+     "basis": "literature",
+     "src": [
+      "S_ROLL"
+     ],
+     "note": "toolbox: good asphalt 0.007, car tyres on asphalt 0.02"
+    },
+    "mu_dry": {
+     "value": 0.75,
+     "min": 0.6,
+     "max": 0.86,
+     "unit": "-",
+     "basis": "estimate",
+     "src": []
+    },
+    "mu_wet": {
+     "value": 0.5,
+     "min": 0.4,
+     "max": 0.6,
+     "unit": "-",
+     "basis": "estimate",
+     "src": []
+    },
+    "slip_long": {
+     "value": 0.005,
+     "min": 0.0,
+     "max": 0.015,
+     "unit": "fraction",
+     "basis": "estimate",
+     "src": [],
+     "note": "odometry distance = true distance * (1 + slip_long) +/- noise"
+    },
+    "slip_yaw": {
+     "value": 0.02,
+     "min": 0.0,
+     "max": 0.04,
+     "unit": "fraction",
+     "basis": "estimate",
+     "src": [],
+     "note": "odometry yaw = true yaw * (1 + slip_yaw) during turns (skid of the caster/tyres)"
+    }
+   },
+   "sett": {
+    "crr": {
+     "value": 0.025,
+     "min": 0.015,
+     "max": 0.035,
+     "unit": "-",
+     "basis": "literature",
+     "src": [
+      "S_ROLL"
+     ],
+     "note": "toolbox: small new cobbles 0.010-0.015, large worn 0.03; wet granite is slippery"
+    },
+    "mu_dry": {
+     "value": 0.6,
+     "min": 0.48,
+     "max": 0.69,
+     "unit": "-",
+     "basis": "estimate",
+     "src": []
+    },
+    "mu_wet": {
+     "value": 0.35,
+     "min": 0.28,
+     "max": 0.42,
+     "unit": "-",
+     "basis": "estimate",
+     "src": []
+    },
+    "slip_long": {
+     "value": 0.015,
+     "min": 0.005,
+     "max": 0.04,
+     "unit": "fraction",
+     "basis": "estimate",
+     "src": [],
+     "note": "odometry distance = true distance * (1 + slip_long) +/- noise"
+    },
+    "slip_yaw": {
+     "value": 0.05,
+     "min": 0.0,
+     "max": 0.1,
+     "unit": "fraction",
+     "basis": "estimate",
+     "src": [],
+     "note": "odometry yaw = true yaw * (1 + slip_yaw) during turns (skid of the caster/tyres)"
+    }
+   },
+   "paving_stones": {
+    "crr": {
+     "value": 0.017,
+     "min": 0.012,
+     "max": 0.025,
+     "unit": "-",
+     "basis": "literature",
+     "src": [
+      "S_ROLL"
+     ],
+     "note": "toolbox: block paving 0.017"
+    },
+    "mu_dry": {
+     "value": 0.7,
+     "min": 0.56,
+     "max": 0.8,
+     "unit": "-",
+     "basis": "estimate",
+     "src": []
+    },
+    "mu_wet": {
+     "value": 0.45,
+     "min": 0.36,
+     "max": 0.54,
+     "unit": "-",
+     "basis": "estimate",
+     "src": []
+    },
+    "slip_long": {
+     "value": 0.008,
+     "min": 0.0,
+     "max": 0.02,
+     "unit": "fraction",
+     "basis": "estimate",
+     "src": [],
+     "note": "odometry distance = true distance * (1 + slip_long) +/- noise"
+    },
+    "slip_yaw": {
+     "value": 0.03,
+     "min": 0.0,
+     "max": 0.06,
+     "unit": "fraction",
+     "basis": "estimate",
+     "src": [],
+     "note": "odometry yaw = true yaw * (1 + slip_yaw) during turns (skid of the caster/tyres)"
+    }
+   },
+   "compacted": {
+    "crr": {
+     "value": 0.03,
+     "min": 0.02,
+     "max": 0.05,
+     "unit": "-",
+     "basis": "literature",
+     "src": [
+      "S_ROLL"
+     ],
+     "note": "Czech 'mlat' (water-bound gravel); toolbox: rolled gravel 0.02, loose gravel 0.04-0.08"
+    },
+    "mu_dry": {
+     "value": 0.55,
+     "min": 0.44,
+     "max": 0.63,
+     "unit": "-",
+     "basis": "estimate",
+     "src": []
+    },
+    "mu_wet": {
+     "value": 0.4,
+     "min": 0.32,
+     "max": 0.48,
+     "unit": "-",
+     "basis": "estimate",
+     "src": []
+    },
+    "slip_long": {
+     "value": 0.025,
+     "min": 0.01,
+     "max": 0.05,
+     "unit": "fraction",
+     "basis": "estimate",
+     "src": [],
+     "note": "odometry distance = true distance * (1 + slip_long) +/- noise"
+    },
+    "slip_yaw": {
+     "value": 0.06,
+     "min": 0.0,
+     "max": 0.12,
+     "unit": "fraction",
+     "basis": "estimate",
+     "src": [],
+     "note": "odometry yaw = true yaw * (1 + slip_yaw) during turns (skid of the caster/tyres)"
+    }
+   },
+   "fine_gravel": {
+    "crr": {
+     "value": 0.035,
+     "min": 0.02,
+     "max": 0.06,
+     "unit": "-",
+     "basis": "literature",
+     "src": [
+      "S_ROLL"
+     ],
+     "note": "as compacted, looser"
+    },
+    "mu_dry": {
+     "value": 0.5,
+     "min": 0.4,
+     "max": 0.57,
+     "unit": "-",
+     "basis": "estimate",
+     "src": []
+    },
+    "mu_wet": {
+     "value": 0.4,
+     "min": 0.32,
+     "max": 0.48,
+     "unit": "-",
+     "basis": "estimate",
+     "src": []
+    },
+    "slip_long": {
+     "value": 0.03,
+     "min": 0.01,
+     "max": 0.06,
+     "unit": "fraction",
+     "basis": "estimate",
+     "src": [],
+     "note": "odometry distance = true distance * (1 + slip_long) +/- noise"
+    },
+    "slip_yaw": {
+     "value": 0.07,
+     "min": 0.0,
+     "max": 0.14,
+     "unit": "fraction",
+     "basis": "estimate",
+     "src": [],
+     "note": "odometry yaw = true yaw * (1 + slip_yaw) during turns (skid of the caster/tyres)"
+    }
+   },
+   "gravel": {
+    "crr": {
+     "value": 0.06,
+     "min": 0.04,
+     "max": 0.08,
+     "unit": "-",
+     "basis": "literature",
+     "src": [
+      "S_ROLL"
+     ],
+     "note": "toolbox: loose/worn gravel 0.04-0.08; caster can dig in"
+    },
+    "mu_dry": {
+     "value": 0.45,
+     "min": 0.36,
+     "max": 0.52,
+     "unit": "-",
+     "basis": "estimate",
+     "src": []
+    },
+    "mu_wet": {
+     "value": 0.4,
+     "min": 0.32,
+     "max": 0.48,
+     "unit": "-",
+     "basis": "estimate",
+     "src": []
+    },
+    "slip_long": {
+     "value": 0.05,
+     "min": 0.02,
+     "max": 0.1,
+     "unit": "fraction",
+     "basis": "estimate",
+     "src": [],
+     "note": "odometry distance = true distance * (1 + slip_long) +/- noise"
+    },
+    "slip_yaw": {
+     "value": 0.1,
+     "min": 0.0,
+     "max": 0.2,
+     "unit": "fraction",
+     "basis": "estimate",
+     "src": [],
+     "note": "odometry yaw = true yaw * (1 + slip_yaw) during turns (skid of the caster/tyres)"
+    }
+   },
+   "dirt": {
+    "crr": {
+     "value": 0.05,
+     "min": 0.03,
+     "max": 0.1,
+     "unit": "-",
+     "basis": "literature",
+     "src": [
+      "S_ROLL"
+     ],
+     "note": "toolbox: medium-hard soil 0.04-0.08; mud much worse"
+    },
+    "mu_dry": {
+     "value": 0.55,
+     "min": 0.44,
+     "max": 0.63,
+     "unit": "-",
+     "basis": "estimate",
+     "src": []
+    },
+    "mu_wet": {
+     "value": 0.3,
+     "min": 0.24,
+     "max": 0.36,
+     "unit": "-",
+     "basis": "estimate",
+     "src": []
+    },
+    "slip_long": {
+     "value": 0.03,
+     "min": 0.01,
+     "max": 0.08,
+     "unit": "fraction",
+     "basis": "estimate",
+     "src": [],
+     "note": "odometry distance = true distance * (1 + slip_long) +/- noise"
+    },
+    "slip_yaw": {
+     "value": 0.08,
+     "min": 0.0,
+     "max": 0.16,
+     "unit": "fraction",
+     "basis": "estimate",
+     "src": [],
+     "note": "odometry yaw = true yaw * (1 + slip_yaw) during turns (skid of the caster/tyres)"
+    }
+   },
+   "grass": {
+    "crr": {
+     "value": 0.1,
+     "min": 0.06,
+     "max": 0.2,
+     "unit": "-",
+     "basis": "estimate",
+     "src": [
+      "S_ROLL"
+     ],
+     "note": "off-path: entering grass is an off-path penalty anyway; toolbox field 0.10-0.35"
+    },
+    "mu_dry": {
+     "value": 0.4,
+     "min": 0.32,
+     "max": 0.46,
+     "unit": "-",
+     "basis": "estimate",
+     "src": []
+    },
+    "mu_wet": {
+     "value": 0.25,
+     "min": 0.2,
+     "max": 0.3,
+     "unit": "-",
+     "basis": "estimate",
+     "src": []
+    },
+    "slip_long": {
+     "value": 0.07,
+     "min": 0.03,
+     "max": 0.15,
+     "unit": "fraction",
+     "basis": "estimate",
+     "src": [],
+     "note": "odometry distance = true distance * (1 + slip_long) +/- noise"
+    },
+    "slip_yaw": {
+     "value": 0.15,
+     "min": 0.0,
+     "max": 0.3,
+     "unit": "fraction",
+     "basis": "estimate",
+     "src": [],
+     "note": "odometry yaw = true yaw * (1 + slip_yaw) during turns (skid of the caster/tyres)"
+    }
+   },
+   "concrete": {
+    "crr": {
+     "value": 0.012,
+     "min": 0.008,
+     "max": 0.02,
+     "unit": "-",
+     "basis": "literature",
+     "src": [
+      "S_ROLL"
+     ],
+     "note": "as asphalt (toolbox lists concrete with new asphalt)"
+    },
+    "mu_dry": {
+     "value": 0.75,
+     "min": 0.6,
+     "max": 0.86,
+     "unit": "-",
+     "basis": "estimate",
+     "src": []
+    },
+    "mu_wet": {
+     "value": 0.5,
+     "min": 0.4,
+     "max": 0.6,
+     "unit": "-",
+     "basis": "estimate",
+     "src": []
+    },
+    "slip_long": {
+     "value": 0.005,
+     "min": 0.0,
+     "max": 0.015,
+     "unit": "fraction",
+     "basis": "estimate",
+     "src": [],
+     "note": "odometry distance = true distance * (1 + slip_long) +/- noise"
+    },
+    "slip_yaw": {
+     "value": 0.02,
+     "min": 0.0,
+     "max": 0.04,
+     "unit": "fraction",
+     "basis": "estimate",
+     "src": [],
+     "note": "odometry yaw = true yaw * (1 + slip_yaw) during turns (skid of the caster/tyres)"
+    }
+   },
+   "paved": {
+    "crr": {
+     "value": 0.017,
+     "min": 0.01,
+     "max": 0.03,
+     "unit": "-",
+     "basis": "estimate",
+     "src": [
+      "S_ROLL"
+     ],
+     "note": "unspecified hard surface: as paving_stones"
+    },
+    "mu_dry": {
+     "value": 0.7,
+     "min": 0.56,
+     "max": 0.8,
+     "unit": "-",
+     "basis": "estimate",
+     "src": []
+    },
+    "mu_wet": {
+     "value": 0.45,
+     "min": 0.36,
+     "max": 0.54,
+     "unit": "-",
+     "basis": "estimate",
+     "src": []
+    },
+    "slip_long": {
+     "value": 0.008,
+     "min": 0.0,
+     "max": 0.02,
+     "unit": "fraction",
+     "basis": "estimate",
+     "src": [],
+     "note": "odometry distance = true distance * (1 + slip_long) +/- noise"
+    },
+    "slip_yaw": {
+     "value": 0.03,
+     "min": 0.0,
+     "max": 0.06,
+     "unit": "fraction",
+     "basis": "estimate",
+     "src": [],
+     "note": "odometry yaw = true yaw * (1 + slip_yaw) during turns (skid of the caster/tyres)"
+    }
+   },
+   "ground": {
+    "crr": {
+     "value": 0.05,
+     "min": 0.03,
+     "max": 0.1,
+     "unit": "-",
+     "basis": "estimate",
+     "src": [
+      "S_ROLL"
+     ],
+     "note": "as dirt"
+    },
+    "mu_dry": {
+     "value": 0.55,
+     "min": 0.44,
+     "max": 0.63,
+     "unit": "-",
+     "basis": "estimate",
+     "src": []
+    },
+    "mu_wet": {
+     "value": 0.3,
+     "min": 0.24,
+     "max": 0.36,
+     "unit": "-",
+     "basis": "estimate",
+     "src": []
+    },
+    "slip_long": {
+     "value": 0.03,
+     "min": 0.01,
+     "max": 0.08,
+     "unit": "fraction",
+     "basis": "estimate",
+     "src": [],
+     "note": "odometry distance = true distance * (1 + slip_long) +/- noise"
+    },
+    "slip_yaw": {
+     "value": 0.08,
+     "min": 0.0,
+     "max": 0.16,
+     "unit": "fraction",
+     "basis": "estimate",
+     "src": [],
+     "note": "odometry yaw = true yaw * (1 + slip_yaw) during turns (skid of the caster/tyres)"
+    }
+   },
+   "metal": {
+    "crr": {
+     "value": 0.012,
+     "min": 0.01,
+     "max": 0.02,
+     "unit": "-",
+     "basis": "estimate",
+     "src": [
+      "S_ROLL"
+     ],
+     "note": "grates / plates; slippery when wet"
+    },
+    "mu_dry": {
+     "value": 0.5,
+     "min": 0.4,
+     "max": 0.57,
+     "unit": "-",
+     "basis": "estimate",
+     "src": []
+    },
+    "mu_wet": {
+     "value": 0.25,
+     "min": 0.2,
+     "max": 0.3,
+     "unit": "-",
+     "basis": "estimate",
+     "src": []
+    },
+    "slip_long": {
+     "value": 0.01,
+     "min": 0.0,
+     "max": 0.03,
+     "unit": "fraction",
+     "basis": "estimate",
+     "src": [],
+     "note": "odometry distance = true distance * (1 + slip_long) +/- noise"
+    },
+    "slip_yaw": {
+     "value": 0.03,
+     "min": 0.0,
+     "max": 0.06,
+     "unit": "fraction",
+     "basis": "estimate",
+     "src": [],
+     "note": "odometry yaw = true yaw * (1 + slip_yaw) during turns (skid of the caster/tyres)"
+    }
+   },
+   "wood": {
+    "crr": {
+     "value": 0.012,
+     "min": 0.01,
+     "max": 0.02,
+     "unit": "-",
+     "basis": "estimate",
+     "src": [
+      "S_ROLL"
+     ],
+     "note": "bridge decking"
+    },
+    "mu_dry": {
+     "value": 0.6,
+     "min": 0.48,
+     "max": 0.69,
+     "unit": "-",
+     "basis": "estimate",
+     "src": []
+    },
+    "mu_wet": {
+     "value": 0.3,
+     "min": 0.24,
+     "max": 0.36,
+     "unit": "-",
+     "basis": "estimate",
+     "src": []
+    },
+    "slip_long": {
+     "value": 0.008,
+     "min": 0.0,
+     "max": 0.02,
+     "unit": "fraction",
+     "basis": "estimate",
+     "src": [],
+     "note": "odometry distance = true distance * (1 + slip_long) +/- noise"
+    },
+    "slip_yaw": {
+     "value": 0.03,
+     "min": 0.0,
+     "max": 0.06,
+     "unit": "fraction",
+     "basis": "estimate",
+     "src": [],
+     "note": "odometry yaw = true yaw * (1 + slip_yaw) during turns (skid of the caster/tyres)"
+    }
+   }
+  }
+ },
+ "drive": {
+  "layout": "two front 10\" hub motors (EFeru FOC, speed mode over UART), 200 mm swivel caster at the rear",
+  "wheel_radius_m": {
+   "value": 0.125,
+   "min": 0.12,
+   "max": 0.13,
+   "unit": "m",
+   "basis": "distributor",
+   "src": [
+    "S_PARTS"
+   ],
+   "note": "parts.json hbWheel l=250 mm (tyre 10x2.125); pressure changes the rolling radius"
+  },
+  "track_width_m": {
+   "value": 0.53,
+   "min": 0.45,
+   "max": 0.6,
+   "unit": "m",
+   "basis": "estimate",
+   "src": [
+    "S_ANALIZ02"
+   ],
+   "note": "Unidroids hoverboard track 530 mm; take ours from the sim chassis if set"
+  },
+  "mass_kg": {
+   "value": 28.0,
+   "min": 22.0,
+   "max": 40.0,
+   "unit": "kg",
+   "basis": "estimate",
+   "src": [
+    "S_PARTS"
+   ],
+   "note": "parts.json lists components but no frame mass; +5.6 kg with the full keg"
+  },
+  "drive_wheel_load_fraction": {
+   "value": 0.65,
+   "min": 0.5,
+   "max": 0.8,
+   "unit": "fraction",
+   "basis": "estimate",
+   "src": [],
+   "note": "drive wheels front, caster rear; take from the statics panel when available"
+  },
+  "firmware": {
+   "loop_s": {
+    "value": 0.005,
+    "min": 0.005,
+    "max": 0.005,
+    "unit": "s",
+    "basis": "datasheet",
+    "src": [
+     "S_EFERU"
+    ],
+    "note": "config.h DELAY_IN_MAIN_LOOP 5 ms"
+   },
+   "rate_limiter": {
+    "value": 30.0,
+    "min": 30.0,
+    "max": 30.0,
+    "unit": "cmd units / loop",
+    "basis": "datasheet",
+    "src": [
+     "S_EFERU"
+    ],
+    "note": "RATE 480 = 30.0 in fixdt(1,16,4). Command range +/-1000"
+   },
+   "cmd_ramp_full_scale_s": {
+    "value": 0.167,
+    "min": 0.167,
+    "max": 0.167,
+    "unit": "s",
+    "basis": "derived",
+    "src": [
+     "S_EFERU"
+    ],
+    "note": "1000 / 30 * 5 ms. If cmd 1000 = N_MOT_MAX 1000 rpm in speed mode (not verified on hardware), the ramp is ~6000 rpm/s = ~78 m/s^2, i.e. the firmware ramp does NOT limit acceleration; the motor current limit and our planner do"
+   },
+   "cmd_filter_tau_s": {
+    "value": 0.047,
+    "min": 0.047,
+    "max": 0.047,
+    "unit": "s",
+    "basis": "derived",
+    "src": [
+     "S_EFERU"
+    ],
+    "note": "FILTER 0.1 per 5 ms loop: tau = 0.005 / -ln(0.9)"
+   },
+   "n_mot_max_rpm": {
+    "value": 1000,
+    "min": 1000,
+    "max": 1000,
+    "unit": "rpm",
+    "basis": "datasheet",
+    "src": [
+     "S_EFERU"
+    ],
+    "note": "= 13 m/s for r=0.125; we cap far lower in software"
+   },
+   "i_mot_max_A": {
+    "value": 15,
+    "min": 8,
+    "max": 15,
+    "unit": "A",
+    "basis": "datasheet",
+    "src": [
+     "S_EFERU"
+    ],
+    "note": "firmware default 15 A; team plans 8-10 A at first (analiz/05)"
+   },
+   "serial_timeout_s": {
+    "value": 0.8,
+    "min": 0.1,
+    "max": 0.8,
+    "unit": "s",
+    "basis": "datasheet",
+    "src": [
+     "S_EFERU"
+    ],
+    "note": "SERIAL_TIMEOUT 160 x 5 ms. Wheels keep the last command this long if the Jetson stops talking: reduce it"
+   },
+   "feedback_period_s": {
+    "value": 0.01,
+    "min": 0.01,
+    "max": 0.01,
+    "unit": "s",
+    "basis": "literature",
+    "src": [
+     "S_ANALIZ05"
+    ],
+    "note": "speedR/L_meas in rpm every 10 ms"
+   },
+   "speed_quantum_mps": {
+    "value": 0.0131,
+    "min": 0.0131,
+    "max": 0.0131,
+    "unit": "m/s",
+    "basis": "derived",
+    "src": [
+     "S_ANALIZ05",
+     "S_PARTS"
+    ],
+    "note": "1 rpm * 2*pi*0.125/60"
+   }
+  },
+  "speed_loop_tau_s": {
+   "value": 0.15,
+   "min": 0.08,
+   "max": 0.4,
+   "unit": "s",
+   "basis": "estimate",
+   "src": [],
+   "note": "first-order response of the FOC speed controller incl. the filter"
+  },
+  "command_latency_s": {
+   "value": 0.02,
+   "min": 0.01,
+   "max": 0.06,
+   "unit": "s",
+   "basis": "estimate",
+   "src": [],
+   "note": "Jetson -> USB hub -> CP2102 -> UART"
+  },
+  "speed_bias_fraction": {
+   "value": 0.05,
+   "min": 0.0,
+   "max": 0.08,
+   "unit": "fraction",
+   "basis": "measured",
+   "src": [
+    "S_ANALIZ02"
+   ],
+   "note": "Unidroids (hoverboard, same firmware family) found reported speed +5 % vs true and divide by 1.05. Their measurement, not ours"
+  },
+  "torque_constant_Nm_per_A": {
+   "value": 0.6,
+   "min": 0.48,
+   "max": 0.72,
+   "unit": "Nm/A",
+   "basis": "derived",
+   "src": [
+    "S_ANALIZ05"
+   ],
+   "note": "from wiki Kv 16 rpm/V; +/-20 %"
+  },
+  "accel_limit_motor_mps2_formula": "a_motor = 2 * Kt * I_mot_max / r / mass ; e.g. 2*0.6*10/0.125/28 = 3.4 m/s^2",
+  "accel_limit_traction_mps2_formula": "a_trac = mu * g * drive_wheel_load_fraction (asphalt dry 0.75*9.81*0.65 = 4.8; sett wet 0.35*9.81*0.65 = 2.2)",
+  "planner_limits_default": {
+   "v_max_mps": {
+    "value": 1.2,
+    "min": 0.5,
+    "max": 1.5,
+    "unit": "m/s",
+    "basis": "estimate",
+    "src": [
+     "S_BEST",
+     "S_ANALIZ02"
+    ],
+    "note": "site design caps 1.5 m/s; 2026 podium teams averaged 0.6-0.85 m/s (Unidroids) and drove 0.5-0.75 m/s median (Istrobotics logs)"
+   },
+   "a_max_mps2": {
+    "value": 0.5,
+    "min": 0.2,
+    "max": 1.5,
+    "unit": "m/s^2",
+    "basis": "estimate",
+    "src": [
+     "S_ANALIZ05"
+    ],
+    "note": "Unidroids vision pilot used 0.2 m/s^2"
+   },
+   "decel_max_mps2": {
+    "value": 0.8,
+    "min": 0.3,
+    "max": 2.0,
+    "unit": "m/s^2",
+    "basis": "estimate",
+    "src": []
+   },
+   "lat_accel_max_mps2": {
+    "value": 0.3,
+    "min": 0.2,
+    "max": 1.0,
+    "unit": "m/s^2",
+    "basis": "estimate",
+    "src": [
+     "S_ANALIZ05"
+    ]
+   }
+  },
+  "estop_behaviour": {
+   "model": "contactor opens -> hub motors unpowered -> robot coasts: decel = g*(crr_drive_mix + crr_caster*caster_load) + slope term",
+   "basis": "derived",
+   "src": [
+    "S_BEST"
+   ],
+   "example": "asphalt crr 0.012: decel ~0.12 m/s^2 -> from 1.2 m/s about 6 m to stop. Verify on the robot; if true, the e-stop needs a braking path (e.g. software stop first, or short the phases)",
+   "note": "derived from the site wiring (contactor cuts the motor board). Unverified physics of an unpowered FOC board; treat as an important test item"
+  },
+  "regen_braking_note": "EFeru braking is always regenerative; a BMS may trip on full charge downhill (analiz/05). Model: if battery SOC > 0.95 and decel > 1 m/s^2 for > 1 s, p_bms_trip = 0.1 (estimate)",
+  "battery": {
+   "capacity_Wh": {
+    "value": 158,
+    "min": 140,
+    "max": 187,
+    "unit": "Wh",
+    "basis": "distributor",
+    "src": [
+     "S_PARTS"
+    ],
+    "note": "36 V 4.4 Ah pack (spare 5.2 Ah = 187 Wh)"
+   },
+   "jetson_W": {
+    "value": 15,
+    "min": 7,
+    "max": 25,
+    "unit": "W",
+    "basis": "estimate",
+    "src": []
+   },
+   "sensors_W": {
+    "value": 5,
+    "min": 3,
+    "max": 8,
+    "unit": "W",
+    "basis": "estimate",
+    "src": []
+   },
+   "drive_W_per_N_at_1mps": "P_drive = F_res * v / eta, eta 0.7 (estimate), F_res = mass*g*(crr + slope)"
+  }
+ },
+ "odometry": {
+  "source": "integrated speedR/L_meas (rpm, 10 ms); the main EFeru firmware gives no tick counter",
+  "scale_error_fraction": {
+   "value": 0.02,
+   "min": 0.0,
+   "max": 0.05,
+   "unit": "fraction",
+   "basis": "estimate",
+   "src": [],
+   "note": "tyre pressure / radius uncertainty, constant per run; plus speed_bias_fraction until calibrated"
+  },
+  "noise_per_sqrt_m": {
+   "value": 0.01,
+   "min": 0.003,
+   "max": 0.03,
+   "unit": "m/sqrt(m)",
+   "basis": "estimate",
+   "src": []
+  },
+  "surface_slip": "see surfaces.table[*].slip_long and slip_yaw",
+  "track_width_effective_factor": {
+   "value": 1.05,
+   "min": 1.0,
+   "max": 1.2,
+   "unit": "x",
+   "basis": "estimate",
+   "src": [],
+   "note": "caster scrub makes the yaw from wheel speeds differ from true yaw"
+  }
+ },
+ "lidar": {
+  "device": "Slamtec RPLidar C1 (dToF, 360 deg)",
+  "scan_rate_hz": {
+   "value": 10,
+   "min": 8,
+   "max": 12,
+   "unit": "Hz",
+   "basis": "datasheet",
+   "src": [
+    "S_C1"
+   ]
+  },
+  "sample_rate_hz": {
+   "value": 5000,
+   "min": 5000,
+   "max": 5000,
+   "unit": "Hz",
+   "basis": "datasheet",
+   "src": [
+    "S_C1"
+   ]
+  },
+  "angular_resolution_deg": {
+   "value": 0.72,
+   "min": 0.72,
+   "max": 0.72,
+   "unit": "deg",
+   "basis": "datasheet",
+   "src": [
+    "S_C1"
+   ],
+   "note": "at 10 Hz: 500 points per revolution"
+  },
+  "range_min_m": {
+   "value": 0.05,
+   "min": 0.05,
+   "max": 0.05,
+   "unit": "m",
+   "basis": "datasheet",
+   "src": [
+    "S_C1"
+   ]
+  },
+  "range_max_white_m": {
+   "value": 12.0,
+   "min": 12.0,
+   "max": 12.0,
+   "unit": "m",
+   "basis": "datasheet",
+   "src": [
+    "S_C1"
+   ],
+   "note": "70 % reflectivity"
+  },
+  "range_max_black_m": {
+   "value": 6.0,
+   "min": 6.0,
+   "max": 6.0,
+   "unit": "m",
+   "basis": "datasheet",
+   "src": [
+    "S_C1"
+   ],
+   "note": "10 % reflectivity"
+  },
+  "range_max_formula": "r_max(rho) = 6 + (12-6) * clamp((rho-0.10)/(0.70-0.10), 0, 1) metres, then * sun factor (linear interpolation between the two datasheet points: derived)",
+  "accuracy_m": {
+   "value": 0.03,
+   "min": 0.03,
+   "max": 0.03,
+   "unit": "m",
+   "basis": "datasheet",
+   "src": [
+    "S_C1"
+   ],
+   "note": "+/-30 mm; use as 1-sigma (conservative)"
+  },
+  "resolution_m": {
+   "value": 0.015,
+   "min": 0.015,
+   "max": 0.015,
+   "unit": "m",
+   "basis": "datasheet",
+   "src": [
+    "S_C1"
+   ]
+  },
+  "ambient_light_limit_lux": {
+   "value": 40000,
+   "min": 40000,
+   "max": 40000,
+   "unit": "lux",
+   "basis": "datasheet",
+   "src": [
+    "S_C1"
+   ]
+  },
+  "sunlight_model": {
+   "note": "above 40 klux (direct summer/autumn sun reaches ~60-100 klux) the datasheet gives no figures: estimates",
+   "range_factor_in_direct_sun": {
+    "value": 0.6,
+    "min": 0.3,
+    "max": 1.0,
+    "unit": "x",
+    "basis": "estimate",
+    "src": []
+   },
+   "dropout_prob_in_direct_sun": {
+    "value": 0.1,
+    "min": 0.0,
+    "max": 0.4,
+    "unit": "fraction",
+    "basis": "estimate",
+    "src": []
+   }
+  },
+  "reflectivity_defaults": {
+   "tree_bark": 0.15,
+   "grass": 0.3,
+   "asphalt": 0.1,
+   "sett_granite": 0.25,
+   "person_clothing": 0.35,
+   "banana_box_cardboard": 0.6,
+   "bench_wood": 0.3,
+   "robot_dark": 0.1,
+   "basis": "estimate"
+  },
+  "latency_s": {
+   "value": 0.05,
+   "min": 0.03,
+   "max": 0.12,
+   "unit": "s",
+   "basis": "estimate",
+   "src": [],
+   "note": "half a revolution + USB + driver"
+  }
+ },
+ "camera": {
+  "device": "Logitech C922 (USB UVC); lane / path-edge mask + QR",
+  "verge_vocabulary": [
+   "grass",
+   "leaf_litter",
+   "flowerbed_dark",
+   "paved",
+   "none"
+  ],
+  "fov_diag_deg": {
+   "value": 78,
+   "min": 78,
+   "max": 78,
+   "unit": "deg",
+   "basis": "distributor",
+   "src": [
+    "S_ANALIZ05",
+    "S_PARTS"
+   ]
+  },
+  "capture": {
+   "width_px": 1280,
+   "height_px": 720,
+   "fps": {
+    "value": 30,
+    "min": 15,
+    "max": 60,
+    "unit": "fps",
+    "basis": "distributor",
+    "src": [
+     "S_PARTS"
+    ],
+    "note": "C922: 720p60 / 1080p30 modes"
+   },
+   "basis": "distributor"
+  },
+  "model": "SegFormer-B0 (TensorRT FP16) path mask on Jetson Orin Nano Super 8 GB",
+  "inference_fps": {
+   "value": 20,
+   "min": 8,
+   "max": 40,
+   "unit": "fps",
+   "basis": "estimate",
+   "src": [
+    "S_SEGF",
+    "S_BEST"
+   ],
+   "note": "No published SegFormer-B0 number on Orin Nano. Anchors: SegFormer-B0 62 fps on AGX Orin (paper, resolution not stated); Orin Nano Super is ~1/4 of AGX Orin compute; YOLOv8n TRT FP16 4.4 ms on Orin Nano. First team job: trtexec"
+  },
+  "pipeline_latency_s": {
+   "value": 0.12,
+   "min": 0.08,
+   "max": 0.25,
+   "unit": "s",
+   "basis": "estimate",
+   "src": [],
+   "note": "capture+USB MJPEG ~60 ms + preprocess 10 + inference 45 + post 5"
+  },
+  "auto_exposure_recovery_s": {
+   "value": 0.5,
+   "min": 0.2,
+   "max": 1.5,
+   "unit": "s",
+   "basis": "estimate",
+   "src": [
+    "S_ANALIZ05"
+   ],
+   "note": "entering/leaving shadow; lock exposure limits to cut this"
+  },
+  "confidence_model": {
+   "formula": "conf = base_by_pair[surface|verge] * (1 - shadow_k*shadow_frac*preset.shadow_hardness) * glare * preset.camera_contrast_factor * (preset.camera_wet_factor if preset.surface_wet) * blur ; detection used if conf >= conf_min. Lateral error sigma_lat = lat0 + lat1*(1-conf) at look-ahead 3 m. With p = p_fp[pair] per frame, a dark off-path patch is labelled path.",
+   "base_by_pair": {
+    "basis": "estimate",
+    "key": "surface|verge, surface after surfaces.surface_default mapping, verge in camera.verge_vocabulary",
+    "default": 0.75,
+    "asphalt|grass": 0.95,
+    "sett|grass": 0.9,
+    "paving_stones|grass": 0.9,
+    "concrete|grass": 0.92,
+    "fine_gravel|grass": 0.88,
+    "compacted|grass": 0.88,
+    "gravel|grass": 0.85,
+    "dirt|grass": 0.8,
+    "ground|grass": 0.7,
+    "wood|grass": 0.85,
+    "dirt|leaf_litter": 0.6,
+    "ground|leaf_litter": 0.55,
+    "sett|leaf_litter": 0.75,
+    "asphalt|leaf_litter": 0.8,
+    "sett|flowerbed_dark": 0.55,
+    "asphalt|flowerbed_dark": 0.5,
+    "paving_stones|flowerbed_dark": 0.55,
+    "paving_stones|paved": 0.5,
+    "sett|paved": 0.55,
+    "asphalt|paved": 0.5,
+    "concrete|paved": 0.5
+   },
+   "shadow_k": {
+    "value": 0.35,
+    "min": 0.1,
+    "max": 0.6,
+    "unit": "-",
+    "basis": "estimate",
+    "src": []
+   },
+   "glare_rule": "if sun elevation < 30 deg and |sun azimuth - camera heading| < 25 deg: glare = 0.5 else 1.0 (estimate). On 19 Sep the sun is below 30 deg before ~10:11 and after ~15:41 (interpolated from event.sun table): first ~11 min of R1 (sun SE, az ~128 deg) and R4 after 15:41 (sun SW-WSW, az ~230-241 deg). R2 and R3 never trigger it",
+   "blur_factor_on_sett": {
+    "value": 0.95,
+    "min": 0.8,
+    "max": 1.0,
+    "unit": "x",
+    "basis": "estimate",
+    "src": []
+   },
+   "conf_min": {
+    "value": 0.6,
+    "min": 0.4,
+    "max": 0.8,
+    "unit": "-",
+    "basis": "estimate",
+    "src": []
+   },
+   "lat0_m": {
+    "value": 0.05,
+    "min": 0.02,
+    "max": 0.15,
+    "unit": "m",
+    "basis": "estimate",
+    "src": []
+   },
+   "lat1_m": {
+    "value": 0.25,
+    "min": 0.1,
+    "max": 0.6,
+    "unit": "m",
+    "basis": "estimate",
+    "src": []
+   },
+   "p_fp_dark_patch_per_frame": {
+    "value": 0.02,
+    "min": 0.0,
+    "max": 0.1,
+    "unit": "fraction",
+    "basis": "estimate",
+    "src": [
+     "S_ANALIZ02"
+    ],
+    "note": "Istrobotics 2025: new black flower bed taken as path; MRVK 2026: harsh light and dug-up ground gave a wrong path"
+   }
+  }
+ },
+ "sonar": {
+  "device": "JSN-SR04T x3 via Arduino Nano (version 2.0 vs 3.0 not known)",
+  "range_min_m": {
+   "value": 0.25,
+   "min": 0.2,
+   "max": 0.25,
+   "unit": "m",
+   "basis": "distributor",
+   "src": [
+    "S_JSN"
+   ],
+   "note": "blind zone ~25 cm (v3.0 listings: 20 cm)"
+  },
+  "range_max_m": {
+   "value": 4.5,
+   "min": 4.5,
+   "max": 6.0,
+   "unit": "m",
+   "basis": "distributor",
+   "src": [
+    "S_JSN"
+   ],
+   "note": "v2.0 4.5 m, v3.0 6 m"
+  },
+  "beam_full_angle_deg": {
+   "value": 60,
+   "min": 45,
+   "max": 75,
+   "unit": "deg",
+   "basis": "distributor",
+   "src": [
+    "S_JSN"
+   ],
+   "note": "listings disagree: <50, 45-75, 75"
+  },
+  "accuracy_m": {
+   "value": 0.01,
+   "min": 0.01,
+   "max": 0.03,
+   "unit": "m",
+   "basis": "distributor",
+   "src": [
+    "S_JSN"
+   ]
+  },
+  "ping_period_s": {
+   "value": 0.06,
+   "min": 0.05,
+   "max": 0.1,
+   "unit": "s",
+   "basis": "estimate",
+   "src": [],
+   "note": "echo of 4.5 m takes 26 ms (343 m/s) plus ring-down"
+  },
+  "firing": "sequential (no cross-talk): each sensor updates every 3*ping_period = 0.18 s (~5.5 Hz) (derived)",
+  "speed_of_sound_formula": "c = 331.3 + 0.606*T_C m/s (literature); 343 m/s at 20 C",
+  "ground_echo_rule": "if mount height h and downward tilt t: beam lower edge hits ground at d = h / tan(t + beam/2) (derived). With h=0.2 m, t=0, beam 60 deg: d = 0.35 m -> ground/grass echoes. Tilt up or narrow the cone",
+  "false_echo_prob_per_ping": {
+   "asphalt": {
+    "value": 0.01,
+    "min": 0.01,
+    "max": 0.01,
+    "unit": "fraction",
+    "basis": "estimate",
+    "src": []
+   },
+   "sett": {
+    "value": 0.03,
+    "min": 0.03,
+    "max": 0.03,
+    "unit": "fraction",
+    "basis": "estimate",
+    "src": []
+   },
+   "grass_verge_in_beam": {
+    "value": 0.1,
+    "min": 0.02,
+    "max": 0.3,
+    "unit": "fraction",
+    "basis": "estimate",
+    "src": []
+   }
+  },
+  "soft_target_note": "clothing and dog fur absorb ultrasound: detection probability 0.7 for people at > 2 m (estimate)"
+ },
+ "traffic": {
+  "context": "Stromovka on a fine September Saturday, 09:00-16:30, competition area SE part near the Planetarium / Vystaviste",
+  "park_visits_per_year": {
+   "value": 4000000,
+   "min": 4000000,
+   "max": 4000000,
+   "unit": "visits/yr",
+   "basis": "literature",
+   "src": [
+    "S_PRAGUEEU"
+   ],
+   "note": "Prague tourism site figure, method and year unknown"
+  },
+  "derivation": "derived estimate: 4e6/yr = ~11 000/day average; fine Saturday ~2x -> ~22 000/day; ~10 %/h at midday -> ~2 200 arrivals/h; dwell ~1.2 h -> ~2 600 people in the park at once; on ~25 km of paths (estimate) with ~half on meadows -> ~50 per km of path. Every step except the first number is an estimate.",
+  "density_per_km_path": {
+   "main_avenue": {
+    "value": 60,
+    "min": 10,
+    "max": 150,
+    "unit": "1/km",
+    "basis": "estimate",
+    "src": []
+   },
+   "side_path": {
+    "value": 15,
+    "min": 0,
+    "max": 50,
+    "unit": "1/km",
+    "basis": "estimate",
+    "src": []
+   },
+   "near_restaurant_or_planetarium": {
+    "value": 100,
+    "min": 20,
+    "max": 250,
+    "unit": "1/km",
+    "basis": "estimate",
+    "src": []
+   },
+   "time_profile": {
+    "09": 0.4,
+    "10": 0.6,
+    "11": 0.8,
+    "12": 0.9,
+    "13": 1.0,
+    "14": 1.0,
+    "15": 1.0,
+    "16": 0.9,
+    "basis": "estimate (multiplier)"
+   }
+  },
+  "agents": {
+   "walker": {
+    "share": 0.55,
+    "speed_mps": {
+     "value": 1.34,
+     "min": 0.97,
+     "max": 1.65,
+     "unit": "m/s",
+     "basis": "literature",
+     "src": [
+      "S_WALK"
+     ],
+     "note": "free walking mean; sd 0.26-0.37 depending on source"
+    },
+    "group_size_mean": 1.8
+   },
+   "jogger": {
+    "share": 0.1,
+    "speed_mps": {
+     "value": 2.8,
+     "min": 2.2,
+     "max": 3.8,
+     "unit": "m/s",
+     "basis": "estimate",
+     "src": []
+    }
+   },
+   "cyclist": {
+    "share": 0.1,
+    "speed_mps": {
+     "value": 4.5,
+     "min": 3.0,
+     "max": 7.0,
+     "unit": "m/s",
+     "basis": "estimate",
+     "src": []
+    }
+   },
+   "inline_skater_or_scooter": {
+    "share": 0.07,
+    "speed_mps": {
+     "value": 4.0,
+     "min": 2.5,
+     "max": 6.0,
+     "unit": "m/s",
+     "basis": "estimate",
+     "src": [
+      "S_INLINE"
+     ],
+     "note": "Stromovka is a known inline-skating park"
+    }
+   },
+   "dog": {
+    "share": 0.08,
+    "speed_mps": {
+     "value": 1.4,
+     "min": 0.5,
+     "max": 6.0,
+     "unit": "m/s",
+     "basis": "estimate",
+     "src": [],
+     "note": "with owner; off-leash bursts up to 6 m/s"
+    },
+    "off_leash_prob": 0.3
+   },
+   "stroller_or_child": {
+    "share": 0.1,
+    "speed_mps": {
+     "value": 1.1,
+     "min": 0.0,
+     "max": 3.0,
+     "unit": "m/s",
+     "basis": "estimate",
+     "src": [],
+     "note": "children: erratic, stop and dart"
+    }
+   },
+   "basis": "shares are estimates"
+  },
+  "reaction_to_robot": {
+   "basis": "estimate",
+   "src": [
+    "S_ROBOTPED1",
+    "S_ROBOTPED2",
+    "S_ROBOTPED3"
+   ],
+   "note": "Field studies (Kiwibot San Jose, Pittsburgh pilot, Mainz cleaning robots) report photographing, curiosity, occasional deliberate blocking, lateral avoidance; they give no shares we could reuse. Shares below are ours.",
+   "ignore_and_pass": {
+    "p": 0.7,
+    "lateral_clearance_m": {
+     "value": 0.8,
+     "min": 0.3,
+     "max": 1.5,
+     "unit": "m",
+     "basis": "estimate",
+     "src": []
+    }
+   },
+   "slow_or_stop_to_watch": {
+    "p": 0.18,
+    "duration_s": {
+     "value": 8,
+     "min": 3,
+     "max": 30,
+     "unit": "s",
+     "basis": "estimate",
+     "src": []
+    }
+   },
+   "approach_or_walk_along": {
+    "p": 0.06,
+    "min_distance_m": {
+     "value": 0.6,
+     "min": 0.2,
+     "max": 1.0,
+     "unit": "m",
+     "basis": "estimate",
+     "src": []
+    },
+    "note": "children, photographers"
+   },
+   "block_in_front": {
+    "p": 0.04,
+    "duration_s": {
+     "value": 15,
+     "min": 5,
+     "max": 60,
+     "unit": "s",
+     "basis": "estimate",
+     "src": []
+    }
+   },
+   "touch_or_push": {
+    "p": 0.02
+   },
+   "dog_reacts": {
+    "p": 0.3,
+    "note": "barks/approaches; owner pulls back within 3-10 s"
+   },
+   "cyclists_and_skaters_yield": {
+    "p": 0.5,
+    "note": "others pass at 0.5-1.5 m without slowing"
+   }
+  },
+  "competition_agents": {
+   "team_follower": {
+    "count": 1,
+    "distance_behind_m": {
+     "value": 3,
+     "min": 1,
+     "max": 6,
+     "unit": "m",
+     "basis": "estimate",
+     "src": [],
+     "note": "the rules (S_RULES) require one accompanying team member aged 18+; the distance is our estimate"
+    }
+   },
+   "judge": {
+    "count": 1,
+    "distance_m": {
+     "value": 4,
+     "min": 2,
+     "max": 8,
+     "unit": "m",
+     "basis": "estimate",
+     "src": []
+    }
+   },
+   "other_robots": {
+    "count": {
+     "value": 11,
+     "min": 0,
+     "max": 11,
+     "unit": "robots",
+     "basis": "measured",
+     "src": [
+      "S_ANALIZ01"
+     ],
+     "note": "12 teams in 2026"
+    },
+    "speed_mps": {
+     "value": 0.7,
+     "min": 0.3,
+     "max": 1.6,
+     "unit": "m/s",
+     "basis": "measured",
+     "src": [
+      "S_ISTRO",
+      "S_ANALIZ02"
+     ]
+    },
+    "stop_distance_m": {
+     "value": 0.7,
+     "min": 0.5,
+     "max": 1.0,
+     "unit": "m",
+     "basis": "measured",
+     "src": [
+      "S_ANALIZ02"
+     ],
+     "note": "Unidroids lidar stop 70 cm; Istrobotics 50 cm"
+    },
+    "cluster_at_pickup": "all robots share pickup/dropoff each round -> clusters and deadlocks (2026 R4)"
+   },
+   "artificial_obstacles": {
+    "types": [
+     "person (figurant)",
+     "banana cardboard box",
+     "other robot"
+    ],
+    "src": [
+     "S_RULES"
+    ],
+    "basis": "datasheet"
+   }
+  }
+ },
+ "teams_2026": [
+  {
+   "team": "Unidroids",
+   "points": 164,
+   "rounds": [
+    21,
+    51,
+    51,
+    41
+   ],
+   "platform": "hoverboard 3-wheel, drive wheels rear, 20 cm caster front, track 530 mm",
+   "localisation": "3 GNSS (UM980 + 2x UM982) RTK triangle with fault exclusion + gyro + wheel odometry; no camera in Stromovka",
+   "control": "10 Hz carrot (L = 2 m) pursuit; slow down exp(-(err/45deg)^2); lidar slow 50-180 cm, stop 70 cm, no active avoidance; pause if hAcc > 700 mm, resume < 500 mm",
+   "speed_mps": {
+    "value": 0.7,
+    "min": 0.6,
+    "max": 0.83,
+    "unit": "m/s",
+    "basis": "measured",
+    "src": [
+     "S_ANALIZ02"
+    ],
+    "note": "1.4 km in 33:29 = 0.70; 2 km in 40 min = 0.83; 2.4 km in 67 min = 0.60 (their figures); marathon cap 2.0 m/s in code"
+   },
+   "notes": "used a map from their own Friday GNSS traces (disputed); carried the keg all the time; R3 entered drop-off QR at start, stopped itself, got a second try",
+   "src": [
+    "S_ANALIZ01",
+    "S_ANALIZ02",
+    "S_BLOG2026"
+   ]
+  },
+  {
+   "team": "Helhest",
+   "points": 144,
+   "rounds": [
+    51,
+    21,
+    51,
+    21
+   ],
+   "platform": "large, tail-like rear wheel (organiser); skid steer earlier (BeMaTo)",
+   "localisation": "unknown (\"OSM based solution\" category winner)",
+   "speed_mps": null,
+   "speed_note": "unknown: MRVK overtook Helhest in R1 because it drove too slowly (organiser). No number",
+   "src": [
+    "S_ANALIZ02",
+    "S_BLOG2026"
+   ]
+  },
+  {
+   "team": "MRVK (FEI STU)",
+   "points": 84,
+   "points_note": "rounds sum to 94; table says 84",
+   "rounds": [
+    51,
+    1,
+    21,
+    21
+   ],
+   "platform": "4-wheel skid steer, no suspension",
+   "localisation": "Livox Horizon + Hesai XT16, ZED-F9P RTK, FAST-LIVO2, Nav2 MPPI; SegFormer / DDRNet-slim path segmentation",
+   "speed_mps": {
+    "value": 1.58,
+    "min": 0.61,
+    "max": 1.6,
+    "unit": "m/s",
+    "basis": "measured",
+    "src": [
+     "S_ANALIZ02"
+    ],
+    "note": "their MPPI vx_max raised 0.61 -> 1.58 m/s (a limit, not an average); gearbox max ~5.8 km/h"
+   },
+   "failures": [
+    "R2 H-bridge failure; segmentation wrong in harsh light and dug ground, off path",
+    "R3 Y-junction, dug path, steep slope, tipped over",
+    "R4 restaurant terrace drawn as path in OSM",
+    "head-on collision with Cogito"
+   ],
+   "src": [
+    "S_ANALIZ02",
+    "S_BLOG2026"
+   ]
+  },
+  {
+   "team": "Istrobotics",
+   "points": 44,
+   "rounds": [
+    21,
+    1,
+    11,
+    11
+   ],
+   "platform": "Traxxas E-Maxx RC car",
+   "localisation": "Holux M-215+ 1 Hz GNSS, BNO055, Hall encoder, RPLIDAR (7 Hz), D435i + D435; SegFormer-B0 TensorRT + YOLO11s-seg",
+   "speed_mps": {
+    "value": 0.6,
+    "min": 0.5,
+    "max": 0.75,
+    "unit": "m/s",
+    "basis": "measured",
+    "src": [
+     "S_ISTRO",
+     "S_GNSSANA"
+    ],
+    "note": "our analysis of their logs: median moving speed per run 0.50-0.75 m/s (return run 1.1 m/s)"
+   },
+   "failures": [
+    "R1 locked up in a WrongWay reversal",
+    "R2 left the map",
+    "R3 off path during a WrongWay reversal",
+    "R4 trouble in the map, Jetson shut down on low UPS voltage",
+    "robot tipped, camera and GNSS antenna torn off"
+   ],
+   "src": [
+    "S_ISTRO",
+    "S_GNSSANA",
+    "S_ANALIZ02"
+   ]
+  },
+  {
+   "team": "Cogito",
+   "points": 24,
+   "rounds": [
+    1,
+    1,
+    11,
+    11
+   ],
+   "notes": "computer knocked out in the head-on collision with MRVK (R4)",
+   "src": [
+    "S_ANALIZ01",
+    "S_BLOG2026"
+   ]
+  },
+  {
+   "team": "ARbot",
+   "points": 13,
+   "rounds": [
+    0,
+    1,
+    11,
+    1
+   ],
+   "notes": "only 500 ml can robot; reached pickup and drop-off once",
+   "src": [
+    "S_ANALIZ01"
+   ]
+  },
+  {
+   "team": "others (Matty-maticians, SynthCat, BestBase, R-team, Ultimo Minuto, Short Circuits)",
+   "points": [
+    4,
+    4,
+    3,
+    2,
+    2,
+    0
+   ],
+   "notes": "mostly only the 1-point autonomous-area exit; new teams typically score 1-4",
+   "src": [
+    "S_ANALIZ01"
+   ]
+  }
+ ],
+ "round_outcome_base_rates_2026": {
+  "basis": "measured",
+  "src": [
+   "S_ANALIZ01"
+  ],
+  "team_rounds": 48,
+  "p_0": 0.208,
+  "p_1_only": 0.438,
+  "p_ge_11_pickup": 0.354,
+  "p_ge_21_dropoff": 0.25,
+  "p_51_full": 0.104
+ },
+ "weather": {
+  "default_preset": "sunny",
+  "precedence": "All weather-dependent effects live ONLY here (one copy). Subsystems read the active preset: surfaces use wet_slip_factor and mu_wet when surface_wet; camera multiplies conf by camera_contrast_factor and camera_wet_factor; lidar adds lidar_spurious_returns_per_scan and applies lidar.sunlight_model when lidar_in_direct_sun; sonar applies sonar_dropout_prob; gnss multiplies every sigma by gnss_sigma_factor; traffic multiplies density by pedestrian_density_factor.",
+  "preset_keys": [
+   "illuminance_lux",
+   "shadow_hardness",
+   "surface_wet",
+   "rain_mm_per_h",
+   "air_temp_C",
+   "lidar_in_direct_sun",
+   "lidar_spurious_returns_per_scan",
+   "camera_contrast_factor",
+   "camera_wet_factor",
+   "lens_drop_prob_per_min",
+   "sonar_dropout_prob",
+   "gnss_sigma_factor",
+   "wet_slip_factor",
+   "pedestrian_density_factor",
+   "glare_rule_active",
+   "board_fault_prob_per_h_unsealed"
+  ],
+  "presets": {
+   "sunny": {
+    "note": "race day 2026: organiser wrote the weather was really great (state measured, effects estimated)",
+    "illuminance_lux": {
+     "value": 70000,
+     "min": 40000,
+     "max": 100000,
+     "unit": "lux",
+     "basis": "estimate",
+     "src": []
+    },
+    "shadow_hardness": {
+     "value": 1.0,
+     "min": 0.0,
+     "max": 1.0,
+     "unit": "-",
+     "basis": "estimate",
+     "src": [],
+     "note": "1 = hard sun shadows, 0 = none"
+    },
+    "surface_wet": {
+     "value": false,
+     "min": false,
+     "max": false,
+     "unit": "bool",
+     "basis": "estimate",
+     "src": []
+    },
+    "rain_mm_per_h": {
+     "value": 0,
+     "min": 0,
+     "max": 0,
+     "unit": "mm/h",
+     "basis": "estimate",
+     "src": []
+    },
+    "air_temp_C": {
+     "value": 20,
+     "min": 12,
+     "max": 28,
+     "unit": "C",
+     "basis": "estimate",
+     "src": []
+    },
+    "lidar_in_direct_sun": {
+     "value": true,
+     "min": true,
+     "max": true,
+     "unit": "bool",
+     "basis": "estimate",
+     "src": []
+    },
+    "lidar_spurious_returns_per_scan": {
+     "value": 0,
+     "min": 0,
+     "max": 0,
+     "unit": "count",
+     "basis": "estimate",
+     "src": []
+    },
+    "camera_contrast_factor": {
+     "value": 1.0,
+     "min": 0.9,
+     "max": 1.0,
+     "unit": "x",
+     "basis": "estimate",
+     "src": []
+    },
+    "camera_wet_factor": {
+     "value": 1.0,
+     "min": 1.0,
+     "max": 1.0,
+     "unit": "x",
+     "basis": "estimate",
+     "src": []
+    },
+    "lens_drop_prob_per_min": {
+     "value": 0,
+     "min": 0,
+     "max": 0,
+     "unit": "1/min",
+     "basis": "estimate",
+     "src": []
+    },
+    "sonar_dropout_prob": {
+     "value": 0,
+     "min": 0,
+     "max": 0.05,
+     "unit": "fraction",
+     "basis": "estimate",
+     "src": []
+    },
+    "gnss_sigma_factor": {
+     "value": 1.0,
+     "min": 1.0,
+     "max": 1.0,
+     "unit": "x",
+     "basis": "estimate",
+     "src": []
+    },
+    "wet_slip_factor": {
+     "value": 1.0,
+     "min": 1.0,
+     "max": 1.0,
+     "unit": "x",
+     "basis": "estimate",
+     "src": [],
+     "note": "multiplies surfaces.table[*].slip_long and slip_yaw"
+    },
+    "pedestrian_density_factor": {
+     "value": 1.0,
+     "min": 0.7,
+     "max": 1.3,
+     "unit": "x",
+     "basis": "estimate",
+     "src": []
+    },
+    "glare_rule_active": {
+     "value": true,
+     "min": true,
+     "max": true,
+     "unit": "bool",
+     "basis": "estimate",
+     "src": [],
+     "note": "camera.confidence_model.glare_rule applies only when true"
+    },
+    "board_fault_prob_per_h_unsealed": {
+     "value": 0,
+     "min": 0,
+     "max": 0,
+     "unit": "1/h",
+     "basis": "estimate",
+     "src": []
+    },
+    "src": [
+     "S_BLOG2026"
+    ]
+   },
+   "overcast": {
+    "note": "no hard shadows; glare rule off",
+    "illuminance_lux": {
+     "value": 15000,
+     "min": 5000,
+     "max": 30000,
+     "unit": "lux",
+     "basis": "estimate",
+     "src": []
+    },
+    "shadow_hardness": {
+     "value": 0.3,
+     "min": 0.0,
+     "max": 1.0,
+     "unit": "-",
+     "basis": "estimate",
+     "src": [],
+     "note": "1 = hard sun shadows, 0 = none"
+    },
+    "surface_wet": {
+     "value": false,
+     "min": false,
+     "max": false,
+     "unit": "bool",
+     "basis": "estimate",
+     "src": []
+    },
+    "rain_mm_per_h": {
+     "value": 0,
+     "min": 0,
+     "max": 0,
+     "unit": "mm/h",
+     "basis": "estimate",
+     "src": []
+    },
+    "air_temp_C": {
+     "value": 16,
+     "min": 10,
+     "max": 22,
+     "unit": "C",
+     "basis": "estimate",
+     "src": []
+    },
+    "lidar_in_direct_sun": {
+     "value": false,
+     "min": false,
+     "max": false,
+     "unit": "bool",
+     "basis": "estimate",
+     "src": []
+    },
+    "lidar_spurious_returns_per_scan": {
+     "value": 0,
+     "min": 0,
+     "max": 0,
+     "unit": "count",
+     "basis": "estimate",
+     "src": []
+    },
+    "camera_contrast_factor": {
+     "value": 0.95,
+     "min": 0.85,
+     "max": 1.0,
+     "unit": "x",
+     "basis": "estimate",
+     "src": []
+    },
+    "camera_wet_factor": {
+     "value": 1.0,
+     "min": 1.0,
+     "max": 1.0,
+     "unit": "x",
+     "basis": "estimate",
+     "src": []
+    },
+    "lens_drop_prob_per_min": {
+     "value": 0,
+     "min": 0,
+     "max": 0,
+     "unit": "1/min",
+     "basis": "estimate",
+     "src": []
+    },
+    "sonar_dropout_prob": {
+     "value": 0,
+     "min": 0,
+     "max": 0.05,
+     "unit": "fraction",
+     "basis": "estimate",
+     "src": []
+    },
+    "gnss_sigma_factor": {
+     "value": 1.0,
+     "min": 1.0,
+     "max": 1.1,
+     "unit": "x",
+     "basis": "estimate",
+     "src": []
+    },
+    "wet_slip_factor": {
+     "value": 1.0,
+     "min": 1.0,
+     "max": 1.0,
+     "unit": "x",
+     "basis": "estimate",
+     "src": [],
+     "note": "multiplies surfaces.table[*].slip_long and slip_yaw"
+    },
+    "pedestrian_density_factor": {
+     "value": 0.8,
+     "min": 0.5,
+     "max": 1.0,
+     "unit": "x",
+     "basis": "estimate",
+     "src": []
+    },
+    "glare_rule_active": {
+     "value": false,
+     "min": false,
+     "max": false,
+     "unit": "bool",
+     "basis": "estimate",
+     "src": [],
+     "note": "camera.confidence_model.glare_rule applies only when true"
+    },
+    "board_fault_prob_per_h_unsealed": {
+     "value": 0,
+     "min": 0,
+     "max": 0,
+     "unit": "1/h",
+     "basis": "estimate",
+     "src": []
+    },
+    "src": []
+   },
+   "rain": {
+    "note": "rounds were driven in rain in 2014 and 2016",
+    "illuminance_lux": {
+     "value": 5000,
+     "min": 1000,
+     "max": 15000,
+     "unit": "lux",
+     "basis": "estimate",
+     "src": []
+    },
+    "shadow_hardness": {
+     "value": 0.2,
+     "min": 0.0,
+     "max": 1.0,
+     "unit": "-",
+     "basis": "estimate",
+     "src": [],
+     "note": "1 = hard sun shadows, 0 = none"
+    },
+    "surface_wet": {
+     "value": true,
+     "min": true,
+     "max": true,
+     "unit": "bool",
+     "basis": "estimate",
+     "src": []
+    },
+    "rain_mm_per_h": {
+     "value": 2,
+     "min": 0.5,
+     "max": 10,
+     "unit": "mm/h",
+     "basis": "estimate",
+     "src": []
+    },
+    "air_temp_C": {
+     "value": 13,
+     "min": 8,
+     "max": 18,
+     "unit": "C",
+     "basis": "estimate",
+     "src": []
+    },
+    "lidar_in_direct_sun": {
+     "value": false,
+     "min": false,
+     "max": false,
+     "unit": "bool",
+     "basis": "estimate",
+     "src": []
+    },
+    "lidar_spurious_returns_per_scan": {
+     "value": 5,
+     "min": 1,
+     "max": 20,
+     "unit": "count",
+     "basis": "estimate",
+     "src": [
+      "S_ANALIZ02"
+     ],
+     "note": "Kamaro 2016: raindrops on the lidar (anecdote)"
+    },
+    "camera_contrast_factor": {
+     "value": 0.9,
+     "min": 0.81,
+     "max": 1.0,
+     "unit": "x",
+     "basis": "estimate",
+     "src": []
+    },
+    "camera_wet_factor": {
+     "value": 0.85,
+     "min": 0.6,
+     "max": 1.0,
+     "unit": "x",
+     "basis": "estimate",
+     "src": []
+    },
+    "lens_drop_prob_per_min": {
+     "value": 0.2,
+     "min": 0.0,
+     "max": 1.0,
+     "unit": "1/min",
+     "basis": "estimate",
+     "src": [],
+     "note": "a drop blurs part of the image until wiped"
+    },
+    "sonar_dropout_prob": {
+     "value": 0.2,
+     "min": 0.0,
+     "max": 0.6,
+     "unit": "fraction",
+     "basis": "estimate",
+     "src": [
+      "S_ANALIZ02"
+     ],
+     "note": "Istrobotics 2016: sonar did not work in rain (anecdote)"
+    },
+    "gnss_sigma_factor": {
+     "value": 1.2,
+     "min": 1.0,
+     "max": 1.5,
+     "unit": "x",
+     "basis": "estimate",
+     "src": [],
+     "note": "wet foliage attenuates signals"
+    },
+    "wet_slip_factor": {
+     "value": 1.6,
+     "min": 1.2,
+     "max": 2.5,
+     "unit": "x",
+     "basis": "estimate",
+     "src": [],
+     "note": "multiplies surfaces.table[*].slip_long and slip_yaw"
+    },
+    "pedestrian_density_factor": {
+     "value": 0.3,
+     "min": 0.1,
+     "max": 0.6,
+     "unit": "x",
+     "basis": "estimate",
+     "src": []
+    },
+    "glare_rule_active": {
+     "value": false,
+     "min": false,
+     "max": false,
+     "unit": "bool",
+     "basis": "estimate",
+     "src": [],
+     "note": "camera.confidence_model.glare_rule applies only when true"
+    },
+    "board_fault_prob_per_h_unsealed": {
+     "value": 0.05,
+     "min": 0.0,
+     "max": 0.3,
+     "unit": "1/h",
+     "basis": "estimate",
+     "src": [
+      "S_ANALIZ05"
+     ],
+     "note": "water in the hoverboard board ends it (analiz/05)"
+    },
+    "src": [
+     "S_ANALIZ01"
+    ]
+   },
+   "low_sun": {
+    "note": "R4 geometry: from ~15:41 the sun is below 30 deg in the SW-WSW (az ~230-241 deg), 31.3 -> 23.5 deg during 15:30-16:30; shadows 1.6-2.3 x object height (derived from event.sun table)",
+    "illuminance_lux": {
+     "value": 50000,
+     "min": 30000,
+     "max": 80000,
+     "unit": "lux",
+     "basis": "estimate",
+     "src": []
+    },
+    "shadow_hardness": {
+     "value": 1.0,
+     "min": 0.0,
+     "max": 1.0,
+     "unit": "-",
+     "basis": "estimate",
+     "src": [],
+     "note": "1 = hard sun shadows, 0 = none"
+    },
+    "surface_wet": {
+     "value": false,
+     "min": false,
+     "max": false,
+     "unit": "bool",
+     "basis": "estimate",
+     "src": []
+    },
+    "rain_mm_per_h": {
+     "value": 0,
+     "min": 0,
+     "max": 0,
+     "unit": "mm/h",
+     "basis": "estimate",
+     "src": []
+    },
+    "air_temp_C": {
+     "value": 19,
+     "min": 12,
+     "max": 26,
+     "unit": "C",
+     "basis": "estimate",
+     "src": []
+    },
+    "lidar_in_direct_sun": {
+     "value": true,
+     "min": true,
+     "max": true,
+     "unit": "bool",
+     "basis": "estimate",
+     "src": []
+    },
+    "lidar_spurious_returns_per_scan": {
+     "value": 0,
+     "min": 0,
+     "max": 0,
+     "unit": "count",
+     "basis": "estimate",
+     "src": []
+    },
+    "camera_contrast_factor": {
+     "value": 1.0,
+     "min": 0.9,
+     "max": 1.0,
+     "unit": "x",
+     "basis": "estimate",
+     "src": []
+    },
+    "camera_wet_factor": {
+     "value": 1.0,
+     "min": 1.0,
+     "max": 1.0,
+     "unit": "x",
+     "basis": "estimate",
+     "src": []
+    },
+    "lens_drop_prob_per_min": {
+     "value": 0,
+     "min": 0,
+     "max": 0,
+     "unit": "1/min",
+     "basis": "estimate",
+     "src": []
+    },
+    "sonar_dropout_prob": {
+     "value": 0,
+     "min": 0,
+     "max": 0.05,
+     "unit": "fraction",
+     "basis": "estimate",
+     "src": []
+    },
+    "gnss_sigma_factor": {
+     "value": 1.0,
+     "min": 1.0,
+     "max": 1.0,
+     "unit": "x",
+     "basis": "estimate",
+     "src": []
+    },
+    "wet_slip_factor": {
+     "value": 1.0,
+     "min": 1.0,
+     "max": 1.0,
+     "unit": "x",
+     "basis": "estimate",
+     "src": [],
+     "note": "multiplies surfaces.table[*].slip_long and slip_yaw"
+    },
+    "pedestrian_density_factor": {
+     "value": 0.9,
+     "min": 0.6,
+     "max": 1.2,
+     "unit": "x",
+     "basis": "estimate",
+     "src": []
+    },
+    "glare_rule_active": {
+     "value": true,
+     "min": true,
+     "max": true,
+     "unit": "bool",
+     "basis": "estimate",
+     "src": [],
+     "note": "camera.confidence_model.glare_rule applies only when true"
+    },
+    "board_fault_prob_per_h_unsealed": {
+     "value": 0,
+     "min": 0,
+     "max": 0,
+     "unit": "1/h",
+     "basis": "estimate",
+     "src": []
+    },
+    "src": []
+   }
+  },
+  "rain_day_probability": {
+   "value": 0.3,
+   "min": 0.0,
+   "max": 1.0,
+   "unit": "fraction",
+   "basis": "estimate",
+   "src": [],
+   "note": "Prague September climatology from memory, not verified"
+  }
+ },
+ "sources": {
+  "S_ISTRO": {
+   "what": "Istrobotics raw GNSS logs 2026-09-19 (*_gpspipe.log) + README (Holux M-215+, RMC 1 Hz)",
+   "where": "scratchpad/stromovka/istro/; upstream github.com/lnx-git/istrorsx-rt/tree/main/doc/260919_Robotour_Praha_Stromovka"
+  },
+  "S_GNSSANA": {
+   "what": "our analysis of S_ISTRO (checksummed RMC, ENU, stationary windows, step residuals, distance to OSM ways, model validation)",
+   "where": "scratchpad/full/realism_work/gnss_istro_analysis.json, tools/gnss_ana.py, tools/gnss_fit2.py"
+  },
+  "S_OSM2026": {
+   "what": "organisers' Robotour 2026 map robotour2026-ver1.osm (17 Sep snapshot); (c) OpenStreetMap contributors (ODbL)",
+   "where": "scratchpad/stromovka/dl/; analysis tools/osm_surf.py"
+  },
+  "S_RULES": {
+   "what": "Robotour rules v11 (2026-02-14), pravidla.md",
+   "where": "scratchpad/stromovka/dl/pravidla.md; github.com/robotika/robotour rules/rules.md"
+  },
+  "S_BLOG2026": {
+   "what": "robotika.cz Robotour 2026 page (organiser blog, schedule)",
+   "where": "scratchpad/stromovka/dl/main_cs.html; https://robotika.cz/competitions/robotour/2026/cs"
+  },
+  "S_GPSPAGE": {
+   "what": "robotika.cz \"Robotour 2026 GPS data\" article (2026-09-23)",
+   "where": "scratchpad/stromovka/dl/gps.html"
+  },
+  "S_ANALIZ01": {
+   "what": "repo analiz/01_robotour_sonuc_tarihcesi.html (results history, 2026 scoring)",
+   "where": "C:/Users/Kaan/github-repos/robotour-2027/analiz/"
+  },
+  "S_ANALIZ02": {
+   "what": "repo analiz/02_robotour_takim_dosyalari.html (team files: Unidroids, MRVK, Istrobotics...)",
+   "where": "same"
+  },
+  "S_ANALIZ05": {
+   "what": "repo analiz/05_hoverboard_ve_kamera.html (EFeru FOC, Kt, camera)",
+   "where": "same"
+  },
+  "S_BEST": {
+   "what": "repo en_iyi_robot.html (design (a), BOM, speed cap 1.5 m/s, wiring)",
+   "where": "C:/Users/Kaan/github-repos/robotour-2027/"
+  },
+  "S_PARTS": {
+   "what": "repo models/parts.json (dimensions, masses)",
+   "where": "C:/Users/Kaan/github-repos/robotour-2027/models/parts.json"
+  },
+  "S_M8": {
+   "what": "u-blox NEO-M8 datasheet UBX-13003366 / product summary UBX-16000345 (TTFF cold 26 s, hot 1 s; 2.5 m CEP; 10 Hz concurrent, 18 Hz single)",
+   "where": "https://content.u-blox.com (NEO-M8 documents); mirrors found via web search 2026-12-11"
+  },
+  "S_C1": {
+   "what": "Slamtec RPLIDAR C1 spec page / datasheet v1.0",
+   "where": "https://www.slamtec.com/en/C1/Spec"
+  },
+  "S_BNO": {
+   "what": "BNO08x accuracy table via SparkFun BNO086 listing; Adafruit 4754 guide",
+   "where": "https://www.sparkfun.com/products/22857 ; https://learn.adafruit.com/adafruit-9-dof-orientation-imu-fusion-breakout-bno085"
+  },
+  "S_JSN": {
+   "what": "JSN-SR04T listings (v2.0 25-450 cm, v3.0 20-600 cm; beam 45-75 deg, inconsistent)",
+   "where": "https://ardupilot.org/copter/docs/common-jsn-sr04t.html and vendor pages"
+  },
+  "S_EFERU": {
+   "what": "EFeru hoverboard-firmware-hack-FOC Inc/config.h (RATE, FILTER, N_MOT_MAX, I_MOT_MAX, SERIAL_TIMEOUT, loop 5 ms)",
+   "where": "https://github.com/EFeru/hoverboard-firmware-hack-FOC/blob/main/Inc/config.h"
+  },
+  "S_ROLL": {
+   "what": "Engineering Toolbox rolling resistance table",
+   "where": "https://www.engineeringtoolbox.com/rolling-friction-resistance-d_1303.html"
+  },
+  "S_CANOPY1": {
+   "what": "\"Accuracy of Kinematic Positioning Using Global Satellite Navigation Systems under Forest Canopies\" (2015; authors not verified this session): single-frequency real-time 2D RMSE 4.2-9.3 m",
+   "where": "https://agris.fao.org/search/ar/records/65df45730f3e94b9e5d6dbc3"
+  },
+  "S_CANOPY2": {
+   "what": "Forest GNSS reviews: recreation-grade receivers ~9 m under closed canopy; LEA-6 deciduous leaf-on static ~4.6 m",
+   "where": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4414510 ; https://www.ncbi.nlm.nih.gov/pmc/articles/PMC10056071/"
+  },
+  "S_SEGF": {
+   "what": "SegFormer-B0 62 fps on AGX Orin (arXiv 2611.15280); YOLOv8n TRT FP16 4.43 ms on Orin Nano Super (community repo)",
+   "where": "https://arxiv.org/pdf/2611.15280 ; https://github.com/hokwangchoi/jetson-orin-nano-benchmarks"
+  },
+  "S_WALK": {
+   "what": "Weidmann 1993 free walking speed 1.34 m/s (range 0.97-1.65), via later reviews",
+   "where": "https://www.pedbikeinfo.org/cms/downloads/Free%20Speed%20Distributions%20for%20Pedestrian%20Traffic.pdf"
+  },
+  "S_PRAGUEEU": {
+   "what": "prague.eu: Stromovka ~4 million visitors a year",
+   "where": "https://prague.eu/en/2024/03/14/stromovka-park-pragues-central-park"
+  },
+  "S_INLINE": {
+   "what": "visitczechia: in-line skating in Stromovka",
+   "where": "https://www.visitczechia.com/en-us/things-to-do/places/summer-sports/in-line-skating/c-prague-stromovka"
+  },
+  "S_ROBOTPED1": {
+   "what": "SJSU Mineta report on Kiwibot sidewalk robots (San Jose 2021)",
+   "where": "https://transweb.sjsu.edu/sites/default/files/2203-Alexander-Perspective-Sidewalk-Delivery-Robots.pdf"
+  },
+  "S_ROBOTPED2": {
+   "what": "Weinberg et al. 2023, Sharing the sidewalk (Pittsburgh delivery robot pilot)",
+   "where": "https://par.nsf.gov/biblio/10488136"
+  },
+  "S_ROBOTPED3": {
+   "what": "Mainz cleaning-robot pedestrian study (N=498, lateral adaptation)",
+   "where": "https://www.arxiv.org/pdf/2508.13699"
+  },
+  "S_SUN": {
+   "what": "own computation, low-precision solar position formula (NOAA-style)",
+   "where": "this file, event.sun_2026_09_19"
+  }
+ },
+ "interface_for_sim": {
+  "accessor_rule": "A leaf is either (a) a parameter object = a dict that has both \"value\" and \"basis\": use .value (sliders use min..max), or (b) a bare number/string/bool/list: a fixed constant whose basis is the nearest enclosing \"basis\"/\"basis_note\"/\"note\". Dicts named table, base_by_pair, reflectivity_defaults, time_profile, length_m are lookup tables of bare numbers.",
+  "overrides": "flat object keyed by JSON path, e.g. {\"gnss.error_model.canopy_classes.avenue.sigma_m.value\": 4.0}; apply before the run starts",
+  "units": "SI; sim3d page is in mm: multiply lengths by 1000",
+  "course_link": {
+   "file": "course2026.json (schema robotour-course/1, sibling deliverable). Ways carry: id, uid, kind, surface (OSM string or null), width_m, width_src, routable, pts (x east, y north, m). Areas carry kind in {building, grass, plaza, wood, water, playground}. No canopy, verge or traffic class exists there, so use these fallbacks:",
+   "surface": "way.surface, else surfaces.surface_default (sett)",
+   "canopy_class": "stromovka by default; avenue if the way runs within 8 m of an area kind=wood or of >=3 tree points per 50 m; open on plazas (inside an area kind=plaza); dense only as an extra test. Real canopy is not in any data source (course2026.md: only 5 single trees mapped)",
+   "verge": "grass by default (course meta ground_default kind=grass); paved if the way lies inside an area kind=plaza or kind=pedestrian; leaf_litter if canopy_class is avenue or dense and the season is autumn (option)",
+   "traffic_kind": "pedestrian or plaza -> near_restaurant_or_planetarium; footway with width_m >= 4 or surface asphalt -> main_avenue; others -> side_path",
+   "width_m": "way.width_m (mostly default estimates in course2026.json)"
+  },
+  "per_tick_outputs_expected": {
+   "gnss": [
+    "t",
+    "lat",
+    "lon",
+    "x_m",
+    "y_m",
+    "hacc_m",
+    "num_sats",
+    "hdop",
+    "speed_mps",
+    "cog_deg|null",
+    "fix (0/1)",
+    "sbas (bool)"
+   ],
+   "imu": [
+    "t",
+    "yaw_deg",
+    "yaw_rate_dps",
+    "source (game|rv9)"
+   ],
+   "odom": [
+    "t",
+    "v_left_mps",
+    "v_right_mps",
+    "rpm_left",
+    "rpm_right"
+   ],
+   "lidar": [
+    "t",
+    "ranges_m[500]",
+    "angle0_deg",
+    "dangle_deg"
+   ],
+   "camera": [
+    "t",
+    "conf",
+    "lateral_err_m",
+    "heading_err_deg",
+    "mask_ok (bool)"
+   ],
+   "sonar": [
+    "t",
+    "id (0..2)",
+    "range_m|null"
+   ]
+  },
+  "default_autonomous_test": "weather.presets.sunny + gnss.error_model.default_canopy_class (stromovka) + traffic.time_profile at the start time of event.rounds_local R1 (10:00) + sun from event.sun_2026_09_19"
+ }
+}

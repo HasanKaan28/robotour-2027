@@ -1,0 +1,11377 @@
+{
+ "app": "robotour-wiring",
+ "version": 1,
+ "generated": "2026-12-11",
+ "units": "mm",
+ "axes": "z yukarı, y ön (robot), x sağ; orijin tahrik aksı ortası, zemin",
+ "placement": {
+  "layout": "world = centre_robot_mm + R_ZXY(rot_deg) · ((local - glb_bbox_centre) ⊙ size_mm / CAT_size)  (sim3d.html buildPart)",
+  "fixed": "world = origin_robot_mm + R_ZXY(rot_deg) · (scale ⊙ local); centre_robot_mm = GLB kutu merkezinin dünya konumu (prepGlb merkezler)",
+  "euler": "three.js \"ZXY\": R = Rz · Rx · Ry, derece"
+ },
+ "instances": [
+  {
+   "id": "jet",
+   "k": "jet",
+   "placement": "layout",
+   "layout_label": "Jetson Orin Nano Super",
+   "glb": "models/jet.glb",
+   "centre_robot_mm": [
+    -120,
+    -300,
+    113.39
+   ],
+   "rot_deg": [
+    0,
+    0,
+    180
+   ],
+   "size_mm": [
+    103,
+    90.5,
+    34.77
+   ],
+   "glb_bbox_mm": {
+    "min": [
+     -51.5,
+     -45.25,
+     0.0
+    ],
+    "max": [
+     51.5,
+     45.25,
+     34.79
+    ]
+   }
+  },
+  {
+   "id": "hub",
+   "k": "hub",
+   "placement": "layout",
+   "layout_label": "USB hub (7 port)",
+   "glb": "models/hub.glb",
+   "centre_robot_mm": [
+    -90,
+    -490,
+    107.0
+   ],
+   "rot_deg": [
+    0,
+    0,
+    0
+   ],
+   "size_mm": [
+    172,
+    46,
+    22
+   ],
+   "glb_bbox_mm": {
+    "min": [
+     -86.0,
+     -23.0,
+     0.0
+    ],
+    "max": [
+     86.0,
+     23.0,
+     22.0
+    ]
+   }
+  },
+  {
+   "id": "nano",
+   "k": "nano",
+   "placement": "layout",
+   "layout_label": "Arduino Nano V3",
+   "glb": "models/nano.glb",
+   "centre_robot_mm": [
+    40,
+    -480,
+    103.0
+   ],
+   "rot_deg": [
+    0,
+    0,
+    0
+   ],
+   "size_mm": [
+    18,
+    45,
+    14
+   ],
+   "glb_bbox_mm": {
+    "min": [
+     -9.0,
+     -22.5,
+     0.0
+    ],
+    "max": [
+     9.0,
+     22.5,
+     13.95
+    ]
+   }
+  },
+  {
+   "id": "cp2102_hb",
+   "k": "cp2102",
+   "placement": "layout",
+   "layout_label": "CP2102 (hoverboard)",
+   "glb": "models/cp2102.glb",
+   "centre_robot_mm": [
+    -150,
+    -440,
+    99.0
+   ],
+   "rot_deg": [
+    0,
+    0,
+    0
+   ],
+   "size_mm": [
+    16,
+    42,
+    6
+   ],
+   "glb_bbox_mm": {
+    "min": [
+     -8.0,
+     -21.0,
+     0.0
+    ],
+    "max": [
+     8.0,
+     21.0,
+     6.0
+    ]
+   }
+  },
+  {
+   "id": "cp2102_gnss",
+   "k": "cp2102",
+   "placement": "layout",
+   "layout_label": "CP2102 (GNSS)",
+   "glb": "models/cp2102.glb",
+   "centre_robot_mm": [
+    -125,
+    -440,
+    99.0
+   ],
+   "rot_deg": [
+    0,
+    0,
+    0
+   ],
+   "size_mm": [
+    16,
+    42,
+    6
+   ],
+   "glb_bbox_mm": {
+    "min": [
+     -8.0,
+     -21.0,
+     0.0
+    ],
+    "max": [
+     8.0,
+     21.0,
+     6.0
+    ]
+   }
+  },
+  {
+   "id": "relay_siren",
+   "k": "relay",
+   "placement": "layout",
+   "layout_label": "Röle (siren)",
+   "glb": "models/relay.glb",
+   "centre_robot_mm": [
+    130,
+    -470,
+    105.0
+   ],
+   "rot_deg": [
+    0,
+    0,
+    0
+   ],
+   "size_mm": [
+    47,
+    29,
+    18
+   ],
+   "glb_bbox_mm": {
+    "min": [
+     -23.5,
+     -14.5,
+     0.0
+    ],
+    "max": [
+     23.5,
+     14.5,
+     18.0
+    ]
+   }
+  },
+  {
+   "id": "relay_lamp",
+   "k": "relay",
+   "placement": "layout",
+   "layout_label": "Röle (lamba)",
+   "glb": "models/relay.glb",
+   "centre_robot_mm": [
+    130,
+    -505,
+    105.0
+   ],
+   "rot_deg": [
+    0,
+    0,
+    0
+   ],
+   "size_mm": [
+    47,
+    29,
+    18
+   ],
+   "glb_bbox_mm": {
+    "min": [
+     -23.5,
+     -14.5,
+     0.0
+    ],
+    "max": [
+     23.5,
+     14.5,
+     18.0
+    ]
+   }
+  },
+  {
+   "id": "lidar",
+   "k": "lidar",
+   "placement": "layout",
+   "layout_label": "RPLidar C1",
+   "glb": "models/lidar.glb",
+   "centre_robot_mm": [
+    0,
+    60,
+    426.65
+   ],
+   "rot_deg": [
+    0,
+    0,
+    0
+   ],
+   "size_mm": [
+    55.6,
+    55.6,
+    41.3
+   ],
+   "glb_bbox_mm": {
+    "min": [
+     -27.8,
+     -28.25,
+     0.0
+    ],
+    "max": [
+     27.8,
+     27.8,
+     41.5
+    ]
+   }
+  },
+  {
+   "id": "cam",
+   "k": "cam",
+   "placement": "layout",
+   "layout_label": "Kamera (C922)",
+   "glb": "models/cam.glb",
+   "centre_robot_mm": [
+    0,
+    115,
+    286.44
+   ],
+   "rot_deg": [
+    -15,
+    0,
+    0
+   ],
+   "size_mm": [
+    95,
+    71,
+    44
+   ],
+   "glb_bbox_mm": {
+    "min": [
+     -47.5,
+     -35.5,
+     0.0
+    ],
+    "max": [
+     47.5,
+     35.5,
+     44.0
+    ]
+   }
+  },
+  {
+   "id": "gnss",
+   "k": "gnss",
+   "placement": "layout",
+   "layout_label": "Radiolink M8N GNSS",
+   "glb": "models/gnss.glb",
+   "centre_robot_mm": [
+    0,
+    -60,
+    864.0
+   ],
+   "rot_deg": [
+    0,
+    0,
+    0
+   ],
+   "size_mm": [
+    32,
+    30,
+    12
+   ],
+   "glb_bbox_mm": {
+    "min": [
+     -16.0,
+     -15.0,
+     0.0
+    ],
+    "max": [
+     16.0,
+     15.0,
+     12.0
+    ]
+   }
+  },
+  {
+   "id": "gplate",
+   "k": "gplate",
+   "placement": "layout",
+   "layout_label": "GNSS zemin plakası",
+   "glb": "models/gplate.glb",
+   "centre_robot_mm": [
+    0,
+    -60,
+    857.0
+   ],
+   "rot_deg": [
+    0,
+    0,
+    0
+   ],
+   "size_mm": [
+    100,
+    100,
+    2
+   ],
+   "glb_bbox_mm": {
+    "min": [
+     -50.0,
+     -50.0,
+     0.0
+    ],
+    "max": [
+     50.0,
+     50.0,
+     2.15
+    ]
+   }
+  },
+  {
+   "id": "mast_lidar",
+   "k": "mast",
+   "placement": "layout",
+   "layout_label": "Lidar direği",
+   "glb": "models/mast.glb",
+   "centre_robot_mm": [
+    0,
+    60,
+    331.0
+   ],
+   "rot_deg": [
+    0,
+    0,
+    0
+   ],
+   "size_mm": [
+    20,
+    20,
+    150
+   ],
+   "glb_bbox_mm": {
+    "min": [
+     -10.0,
+     -10.0,
+     0.0
+    ],
+    "max": [
+     10.0,
+     10.0,
+     400.0
+    ]
+   }
+  },
+  {
+   "id": "mast_gnss",
+   "k": "mast",
+   "placement": "layout",
+   "layout_label": "GNSS direği",
+   "glb": "models/mast.glb",
+   "centre_robot_mm": [
+    0,
+    -60,
+    556.0
+   ],
+   "rot_deg": [
+    0,
+    0,
+    0
+   ],
+   "size_mm": [
+    20,
+    20,
+    600
+   ],
+   "glb_bbox_mm": {
+    "min": [
+     -10.0,
+     -10.0,
+     0.0
+    ],
+    "max": [
+     10.0,
+     10.0,
+     400.0
+    ]
+   }
+  },
+  {
+   "id": "mast_lamp",
+   "k": "mast",
+   "placement": "layout",
+   "layout_label": "Lamba direği",
+   "glb": "models/mast.glb",
+   "centre_robot_mm": [
+    -130,
+    -480,
+    406.0
+   ],
+   "rot_deg": [
+    0,
+    0,
+    0
+   ],
+   "size_mm": [
+    20,
+    20,
+    300
+   ],
+   "glb_bbox_mm": {
+    "min": [
+     -10.0,
+     -10.0,
+     0.0
+    ],
+    "max": [
+     10.0,
+     10.0,
+     400.0
+    ]
+   }
+  },
+  {
+   "id": "us_l",
+   "k": "us",
+   "placement": "layout",
+   "layout_label": "Sonar sol",
+   "glb": "models/us.glb",
+   "centre_robot_mm": [
+    -150,
+    109.48,
+    125.0
+   ],
+   "rot_deg": [
+    0,
+    0,
+    30
+   ],
+   "size_mm": [
+    25,
+    19,
+    25
+   ],
+   "glb_bbox_mm": {
+    "min": [
+     -12.5,
+     -9.7,
+     -0.0
+    ],
+    "max": [
+     12.5,
+     9.5,
+     25.0
+    ]
+   }
+  },
+  {
+   "id": "us_c",
+   "k": "us",
+   "placement": "layout",
+   "layout_label": "Sonar orta",
+   "glb": "models/us.glb",
+   "centre_robot_mm": [
+    0,
+    104.5,
+    125.0
+   ],
+   "rot_deg": [
+    0,
+    0,
+    0
+   ],
+   "size_mm": [
+    25,
+    19,
+    25
+   ],
+   "glb_bbox_mm": {
+    "min": [
+     -12.5,
+     -9.7,
+     -0.0
+    ],
+    "max": [
+     12.5,
+     9.5,
+     25.0
+    ]
+   }
+  },
+  {
+   "id": "us_r",
+   "k": "us",
+   "placement": "layout",
+   "layout_label": "Sonar sağ",
+   "glb": "models/us.glb",
+   "centre_robot_mm": [
+    150,
+    109.48,
+    125.0
+   ],
+   "rot_deg": [
+    0,
+    0,
+    -30
+   ],
+   "size_mm": [
+    25,
+    19,
+    25
+   ],
+   "glb_bbox_mm": {
+    "min": [
+     -12.5,
+     -9.7,
+     -0.0
+    ],
+    "max": [
+     12.5,
+     9.5,
+     25.0
+    ]
+   }
+  },
+  {
+   "id": "usb_l",
+   "k": "us_board",
+   "placement": "layout",
+   "layout_label": "Sonar kartı sol",
+   "glb": "models/us_board.glb",
+   "centre_robot_mm": [
+    -160,
+    -130,
+    102.0
+   ],
+   "rot_deg": [
+    0,
+    0,
+    0
+   ],
+   "size_mm": [
+    41,
+    28,
+    12
+   ],
+   "glb_bbox_mm": {
+    "min": [
+     -20.5,
+     -14.0,
+     0.0
+    ],
+    "max": [
+     20.5,
+     14.0,
+     12.0
+    ]
+   }
+  },
+  {
+   "id": "usb_c",
+   "k": "us_board",
+   "placement": "layout",
+   "layout_label": "Sonar kartı orta",
+   "glb": "models/us_board.glb",
+   "centre_robot_mm": [
+    -160,
+    -165,
+    102.0
+   ],
+   "rot_deg": [
+    0,
+    0,
+    0
+   ],
+   "size_mm": [
+    41,
+    28,
+    12
+   ],
+   "glb_bbox_mm": {
+    "min": [
+     -20.5,
+     -14.0,
+     0.0
+    ],
+    "max": [
+     20.5,
+     14.0,
+     12.0
+    ]
+   }
+  },
+  {
+   "id": "usb_r",
+   "k": "us_board",
+   "placement": "layout",
+   "layout_label": "Sonar kartı sağ",
+   "glb": "models/us_board.glb",
+   "centre_robot_mm": [
+    -160,
+    -200,
+    102.0
+   ],
+   "rot_deg": [
+    0,
+    0,
+    0
+   ],
+   "size_mm": [
+    41,
+    28,
+    12
+   ],
+   "glb_bbox_mm": {
+    "min": [
+     -20.5,
+     -14.0,
+     0.0
+    ],
+    "max": [
+     20.5,
+     14.0,
+     12.0
+    ]
+   }
+  },
+  {
+   "id": "imu1",
+   "k": "imu",
+   "placement": "layout",
+   "layout_label": "BNO085 (1)",
+   "glb": "models/imu.glb",
+   "centre_robot_mm": [
+    150,
+    -150,
+    98.3
+   ],
+   "rot_deg": [
+    0,
+    0,
+    0
+   ],
+   "size_mm": [
+    25.6,
+    22.7,
+    4.6
+   ],
+   "glb_bbox_mm": {
+    "min": [
+     -12.8,
+     -11.35,
+     0.0
+    ],
+    "max": [
+     12.8,
+     11.35,
+     4.6
+    ]
+   }
+  },
+  {
+   "id": "imu2",
+   "k": "imu",
+   "placement": "layout",
+   "layout_label": "BNO085 (2, yedek)",
+   "glb": "models/imu.glb",
+   "centre_robot_mm": [
+    150,
+    -185,
+    98.3
+   ],
+   "rot_deg": [
+    0,
+    0,
+    0
+   ],
+   "size_mm": [
+    25.6,
+    22.7,
+    4.6
+   ],
+   "glb_bbox_mm": {
+    "min": [
+     -12.8,
+     -11.35,
+     0.0
+    ],
+    "max": [
+     12.8,
+     11.35,
+     4.6
+    ]
+   }
+  },
+  {
+   "id": "bat",
+   "k": "bat",
+   "placement": "layout",
+   "layout_label": "36 V batarya paketi",
+   "glb": "models/bat.glb",
+   "centre_robot_mm": [
+    -60,
+    -180,
+    126.0
+   ],
+   "rot_deg": [
+    0,
+    0,
+    0
+   ],
+   "size_mm": [
+    85,
+    133,
+    60
+   ],
+   "glb_bbox_mm": {
+    "min": [
+     -42.5,
+     -66.5,
+     0.0
+    ],
+    "max": [
+     42.5,
+     66.5,
+     60.05
+    ]
+   }
+  },
+  {
+   "id": "xt60_bat",
+   "k": "xt60",
+   "placement": "layout",
+   "layout_label": "XT60 (batarya)",
+   "glb": "models/xt60.glb",
+   "centre_robot_mm": [
+    10,
+    -130,
+    100.6
+   ],
+   "rot_deg": [
+    0,
+    0,
+    0
+   ],
+   "size_mm": [
+    16.4,
+    36,
+    9.2
+   ],
+   "glb_bbox_mm": {
+    "min": [
+     -8.25,
+     -18.0,
+     0.0
+    ],
+    "max": [
+     8.25,
+     18.0,
+     9.32
+    ]
+   }
+  },
+  {
+   "id": "xt60_dist",
+   "k": "xt60",
+   "placement": "layout",
+   "layout_label": "XT60 (dağıtım)",
+   "glb": "models/xt60.glb",
+   "centre_robot_mm": [
+    35,
+    -130,
+    100.6
+   ],
+   "rot_deg": [
+    0,
+    0,
+    0
+   ],
+   "size_mm": [
+    16.4,
+    36,
+    9.2
+   ],
+   "glb_bbox_mm": {
+    "min": [
+     -8.25,
+     -18.0,
+     0.0
+    ],
+    "max": [
+     8.25,
+     18.0,
+     9.32
+    ]
+   }
+  },
+  {
+   "id": "pololu",
+   "k": "pololu",
+   "placement": "layout",
+   "layout_label": "Pololu D36V50F12 12 V",
+   "glb": "models/pololu.glb",
+   "centre_robot_mm": [
+    60,
+    -250,
+    100.75
+   ],
+   "rot_deg": [
+    0,
+    0,
+    0
+   ],
+   "size_mm": [
+    25.4,
+    25.4,
+    9.5
+   ],
+   "glb_bbox_mm": {
+    "min": [
+     -12.7,
+     -12.7,
+     0.0
+    ],
+    "max": [
+     12.7,
+     12.7,
+     9.5
+    ]
+   }
+  },
+  {
+   "id": "lm24",
+   "k": "lm24",
+   "placement": "layout",
+   "layout_label": "LM2596HVS 24 V",
+   "glb": "models/lm24.glb",
+   "centre_robot_mm": [
+    100,
+    -250,
+    103.0
+   ],
+   "rot_deg": [
+    0,
+    0,
+    0
+   ],
+   "size_mm": [
+    21,
+    43,
+    14
+   ],
+   "glb_bbox_mm": {
+    "min": [
+     -10.5,
+     -21.5,
+     0.0
+    ],
+    "max": [
+     10.5,
+     21.5,
+     14.0
+    ]
+   }
+  },
+  {
+   "id": "lm12",
+   "k": "lm12",
+   "placement": "layout",
+   "layout_label": "LM2596HVS 12 V",
+   "glb": "models/lm12.glb",
+   "centre_robot_mm": [
+    130,
+    -250,
+    103.0
+   ],
+   "rot_deg": [
+    0,
+    0,
+    0
+   ],
+   "size_mm": [
+    21,
+    43,
+    14
+   ],
+   "glb_bbox_mm": {
+    "min": [
+     -10.5,
+     -21.5,
+     0.0
+    ],
+    "max": [
+     10.5,
+     21.5,
+     14.0
+    ]
+   }
+  },
+  {
+   "id": "cont",
+   "k": "cont",
+   "placement": "layout",
+   "layout_label": "Kontaktör 24 V, 12 A",
+   "glb": "models/cont.glb",
+   "centre_robot_mm": [
+    160,
+    -380,
+    132.5
+   ],
+   "rot_deg": [
+    0,
+    0,
+    0
+   ],
+   "size_mm": [
+    45,
+    58,
+    73
+   ],
+   "glb_bbox_mm": {
+    "min": [
+     -22.5,
+     -29.0,
+     0.0
+    ],
+    "max": [
+     22.5,
+     29.0,
+     73.02
+    ]
+   }
+  },
+  {
+   "id": "mcb",
+   "k": "mcb",
+   "placement": "layout",
+   "layout_label": "DC sigorta-şalter (MCB)",
+   "glb": "models/mcb.glb",
+   "centre_robot_mm": [
+    100,
+    -380,
+    131.0
+   ],
+   "rot_deg": [
+    0,
+    0,
+    0
+   ],
+   "size_mm": [
+    36,
+    82,
+    70
+   ],
+   "glb_bbox_mm": {
+    "min": [
+     -18.0,
+     -41.0,
+     0.0
+    ],
+    "max": [
+     18.0,
+     41.0,
+     70.0
+    ]
+   }
+  },
+  {
+   "id": "estop",
+   "k": "estop",
+   "placement": "layout",
+   "layout_label": "Acil stop (40 mm)",
+   "glb": "models/estop.glb",
+   "centre_robot_mm": [
+    0,
+    -500,
+    250.3
+   ],
+   "rot_deg": [
+    0,
+    0,
+    0
+   ],
+   "size_mm": [
+    42,
+    40,
+    74.2
+   ],
+   "glb_bbox_mm": {
+    "min": [
+     -21.0,
+     -20.0,
+     -42.9
+    ],
+    "max": [
+     21.0,
+     20.0,
+     31.5
+    ]
+   }
+  },
+  {
+   "id": "btn",
+   "k": "btn",
+   "placement": "layout",
+   "layout_label": "Yeşil yükleme düğmesi",
+   "glb": "models/btn.glb",
+   "centre_robot_mm": [
+    60,
+    -500,
+    240.55
+   ],
+   "rot_deg": [
+    0,
+    0,
+    0
+   ],
+   "size_mm": [
+    30,
+    42,
+    54.7
+   ],
+   "glb_bbox_mm": {
+    "min": [
+     -15.0,
+     -21.0,
+     -42.9
+    ],
+    "max": [
+     15.0,
+     21.0,
+     12.0
+    ]
+   }
+  },
+  {
+   "id": "siren",
+   "k": "siren",
+   "placement": "layout",
+   "layout_label": "Siren 12 V 105 dB",
+   "glb": "models/siren.glb",
+   "centre_robot_mm": [
+    130,
+    -470,
+    286.9
+   ],
+   "rot_deg": [
+    0,
+    0,
+    0
+   ],
+   "size_mm": [
+    71,
+    84.5,
+    61.8
+   ],
+   "glb_bbox_mm": {
+    "min": [
+     -35.5,
+     -42.25,
+     -0.0
+    ],
+    "max": [
+     35.5,
+     42.25,
+     61.8
+    ]
+   }
+  },
+  {
+   "id": "lamp",
+   "k": "lamp",
+   "placement": "layout",
+   "layout_label": "Sinyal lambası 12 V",
+   "glb": "models/lamp.glb",
+   "centre_robot_mm": [
+    -130,
+    -480,
+    598.5
+   ],
+   "rot_deg": [
+    0,
+    0,
+    0
+   ],
+   "size_mm": [
+    90,
+    90,
+    85
+   ],
+   "glb_bbox_mm": {
+    "min": [
+     -45.0,
+     -45.0,
+     0.0
+    ],
+    "max": [
+     45.0,
+     45.0,
+     85.0
+    ]
+   }
+  },
+  {
+   "id": "hbmb",
+   "k": "hbmb",
+   "placement": "fixed",
+   "name_tr": "Hoverboard ana kartı (gövdenin sol yarısında)",
+   "origin_robot_mm": [
+    -150,
+    0,
+    88
+   ],
+   "rot_deg": [
+    0,
+    0,
+    0
+   ],
+   "glb": "models/hbmb.glb",
+   "note": "defaults() bu kartı yerleştirmez (kütlesi mHb içinde). Konum tahmin: pilin çıkarıldığı boş yarıda değil, kartın stok yerinde varsayıldı; gerçek kart açılınca ölçülmeli.",
+   "glb_bbox_mm": {
+    "min": [
+     -80.0,
+     -35.0,
+     0.0
+    ],
+    "max": [
+     80.0,
+     35.0,
+     25.0
+    ]
+   },
+   "centre_robot_mm": [
+    -150.0,
+    0.0,
+    100.5
+   ]
+  },
+  {
+   "id": "hbBody",
+   "k": null,
+   "placement": "fixed",
+   "name_tr": "Hoverboard gövdesi (taban geometrisi, makeBody)",
+   "origin_robot_mm": [
+    0,
+    0,
+    75
+   ],
+   "rot_deg": [
+    0,
+    0,
+    0
+   ],
+   "glb": "models/hbBody.glb",
+   "note": "Sayfa makeBody(): ölçek 1, orijin z = wheelD/2 - 50 = 75.",
+   "glb_bbox_mm": {
+    "min": [
+     -330.0,
+     -135.0,
+     0.0
+    ],
+    "max": [
+     330.0,
+     135.0,
+     195.0
+    ]
+   },
+   "centre_robot_mm": [
+    0.0,
+    0.0,
+    172.5
+   ]
+  },
+  {
+   "id": "wheel_l",
+   "k": null,
+   "placement": "fixed",
+   "name_tr": "Sol göbek motoru (aynalı model)",
+   "origin_robot_mm": [
+    -300,
+    0,
+    125
+   ],
+   "rot_deg": [
+    0,
+    0,
+    0
+   ],
+   "glb": "models/hbWheel.glb",
+   "note": "Sayfa makeWheel(): merkez (±track/2, 0, r); sol teker x ölçeği -1 (ayna).",
+   "scale": [
+    -1,
+    1,
+    1
+   ],
+   "glb_bbox_mm": {
+    "min": [
+     -27.5,
+     -124.89,
+     -124.89
+    ],
+    "max": [
+     27.5,
+     124.89,
+     124.89
+    ]
+   },
+   "centre_robot_mm": [
+    -300.0,
+    0.0,
+    125.0
+   ]
+  },
+  {
+   "id": "wheel_r",
+   "k": null,
+   "placement": "fixed",
+   "name_tr": "Sağ göbek motoru",
+   "origin_robot_mm": [
+    300,
+    0,
+    125
+   ],
+   "rot_deg": [
+    0,
+    0,
+    0
+   ],
+   "glb": "models/hbWheel.glb",
+   "note": "",
+   "glb_bbox_mm": {
+    "min": [
+     -27.5,
+     -124.89,
+     -124.89
+    ],
+    "max": [
+     27.5,
+     124.89,
+     124.89
+    ]
+   },
+   "centre_robot_mm": [
+    300.0,
+    0.0,
+    125.0
+   ]
+  },
+  {
+   "id": "din",
+   "k": "din35",
+   "placement": "fixed",
+   "name_tr": "DIN rayı 35 mm (160 mm)",
+   "origin_robot_mm": [
+    110,
+    -380,
+    96
+   ],
+   "rot_deg": [
+    0,
+    0,
+    0
+   ],
+   "glb": "models/din35.glb",
+   "note": "MCB ve kontaktör bu raya takılır. defaults() bu iki cihazı doğrudan tabana koyar; rayla birlikte 7,5 mm yükselirler (sayfada gösterim farkı).",
+   "glb_bbox_mm": {
+    "min": [
+     -80.0,
+     -17.5,
+     0.0
+    ],
+    "max": [
+     80.0,
+     17.5,
+     7.5
+    ]
+   },
+   "centre_robot_mm": [
+    110.0,
+    -380.0,
+    99.75
+   ]
+  },
+  {
+   "id": "tb_p1",
+   "k": "tblk",
+   "placement": "fixed",
+   "name_tr": "Klemens +36 V bara 1/4 (köprülü)",
+   "origin_robot_mm": [
+    34.1,
+    -380,
+    96
+   ],
+   "rot_deg": [
+    0,
+    0,
+    0
+   ],
+   "glb": "models/tblk.glb",
+   "note": "Köprü (jumper) ile 4 klemens tek düğüm.",
+   "glb_bbox_mm": {
+    "min": [
+     -3.1,
+     -22.5,
+     0.0
+    ],
+    "max": [
+     3.1,
+     22.5,
+     40.0
+    ]
+   },
+   "centre_robot_mm": [
+    34.1,
+    -380.0,
+    116.0
+   ]
+  },
+  {
+   "id": "tb_p2",
+   "k": "tblk",
+   "placement": "fixed",
+   "name_tr": "Klemens +36 V bara 2/4 (köprülü)",
+   "origin_robot_mm": [
+    40.300000000000004,
+    -380,
+    96
+   ],
+   "rot_deg": [
+    0,
+    0,
+    0
+   ],
+   "glb": "models/tblk.glb",
+   "note": "Köprü (jumper) ile 4 klemens tek düğüm.",
+   "glb_bbox_mm": {
+    "min": [
+     -3.1,
+     -22.5,
+     0.0
+    ],
+    "max": [
+     3.1,
+     22.5,
+     40.0
+    ]
+   },
+   "centre_robot_mm": [
+    40.3,
+    -380.0,
+    116.0
+   ]
+  },
+  {
+   "id": "tb_p3",
+   "k": "tblk",
+   "placement": "fixed",
+   "name_tr": "Klemens +36 V bara 3/4 (köprülü)",
+   "origin_robot_mm": [
+    46.5,
+    -380,
+    96
+   ],
+   "rot_deg": [
+    0,
+    0,
+    0
+   ],
+   "glb": "models/tblk.glb",
+   "note": "Köprü (jumper) ile 4 klemens tek düğüm.",
+   "glb_bbox_mm": {
+    "min": [
+     -3.1,
+     -22.5,
+     0.0
+    ],
+    "max": [
+     3.1,
+     22.5,
+     40.0
+    ]
+   },
+   "centre_robot_mm": [
+    46.5,
+    -380.0,
+    116.0
+   ]
+  },
+  {
+   "id": "tb_p4",
+   "k": "tblk",
+   "placement": "fixed",
+   "name_tr": "Klemens +36 V bara 4/4 (köprülü)",
+   "origin_robot_mm": [
+    52.7,
+    -380,
+    96
+   ],
+   "rot_deg": [
+    0,
+    0,
+    0
+   ],
+   "glb": "models/tblk.glb",
+   "note": "Köprü (jumper) ile 4 klemens tek düğüm.",
+   "glb_bbox_mm": {
+    "min": [
+     -3.1,
+     -22.5,
+     0.0
+    ],
+    "max": [
+     3.1,
+     22.5,
+     40.0
+    ]
+   },
+   "centre_robot_mm": [
+    52.7,
+    -380.0,
+    116.0
+   ]
+  },
+  {
+   "id": "tb_n1",
+   "k": "tblk",
+   "placement": "fixed",
+   "name_tr": "Klemens 0 V (GND) bara 1/4 (köprülü)",
+   "origin_robot_mm": [
+    58.900000000000006,
+    -380,
+    96
+   ],
+   "rot_deg": [
+    0,
+    0,
+    0
+   ],
+   "glb": "models/tblk.glb",
+   "note": "Köprü (jumper) ile 4 klemens tek düğüm.",
+   "glb_bbox_mm": {
+    "min": [
+     -3.1,
+     -22.5,
+     0.0
+    ],
+    "max": [
+     3.1,
+     22.5,
+     40.0
+    ]
+   },
+   "centre_robot_mm": [
+    58.9,
+    -380.0,
+    116.0
+   ]
+  },
+  {
+   "id": "tb_n2",
+   "k": "tblk",
+   "placement": "fixed",
+   "name_tr": "Klemens 0 V (GND) bara 2/4 (köprülü)",
+   "origin_robot_mm": [
+    65.1,
+    -380,
+    96
+   ],
+   "rot_deg": [
+    0,
+    0,
+    0
+   ],
+   "glb": "models/tblk.glb",
+   "note": "Köprü (jumper) ile 4 klemens tek düğüm.",
+   "glb_bbox_mm": {
+    "min": [
+     -3.1,
+     -22.5,
+     0.0
+    ],
+    "max": [
+     3.1,
+     22.5,
+     40.0
+    ]
+   },
+   "centre_robot_mm": [
+    65.1,
+    -380.0,
+    116.0
+   ]
+  },
+  {
+   "id": "tb_n3",
+   "k": "tblk",
+   "placement": "fixed",
+   "name_tr": "Klemens 0 V (GND) bara 3/4 (köprülü)",
+   "origin_robot_mm": [
+    71.30000000000001,
+    -380,
+    96
+   ],
+   "rot_deg": [
+    0,
+    0,
+    0
+   ],
+   "glb": "models/tblk.glb",
+   "note": "Köprü (jumper) ile 4 klemens tek düğüm.",
+   "glb_bbox_mm": {
+    "min": [
+     -3.1,
+     -22.5,
+     0.0
+    ],
+    "max": [
+     3.1,
+     22.5,
+     40.0
+    ]
+   },
+   "centre_robot_mm": [
+    71.3,
+    -380.0,
+    116.0
+   ]
+  },
+  {
+   "id": "tb_n4",
+   "k": "tblk",
+   "placement": "fixed",
+   "name_tr": "Klemens 0 V (GND) bara 4/4 (köprülü)",
+   "origin_robot_mm": [
+    77.5,
+    -380,
+    96
+   ],
+   "rot_deg": [
+    0,
+    0,
+    0
+   ],
+   "glb": "models/tblk.glb",
+   "note": "Köprü (jumper) ile 4 klemens tek düğüm.",
+   "glb_bbox_mm": {
+    "min": [
+     -3.1,
+     -22.5,
+     0.0
+    ],
+    "max": [
+     3.1,
+     22.5,
+     40.0
+    ]
+   },
+   "centre_robot_mm": [
+    77.5,
+    -380.0,
+    116.0
+   ]
+  },
+  {
+   "id": "fuse_jet",
+   "k": "fuseh",
+   "placement": "fixed",
+   "name_tr": "Hat içi bıçak sigorta 5 A (Jetson kolu)",
+   "origin_robot_mm": [
+    55,
+    -300,
+    96
+   ],
+   "rot_deg": [
+    0,
+    0,
+    0
+   ],
+   "glb": "models/fuseh.glb",
+   "note": "ATC/ATO 5 A (ten rengi).",
+   "glb_bbox_mm": {
+    "min": [
+     -7.5,
+     -18.0,
+     0.0
+    ],
+    "max": [
+     7.5,
+     18.0,
+     12.0
+    ]
+   },
+   "centre_robot_mm": [
+    55.0,
+    -300.0,
+    102.0
+   ]
+  },
+  {
+   "id": "fuse_lm24",
+   "k": "fuseh",
+   "placement": "fixed",
+   "name_tr": "Hat içi bıçak sigorta 1 A (kontaktör bobini kolu)",
+   "origin_robot_mm": [
+    85,
+    -300,
+    96
+   ],
+   "rot_deg": [
+    0,
+    0,
+    0
+   ],
+   "glb": "models/fuseh.glb",
+   "note": "ATC/ATO 1 A (siyah).",
+   "glb_bbox_mm": {
+    "min": [
+     -7.5,
+     -18.0,
+     0.0
+    ],
+    "max": [
+     7.5,
+     18.0,
+     12.0
+    ]
+   },
+   "centre_robot_mm": [
+    85.0,
+    -300.0,
+    102.0
+   ]
+  },
+  {
+   "id": "fuse_lm12",
+   "k": "fuseh",
+   "placement": "fixed",
+   "name_tr": "Hat içi bıçak sigorta 2 A (siren/lamba kolu)",
+   "origin_robot_mm": [
+    115,
+    -300,
+    96
+   ],
+   "rot_deg": [
+    0,
+    0,
+    0
+   ],
+   "glb": "models/fuseh.glb",
+   "note": "ATC/ATO 2 A (gri).",
+   "glb_bbox_mm": {
+    "min": [
+     -7.5,
+     -18.0,
+     0.0
+    ],
+    "max": [
+     7.5,
+     18.0,
+     12.0
+    ]
+   },
+   "centre_robot_mm": [
+    115.0,
+    -300.0,
+    102.0
+   ]
+  },
+  {
+   "id": "gl_front",
+   "k": "gland",
+   "placement": "fixed",
+   "name_tr": "Kablo rakoru M16, kutu ön duvarı (sinyal: lidar, kamera, GNSS, sonar)",
+   "origin_robot_mm": [
+    -170,
+    -101,
+    226
+   ],
+   "rot_deg": [
+    90,
+    0,
+    0
+   ],
+   "glb": "models/gland.glb",
+   "note": "Ön duvarın iç yüzü y = -101; kubbe kutunun içine bakar.",
+   "glb_bbox_mm": {
+    "min": [
+     -11.0,
+     -12.7,
+     0.0
+    ],
+    "max": [
+     11.0,
+     12.7,
+     20.0
+    ]
+   },
+   "centre_robot_mm": [
+    -170.0,
+    -111.0,
+    226.0
+   ]
+  },
+  {
+   "id": "gl_hb",
+   "k": "gland",
+   "placement": "fixed",
+   "name_tr": "Kablo rakoru M16, kutu ön duvarı → hoverboard gövdesi (36 V + UART)",
+   "origin_robot_mm": [
+    20,
+    -101,
+    140
+   ],
+   "rot_deg": [
+    90,
+    0,
+    0
+   ],
+   "glb": "models/gland.glb",
+   "note": "Gövdenin arka kabuğunda karşılık gelen delikte lastik geçit (tahmin).",
+   "glb_bbox_mm": {
+    "min": [
+     -11.0,
+     -12.7,
+     0.0
+    ],
+    "max": [
+     11.0,
+     12.7,
+     20.0
+    ]
+   },
+   "centre_robot_mm": [
+    20.0,
+    -111.0,
+    140.0
+   ]
+  },
+  {
+   "id": "gl_cam",
+   "k": "gland",
+   "placement": "fixed",
+   "name_tr": "Kablo rakoru M16, güverte (kamera USB)",
+   "origin_robot_mm": [
+    40,
+    95,
+    256
+   ],
+   "rot_deg": [
+    0,
+    0,
+    0
+   ],
+   "glb": "models/gland.glb",
+   "note": "",
+   "glb_bbox_mm": {
+    "min": [
+     -11.0,
+     -12.7,
+     0.0
+    ],
+    "max": [
+     11.0,
+     12.7,
+     20.0
+    ]
+   },
+   "centre_robot_mm": [
+    40.0,
+    95.0,
+    266.0
+   ]
+  },
+  {
+   "id": "gl_siren",
+   "k": "gland",
+   "placement": "fixed",
+   "name_tr": "Kablo rakoru M16, güverte (siren uçları)",
+   "origin_robot_mm": [
+    130,
+    -530,
+    256
+   ],
+   "rot_deg": [
+    0,
+    0,
+    0
+   ],
+   "glb": "models/gland.glb",
+   "note": "",
+   "glb_bbox_mm": {
+    "min": [
+     -11.0,
+     -12.7,
+     0.0
+    ],
+    "max": [
+     11.0,
+     12.7,
+     20.0
+    ]
+   },
+   "centre_robot_mm": [
+    130.0,
+    -530.0,
+    266.0
+   ]
+  },
+  {
+   "id": "lidar_usb",
+   "k": null,
+   "placement": "fixed",
+   "name_tr": "RPLidar C1 USB adaptör kartı (güverte altına bağlı)",
+   "origin_robot_mm": [
+    40,
+    40,
+    244
+   ],
+   "rot_deg": [
+    0,
+    0,
+    0
+   ],
+   "glb": null,
+   "note": "Kutuda adaptör olup olmadığı DOĞRULANMADI (site). 3D modeli yok; sanal parça."
+  }
+ ],
+ "connectors": [
+  {
+   "id": "jet.dc",
+   "inst": "jet",
+   "name_tr": "DC giriş jakı",
+   "local": [
+    -43.0,
+    45.25,
+    16.6
+   ],
+   "type": "DC jak 5,5×2,5 mm (çap doğrulanmadı), 9-20 V (forum, taşıyıcı kart spesifikasyonuna atıf)",
+   "src": "glb_build",
+   "robot": [
+    -77.0,
+    -345.2,
+    112.6
+   ],
+   "dir_robot": [
+    0.0,
+    -1.0,
+    0.0
+   ],
+   "dir_local": [
+    0,
+    1,
+    0
+   ]
+  },
+  {
+   "id": "jet.usb1",
+   "inst": "jet",
+   "name_tr": "USB-A 3.2 (alt, sol yığın)",
+   "local": [
+    -11.0,
+    45.25,
+    15.0
+   ],
+   "type": "USB-A dişi",
+   "src": "glb_build",
+   "robot": [
+    -109.0,
+    -345.2,
+    111.0
+   ],
+   "dir_robot": [
+    0.0,
+    -1.0,
+    0.0
+   ],
+   "dir_local": [
+    0,
+    1,
+    0
+   ]
+  },
+  {
+   "id": "jet.usb2",
+   "inst": "jet",
+   "name_tr": "USB-A 3.2 (üst, sol yığın)",
+   "local": [
+    -11.0,
+    45.25,
+    22.4
+   ],
+   "type": "USB-A dişi",
+   "src": "glb_build",
+   "robot": [
+    -109.0,
+    -345.2,
+    118.4
+   ],
+   "dir_robot": [
+    0.0,
+    -1.0,
+    0.0
+   ],
+   "dir_local": [
+    0,
+    1,
+    0
+   ]
+  },
+  {
+   "id": "jet.usb3",
+   "inst": "jet",
+   "name_tr": "USB-A 3.2 (alt, sağ yığın)",
+   "local": [
+    6.0,
+    45.25,
+    15.0
+   ],
+   "type": "USB-A dişi",
+   "src": "glb_build",
+   "robot": [
+    -126.0,
+    -345.2,
+    111.0
+   ],
+   "dir_robot": [
+    0.0,
+    -1.0,
+    0.0
+   ],
+   "dir_local": [
+    0,
+    1,
+    0
+   ]
+  },
+  {
+   "id": "jet.usb4",
+   "inst": "jet",
+   "name_tr": "USB-A 3.2 (üst, sağ yığın)",
+   "local": [
+    6.0,
+    45.25,
+    22.4
+   ],
+   "type": "USB-A dişi",
+   "src": "glb_build",
+   "robot": [
+    -126.0,
+    -345.2,
+    118.4
+   ],
+   "dir_robot": [
+    0.0,
+    -1.0,
+    0.0
+   ],
+   "dir_local": [
+    0,
+    1,
+    0
+   ]
+  },
+  {
+   "id": "jet.eth",
+   "inst": "jet",
+   "name_tr": "RJ45 GbE",
+   "local": [
+    24.5,
+    45.25,
+    17.35
+   ],
+   "type": "RJ45",
+   "src": "glb_build",
+   "robot": [
+    -144.5,
+    -345.2,
+    113.3
+   ],
+   "dir_robot": [
+    0.0,
+    -1.0,
+    0.0
+   ],
+   "dir_local": [
+    0,
+    1,
+    0
+   ]
+  },
+  {
+   "id": "jet.hdr40",
+   "inst": "jet",
+   "name_tr": "40 pin başlık",
+   "local": [
+    0.0,
+    -33.7,
+    19.1
+   ],
+   "type": "2×20 pin 2,54 mm",
+   "src": "glb_build",
+   "robot": [
+    -120.0,
+    -266.3,
+    115.1
+   ],
+   "dir_robot": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "dir_local": [
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "id": "hub.p1",
+   "inst": "hub",
+   "name_tr": "Port 1 (USB 3, mavi)",
+   "local": [
+    -60.0,
+    -6.0,
+    21.6
+   ],
+   "type": "USB-A dişi",
+   "src": "glb_build",
+   "robot": [
+    -150.0,
+    -496.0,
+    117.6
+   ],
+   "dir_robot": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "dir_local": [
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "id": "hub.p2",
+   "inst": "hub",
+   "name_tr": "Port 2 (USB 2)",
+   "local": [
+    -39.0,
+    -6.0,
+    21.6
+   ],
+   "type": "USB-A dişi",
+   "src": "glb_build",
+   "robot": [
+    -129.0,
+    -496.0,
+    117.6
+   ],
+   "dir_robot": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "dir_local": [
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "id": "hub.p3",
+   "inst": "hub",
+   "name_tr": "Port 3 (USB 2)",
+   "local": [
+    -18.0,
+    -6.0,
+    21.6
+   ],
+   "type": "USB-A dişi",
+   "src": "glb_build",
+   "robot": [
+    -108.0,
+    -496.0,
+    117.6
+   ],
+   "dir_robot": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "dir_local": [
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "id": "hub.p4",
+   "inst": "hub",
+   "name_tr": "Port 4 (USB 2)",
+   "local": [
+    3.0,
+    -6.0,
+    21.6
+   ],
+   "type": "USB-A dişi",
+   "src": "glb_build",
+   "robot": [
+    -87.0,
+    -496.0,
+    117.6
+   ],
+   "dir_robot": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "dir_local": [
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "id": "hub.p5",
+   "inst": "hub",
+   "name_tr": "Port 5 (USB 2)",
+   "local": [
+    24.0,
+    -6.0,
+    21.6
+   ],
+   "type": "USB-A dişi",
+   "src": "glb_build",
+   "robot": [
+    -66.0,
+    -496.0,
+    117.6
+   ],
+   "dir_robot": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "dir_local": [
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "id": "hub.p6",
+   "inst": "hub",
+   "name_tr": "Port 6 (USB 2)",
+   "local": [
+    45.0,
+    -6.0,
+    21.6
+   ],
+   "type": "USB-A dişi",
+   "src": "glb_build",
+   "robot": [
+    -45.0,
+    -496.0,
+    117.6
+   ],
+   "dir_robot": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "dir_local": [
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "id": "hub.p7",
+   "inst": "hub",
+   "name_tr": "Port 7 (USB 2)",
+   "local": [
+    66.0,
+    -6.0,
+    21.6
+   ],
+   "type": "USB-A dişi",
+   "src": "glb_build",
+   "robot": [
+    -24.0,
+    -496.0,
+    117.6
+   ],
+   "dir_robot": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "dir_local": [
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "id": "hub.up",
+   "inst": "hub",
+   "name_tr": "Sabit üst bağlantı kablosu çıkışı",
+   "local": [
+    -86.0,
+    0.0,
+    11.0
+   ],
+   "type": "USB-A erkek (sabit kablo, boyu doğrulanmadı)",
+   "src": "glb_build",
+   "robot": [
+    -176.0,
+    -490.0,
+    107.0
+   ],
+   "dir_robot": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "dir_local": [
+    -1,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "nano.usb",
+   "inst": "nano",
+   "name_tr": "Mini-USB B",
+   "local": [
+    0.0,
+    22.5,
+    12.0
+   ],
+   "type": "Mini-USB B dişi",
+   "src": "glb_build",
+   "robot": [
+    40.0,
+    -457.5,
+    108.0
+   ],
+   "dir_robot": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "dir_local": [
+    0,
+    1,
+    0
+   ]
+  },
+  {
+   "id": "nano.D13",
+   "inst": "nano",
+   "name_tr": "Pin D13",
+   "local": [
+    -7.62,
+    17.78,
+    0.0
+   ],
+   "type": "Erkek pin 2,54 mm (vidalı klemens adaptörü önerilir)",
+   "src": "glb_build+pinout",
+   "robot": [
+    32.4,
+    -462.2,
+    96.0
+   ],
+   "dir_robot": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "dir_local": [
+    0,
+    0,
+    -1
+   ]
+  },
+  {
+   "id": "nano.3V3",
+   "inst": "nano",
+   "name_tr": "Pin 3V3",
+   "local": [
+    -7.62,
+    15.24,
+    0.0
+   ],
+   "type": "Erkek pin 2,54 mm (vidalı klemens adaptörü önerilir)",
+   "src": "glb_build+pinout",
+   "robot": [
+    32.4,
+    -464.8,
+    96.0
+   ],
+   "dir_robot": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "dir_local": [
+    0,
+    0,
+    -1
+   ]
+  },
+  {
+   "id": "nano.AREF",
+   "inst": "nano",
+   "name_tr": "Pin AREF",
+   "local": [
+    -7.62,
+    12.7,
+    0.0
+   ],
+   "type": "Erkek pin 2,54 mm (vidalı klemens adaptörü önerilir)",
+   "src": "glb_build+pinout",
+   "robot": [
+    32.4,
+    -467.3,
+    96.0
+   ],
+   "dir_robot": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "dir_local": [
+    0,
+    0,
+    -1
+   ]
+  },
+  {
+   "id": "nano.A0",
+   "inst": "nano",
+   "name_tr": "Pin A0",
+   "local": [
+    -7.62,
+    10.16,
+    0.0
+   ],
+   "type": "Erkek pin 2,54 mm (vidalı klemens adaptörü önerilir)",
+   "src": "glb_build+pinout",
+   "robot": [
+    32.4,
+    -469.8,
+    96.0
+   ],
+   "dir_robot": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "dir_local": [
+    0,
+    0,
+    -1
+   ]
+  },
+  {
+   "id": "nano.A1",
+   "inst": "nano",
+   "name_tr": "Pin A1",
+   "local": [
+    -7.62,
+    7.62,
+    0.0
+   ],
+   "type": "Erkek pin 2,54 mm (vidalı klemens adaptörü önerilir)",
+   "src": "glb_build+pinout",
+   "robot": [
+    32.4,
+    -472.4,
+    96.0
+   ],
+   "dir_robot": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "dir_local": [
+    0,
+    0,
+    -1
+   ]
+  },
+  {
+   "id": "nano.A2",
+   "inst": "nano",
+   "name_tr": "Pin A2",
+   "local": [
+    -7.62,
+    5.08,
+    0.0
+   ],
+   "type": "Erkek pin 2,54 mm (vidalı klemens adaptörü önerilir)",
+   "src": "glb_build+pinout",
+   "robot": [
+    32.4,
+    -474.9,
+    96.0
+   ],
+   "dir_robot": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "dir_local": [
+    0,
+    0,
+    -1
+   ]
+  },
+  {
+   "id": "nano.A3",
+   "inst": "nano",
+   "name_tr": "Pin A3",
+   "local": [
+    -7.62,
+    2.54,
+    0.0
+   ],
+   "type": "Erkek pin 2,54 mm (vidalı klemens adaptörü önerilir)",
+   "src": "glb_build+pinout",
+   "robot": [
+    32.4,
+    -477.5,
+    96.0
+   ],
+   "dir_robot": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "dir_local": [
+    0,
+    0,
+    -1
+   ]
+  },
+  {
+   "id": "nano.A4",
+   "inst": "nano",
+   "name_tr": "Pin A4",
+   "local": [
+    -7.62,
+    0.0,
+    0.0
+   ],
+   "type": "Erkek pin 2,54 mm (vidalı klemens adaptörü önerilir)",
+   "src": "glb_build+pinout",
+   "robot": [
+    32.4,
+    -480.0,
+    96.0
+   ],
+   "dir_robot": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "dir_local": [
+    0,
+    0,
+    -1
+   ]
+  },
+  {
+   "id": "nano.A5",
+   "inst": "nano",
+   "name_tr": "Pin A5",
+   "local": [
+    -7.62,
+    -2.54,
+    0.0
+   ],
+   "type": "Erkek pin 2,54 mm (vidalı klemens adaptörü önerilir)",
+   "src": "glb_build+pinout",
+   "robot": [
+    32.4,
+    -482.5,
+    96.0
+   ],
+   "dir_robot": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "dir_local": [
+    0,
+    0,
+    -1
+   ]
+  },
+  {
+   "id": "nano.A6",
+   "inst": "nano",
+   "name_tr": "Pin A6",
+   "local": [
+    -7.62,
+    -5.08,
+    0.0
+   ],
+   "type": "Erkek pin 2,54 mm (vidalı klemens adaptörü önerilir)",
+   "src": "glb_build+pinout",
+   "robot": [
+    32.4,
+    -485.1,
+    96.0
+   ],
+   "dir_robot": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "dir_local": [
+    0,
+    0,
+    -1
+   ]
+  },
+  {
+   "id": "nano.A7",
+   "inst": "nano",
+   "name_tr": "Pin A7",
+   "local": [
+    -7.62,
+    -7.62,
+    0.0
+   ],
+   "type": "Erkek pin 2,54 mm (vidalı klemens adaptörü önerilir)",
+   "src": "glb_build+pinout",
+   "robot": [
+    32.4,
+    -487.6,
+    96.0
+   ],
+   "dir_robot": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "dir_local": [
+    0,
+    0,
+    -1
+   ]
+  },
+  {
+   "id": "nano.5V",
+   "inst": "nano",
+   "name_tr": "Pin 5V",
+   "local": [
+    -7.62,
+    -10.16,
+    0.0
+   ],
+   "type": "Erkek pin 2,54 mm (vidalı klemens adaptörü önerilir)",
+   "src": "glb_build+pinout",
+   "robot": [
+    32.4,
+    -490.2,
+    96.0
+   ],
+   "dir_robot": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "dir_local": [
+    0,
+    0,
+    -1
+   ]
+  },
+  {
+   "id": "nano.RST",
+   "inst": "nano",
+   "name_tr": "Pin RST",
+   "local": [
+    -7.62,
+    -12.7,
+    0.0
+   ],
+   "type": "Erkek pin 2,54 mm (vidalı klemens adaptörü önerilir)",
+   "src": "glb_build+pinout",
+   "robot": [
+    32.4,
+    -492.7,
+    96.0
+   ],
+   "dir_robot": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "dir_local": [
+    0,
+    0,
+    -1
+   ]
+  },
+  {
+   "id": "nano.GND2",
+   "inst": "nano",
+   "name_tr": "Pin GND2",
+   "local": [
+    -7.62,
+    -15.24,
+    0.0
+   ],
+   "type": "Erkek pin 2,54 mm (vidalı klemens adaptörü önerilir)",
+   "src": "glb_build+pinout",
+   "robot": [
+    32.4,
+    -495.2,
+    96.0
+   ],
+   "dir_robot": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "dir_local": [
+    0,
+    0,
+    -1
+   ]
+  },
+  {
+   "id": "nano.VIN",
+   "inst": "nano",
+   "name_tr": "Pin VIN",
+   "local": [
+    -7.62,
+    -17.78,
+    0.0
+   ],
+   "type": "Erkek pin 2,54 mm (vidalı klemens adaptörü önerilir)",
+   "src": "glb_build+pinout",
+   "robot": [
+    32.4,
+    -497.8,
+    96.0
+   ],
+   "dir_robot": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "dir_local": [
+    0,
+    0,
+    -1
+   ]
+  },
+  {
+   "id": "nano.D12",
+   "inst": "nano",
+   "name_tr": "Pin D12",
+   "local": [
+    7.62,
+    17.78,
+    0.0
+   ],
+   "type": "Erkek pin 2,54 mm (vidalı klemens adaptörü önerilir)",
+   "src": "glb_build+pinout",
+   "robot": [
+    47.6,
+    -462.2,
+    96.0
+   ],
+   "dir_robot": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "dir_local": [
+    0,
+    0,
+    -1
+   ]
+  },
+  {
+   "id": "nano.D11",
+   "inst": "nano",
+   "name_tr": "Pin D11",
+   "local": [
+    7.62,
+    15.24,
+    0.0
+   ],
+   "type": "Erkek pin 2,54 mm (vidalı klemens adaptörü önerilir)",
+   "src": "glb_build+pinout",
+   "robot": [
+    47.6,
+    -464.8,
+    96.0
+   ],
+   "dir_robot": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "dir_local": [
+    0,
+    0,
+    -1
+   ]
+  },
+  {
+   "id": "nano.D10",
+   "inst": "nano",
+   "name_tr": "Pin D10",
+   "local": [
+    7.62,
+    12.7,
+    0.0
+   ],
+   "type": "Erkek pin 2,54 mm (vidalı klemens adaptörü önerilir)",
+   "src": "glb_build+pinout",
+   "robot": [
+    47.6,
+    -467.3,
+    96.0
+   ],
+   "dir_robot": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "dir_local": [
+    0,
+    0,
+    -1
+   ]
+  },
+  {
+   "id": "nano.D9",
+   "inst": "nano",
+   "name_tr": "Pin D9",
+   "local": [
+    7.62,
+    10.16,
+    0.0
+   ],
+   "type": "Erkek pin 2,54 mm (vidalı klemens adaptörü önerilir)",
+   "src": "glb_build+pinout",
+   "robot": [
+    47.6,
+    -469.8,
+    96.0
+   ],
+   "dir_robot": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "dir_local": [
+    0,
+    0,
+    -1
+   ]
+  },
+  {
+   "id": "nano.D8",
+   "inst": "nano",
+   "name_tr": "Pin D8",
+   "local": [
+    7.62,
+    7.62,
+    0.0
+   ],
+   "type": "Erkek pin 2,54 mm (vidalı klemens adaptörü önerilir)",
+   "src": "glb_build+pinout",
+   "robot": [
+    47.6,
+    -472.4,
+    96.0
+   ],
+   "dir_robot": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "dir_local": [
+    0,
+    0,
+    -1
+   ]
+  },
+  {
+   "id": "nano.D7",
+   "inst": "nano",
+   "name_tr": "Pin D7",
+   "local": [
+    7.62,
+    5.08,
+    0.0
+   ],
+   "type": "Erkek pin 2,54 mm (vidalı klemens adaptörü önerilir)",
+   "src": "glb_build+pinout",
+   "robot": [
+    47.6,
+    -474.9,
+    96.0
+   ],
+   "dir_robot": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "dir_local": [
+    0,
+    0,
+    -1
+   ]
+  },
+  {
+   "id": "nano.D6",
+   "inst": "nano",
+   "name_tr": "Pin D6",
+   "local": [
+    7.62,
+    2.54,
+    0.0
+   ],
+   "type": "Erkek pin 2,54 mm (vidalı klemens adaptörü önerilir)",
+   "src": "glb_build+pinout",
+   "robot": [
+    47.6,
+    -477.5,
+    96.0
+   ],
+   "dir_robot": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "dir_local": [
+    0,
+    0,
+    -1
+   ]
+  },
+  {
+   "id": "nano.D5",
+   "inst": "nano",
+   "name_tr": "Pin D5",
+   "local": [
+    7.62,
+    0.0,
+    0.0
+   ],
+   "type": "Erkek pin 2,54 mm (vidalı klemens adaptörü önerilir)",
+   "src": "glb_build+pinout",
+   "robot": [
+    47.6,
+    -480.0,
+    96.0
+   ],
+   "dir_robot": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "dir_local": [
+    0,
+    0,
+    -1
+   ]
+  },
+  {
+   "id": "nano.D4",
+   "inst": "nano",
+   "name_tr": "Pin D4",
+   "local": [
+    7.62,
+    -2.54,
+    0.0
+   ],
+   "type": "Erkek pin 2,54 mm (vidalı klemens adaptörü önerilir)",
+   "src": "glb_build+pinout",
+   "robot": [
+    47.6,
+    -482.5,
+    96.0
+   ],
+   "dir_robot": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "dir_local": [
+    0,
+    0,
+    -1
+   ]
+  },
+  {
+   "id": "nano.D3",
+   "inst": "nano",
+   "name_tr": "Pin D3",
+   "local": [
+    7.62,
+    -5.08,
+    0.0
+   ],
+   "type": "Erkek pin 2,54 mm (vidalı klemens adaptörü önerilir)",
+   "src": "glb_build+pinout",
+   "robot": [
+    47.6,
+    -485.1,
+    96.0
+   ],
+   "dir_robot": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "dir_local": [
+    0,
+    0,
+    -1
+   ]
+  },
+  {
+   "id": "nano.D2",
+   "inst": "nano",
+   "name_tr": "Pin D2",
+   "local": [
+    7.62,
+    -7.62,
+    0.0
+   ],
+   "type": "Erkek pin 2,54 mm (vidalı klemens adaptörü önerilir)",
+   "src": "glb_build+pinout",
+   "robot": [
+    47.6,
+    -487.6,
+    96.0
+   ],
+   "dir_robot": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "dir_local": [
+    0,
+    0,
+    -1
+   ]
+  },
+  {
+   "id": "nano.GND",
+   "inst": "nano",
+   "name_tr": "Pin GND",
+   "local": [
+    7.62,
+    -10.16,
+    0.0
+   ],
+   "type": "Erkek pin 2,54 mm (vidalı klemens adaptörü önerilir)",
+   "src": "glb_build+pinout",
+   "robot": [
+    47.6,
+    -490.2,
+    96.0
+   ],
+   "dir_robot": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "dir_local": [
+    0,
+    0,
+    -1
+   ]
+  },
+  {
+   "id": "nano.RST2",
+   "inst": "nano",
+   "name_tr": "Pin RST2",
+   "local": [
+    7.62,
+    -12.7,
+    0.0
+   ],
+   "type": "Erkek pin 2,54 mm (vidalı klemens adaptörü önerilir)",
+   "src": "glb_build+pinout",
+   "robot": [
+    47.6,
+    -492.7,
+    96.0
+   ],
+   "dir_robot": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "dir_local": [
+    0,
+    0,
+    -1
+   ]
+  },
+  {
+   "id": "nano.RX0",
+   "inst": "nano",
+   "name_tr": "Pin RX0",
+   "local": [
+    7.62,
+    -15.24,
+    0.0
+   ],
+   "type": "Erkek pin 2,54 mm (vidalı klemens adaptörü önerilir)",
+   "src": "glb_build+pinout",
+   "robot": [
+    47.6,
+    -495.2,
+    96.0
+   ],
+   "dir_robot": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "dir_local": [
+    0,
+    0,
+    -1
+   ]
+  },
+  {
+   "id": "nano.TX1",
+   "inst": "nano",
+   "name_tr": "Pin TX1",
+   "local": [
+    7.62,
+    -17.78,
+    0.0
+   ],
+   "type": "Erkek pin 2,54 mm (vidalı klemens adaptörü önerilir)",
+   "src": "glb_build+pinout",
+   "robot": [
+    47.6,
+    -497.8,
+    96.0
+   ],
+   "dir_robot": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "dir_local": [
+    0,
+    0,
+    -1
+   ]
+  },
+  {
+   "id": "cp2102_hb.usb",
+   "inst": "cp2102_hb",
+   "name_tr": "USB-A erkek fiş",
+   "local": [
+    0.0,
+    21.0,
+    2.25
+   ],
+   "type": "USB-A erkek",
+   "src": "glb_build",
+   "robot": [
+    -150.0,
+    -419.0,
+    98.2
+   ],
+   "dir_robot": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "dir_local": [
+    0,
+    1,
+    0
+   ]
+  },
+  {
+   "id": "cp2102_hb.3V3",
+   "inst": "cp2102_hb",
+   "name_tr": "Başlık 3V3",
+   "local": [
+    -6.35,
+    -21.0,
+    4.75
+   ],
+   "type": "90° erkek pin 2,54 mm",
+   "src": "glb_build",
+   "robot": [
+    -156.3,
+    -461.0,
+    100.8
+   ],
+   "dir_robot": [
+    0.0,
+    -1.0,
+    0.0
+   ],
+   "dir_local": [
+    0,
+    -1,
+    0
+   ]
+  },
+  {
+   "id": "cp2102_hb.TX",
+   "inst": "cp2102_hb",
+   "name_tr": "Başlık TX",
+   "local": [
+    -3.81,
+    -21.0,
+    4.75
+   ],
+   "type": "90° erkek pin 2,54 mm",
+   "src": "glb_build",
+   "robot": [
+    -153.8,
+    -461.0,
+    100.8
+   ],
+   "dir_robot": [
+    0.0,
+    -1.0,
+    0.0
+   ],
+   "dir_local": [
+    0,
+    -1,
+    0
+   ]
+  },
+  {
+   "id": "cp2102_hb.RX",
+   "inst": "cp2102_hb",
+   "name_tr": "Başlık RX",
+   "local": [
+    -1.27,
+    -21.0,
+    4.75
+   ],
+   "type": "90° erkek pin 2,54 mm",
+   "src": "glb_build",
+   "robot": [
+    -151.3,
+    -461.0,
+    100.8
+   ],
+   "dir_robot": [
+    0.0,
+    -1.0,
+    0.0
+   ],
+   "dir_local": [
+    0,
+    -1,
+    0
+   ]
+  },
+  {
+   "id": "cp2102_hb.GND",
+   "inst": "cp2102_hb",
+   "name_tr": "Başlık GND",
+   "local": [
+    1.27,
+    -21.0,
+    4.75
+   ],
+   "type": "90° erkek pin 2,54 mm",
+   "src": "glb_build",
+   "robot": [
+    -148.7,
+    -461.0,
+    100.8
+   ],
+   "dir_robot": [
+    0.0,
+    -1.0,
+    0.0
+   ],
+   "dir_local": [
+    0,
+    -1,
+    0
+   ]
+  },
+  {
+   "id": "cp2102_hb.5V",
+   "inst": "cp2102_hb",
+   "name_tr": "Başlık 5V",
+   "local": [
+    3.81,
+    -21.0,
+    4.75
+   ],
+   "type": "90° erkek pin 2,54 mm",
+   "src": "glb_build",
+   "robot": [
+    -146.2,
+    -461.0,
+    100.8
+   ],
+   "dir_robot": [
+    0.0,
+    -1.0,
+    0.0
+   ],
+   "dir_local": [
+    0,
+    -1,
+    0
+   ]
+  },
+  {
+   "id": "cp2102_hb.DTR",
+   "inst": "cp2102_hb",
+   "name_tr": "Başlık DTR",
+   "local": [
+    6.35,
+    -21.0,
+    4.75
+   ],
+   "type": "90° erkek pin 2,54 mm",
+   "src": "glb_build",
+   "robot": [
+    -143.7,
+    -461.0,
+    100.8
+   ],
+   "dir_robot": [
+    0.0,
+    -1.0,
+    0.0
+   ],
+   "dir_local": [
+    0,
+    -1,
+    0
+   ]
+  },
+  {
+   "id": "cp2102_gnss.usb",
+   "inst": "cp2102_gnss",
+   "name_tr": "USB-A erkek fiş",
+   "local": [
+    0.0,
+    21.0,
+    2.25
+   ],
+   "type": "USB-A erkek",
+   "src": "glb_build",
+   "robot": [
+    -125.0,
+    -419.0,
+    98.2
+   ],
+   "dir_robot": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "dir_local": [
+    0,
+    1,
+    0
+   ]
+  },
+  {
+   "id": "cp2102_gnss.3V3",
+   "inst": "cp2102_gnss",
+   "name_tr": "Başlık 3V3",
+   "local": [
+    -6.35,
+    -21.0,
+    4.75
+   ],
+   "type": "90° erkek pin 2,54 mm",
+   "src": "glb_build",
+   "robot": [
+    -131.3,
+    -461.0,
+    100.8
+   ],
+   "dir_robot": [
+    0.0,
+    -1.0,
+    0.0
+   ],
+   "dir_local": [
+    0,
+    -1,
+    0
+   ]
+  },
+  {
+   "id": "cp2102_gnss.TX",
+   "inst": "cp2102_gnss",
+   "name_tr": "Başlık TX",
+   "local": [
+    -3.81,
+    -21.0,
+    4.75
+   ],
+   "type": "90° erkek pin 2,54 mm",
+   "src": "glb_build",
+   "robot": [
+    -128.8,
+    -461.0,
+    100.8
+   ],
+   "dir_robot": [
+    0.0,
+    -1.0,
+    0.0
+   ],
+   "dir_local": [
+    0,
+    -1,
+    0
+   ]
+  },
+  {
+   "id": "cp2102_gnss.RX",
+   "inst": "cp2102_gnss",
+   "name_tr": "Başlık RX",
+   "local": [
+    -1.27,
+    -21.0,
+    4.75
+   ],
+   "type": "90° erkek pin 2,54 mm",
+   "src": "glb_build",
+   "robot": [
+    -126.3,
+    -461.0,
+    100.8
+   ],
+   "dir_robot": [
+    0.0,
+    -1.0,
+    0.0
+   ],
+   "dir_local": [
+    0,
+    -1,
+    0
+   ]
+  },
+  {
+   "id": "cp2102_gnss.GND",
+   "inst": "cp2102_gnss",
+   "name_tr": "Başlık GND",
+   "local": [
+    1.27,
+    -21.0,
+    4.75
+   ],
+   "type": "90° erkek pin 2,54 mm",
+   "src": "glb_build",
+   "robot": [
+    -123.7,
+    -461.0,
+    100.8
+   ],
+   "dir_robot": [
+    0.0,
+    -1.0,
+    0.0
+   ],
+   "dir_local": [
+    0,
+    -1,
+    0
+   ]
+  },
+  {
+   "id": "cp2102_gnss.5V",
+   "inst": "cp2102_gnss",
+   "name_tr": "Başlık 5V",
+   "local": [
+    3.81,
+    -21.0,
+    4.75
+   ],
+   "type": "90° erkek pin 2,54 mm",
+   "src": "glb_build",
+   "robot": [
+    -121.2,
+    -461.0,
+    100.8
+   ],
+   "dir_robot": [
+    0.0,
+    -1.0,
+    0.0
+   ],
+   "dir_local": [
+    0,
+    -1,
+    0
+   ]
+  },
+  {
+   "id": "cp2102_gnss.DTR",
+   "inst": "cp2102_gnss",
+   "name_tr": "Başlık DTR",
+   "local": [
+    6.35,
+    -21.0,
+    4.75
+   ],
+   "type": "90° erkek pin 2,54 mm",
+   "src": "glb_build",
+   "robot": [
+    -118.7,
+    -461.0,
+    100.8
+   ],
+   "dir_robot": [
+    0.0,
+    -1.0,
+    0.0
+   ],
+   "dir_local": [
+    0,
+    -1,
+    0
+   ]
+  },
+  {
+   "id": "relay_siren.IN",
+   "inst": "relay_siren",
+   "name_tr": "Başlık IN",
+   "local": [
+    -20.75,
+    -2.54,
+    11.2
+   ],
+   "type": "Erkek pin 2,54 mm",
+   "src": "glb_build",
+   "robot": [
+    109.2,
+    -472.5,
+    107.2
+   ],
+   "dir_robot": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "dir_local": [
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "id": "relay_siren.GND",
+   "inst": "relay_siren",
+   "name_tr": "Başlık GND",
+   "local": [
+    -20.75,
+    0.0,
+    11.2
+   ],
+   "type": "Erkek pin 2,54 mm",
+   "src": "glb_build",
+   "robot": [
+    109.2,
+    -470.0,
+    107.2
+   ],
+   "dir_robot": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "dir_local": [
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "id": "relay_siren.VCC",
+   "inst": "relay_siren",
+   "name_tr": "Başlık VCC",
+   "local": [
+    -20.75,
+    2.54,
+    11.2
+   ],
+   "type": "Erkek pin 2,54 mm",
+   "src": "glb_build",
+   "robot": [
+    109.2,
+    -467.5,
+    107.2
+   ],
+   "dir_robot": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "dir_local": [
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "id": "relay_siren.NC",
+   "inst": "relay_siren",
+   "name_tr": "Vidalı klemens NC",
+   "local": [
+    23.5,
+    -5.08,
+    6.2
+   ],
+   "type": "Vidalı klemens 5,08 mm",
+   "src": "glb_build",
+   "robot": [
+    153.5,
+    -475.1,
+    102.2
+   ],
+   "dir_robot": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "dir_local": [
+    1,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "relay_siren.COM",
+   "inst": "relay_siren",
+   "name_tr": "Vidalı klemens COM",
+   "local": [
+    23.5,
+    0.0,
+    6.2
+   ],
+   "type": "Vidalı klemens 5,08 mm",
+   "src": "glb_build",
+   "robot": [
+    153.5,
+    -470.0,
+    102.2
+   ],
+   "dir_robot": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "dir_local": [
+    1,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "relay_siren.NO",
+   "inst": "relay_siren",
+   "name_tr": "Vidalı klemens NO",
+   "local": [
+    23.5,
+    5.08,
+    6.2
+   ],
+   "type": "Vidalı klemens 5,08 mm",
+   "src": "glb_build",
+   "robot": [
+    153.5,
+    -464.9,
+    102.2
+   ],
+   "dir_robot": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "dir_local": [
+    1,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "relay_lamp.IN",
+   "inst": "relay_lamp",
+   "name_tr": "Başlık IN",
+   "local": [
+    -20.75,
+    -2.54,
+    11.2
+   ],
+   "type": "Erkek pin 2,54 mm",
+   "src": "glb_build",
+   "robot": [
+    109.2,
+    -507.5,
+    107.2
+   ],
+   "dir_robot": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "dir_local": [
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "id": "relay_lamp.GND",
+   "inst": "relay_lamp",
+   "name_tr": "Başlık GND",
+   "local": [
+    -20.75,
+    0.0,
+    11.2
+   ],
+   "type": "Erkek pin 2,54 mm",
+   "src": "glb_build",
+   "robot": [
+    109.2,
+    -505.0,
+    107.2
+   ],
+   "dir_robot": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "dir_local": [
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "id": "relay_lamp.VCC",
+   "inst": "relay_lamp",
+   "name_tr": "Başlık VCC",
+   "local": [
+    -20.75,
+    2.54,
+    11.2
+   ],
+   "type": "Erkek pin 2,54 mm",
+   "src": "glb_build",
+   "robot": [
+    109.2,
+    -502.5,
+    107.2
+   ],
+   "dir_robot": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "dir_local": [
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "id": "relay_lamp.NC",
+   "inst": "relay_lamp",
+   "name_tr": "Vidalı klemens NC",
+   "local": [
+    23.5,
+    -5.08,
+    6.2
+   ],
+   "type": "Vidalı klemens 5,08 mm",
+   "src": "glb_build",
+   "robot": [
+    153.5,
+    -510.1,
+    102.2
+   ],
+   "dir_robot": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "dir_local": [
+    1,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "relay_lamp.COM",
+   "inst": "relay_lamp",
+   "name_tr": "Vidalı klemens COM",
+   "local": [
+    23.5,
+    0.0,
+    6.2
+   ],
+   "type": "Vidalı klemens 5,08 mm",
+   "src": "glb_build",
+   "robot": [
+    153.5,
+    -505.0,
+    102.2
+   ],
+   "dir_robot": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "dir_local": [
+    1,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "relay_lamp.NO",
+   "inst": "relay_lamp",
+   "name_tr": "Vidalı klemens NO",
+   "local": [
+    23.5,
+    5.08,
+    6.2
+   ],
+   "type": "Vidalı klemens 5,08 mm",
+   "src": "glb_build",
+   "robot": [
+    153.5,
+    -499.9,
+    102.2
+   ],
+   "dir_robot": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "dir_local": [
+    1,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "lidar.xh",
+   "inst": "lidar",
+   "name_tr": "XH2.54-5P soket (arka)",
+   "local": [
+    0.0,
+    -28.2,
+    6.0
+   ],
+   "type": "JST XH 2,54 mm 5 pin (VCC, TX, RX, GND kullanılır)",
+   "src": "glb_build",
+   "robot": [
+    0.0,
+    32.0,
+    411.9
+   ],
+   "dir_robot": [
+    0.0,
+    -1.0,
+    0.0
+   ],
+   "dir_local": [
+    0,
+    -1,
+    0
+   ]
+  },
+  {
+   "id": "cam.usb",
+   "inst": "cam",
+   "name_tr": "USB kablo çıkışı (arka)",
+   "local": [
+    30.0,
+    11.5,
+    29.5
+   ],
+   "type": "Sabit kablo 1,5 m, USB-A erkek",
+   "src": "estimate",
+   "robot": [
+    30.0,
+    128.0,
+    290.7
+   ],
+   "dir_robot": [
+    0.0,
+    -0.966,
+    0.259
+   ],
+   "dir_local": [
+    0,
+    -1,
+    0
+   ]
+  },
+  {
+   "id": "gnss.cable",
+   "inst": "gnss",
+   "name_tr": "Kablo lastiği (arka)",
+   "local": [
+    0.0,
+    -15.0,
+    4.0
+   ],
+   "type": "6 telli sabit kablo (RX, TX, VCC, GND, SCL, SDA); uç konnektörü doğrulanmadı",
+   "src": "glb_build",
+   "robot": [
+    0.0,
+    -75.0,
+    862.0
+   ],
+   "dir_robot": [
+    0.0,
+    -1.0,
+    0.0
+   ],
+   "dir_local": [
+    0,
+    -1,
+    0
+   ]
+  },
+  {
+   "id": "us_l.cable",
+   "inst": "us_l",
+   "name_tr": "Transdüser kablo çıkışı (arka)",
+   "local": [
+    0.0,
+    -9.7,
+    12.5
+   ],
+   "type": "Sabit koaksiyel kablo 2,5 m, uçta 2 pin konnektör",
+   "src": "glb_build",
+   "robot": [
+    -145.2,
+    101.2,
+    125.0
+   ],
+   "dir_robot": [
+    0.5,
+    -0.866,
+    0.0
+   ],
+   "dir_local": [
+    0,
+    -1,
+    0
+   ]
+  },
+  {
+   "id": "us_c.cable",
+   "inst": "us_c",
+   "name_tr": "Transdüser kablo çıkışı (arka)",
+   "local": [
+    0.0,
+    -9.7,
+    12.5
+   ],
+   "type": "Sabit koaksiyel kablo 2,5 m, uçta 2 pin konnektör",
+   "src": "glb_build",
+   "robot": [
+    0.0,
+    94.9,
+    125.0
+   ],
+   "dir_robot": [
+    0.0,
+    -1.0,
+    0.0
+   ],
+   "dir_local": [
+    0,
+    -1,
+    0
+   ]
+  },
+  {
+   "id": "us_r.cable",
+   "inst": "us_r",
+   "name_tr": "Transdüser kablo çıkışı (arka)",
+   "local": [
+    0.0,
+    -9.7,
+    12.5
+   ],
+   "type": "Sabit koaksiyel kablo 2,5 m, uçta 2 pin konnektör",
+   "src": "glb_build",
+   "robot": [
+    145.2,
+    101.2,
+    125.0
+   ],
+   "dir_robot": [
+    -0.5,
+    -0.866,
+    0.0
+   ],
+   "dir_local": [
+    0,
+    -1,
+    0
+   ]
+  },
+  {
+   "id": "usb_l.5V",
+   "inst": "usb_l",
+   "name_tr": "Başlık 5V",
+   "local": [
+    -3.81,
+    10.6,
+    10.5
+   ],
+   "type": "Erkek pin 2,54 mm (sıra: 5V, Trig, Echo, GND; kartta okunarak doğrulanmalı)",
+   "src": "glb_build+estimate",
+   "robot": [
+    -163.8,
+    -119.4,
+    106.5
+   ],
+   "dir_robot": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "dir_local": [
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "id": "usb_l.TRIG",
+   "inst": "usb_l",
+   "name_tr": "Başlık TRIG",
+   "local": [
+    -1.27,
+    10.6,
+    10.5
+   ],
+   "type": "Erkek pin 2,54 mm (sıra: 5V, Trig, Echo, GND; kartta okunarak doğrulanmalı)",
+   "src": "glb_build+estimate",
+   "robot": [
+    -161.3,
+    -119.4,
+    106.5
+   ],
+   "dir_robot": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "dir_local": [
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "id": "usb_l.ECHO",
+   "inst": "usb_l",
+   "name_tr": "Başlık ECHO",
+   "local": [
+    1.27,
+    10.6,
+    10.5
+   ],
+   "type": "Erkek pin 2,54 mm (sıra: 5V, Trig, Echo, GND; kartta okunarak doğrulanmalı)",
+   "src": "glb_build+estimate",
+   "robot": [
+    -158.7,
+    -119.4,
+    106.5
+   ],
+   "dir_robot": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "dir_local": [
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "id": "usb_l.GND",
+   "inst": "usb_l",
+   "name_tr": "Başlık GND",
+   "local": [
+    3.81,
+    10.6,
+    10.5
+   ],
+   "type": "Erkek pin 2,54 mm (sıra: 5V, Trig, Echo, GND; kartta okunarak doğrulanmalı)",
+   "src": "glb_build+estimate",
+   "robot": [
+    -156.2,
+    -119.4,
+    106.5
+   ],
+   "dir_robot": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "dir_local": [
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "id": "usb_l.xh",
+   "inst": "usb_l",
+   "name_tr": "Transdüser soketi (-X)",
+   "local": [
+    -15.6,
+    0.0,
+    5.1
+   ],
+   "type": "2 pin soket (XH tipi, doğrulanmadı)",
+   "src": "glb_build",
+   "robot": [
+    -175.6,
+    -130.0,
+    101.1
+   ],
+   "dir_robot": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "dir_local": [
+    -1,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "usb_c.5V",
+   "inst": "usb_c",
+   "name_tr": "Başlık 5V",
+   "local": [
+    -3.81,
+    10.6,
+    10.5
+   ],
+   "type": "Erkek pin 2,54 mm (sıra: 5V, Trig, Echo, GND; kartta okunarak doğrulanmalı)",
+   "src": "glb_build+estimate",
+   "robot": [
+    -163.8,
+    -154.4,
+    106.5
+   ],
+   "dir_robot": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "dir_local": [
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "id": "usb_c.TRIG",
+   "inst": "usb_c",
+   "name_tr": "Başlık TRIG",
+   "local": [
+    -1.27,
+    10.6,
+    10.5
+   ],
+   "type": "Erkek pin 2,54 mm (sıra: 5V, Trig, Echo, GND; kartta okunarak doğrulanmalı)",
+   "src": "glb_build+estimate",
+   "robot": [
+    -161.3,
+    -154.4,
+    106.5
+   ],
+   "dir_robot": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "dir_local": [
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "id": "usb_c.ECHO",
+   "inst": "usb_c",
+   "name_tr": "Başlık ECHO",
+   "local": [
+    1.27,
+    10.6,
+    10.5
+   ],
+   "type": "Erkek pin 2,54 mm (sıra: 5V, Trig, Echo, GND; kartta okunarak doğrulanmalı)",
+   "src": "glb_build+estimate",
+   "robot": [
+    -158.7,
+    -154.4,
+    106.5
+   ],
+   "dir_robot": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "dir_local": [
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "id": "usb_c.GND",
+   "inst": "usb_c",
+   "name_tr": "Başlık GND",
+   "local": [
+    3.81,
+    10.6,
+    10.5
+   ],
+   "type": "Erkek pin 2,54 mm (sıra: 5V, Trig, Echo, GND; kartta okunarak doğrulanmalı)",
+   "src": "glb_build+estimate",
+   "robot": [
+    -156.2,
+    -154.4,
+    106.5
+   ],
+   "dir_robot": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "dir_local": [
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "id": "usb_c.xh",
+   "inst": "usb_c",
+   "name_tr": "Transdüser soketi (-X)",
+   "local": [
+    -15.6,
+    0.0,
+    5.1
+   ],
+   "type": "2 pin soket (XH tipi, doğrulanmadı)",
+   "src": "glb_build",
+   "robot": [
+    -175.6,
+    -165.0,
+    101.1
+   ],
+   "dir_robot": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "dir_local": [
+    -1,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "usb_r.5V",
+   "inst": "usb_r",
+   "name_tr": "Başlık 5V",
+   "local": [
+    -3.81,
+    10.6,
+    10.5
+   ],
+   "type": "Erkek pin 2,54 mm (sıra: 5V, Trig, Echo, GND; kartta okunarak doğrulanmalı)",
+   "src": "glb_build+estimate",
+   "robot": [
+    -163.8,
+    -189.4,
+    106.5
+   ],
+   "dir_robot": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "dir_local": [
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "id": "usb_r.TRIG",
+   "inst": "usb_r",
+   "name_tr": "Başlık TRIG",
+   "local": [
+    -1.27,
+    10.6,
+    10.5
+   ],
+   "type": "Erkek pin 2,54 mm (sıra: 5V, Trig, Echo, GND; kartta okunarak doğrulanmalı)",
+   "src": "glb_build+estimate",
+   "robot": [
+    -161.3,
+    -189.4,
+    106.5
+   ],
+   "dir_robot": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "dir_local": [
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "id": "usb_r.ECHO",
+   "inst": "usb_r",
+   "name_tr": "Başlık ECHO",
+   "local": [
+    1.27,
+    10.6,
+    10.5
+   ],
+   "type": "Erkek pin 2,54 mm (sıra: 5V, Trig, Echo, GND; kartta okunarak doğrulanmalı)",
+   "src": "glb_build+estimate",
+   "robot": [
+    -158.7,
+    -189.4,
+    106.5
+   ],
+   "dir_robot": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "dir_local": [
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "id": "usb_r.GND",
+   "inst": "usb_r",
+   "name_tr": "Başlık GND",
+   "local": [
+    3.81,
+    10.6,
+    10.5
+   ],
+   "type": "Erkek pin 2,54 mm (sıra: 5V, Trig, Echo, GND; kartta okunarak doğrulanmalı)",
+   "src": "glb_build+estimate",
+   "robot": [
+    -156.2,
+    -189.4,
+    106.5
+   ],
+   "dir_robot": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "dir_local": [
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "id": "usb_r.xh",
+   "inst": "usb_r",
+   "name_tr": "Transdüser soketi (-X)",
+   "local": [
+    -15.6,
+    0.0,
+    5.1
+   ],
+   "type": "2 pin soket (XH tipi, doğrulanmadı)",
+   "src": "glb_build",
+   "robot": [
+    -175.6,
+    -200.0,
+    101.1
+   ],
+   "dir_robot": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "dir_local": [
+    -1,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "imu1.qtL",
+   "inst": "imu1",
+   "name_tr": "STEMMA QT (-X)",
+   "local": [
+    -12.8,
+    0.0,
+    3.0
+   ],
+   "type": "JST SH 1,0 mm 4 pin (VIN, GND, SDA, SCL)",
+   "src": "glb_build",
+   "robot": [
+    137.2,
+    -150.0,
+    99.0
+   ],
+   "dir_robot": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "dir_local": [
+    -1,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "imu1.qtR",
+   "inst": "imu1",
+   "name_tr": "STEMMA QT (+X)",
+   "local": [
+    12.8,
+    0.0,
+    3.0
+   ],
+   "type": "JST SH 1,0 mm 4 pin",
+   "src": "glb_build",
+   "robot": [
+    162.8,
+    -150.0,
+    99.0
+   ],
+   "dir_robot": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "dir_local": [
+    1,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "imu2.qtL",
+   "inst": "imu2",
+   "name_tr": "STEMMA QT (-X)",
+   "local": [
+    -12.8,
+    0.0,
+    3.0
+   ],
+   "type": "JST SH 1,0 mm 4 pin (VIN, GND, SDA, SCL)",
+   "src": "glb_build",
+   "robot": [
+    137.2,
+    -185.0,
+    99.0
+   ],
+   "dir_robot": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "dir_local": [
+    -1,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "imu2.qtR",
+   "inst": "imu2",
+   "name_tr": "STEMMA QT (+X)",
+   "local": [
+    12.8,
+    0.0,
+    3.0
+   ],
+   "type": "JST SH 1,0 mm 4 pin",
+   "src": "glb_build",
+   "robot": [
+    162.8,
+    -185.0,
+    99.0
+   ],
+   "dir_robot": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "dir_local": [
+    1,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "bat.dis",
+   "inst": "bat",
+   "name_tr": "Deşarj ucu (kırmızı/siyah; stok 2 pin fiş XT60 dişi ile değiştirilir)",
+   "local": [
+    -11.5,
+    66.3,
+    9.75
+   ],
+   "type": "XT60H dişi (değişim sonrası)",
+   "src": "glb_build",
+   "robot": [
+    -71.5,
+    -113.7,
+    105.7
+   ],
+   "dir_robot": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "dir_local": [
+    0,
+    1,
+    0
+   ]
+  },
+  {
+   "id": "bat.chg",
+   "inst": "bat",
+   "name_tr": "Şarj ucu (3 pin, ince)",
+   "local": [
+    13.0,
+    65.8,
+    9.5
+   ],
+   "type": "3 pin fiş (tipi doğrulanmadı)",
+   "src": "glb_build",
+   "robot": [
+    -47.0,
+    -114.2,
+    105.5
+   ],
+   "dir_robot": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "dir_local": [
+    0,
+    1,
+    0
+   ]
+  },
+  {
+   "id": "xt60_bat.A",
+   "inst": "xt60_bat",
+   "name_tr": "Uç A (+Y)",
+   "local": [
+    0.0,
+    18.0,
+    4.6
+   ],
+   "type": "XT60H",
+   "src": "glb_build",
+   "pins": [
+    "+ (x=-3,6)",
+    "- (x=+3,6)"
+   ],
+   "robot": [
+    10.0,
+    -112.0,
+    100.5
+   ],
+   "dir_robot": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "dir_local": [
+    0,
+    1,
+    0
+   ]
+  },
+  {
+   "id": "xt60_bat.B",
+   "inst": "xt60_bat",
+   "name_tr": "Uç B (-Y)",
+   "local": [
+    0.0,
+    -18.0,
+    4.6
+   ],
+   "type": "XT60H",
+   "src": "glb_build",
+   "pins": [
+    "+ (x=-3,6)",
+    "- (x=+3,6)"
+   ],
+   "robot": [
+    10.0,
+    -148.0,
+    100.5
+   ],
+   "dir_robot": [
+    0.0,
+    -1.0,
+    0.0
+   ],
+   "dir_local": [
+    0,
+    -1,
+    0
+   ]
+  },
+  {
+   "id": "xt60_dist.A",
+   "inst": "xt60_dist",
+   "name_tr": "Uç A (+Y)",
+   "local": [
+    0.0,
+    18.0,
+    4.6
+   ],
+   "type": "XT60H",
+   "src": "glb_build",
+   "pins": [
+    "+ (x=-3,6)",
+    "- (x=+3,6)"
+   ],
+   "robot": [
+    35.0,
+    -112.0,
+    100.5
+   ],
+   "dir_robot": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "dir_local": [
+    0,
+    1,
+    0
+   ]
+  },
+  {
+   "id": "xt60_dist.B",
+   "inst": "xt60_dist",
+   "name_tr": "Uç B (-Y)",
+   "local": [
+    0.0,
+    -18.0,
+    4.6
+   ],
+   "type": "XT60H",
+   "src": "glb_build",
+   "pins": [
+    "+ (x=-3,6)",
+    "- (x=+3,6)"
+   ],
+   "robot": [
+    35.0,
+    -148.0,
+    100.5
+   ],
+   "dir_robot": [
+    0.0,
+    -1.0,
+    0.0
+   ],
+   "dir_local": [
+    0,
+    -1,
+    0
+   ]
+  },
+  {
+   "id": "pololu.PG",
+   "inst": "pololu",
+   "name_tr": "Delik PG",
+   "local": [
+    -5.08,
+    10.9,
+    1.6
+   ],
+   "type": "Lehim deliği 2,54 mm",
+   "src": "glb_build",
+   "robot": [
+    54.9,
+    -239.1,
+    97.6
+   ],
+   "dir_robot": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "dir_local": [
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "id": "pololu.EN",
+   "inst": "pololu",
+   "name_tr": "Delik EN",
+   "local": [
+    -2.54,
+    10.9,
+    1.6
+   ],
+   "type": "Lehim deliği 2,54 mm",
+   "src": "glb_build",
+   "robot": [
+    57.5,
+    -239.1,
+    97.6
+   ],
+   "dir_robot": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "dir_local": [
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "id": "pololu.VIN",
+   "inst": "pololu",
+   "name_tr": "Delik VIN",
+   "local": [
+    0.0,
+    10.9,
+    1.6
+   ],
+   "type": "Lehim deliği 2,54 mm",
+   "src": "glb_build",
+   "robot": [
+    60.0,
+    -239.1,
+    97.6
+   ],
+   "dir_robot": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "dir_local": [
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "id": "pololu.VOUT",
+   "inst": "pololu",
+   "name_tr": "Delik VOUT",
+   "local": [
+    2.54,
+    10.9,
+    1.6
+   ],
+   "type": "Lehim deliği 2,54 mm",
+   "src": "glb_build",
+   "robot": [
+    62.5,
+    -239.1,
+    97.6
+   ],
+   "dir_robot": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "dir_local": [
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "id": "pololu.GND",
+   "inst": "pololu",
+   "name_tr": "Delik GND",
+   "local": [
+    5.08,
+    10.9,
+    1.6
+   ],
+   "type": "Lehim deliği 2,54 mm",
+   "src": "glb_build",
+   "robot": [
+    65.1,
+    -239.1,
+    97.6
+   ],
+   "dir_robot": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "dir_local": [
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "id": "lm24.IN+",
+   "inst": "lm24",
+   "name_tr": "Lehim pedi IN+",
+   "local": [
+    2.9,
+    -19.8,
+    1.65
+   ],
+   "type": "Lehim pedi",
+   "src": "glb_build",
+   "robot": [
+    102.9,
+    -269.8,
+    97.7
+   ],
+   "dir_robot": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "dir_local": [
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "id": "lm24.IN-",
+   "inst": "lm24",
+   "name_tr": "Lehim pedi IN-",
+   "local": [
+    -2.9,
+    -19.8,
+    1.65
+   ],
+   "type": "Lehim pedi",
+   "src": "glb_build",
+   "robot": [
+    97.1,
+    -269.8,
+    97.7
+   ],
+   "dir_robot": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "dir_local": [
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "id": "lm24.OUT+",
+   "inst": "lm24",
+   "name_tr": "Lehim pedi OUT+",
+   "local": [
+    2.9,
+    19.8,
+    1.65
+   ],
+   "type": "Lehim pedi",
+   "src": "glb_build",
+   "robot": [
+    102.9,
+    -230.2,
+    97.7
+   ],
+   "dir_robot": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "dir_local": [
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "id": "lm24.OUT-",
+   "inst": "lm24",
+   "name_tr": "Lehim pedi OUT-",
+   "local": [
+    -2.9,
+    19.8,
+    1.65
+   ],
+   "type": "Lehim pedi",
+   "src": "glb_build",
+   "robot": [
+    97.1,
+    -230.2,
+    97.7
+   ],
+   "dir_robot": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "dir_local": [
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "id": "lm12.IN+",
+   "inst": "lm12",
+   "name_tr": "Lehim pedi IN+",
+   "local": [
+    2.9,
+    -19.8,
+    1.65
+   ],
+   "type": "Lehim pedi",
+   "src": "glb_build",
+   "robot": [
+    132.9,
+    -269.8,
+    97.7
+   ],
+   "dir_robot": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "dir_local": [
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "id": "lm12.IN-",
+   "inst": "lm12",
+   "name_tr": "Lehim pedi IN-",
+   "local": [
+    -2.9,
+    -19.8,
+    1.65
+   ],
+   "type": "Lehim pedi",
+   "src": "glb_build",
+   "robot": [
+    127.1,
+    -269.8,
+    97.7
+   ],
+   "dir_robot": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "dir_local": [
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "id": "lm12.OUT+",
+   "inst": "lm12",
+   "name_tr": "Lehim pedi OUT+",
+   "local": [
+    2.9,
+    19.8,
+    1.65
+   ],
+   "type": "Lehim pedi",
+   "src": "glb_build",
+   "robot": [
+    132.9,
+    -230.2,
+    97.7
+   ],
+   "dir_robot": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "dir_local": [
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "id": "lm12.OUT-",
+   "inst": "lm12",
+   "name_tr": "Lehim pedi OUT-",
+   "local": [
+    -2.9,
+    19.8,
+    1.65
+   ],
+   "type": "Lehim pedi",
+   "src": "glb_build",
+   "robot": [
+    127.1,
+    -230.2,
+    97.7
+   ],
+   "dir_robot": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "dir_local": [
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "id": "cont.t1",
+   "inst": "cont",
+   "name_tr": "Klemens 1",
+   "local": [
+    -18.0,
+    28.9,
+    43.0
+   ],
+   "type": "Vidalı klemens (yüksük)",
+   "src": "glb_build",
+   "robot": [
+    142.0,
+    -351.1,
+    139.0
+   ],
+   "dir_robot": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "dir_local": [
+    0,
+    1,
+    0
+   ]
+  },
+  {
+   "id": "cont.t2",
+   "inst": "cont",
+   "name_tr": "Klemens 2",
+   "local": [
+    -18.0,
+    -28.9,
+    43.0
+   ],
+   "type": "Vidalı klemens (yüksük)",
+   "src": "glb_build",
+   "robot": [
+    142.0,
+    -408.9,
+    139.0
+   ],
+   "dir_robot": [
+    0.0,
+    -1.0,
+    0.0
+   ],
+   "dir_local": [
+    0,
+    -1,
+    0
+   ]
+  },
+  {
+   "id": "cont.t3",
+   "inst": "cont",
+   "name_tr": "Klemens 3",
+   "local": [
+    -9.0,
+    28.9,
+    43.0
+   ],
+   "type": "Vidalı klemens (yüksük)",
+   "src": "glb_build",
+   "robot": [
+    151.0,
+    -351.1,
+    139.0
+   ],
+   "dir_robot": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "dir_local": [
+    0,
+    1,
+    0
+   ]
+  },
+  {
+   "id": "cont.t4",
+   "inst": "cont",
+   "name_tr": "Klemens 4",
+   "local": [
+    -9.0,
+    -28.9,
+    43.0
+   ],
+   "type": "Vidalı klemens (yüksük)",
+   "src": "glb_build",
+   "robot": [
+    151.0,
+    -408.9,
+    139.0
+   ],
+   "dir_robot": [
+    0.0,
+    -1.0,
+    0.0
+   ],
+   "dir_local": [
+    0,
+    -1,
+    0
+   ]
+  },
+  {
+   "id": "cont.t5",
+   "inst": "cont",
+   "name_tr": "Klemens 5",
+   "local": [
+    0.0,
+    28.9,
+    43.0
+   ],
+   "type": "Vidalı klemens (yüksük)",
+   "src": "glb_build",
+   "robot": [
+    160.0,
+    -351.1,
+    139.0
+   ],
+   "dir_robot": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "dir_local": [
+    0,
+    1,
+    0
+   ]
+  },
+  {
+   "id": "cont.t6",
+   "inst": "cont",
+   "name_tr": "Klemens 6",
+   "local": [
+    0.0,
+    -28.9,
+    43.0
+   ],
+   "type": "Vidalı klemens (yüksük)",
+   "src": "glb_build",
+   "robot": [
+    160.0,
+    -408.9,
+    139.0
+   ],
+   "dir_robot": [
+    0.0,
+    -1.0,
+    0.0
+   ],
+   "dir_local": [
+    0,
+    -1,
+    0
+   ]
+  },
+  {
+   "id": "cont.t13",
+   "inst": "cont",
+   "name_tr": "Klemens 13",
+   "local": [
+    9.0,
+    28.9,
+    43.0
+   ],
+   "type": "Vidalı klemens (yüksük)",
+   "src": "glb_build",
+   "robot": [
+    169.0,
+    -351.1,
+    139.0
+   ],
+   "dir_robot": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "dir_local": [
+    0,
+    1,
+    0
+   ]
+  },
+  {
+   "id": "cont.t14",
+   "inst": "cont",
+   "name_tr": "Klemens 14",
+   "local": [
+    9.0,
+    -28.9,
+    43.0
+   ],
+   "type": "Vidalı klemens (yüksük)",
+   "src": "glb_build",
+   "robot": [
+    169.0,
+    -408.9,
+    139.0
+   ],
+   "dir_robot": [
+    0.0,
+    -1.0,
+    0.0
+   ],
+   "dir_local": [
+    0,
+    -1,
+    0
+   ]
+  },
+  {
+   "id": "cont.tA1",
+   "inst": "cont",
+   "name_tr": "Klemens A1",
+   "local": [
+    18.0,
+    28.9,
+    43.0
+   ],
+   "type": "Vidalı klemens (yüksük)",
+   "src": "glb_build",
+   "robot": [
+    178.0,
+    -351.1,
+    139.0
+   ],
+   "dir_robot": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "dir_local": [
+    0,
+    1,
+    0
+   ]
+  },
+  {
+   "id": "cont.tA2",
+   "inst": "cont",
+   "name_tr": "Klemens A2",
+   "local": [
+    18.0,
+    -28.9,
+    43.0
+   ],
+   "type": "Vidalı klemens (yüksük)",
+   "src": "glb_build",
+   "robot": [
+    178.0,
+    -408.9,
+    139.0
+   ],
+   "dir_robot": [
+    0.0,
+    -1.0,
+    0.0
+   ],
+   "dir_local": [
+    0,
+    -1,
+    0
+   ]
+  },
+  {
+   "id": "mcb.t1",
+   "inst": "mcb",
+   "name_tr": "Klemens 1 (giriş, +)",
+   "local": [
+    -9.0,
+    40.9,
+    28.0
+   ],
+   "type": "Vidalı klemens (yüksük)",
+   "src": "glb_build",
+   "robot": [
+    91.0,
+    -339.1,
+    124.0
+   ],
+   "dir_robot": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "dir_local": [
+    0,
+    1,
+    0
+   ]
+  },
+  {
+   "id": "mcb.t2",
+   "inst": "mcb",
+   "name_tr": "Klemens 2 (çıkış, +)",
+   "local": [
+    -9.0,
+    -40.9,
+    28.0
+   ],
+   "type": "Vidalı klemens (yüksük)",
+   "src": "glb_build",
+   "robot": [
+    91.0,
+    -420.9,
+    124.0
+   ],
+   "dir_robot": [
+    0.0,
+    -1.0,
+    0.0
+   ],
+   "dir_local": [
+    0,
+    -1,
+    0
+   ]
+  },
+  {
+   "id": "mcb.t3",
+   "inst": "mcb",
+   "name_tr": "Klemens 3 (giriş, -)",
+   "local": [
+    9.0,
+    40.9,
+    28.0
+   ],
+   "type": "Vidalı klemens (yüksük)",
+   "src": "glb_build",
+   "robot": [
+    109.0,
+    -339.1,
+    124.0
+   ],
+   "dir_robot": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "dir_local": [
+    0,
+    1,
+    0
+   ]
+  },
+  {
+   "id": "mcb.t4",
+   "inst": "mcb",
+   "name_tr": "Klemens 4 (çıkış, -)",
+   "local": [
+    9.0,
+    -40.9,
+    28.0
+   ],
+   "type": "Vidalı klemens (yüksük)",
+   "src": "glb_build",
+   "robot": [
+    109.0,
+    -420.9,
+    124.0
+   ],
+   "dir_robot": [
+    0.0,
+    -1.0,
+    0.0
+   ],
+   "dir_local": [
+    0,
+    -1,
+    0
+   ]
+  },
+  {
+   "id": "estop.t1",
+   "inst": "estop",
+   "name_tr": "NC kontak ucu 1",
+   "local": [
+    -10.0,
+    0.0,
+    -42.7
+   ],
+   "type": "Vidalı klemens",
+   "src": "glb_build",
+   "robot": [
+    -10.0,
+    -500.0,
+    213.3
+   ],
+   "dir_robot": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "dir_local": [
+    0,
+    0,
+    -1
+   ]
+  },
+  {
+   "id": "estop.t2",
+   "inst": "estop",
+   "name_tr": "NC kontak ucu 2",
+   "local": [
+    10.0,
+    0.0,
+    -42.7
+   ],
+   "type": "Vidalı klemens",
+   "src": "glb_build",
+   "robot": [
+    10.0,
+    -500.0,
+    213.3
+   ],
+   "dir_robot": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "dir_local": [
+    0,
+    0,
+    -1
+   ]
+  },
+  {
+   "id": "btn.t3",
+   "inst": "btn",
+   "name_tr": "NO kontak ucu 3",
+   "local": [
+    0.0,
+    10.0,
+    -42.7
+   ],
+   "type": "Vidalı klemens",
+   "src": "glb_build",
+   "robot": [
+    60.0,
+    -490.0,
+    213.3
+   ],
+   "dir_robot": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "dir_local": [
+    0,
+    0,
+    -1
+   ]
+  },
+  {
+   "id": "btn.t4",
+   "inst": "btn",
+   "name_tr": "NO kontak ucu 4",
+   "local": [
+    0.0,
+    -10.0,
+    -42.7
+   ],
+   "type": "Vidalı klemens",
+   "src": "glb_build",
+   "robot": [
+    60.0,
+    -510.0,
+    213.3
+   ],
+   "dir_robot": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "dir_local": [
+    0,
+    0,
+    -1
+   ]
+  },
+  {
+   "id": "siren.leads",
+   "inst": "siren",
+   "name_tr": "Kablo uçları (arka, 220 mm)",
+   "local": [
+    0.0,
+    -42.25,
+    30.9
+   ],
+   "type": "Açık uç (kırmızı +, siyah -)",
+   "src": "estimate",
+   "robot": [
+    130.0,
+    -512.2,
+    286.9
+   ],
+   "dir_robot": [
+    0.0,
+    -1.0,
+    0.0
+   ],
+   "dir_local": [
+    0,
+    -1,
+    0
+   ]
+  },
+  {
+   "id": "lamp.leads",
+   "inst": "lamp",
+   "name_tr": "Kablo çıkışı (taban ortası, direğin içine)",
+   "local": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "type": "Açık uç; ilandaki çakmak fişi kesilir",
+   "src": "estimate",
+   "robot": [
+    -130.0,
+    -480.0,
+    556.0
+   ],
+   "dir_robot": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "dir_local": [
+    0,
+    0,
+    -1
+   ]
+  },
+  {
+   "id": "mast_lidar.top",
+   "inst": "mast_lidar",
+   "name_tr": "Direk üst ucu (boru içi Ø17)",
+   "local": [
+    0.0,
+    0.0,
+    400.0
+   ],
+   "type": "Boru ağzı",
+   "src": "glb_build",
+   "robot": [
+    0.0,
+    60.0,
+    406.0
+   ],
+   "dir_robot": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "dir_local": [
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "id": "mast_lidar.bot",
+   "inst": "mast_lidar",
+   "name_tr": "Direk alt ucu (güverte deliği)",
+   "local": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "type": "Boru ağzı",
+   "src": "glb_build",
+   "robot": [
+    0.0,
+    60.0,
+    256.0
+   ],
+   "dir_robot": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "dir_local": [
+    0,
+    0,
+    -1
+   ]
+  },
+  {
+   "id": "mast_gnss.top",
+   "inst": "mast_gnss",
+   "name_tr": "Direk üst ucu (boru içi Ø17)",
+   "local": [
+    0.0,
+    0.0,
+    400.0
+   ],
+   "type": "Boru ağzı",
+   "src": "glb_build",
+   "robot": [
+    0.0,
+    -60.0,
+    856.0
+   ],
+   "dir_robot": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "dir_local": [
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "id": "mast_gnss.bot",
+   "inst": "mast_gnss",
+   "name_tr": "Direk alt ucu (güverte deliği)",
+   "local": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "type": "Boru ağzı",
+   "src": "glb_build",
+   "robot": [
+    0.0,
+    -60.0,
+    256.0
+   ],
+   "dir_robot": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "dir_local": [
+    0,
+    0,
+    -1
+   ]
+  },
+  {
+   "id": "mast_lamp.top",
+   "inst": "mast_lamp",
+   "name_tr": "Direk üst ucu (boru içi Ø17)",
+   "local": [
+    0.0,
+    0.0,
+    400.0
+   ],
+   "type": "Boru ağzı",
+   "src": "glb_build",
+   "robot": [
+    -130.0,
+    -480.0,
+    556.0
+   ],
+   "dir_robot": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "dir_local": [
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "id": "mast_lamp.bot",
+   "inst": "mast_lamp",
+   "name_tr": "Direk alt ucu (güverte deliği)",
+   "local": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "type": "Boru ağzı",
+   "src": "glb_build",
+   "robot": [
+    -130.0,
+    -480.0,
+    256.0
+   ],
+   "dir_robot": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "dir_local": [
+    0,
+    0,
+    -1
+   ]
+  },
+  {
+   "id": "hbmb.bat+",
+   "inst": "hbmb",
+   "name_tr": "Akü girişi + (kırmızı kablo)",
+   "local": [
+    -4.0,
+    35.0,
+    7.8
+   ],
+   "type": "Stok kalın kablo; XT60H erkek takılır",
+   "src": "glb_build",
+   "robot": [
+    -154.0,
+    35.0,
+    95.8
+   ],
+   "dir_robot": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "dir_local": [
+    0,
+    1,
+    0
+   ]
+  },
+  {
+   "id": "hbmb.bat-",
+   "inst": "hbmb",
+   "name_tr": "Akü girişi - (siyah kablo)",
+   "local": [
+    4.0,
+    35.0,
+    7.8
+   ],
+   "type": "Stok kalın kablo; XT60H erkek takılır",
+   "src": "glb_build",
+   "robot": [
+    -146.0,
+    35.0,
+    95.8
+   ],
+   "dir_robot": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "dir_local": [
+    0,
+    1,
+    0
+   ]
+  },
+  {
+   "id": "hbmb.uart2",
+   "inst": "hbmb",
+   "name_tr": "Sol yan kart konnektörü USART2 (EFeru VARIANT_USART)",
+   "local": [
+    -26.0,
+    31.3,
+    12.6
+   ],
+   "type": "4 pin JST (GND, TX, RX, 15 V); KIRMIZI 15 V TELİ BAĞLANMAZ",
+   "src": "glb_build+estimate",
+   "robot": [
+    -176.0,
+    31.3,
+    100.6
+   ],
+   "dir_robot": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "dir_local": [
+    0,
+    1,
+    0
+   ]
+  },
+  {
+   "id": "hbmb.uart3",
+   "inst": "hbmb",
+   "name_tr": "Sağ yan kart konnektörü USART3",
+   "local": [
+    26.0,
+    31.3,
+    12.6
+   ],
+   "type": "4 pin JST (kullanılmaz)",
+   "src": "glb_build+estimate",
+   "robot": [
+    -124.0,
+    31.3,
+    100.6
+   ],
+   "dir_robot": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "dir_local": [
+    0,
+    1,
+    0
+   ]
+  },
+  {
+   "id": "hbmb.hallL",
+   "inst": "hbmb",
+   "name_tr": "Sol motor Hall konnektörü",
+   "local": [
+    -58.0,
+    31.3,
+    12.6
+   ],
+   "type": "JST 5-6 pin (stok)",
+   "src": "glb_build+estimate",
+   "robot": [
+    -208.0,
+    31.3,
+    100.6
+   ],
+   "dir_robot": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "dir_local": [
+    0,
+    1,
+    0
+   ]
+  },
+  {
+   "id": "hbmb.hallR",
+   "inst": "hbmb",
+   "name_tr": "Sağ motor Hall konnektörü",
+   "local": [
+    58.0,
+    31.3,
+    12.6
+   ],
+   "type": "JST 5-6 pin (stok)",
+   "src": "glb_build+estimate",
+   "robot": [
+    -92.0,
+    31.3,
+    100.6
+   ],
+   "dir_robot": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "dir_local": [
+    0,
+    1,
+    0
+   ]
+  },
+  {
+   "id": "hbmb.phL",
+   "inst": "hbmb",
+   "name_tr": "Sol motor faz kabloları (sarı/yeşil/mavi)",
+   "local": [
+    -80.0,
+    -2.0,
+    7.2
+   ],
+   "type": "Stok faz kabloları, lehimli/vidalı",
+   "src": "glb_build",
+   "robot": [
+    -230.0,
+    -2.0,
+    95.2
+   ],
+   "dir_robot": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "dir_local": [
+    -1,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hbmb.phR",
+   "inst": "hbmb",
+   "name_tr": "Sağ motor faz kabloları (sarı/yeşil/mavi)",
+   "local": [
+    80.0,
+    -2.0,
+    7.2
+   ],
+   "type": "Stok faz kabloları",
+   "src": "glb_build",
+   "robot": [
+    -70.0,
+    -2.0,
+    95.2
+   ],
+   "dir_robot": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "dir_local": [
+    1,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hbmb.pwr",
+   "inst": "hbmb",
+   "name_tr": "Güç düğmesi konnektörü",
+   "local": [
+    40.0,
+    31.3,
+    12.6
+   ],
+   "type": "2-3 pin JST (stok); konum tahmin",
+   "src": "estimate",
+   "robot": [
+    -110.0,
+    31.3,
+    100.6
+   ],
+   "dir_robot": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "dir_local": [
+    0,
+    1,
+    0
+   ]
+  },
+  {
+   "id": "hbmb.swd",
+   "inst": "hbmb",
+   "name_tr": "SWD programlama pedleri (3V3, SWCLK, GND, SWDIO)",
+   "local": [
+    60.0,
+    -10.0,
+    5.6
+   ],
+   "type": "4 pin başlık lehimlenir",
+   "src": "estimate",
+   "robot": [
+    -90.0,
+    -10.0,
+    93.6
+   ],
+   "dir_robot": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "dir_local": [
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "id": "hbBody.pwrbtn",
+   "inst": "hbBody",
+   "name_tr": "Hoverboard güç düğmesi (gövde ön yüzü, sağ yarı)",
+   "local": [
+    200.0,
+    95.0,
+    26.0
+   ],
+   "type": "Stok basmalı düğme",
+   "src": "glb_build",
+   "robot": [
+    200.0,
+    95.0,
+    101.0
+   ],
+   "dir_robot": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "dir_local": [
+    0,
+    1,
+    0
+   ]
+  },
+  {
+   "id": "hbBody.chgport",
+   "inst": "hbBody",
+   "name_tr": "Stok şarj soketi (kullanılmaz: paket kutuya taşındı)",
+   "local": [
+    228.0,
+    95.0,
+    26.0
+   ],
+   "type": "Stok 3 pin soket",
+   "src": "glb_build",
+   "robot": [
+    228.0,
+    95.0,
+    101.0
+   ],
+   "dir_robot": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "dir_local": [
+    0,
+    1,
+    0
+   ]
+  },
+  {
+   "id": "wheel_l.cable",
+   "inst": "wheel_l",
+   "name_tr": "Sol motor kablo çıkışı (içi boş aks ucu, iç taraf)",
+   "local": [
+    -72.5,
+    0.0,
+    0.0
+   ],
+   "type": "Stok: 3 faz + 5 Hall teli",
+   "src": "glb_build (axle_stub düğümü)",
+   "robot": [
+    -227.5,
+    0.0,
+    125.0
+   ],
+   "dir_robot": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "dir_local": [
+    -1,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "wheel_r.cable",
+   "inst": "wheel_r",
+   "name_tr": "Sağ motor kablo çıkışı (içi boş aks ucu, iç taraf)",
+   "local": [
+    -72.5,
+    0.0,
+    0.0
+   ],
+   "type": "Stok: 3 faz + 5 Hall teli",
+   "src": "glb_build (axle_stub düğümü)",
+   "robot": [
+    227.5,
+    0.0,
+    125.0
+   ],
+   "dir_robot": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "dir_local": [
+    -1,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "tb_p1.a",
+   "inst": "tb_p1",
+   "name_tr": "Klemens ucu (+Y)",
+   "local": [
+    0.0,
+    21.0,
+    14.0
+   ],
+   "type": "Vidalı/yaylı klemens, 4 mm², yüksük",
+   "src": "glb_build",
+   "robot": [
+    34.1,
+    -359.0,
+    110.0
+   ],
+   "dir_robot": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "dir_local": [
+    0,
+    1,
+    0
+   ]
+  },
+  {
+   "id": "tb_p1.b",
+   "inst": "tb_p1",
+   "name_tr": "Klemens ucu (-Y)",
+   "local": [
+    0.0,
+    -21.0,
+    14.0
+   ],
+   "type": "Vidalı/yaylı klemens, 4 mm², yüksük",
+   "src": "glb_build",
+   "robot": [
+    34.1,
+    -401.0,
+    110.0
+   ],
+   "dir_robot": [
+    0.0,
+    -1.0,
+    0.0
+   ],
+   "dir_local": [
+    0,
+    -1,
+    0
+   ]
+  },
+  {
+   "id": "tb_n1.a",
+   "inst": "tb_n1",
+   "name_tr": "Klemens ucu (+Y)",
+   "local": [
+    0.0,
+    21.0,
+    14.0
+   ],
+   "type": "Vidalı/yaylı klemens, 4 mm², yüksük",
+   "src": "glb_build",
+   "robot": [
+    58.9,
+    -359.0,
+    110.0
+   ],
+   "dir_robot": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "dir_local": [
+    0,
+    1,
+    0
+   ]
+  },
+  {
+   "id": "tb_n1.b",
+   "inst": "tb_n1",
+   "name_tr": "Klemens ucu (-Y)",
+   "local": [
+    0.0,
+    -21.0,
+    14.0
+   ],
+   "type": "Vidalı/yaylı klemens, 4 mm², yüksük",
+   "src": "glb_build",
+   "robot": [
+    58.9,
+    -401.0,
+    110.0
+   ],
+   "dir_robot": [
+    0.0,
+    -1.0,
+    0.0
+   ],
+   "dir_local": [
+    0,
+    -1,
+    0
+   ]
+  },
+  {
+   "id": "tb_p2.a",
+   "inst": "tb_p2",
+   "name_tr": "Klemens ucu (+Y)",
+   "local": [
+    0.0,
+    21.0,
+    14.0
+   ],
+   "type": "Vidalı/yaylı klemens, 4 mm², yüksük",
+   "src": "glb_build",
+   "robot": [
+    40.3,
+    -359.0,
+    110.0
+   ],
+   "dir_robot": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "dir_local": [
+    0,
+    1,
+    0
+   ]
+  },
+  {
+   "id": "tb_p2.b",
+   "inst": "tb_p2",
+   "name_tr": "Klemens ucu (-Y)",
+   "local": [
+    0.0,
+    -21.0,
+    14.0
+   ],
+   "type": "Vidalı/yaylı klemens, 4 mm², yüksük",
+   "src": "glb_build",
+   "robot": [
+    40.3,
+    -401.0,
+    110.0
+   ],
+   "dir_robot": [
+    0.0,
+    -1.0,
+    0.0
+   ],
+   "dir_local": [
+    0,
+    -1,
+    0
+   ]
+  },
+  {
+   "id": "tb_n2.a",
+   "inst": "tb_n2",
+   "name_tr": "Klemens ucu (+Y)",
+   "local": [
+    0.0,
+    21.0,
+    14.0
+   ],
+   "type": "Vidalı/yaylı klemens, 4 mm², yüksük",
+   "src": "glb_build",
+   "robot": [
+    65.1,
+    -359.0,
+    110.0
+   ],
+   "dir_robot": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "dir_local": [
+    0,
+    1,
+    0
+   ]
+  },
+  {
+   "id": "tb_n2.b",
+   "inst": "tb_n2",
+   "name_tr": "Klemens ucu (-Y)",
+   "local": [
+    0.0,
+    -21.0,
+    14.0
+   ],
+   "type": "Vidalı/yaylı klemens, 4 mm², yüksük",
+   "src": "glb_build",
+   "robot": [
+    65.1,
+    -401.0,
+    110.0
+   ],
+   "dir_robot": [
+    0.0,
+    -1.0,
+    0.0
+   ],
+   "dir_local": [
+    0,
+    -1,
+    0
+   ]
+  },
+  {
+   "id": "tb_p3.a",
+   "inst": "tb_p3",
+   "name_tr": "Klemens ucu (+Y)",
+   "local": [
+    0.0,
+    21.0,
+    14.0
+   ],
+   "type": "Vidalı/yaylı klemens, 4 mm², yüksük",
+   "src": "glb_build",
+   "robot": [
+    46.5,
+    -359.0,
+    110.0
+   ],
+   "dir_robot": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "dir_local": [
+    0,
+    1,
+    0
+   ]
+  },
+  {
+   "id": "tb_p3.b",
+   "inst": "tb_p3",
+   "name_tr": "Klemens ucu (-Y)",
+   "local": [
+    0.0,
+    -21.0,
+    14.0
+   ],
+   "type": "Vidalı/yaylı klemens, 4 mm², yüksük",
+   "src": "glb_build",
+   "robot": [
+    46.5,
+    -401.0,
+    110.0
+   ],
+   "dir_robot": [
+    0.0,
+    -1.0,
+    0.0
+   ],
+   "dir_local": [
+    0,
+    -1,
+    0
+   ]
+  },
+  {
+   "id": "tb_n3.a",
+   "inst": "tb_n3",
+   "name_tr": "Klemens ucu (+Y)",
+   "local": [
+    0.0,
+    21.0,
+    14.0
+   ],
+   "type": "Vidalı/yaylı klemens, 4 mm², yüksük",
+   "src": "glb_build",
+   "robot": [
+    71.3,
+    -359.0,
+    110.0
+   ],
+   "dir_robot": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "dir_local": [
+    0,
+    1,
+    0
+   ]
+  },
+  {
+   "id": "tb_n3.b",
+   "inst": "tb_n3",
+   "name_tr": "Klemens ucu (-Y)",
+   "local": [
+    0.0,
+    -21.0,
+    14.0
+   ],
+   "type": "Vidalı/yaylı klemens, 4 mm², yüksük",
+   "src": "glb_build",
+   "robot": [
+    71.3,
+    -401.0,
+    110.0
+   ],
+   "dir_robot": [
+    0.0,
+    -1.0,
+    0.0
+   ],
+   "dir_local": [
+    0,
+    -1,
+    0
+   ]
+  },
+  {
+   "id": "tb_p4.a",
+   "inst": "tb_p4",
+   "name_tr": "Klemens ucu (+Y)",
+   "local": [
+    0.0,
+    21.0,
+    14.0
+   ],
+   "type": "Vidalı/yaylı klemens, 4 mm², yüksük",
+   "src": "glb_build",
+   "robot": [
+    52.7,
+    -359.0,
+    110.0
+   ],
+   "dir_robot": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "dir_local": [
+    0,
+    1,
+    0
+   ]
+  },
+  {
+   "id": "tb_p4.b",
+   "inst": "tb_p4",
+   "name_tr": "Klemens ucu (-Y)",
+   "local": [
+    0.0,
+    -21.0,
+    14.0
+   ],
+   "type": "Vidalı/yaylı klemens, 4 mm², yüksük",
+   "src": "glb_build",
+   "robot": [
+    52.7,
+    -401.0,
+    110.0
+   ],
+   "dir_robot": [
+    0.0,
+    -1.0,
+    0.0
+   ],
+   "dir_local": [
+    0,
+    -1,
+    0
+   ]
+  },
+  {
+   "id": "tb_n4.a",
+   "inst": "tb_n4",
+   "name_tr": "Klemens ucu (+Y)",
+   "local": [
+    0.0,
+    21.0,
+    14.0
+   ],
+   "type": "Vidalı/yaylı klemens, 4 mm², yüksük",
+   "src": "glb_build",
+   "robot": [
+    77.5,
+    -359.0,
+    110.0
+   ],
+   "dir_robot": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "dir_local": [
+    0,
+    1,
+    0
+   ]
+  },
+  {
+   "id": "tb_n4.b",
+   "inst": "tb_n4",
+   "name_tr": "Klemens ucu (-Y)",
+   "local": [
+    0.0,
+    -21.0,
+    14.0
+   ],
+   "type": "Vidalı/yaylı klemens, 4 mm², yüksük",
+   "src": "glb_build",
+   "robot": [
+    77.5,
+    -401.0,
+    110.0
+   ],
+   "dir_robot": [
+    0.0,
+    -1.0,
+    0.0
+   ],
+   "dir_local": [
+    0,
+    -1,
+    0
+   ]
+  },
+  {
+   "id": "fuse_jet.in",
+   "inst": "fuse_jet",
+   "name_tr": "Sigorta girişi (bara tarafı, -Y)",
+   "local": [
+    0.0,
+    -18.0,
+    6.0
+   ],
+   "type": "18 AWG kuyruk, ek yeri lehim + makaron",
+   "src": "glb_build",
+   "robot": [
+    55.0,
+    -318.0,
+    102.0
+   ],
+   "dir_robot": [
+    0.0,
+    -1.0,
+    0.0
+   ],
+   "dir_local": [
+    0,
+    -1,
+    0
+   ]
+  },
+  {
+   "id": "fuse_jet.out",
+   "inst": "fuse_jet",
+   "name_tr": "Sigorta çıkışı (yük tarafı, +Y)",
+   "local": [
+    0.0,
+    18.0,
+    6.0
+   ],
+   "type": "18 AWG kuyruk",
+   "src": "glb_build",
+   "robot": [
+    55.0,
+    -282.0,
+    102.0
+   ],
+   "dir_robot": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "dir_local": [
+    0,
+    1,
+    0
+   ]
+  },
+  {
+   "id": "fuse_lm24.in",
+   "inst": "fuse_lm24",
+   "name_tr": "Sigorta girişi (bara tarafı, -Y)",
+   "local": [
+    0.0,
+    -18.0,
+    6.0
+   ],
+   "type": "18 AWG kuyruk, ek yeri lehim + makaron",
+   "src": "glb_build",
+   "robot": [
+    85.0,
+    -318.0,
+    102.0
+   ],
+   "dir_robot": [
+    0.0,
+    -1.0,
+    0.0
+   ],
+   "dir_local": [
+    0,
+    -1,
+    0
+   ]
+  },
+  {
+   "id": "fuse_lm24.out",
+   "inst": "fuse_lm24",
+   "name_tr": "Sigorta çıkışı (yük tarafı, +Y)",
+   "local": [
+    0.0,
+    18.0,
+    6.0
+   ],
+   "type": "18 AWG kuyruk",
+   "src": "glb_build",
+   "robot": [
+    85.0,
+    -282.0,
+    102.0
+   ],
+   "dir_robot": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "dir_local": [
+    0,
+    1,
+    0
+   ]
+  },
+  {
+   "id": "fuse_lm12.in",
+   "inst": "fuse_lm12",
+   "name_tr": "Sigorta girişi (bara tarafı, -Y)",
+   "local": [
+    0.0,
+    -18.0,
+    6.0
+   ],
+   "type": "18 AWG kuyruk, ek yeri lehim + makaron",
+   "src": "glb_build",
+   "robot": [
+    115.0,
+    -318.0,
+    102.0
+   ],
+   "dir_robot": [
+    0.0,
+    -1.0,
+    0.0
+   ],
+   "dir_local": [
+    0,
+    -1,
+    0
+   ]
+  },
+  {
+   "id": "fuse_lm12.out",
+   "inst": "fuse_lm12",
+   "name_tr": "Sigorta çıkışı (yük tarafı, +Y)",
+   "local": [
+    0.0,
+    18.0,
+    6.0
+   ],
+   "type": "18 AWG kuyruk",
+   "src": "glb_build",
+   "robot": [
+    115.0,
+    -282.0,
+    102.0
+   ],
+   "dir_robot": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "dir_local": [
+    0,
+    1,
+    0
+   ]
+  },
+  {
+   "id": "gl_front.c",
+   "inst": "gl_front",
+   "name_tr": "Rakor ekseni (kablo geçişi)",
+   "local": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "type": "M16 rakor, 4-8 mm kablo",
+   "src": "glb_build",
+   "robot": [
+    -170.0,
+    -101.0,
+    226.0
+   ],
+   "dir_robot": [
+    0.0,
+    -1.0,
+    0.0
+   ],
+   "dir_local": [
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "id": "gl_hb.c",
+   "inst": "gl_hb",
+   "name_tr": "Rakor ekseni (kablo geçişi)",
+   "local": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "type": "M16 rakor, 4-8 mm kablo",
+   "src": "glb_build",
+   "robot": [
+    20.0,
+    -101.0,
+    140.0
+   ],
+   "dir_robot": [
+    0.0,
+    -1.0,
+    0.0
+   ],
+   "dir_local": [
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "id": "gl_cam.c",
+   "inst": "gl_cam",
+   "name_tr": "Rakor ekseni (kablo geçişi)",
+   "local": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "type": "M16 rakor, 4-8 mm kablo",
+   "src": "glb_build",
+   "robot": [
+    40.0,
+    95.0,
+    256.0
+   ],
+   "dir_robot": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "dir_local": [
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "id": "gl_siren.c",
+   "inst": "gl_siren",
+   "name_tr": "Rakor ekseni (kablo geçişi)",
+   "local": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "type": "M16 rakor, 4-8 mm kablo",
+   "src": "glb_build",
+   "robot": [
+    130.0,
+    -530.0,
+    256.0
+   ],
+   "dir_robot": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "dir_local": [
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "id": "lidar_usb.xh",
+   "inst": "lidar_usb",
+   "name_tr": "XH2.54-5P (lidar kablosu)",
+   "local": [
+    0.0,
+    -10.0,
+    0.0
+   ],
+   "type": "JST XH 5 pin",
+   "src": "estimate",
+   "frame": "robot_offset",
+   "robot": [
+    40.0,
+    30.0,
+    244.0
+   ],
+   "dir_robot": [
+    0.0,
+    -1.0,
+    0.0
+   ],
+   "dir_local": [
+    0,
+    -1,
+    0
+   ]
+  },
+  {
+   "id": "lidar_usb.usb",
+   "inst": "lidar_usb",
+   "name_tr": "USB çıkışı",
+   "local": [
+    0.0,
+    10.0,
+    0.0
+   ],
+   "type": "Micro-USB/USB-C (doğrulanmadı)",
+   "src": "estimate",
+   "frame": "robot_offset",
+   "robot": [
+    40.0,
+    50.0,
+    244.0
+   ],
+   "dir_robot": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "dir_local": [
+    0,
+    1,
+    0
+   ]
+  }
+ ],
+ "cables": [
+  {
+   "id": "P01",
+   "function_tr": "Paket deşarj ucu → XT60 (batarya)",
+   "kind": "power",
+   "from": "bat.dis",
+   "to": "xt60_bat.A",
+   "conductors": [
+    {
+     "name": "+",
+     "from": "bat.dis",
+     "to": "xt60_bat.A",
+     "colour": "kırmızı"
+    },
+    {
+     "name": "-",
+     "from": "bat.dis",
+     "to": "xt60_bat.A",
+     "colour": "siyah"
+    }
+   ],
+   "awg": 12,
+   "mm2": 3.31,
+   "r_mohm_per_m": 5.21,
+   "ampacity_a": 20.0,
+   "protection": {
+    "device": "bms",
+    "rating_a": null,
+    "type": "Paket BMS aşırı akım koruması (değeri bilinmiyor)"
+   },
+   "i_typ_a": 0.8,
+   "i_peak_a": 17.0,
+   "colour_note": "kırmızı, siyah",
+   "connectors": {
+    "from": "Paketin stok fişi kesilir, XT60H dişi lehimlenir",
+    "to": "XT60H dişi (batarya tarafı)"
+   },
+   "glands": [],
+   "route": [
+    [
+     -71.5,
+     -106,
+     104.0
+    ],
+    [
+     10,
+     -104,
+     104.0
+    ]
+   ],
+   "path": [
+    [
+     -71.5,
+     -113.7,
+     105.7
+    ],
+    [
+     -71.5,
+     -106.0,
+     104.0
+    ],
+    [
+     10.0,
+     -104.0,
+     104.0
+    ],
+    [
+     10.0,
+     -112.0,
+     100.5
+    ]
+   ],
+   "route_len_mm": 98,
+   "length_mm": 110,
+   "r_loop_mohm": 1.1,
+   "stock_len_mm": null,
+   "ties": [],
+   "bom_no": "19",
+   "notes": "Paketin kendi ucu. MCB öncesi: yalnızca BMS korur, bu yüzden kısa tutulur ve sabitlenir.",
+   "collisions": []
+  },
+  {
+   "id": "P02",
+   "function_tr": "XT60 (batarya) → MCB girişi 1(+) / 3(-)",
+   "kind": "power",
+   "from": "xt60_bat.B",
+   "to": "mcb.t1",
+   "conductors": [
+    {
+     "name": "+",
+     "from": "xt60_bat.B",
+     "to": "mcb.t1",
+     "colour": "kırmızı"
+    },
+    {
+     "name": "-",
+     "from": "xt60_bat.B",
+     "to": "mcb.t3",
+     "colour": "siyah"
+    }
+   ],
+   "awg": 12,
+   "mm2": 3.31,
+   "r_mohm_per_m": 5.21,
+   "ampacity_a": 20.0,
+   "protection": {
+    "device": "bms",
+    "rating_a": null,
+    "type": "Paket BMS aşırı akım koruması (değeri bilinmiyor)"
+   },
+   "i_typ_a": 0.8,
+   "i_peak_a": 17.0,
+   "colour_note": "kırmızı, siyah",
+   "connectors": {
+    "from": "XT60H erkek",
+    "to": "yüksük 4 mm² (12 AWG)"
+   },
+   "glands": [],
+   "route": [
+    [
+     10,
+     -160,
+     104.0
+    ],
+    [
+     10,
+     -320,
+     104.0
+    ],
+    [
+     100,
+     -322,
+     104.0
+    ],
+    [
+     100,
+     -332,
+     118
+    ]
+   ],
+   "path": [
+    [
+     10.0,
+     -148.0,
+     100.5
+    ],
+    [
+     10.0,
+     -160.0,
+     104.0
+    ],
+    [
+     10.0,
+     -320.0,
+     104.0
+    ],
+    [
+     100.0,
+     -322.0,
+     104.0
+    ],
+    [
+     100.0,
+     -332.0,
+     118.0
+    ],
+    [
+     91.0,
+     -339.1,
+     124.0
+    ]
+   ],
+   "route_len_mm": 293,
+   "length_mm": 330,
+   "r_loop_mohm": 3.4,
+   "stock_len_mm": null,
+   "ties": [
+    {
+     "p": [
+      10.0,
+      -280.0,
+      104.0
+     ],
+     "zone": "kutu zemini"
+    }
+   ],
+   "bom_no": "20",
+   "notes": "MCB öncesi bölüm: kısa sürede ana şaltere ulaşır.",
+   "collisions": []
+  },
+  {
+   "id": "P03",
+   "function_tr": "MCB çıkışı 2(+) / 4(-) → klemens baraları",
+   "kind": "power",
+   "from": "mcb.t2",
+   "to": "tb_p1.b",
+   "conductors": [
+    {
+     "name": "+",
+     "from": "mcb.t2",
+     "to": "tb_p1.b",
+     "colour": "kırmızı"
+    },
+    {
+     "name": "-",
+     "from": "mcb.t4",
+     "to": "tb_n1.b",
+     "colour": "siyah"
+    }
+   ],
+   "awg": 12,
+   "mm2": 3.31,
+   "r_mohm_per_m": 5.21,
+   "ampacity_a": 20.0,
+   "protection": {
+    "device": "mcb",
+    "rating_a": 20,
+    "type": "DC MCB 2P C20"
+   },
+   "i_typ_a": 0.8,
+   "i_peak_a": 17.0,
+   "colour_note": "kırmızı, siyah",
+   "connectors": {
+    "from": "yüksük 4 mm²",
+    "to": "yüksük 4 mm²"
+   },
+   "glands": [],
+   "route": [
+    [
+     100,
+     -430,
+     104.0
+    ],
+    [
+     56,
+     -430,
+     104.0
+    ],
+    [
+     56,
+     -412,
+     104.0
+    ]
+   ],
+   "path": [
+    [
+     91.0,
+     -420.9,
+     124.0
+    ],
+    [
+     100.0,
+     -430.0,
+     104.0
+    ],
+    [
+     56.0,
+     -430.0,
+     104.0
+    ],
+    [
+     56.0,
+     -412.0,
+     104.0
+    ],
+    [
+     34.1,
+     -401.0,
+     110.0
+    ]
+   ],
+   "route_len_mm": 111,
+   "length_mm": 130,
+   "r_loop_mohm": 1.4,
+   "stock_len_mm": null,
+   "ties": [],
+   "bom_no": "20",
+   "notes": "",
+   "collisions": []
+  },
+  {
+   "id": "P04",
+   "function_tr": "Bara + → kontaktör 1 (üç kutup seri: 2→3, 4→5 köprü)",
+   "kind": "power",
+   "from": "tb_p1.a",
+   "to": "cont.t1",
+   "conductors": [
+    {
+     "name": "+",
+     "from": "tb_p1.a",
+     "to": "cont.t1",
+     "colour": "kırmızı"
+    },
+    {
+     "name": "köprü 2→3",
+     "from": "cont.t2",
+     "to": "cont.t3",
+     "colour": "kırmızı"
+    },
+    {
+     "name": "köprü 4→5",
+     "from": "cont.t4",
+     "to": "cont.t5",
+     "colour": "kırmızı"
+    }
+   ],
+   "awg": 12,
+   "mm2": 3.31,
+   "r_mohm_per_m": 5.21,
+   "ampacity_a": 20.0,
+   "protection": {
+    "device": "mcb",
+    "rating_a": 20,
+    "type": "DC MCB 2P C20"
+   },
+   "i_typ_a": 0.8,
+   "i_peak_a": 17.0,
+   "colour_note": "kırmızı",
+   "connectors": {
+    "from": "yüksük 4 mm²",
+    "to": "yüksük 4 mm²; köprüler gövdenin yanından dolaşır (~150 mm)"
+   },
+   "glands": [],
+   "route": [
+    [
+     34.1,
+     -334,
+     104.0
+    ],
+    [
+     142,
+     -334,
+     104.0
+    ],
+    [
+     142,
+     -345,
+     135
+    ]
+   ],
+   "path": [
+    [
+     34.1,
+     -359.0,
+     110.0
+    ],
+    [
+     34.1,
+     -334.0,
+     104.0
+    ],
+    [
+     142.0,
+     -334.0,
+     104.0
+    ],
+    [
+     142.0,
+     -345.0,
+     135.0
+    ],
+    [
+     142.0,
+     -351.1,
+     139.0
+    ]
+   ],
+   "route_len_mm": 174,
+   "length_mm": 200,
+   "r_loop_mohm": 2.1,
+   "stock_len_mm": null,
+   "ties": [],
+   "bom_no": "20",
+   "notes": "Kontaktörün 36-42 V DC kesme değeri doğrulanmadı: üç ana kontak seri bağlanarak ark kesme kapasitesi artırılır (varsayım, elektrikçi onayı gerekir).",
+   "collisions": []
+  },
+  {
+   "id": "P05",
+   "function_tr": "Kontaktör 6 (anahtarlı +) ve bara - → XT60 (dağıtım)",
+   "kind": "power",
+   "from": "cont.t6",
+   "to": "xt60_dist.B",
+   "conductors": [
+    {
+     "name": "+ (MOT+)",
+     "from": "cont.t6",
+     "to": "xt60_dist.B",
+     "colour": "kırmızı + sarı makaron \"MOT+\""
+    },
+    {
+     "name": "-",
+     "from": "tb_n1.a",
+     "to": "xt60_dist.B",
+     "colour": "siyah"
+    }
+   ],
+   "awg": 12,
+   "mm2": 3.31,
+   "r_mohm_per_m": 5.21,
+   "ampacity_a": 20.0,
+   "protection": {
+    "device": "mcb",
+    "rating_a": 20,
+    "type": "DC MCB 2P C20"
+   },
+   "i_typ_a": 0.5,
+   "i_peak_a": 17.0,
+   "colour_note": "kırmızı + sarı makaron \"MOT+\", siyah",
+   "connectors": {
+    "from": "yüksük 4 mm²",
+    "to": "XT60H dişi"
+   },
+   "glands": [],
+   "route": [
+    [
+     160,
+     -428,
+     104.0
+    ],
+    [
+     190,
+     -428,
+     104.0
+    ],
+    [
+     190,
+     -338,
+     104.0
+    ],
+    [
+     28,
+     -338,
+     104.0
+    ],
+    [
+     28,
+     -165,
+     104.0
+    ]
+   ],
+   "path": [
+    [
+     160.0,
+     -408.9,
+     139.0
+    ],
+    [
+     160.0,
+     -428.0,
+     104.0
+    ],
+    [
+     190.0,
+     -428.0,
+     104.0
+    ],
+    [
+     190.0,
+     -338.0,
+     104.0
+    ],
+    [
+     28.0,
+     -338.0,
+     104.0
+    ],
+    [
+     28.0,
+     -165.0,
+     104.0
+    ],
+    [
+     35.0,
+     -148.0,
+     100.5
+    ]
+   ],
+   "route_len_mm": 514,
+   "length_mm": 570,
+   "r_loop_mohm": 5.9,
+   "stock_len_mm": null,
+   "ties": [
+    {
+     "p": [
+      70.0,
+      -338.0,
+      104.0
+     ],
+     "zone": "kutu zemini"
+    },
+    {
+     "p": [
+      28.0,
+      -218.0,
+      104.0
+     ],
+     "zone": "kutu zemini"
+    }
+   ],
+   "bom_no": "20",
+   "notes": "- iletkeni tb_n1.a ucundan (77,5; -359) çıkıp güzergâha (77; -338) noktasında katılır. Kontaktör yalnızca + hattını keser.",
+   "collisions": []
+  },
+  {
+   "id": "P06",
+   "function_tr": "XT60 (dağıtım) → hoverboard ana kartı akü girişi",
+   "kind": "power",
+   "from": "xt60_dist.A",
+   "to": "hbmb.bat+",
+   "conductors": [
+    {
+     "name": "+ (MOT+)",
+     "from": "xt60_dist.A",
+     "to": "hbmb.bat+",
+     "colour": "kırmızı"
+    },
+    {
+     "name": "-",
+     "from": "xt60_dist.A",
+     "to": "hbmb.bat-",
+     "colour": "siyah"
+    }
+   ],
+   "awg": 12,
+   "mm2": 3.31,
+   "r_mohm_per_m": 5.21,
+   "ampacity_a": 20.0,
+   "protection": {
+    "device": "mcb",
+    "rating_a": 20,
+    "type": "DC MCB 2P C20"
+   },
+   "i_typ_a": 0.4,
+   "i_peak_a": 17.0,
+   "colour_note": "kırmızı, siyah",
+   "connectors": {
+    "from": "XT60H erkek",
+    "to": "kartın stok akü kabloları (XT60H erkek ile eklenir)"
+   },
+   "glands": [
+    "gl_hb"
+   ],
+   "route": [
+    [
+     35,
+     -104,
+     112
+    ],
+    [
+     20,
+     -101,
+     140
+    ],
+    [
+     20,
+     -70,
+     140
+    ],
+    [
+     -60,
+     -20,
+     120
+    ],
+    [
+     -150,
+     45,
+     100
+    ]
+   ],
+   "path": [
+    [
+     35.0,
+     -112.0,
+     100.5
+    ],
+    [
+     35.0,
+     -104.0,
+     112.0
+    ],
+    [
+     20.0,
+     -101.0,
+     140.0
+    ],
+    [
+     20.0,
+     -70.0,
+     140.0
+    ],
+    [
+     -60.0,
+     -20.0,
+     120.0
+    ],
+    [
+     -150.0,
+     45.0,
+     100.0
+    ],
+    [
+     -154.0,
+     35.0,
+     95.8
+    ]
+   ],
+   "route_len_mm": 298,
+   "length_mm": 330,
+   "r_loop_mohm": 3.4,
+   "stock_len_mm": null,
+   "ties": [],
+   "bom_no": "20",
+   "notes": "Ön duvardaki rakordan gövdenin arka kabuğuna geçer; gövde içi güzergâh tahmin.",
+   "collisions": []
+  },
+  {
+   "id": "P07",
+   "function_tr": "Bara → 5 A sigorta → Pololu 12 V çevirici girişi",
+   "kind": "power",
+   "from": "tb_p2.a",
+   "to": "pololu.VIN",
+   "conductors": [
+    {
+     "name": "+",
+     "from": "tb_p2.a",
+     "to": "fuse_jet.in",
+     "colour": "kırmızı"
+    },
+    {
+     "name": "+",
+     "from": "fuse_jet.out",
+     "to": "pololu.VIN",
+     "colour": "kırmızı"
+    },
+    {
+     "name": "-",
+     "from": "tb_n2.a",
+     "to": "pololu.GND",
+     "colour": "siyah"
+    }
+   ],
+   "awg": 18,
+   "mm2": 0.823,
+   "r_mohm_per_m": 21.0,
+   "ampacity_a": 7.5,
+   "protection": {
+    "device": "fuse_jet",
+    "rating_a": 5,
+    "type": "ATC/ATO bıçak sigorta 5 A"
+   },
+   "i_typ_a": 0.75,
+   "i_peak_a": 1.6,
+   "colour_note": "kırmızı, siyah",
+   "connectors": {
+    "from": "yüksük 1 mm²",
+    "to": "lehim (Pololu deliği)"
+   },
+   "glands": [],
+   "route": [
+    [
+     40.3,
+     -340,
+     104.0
+    ],
+    [
+     55,
+     -330,
+     104.0
+    ],
+    [
+     55,
+     -270,
+     104.0
+    ],
+    [
+     60,
+     -236,
+     104.0
+    ]
+   ],
+   "path": [
+    [
+     40.3,
+     -359.0,
+     110.0
+    ],
+    [
+     40.3,
+     -340.0,
+     104.0
+    ],
+    [
+     55.0,
+     -330.0,
+     104.0
+    ],
+    [
+     55.0,
+     -270.0,
+     104.0
+    ],
+    [
+     60.0,
+     -236.0,
+     104.0
+    ],
+    [
+     60.0,
+     -239.1,
+     97.6
+    ]
+   ],
+   "route_len_mm": 139,
+   "length_mm": 160,
+   "r_loop_mohm": 6.7,
+   "stock_len_mm": null,
+   "ties": [],
+   "bom_no": null,
+   "notes": "Kontaktörden ÖNCE: acil stop Jetson'u kapatmaz (site kararı). VIN-GND arasına girişe yakın 33-100 µF elektrolitik önerilir (uzun giriş kablosunda gerilim sıçraması; Pololu uyarısı, değer tahmin).",
+   "collisions": []
+  },
+  {
+   "id": "P08",
+   "function_tr": "Pololu 12 V çıkışı → Jetson DC jakı",
+   "kind": "power",
+   "from": "pololu.VOUT",
+   "to": "jet.dc",
+   "conductors": [
+    {
+     "name": "+12 V",
+     "from": "pololu.VOUT",
+     "to": "jet.dc",
+     "colour": "kırmızı (kablonun kendi rengi)"
+    },
+    {
+     "name": "0 V",
+     "from": "pololu.GND",
+     "to": "jet.dc",
+     "colour": "siyah"
+    }
+   ],
+   "awg": 18,
+   "mm2": 0.823,
+   "r_mohm_per_m": 21.0,
+   "ampacity_a": 7.5,
+   "protection": {
+    "device": "pololu",
+    "rating_a": 6.0,
+    "type": "Pololu çıkış akım sınırı (tahmin ~6 A)"
+   },
+   "i_typ_a": 1.6,
+   "i_peak_a": 3.3,
+   "colour_note": "kırmızı (kablonun kendi rengi), siyah",
+   "connectors": {
+    "from": "lehim",
+    "to": "5,5×2,5 mm DC fiş (merkez +, doğrulanmalı)"
+   },
+   "glands": [],
+   "route": [
+    [
+     62.5,
+     -228,
+     104.0
+    ],
+    [
+     -15,
+     -250,
+     104.0
+    ],
+    [
+     -15,
+     -352,
+     104.0
+    ],
+    [
+     -77,
+     -352,
+     112
+    ]
+   ],
+   "path": [
+    [
+     62.5,
+     -239.1,
+     97.6
+    ],
+    [
+     62.5,
+     -228.0,
+     104.0
+    ],
+    [
+     -15.0,
+     -250.0,
+     104.0
+    ],
+    [
+     -15.0,
+     -352.0,
+     104.0
+    ],
+    [
+     -77.0,
+     -352.0,
+     112.0
+    ],
+    [
+     -77.0,
+     -345.2,
+     112.6
+    ]
+   ],
+   "route_len_mm": 265,
+   "length_mm": 300,
+   "r_loop_mohm": 12.6,
+   "stock_len_mm": 1000,
+   "ties": [],
+   "bom_no": "6",
+   "notes": "BOM #6: araç şarj kablosu, çakmak fişi kesilir. Kablo boyu ve kesiti ilanda yok (1 m, 18 AWG varsayıldı). Fazlası toplanıp bağlanır.",
+   "collisions": [],
+   "excess_mm": 700
+  },
+  {
+   "id": "P09",
+   "function_tr": "Bara → 1 A sigorta → LM2596HVS 24 V girişi",
+   "kind": "power",
+   "from": "tb_p3.a",
+   "to": "lm24.IN+",
+   "conductors": [
+    {
+     "name": "+",
+     "from": "tb_p3.a",
+     "to": "fuse_lm24.in",
+     "colour": "kırmızı"
+    },
+    {
+     "name": "+",
+     "from": "fuse_lm24.out",
+     "to": "lm24.IN+",
+     "colour": "kırmızı"
+    },
+    {
+     "name": "-",
+     "from": "tb_n3.a",
+     "to": "lm24.IN-",
+     "colour": "siyah"
+    }
+   ],
+   "awg": 20,
+   "mm2": 0.518,
+   "r_mohm_per_m": 33.3,
+   "ampacity_a": 5.0,
+   "protection": {
+    "device": "fuse_lm24",
+    "rating_a": 1,
+    "type": "ATC/ATO 1 A"
+   },
+   "i_typ_a": 0.15,
+   "i_peak_a": 0.4,
+   "colour_note": "kırmızı, siyah",
+   "connectors": {
+    "from": "yüksük 0,5 mm²",
+    "to": "lehim pedi"
+   },
+   "glands": [],
+   "route": [
+    [
+     46.5,
+     -340,
+     104.0
+    ],
+    [
+     85,
+     -330,
+     104.0
+    ],
+    [
+     85,
+     -276,
+     104.0
+    ],
+    [
+     100,
+     -272,
+     104.0
+    ]
+   ],
+   "path": [
+    [
+     46.5,
+     -359.0,
+     110.0
+    ],
+    [
+     46.5,
+     -340.0,
+     104.0
+    ],
+    [
+     85.0,
+     -330.0,
+     104.0
+    ],
+    [
+     85.0,
+     -276.0,
+     104.0
+    ],
+    [
+     100.0,
+     -272.0,
+     104.0
+    ],
+    [
+     102.9,
+     -269.8,
+     97.7
+    ]
+   ],
+   "route_len_mm": 137,
+   "length_mm": 160,
+   "r_loop_mohm": 10.7,
+   "stock_len_mm": null,
+   "ties": [],
+   "bom_no": null,
+   "notes": "Kontaktörden ÖNCE (yoksa bobin hiç çekemez).",
+   "collisions": []
+  },
+  {
+   "id": "P10",
+   "function_tr": "Acil stop döngüsü: 24 V + → mantar NC (1-2) → bobin A1; A2 → 24 V -",
+   "kind": "control",
+   "from": "lm24.OUT+",
+   "to": "estop.t1",
+   "conductors": [
+    {
+     "name": "+24 V",
+     "from": "lm24.OUT+",
+     "to": "estop.t1",
+     "colour": "koyu mavi"
+    },
+    {
+     "name": "NC çıkışı",
+     "from": "estop.t2",
+     "to": "cont.tA1",
+     "colour": "koyu mavi"
+    },
+    {
+     "name": "0 V",
+     "from": "cont.tA2",
+     "to": "lm24.OUT-",
+     "colour": "koyu mavi-beyaz"
+    }
+   ],
+   "awg": 20,
+   "mm2": 0.518,
+   "r_mohm_per_m": 33.3,
+   "ampacity_a": 5.0,
+   "protection": {
+    "device": "lm24",
+    "rating_a": 4.5,
+    "type": "LM2596 iç akım sınırı (tahmin)"
+   },
+   "i_typ_a": 0.17,
+   "i_peak_a": 0.2,
+   "colour_note": "koyu mavi, koyu mavi-beyaz",
+   "connectors": {
+    "from": "lehim pedi",
+    "to": "yüksük 0,5 mm² (düğme ve bobin klemensleri)"
+   },
+   "glands": [],
+   "route": [
+    [
+     103,
+     -222,
+     104.0
+    ],
+    [
+     188,
+     -222,
+     104.0
+    ],
+    [
+     188,
+     -470,
+     104.0
+    ],
+    [
+     188,
+     -470,
+     200
+    ],
+    [
+     20,
+     -500,
+     205
+    ]
+   ],
+   "path": [
+    [
+     102.9,
+     -230.2,
+     97.7
+    ],
+    [
+     103.0,
+     -222.0,
+     104.0
+    ],
+    [
+     188.0,
+     -222.0,
+     104.0
+    ],
+    [
+     188.0,
+     -470.0,
+     104.0
+    ],
+    [
+     188.0,
+     -470.0,
+     200.0
+    ],
+    [
+     20.0,
+     -500.0,
+     205.0
+    ],
+    [
+     -10.0,
+     -500.0,
+     213.3
+    ]
+   ],
+   "route_len_mm": 641,
+   "length_mm": 710,
+   "r_loop_mohm": 47.3,
+   "stock_len_mm": null,
+   "ties": [
+    {
+     "p": [
+      188.0,
+      -342.0,
+      104.0
+     ],
+     "zone": "kutu zemini"
+    },
+    {
+     "p": [
+      188.0,
+      -462.0,
+      104.0
+     ],
+     "zone": "kutu zemini"
+    },
+    {
+     "p": [
+      69.9,
+      -491.1,
+      203.5
+     ],
+     "zone": "kutu duvarı"
+    }
+   ],
+   "bom_no": null,
+   "notes": "Mantar basılınca döngü açılır, bobin düşer, üç seri ana kontak 36 V'u hoverboard kartından keser. NC iletkenleri demette birlikte gider; kontaktöre (188; -380) noktasında ayrılır. IEC 60204-1: DC kumanda devresi koyu mavi.",
+   "collisions": []
+  },
+  {
+   "id": "P11",
+   "function_tr": "Bara → 2 A sigorta → LM2596HVS 12 V girişi",
+   "kind": "power",
+   "from": "tb_p4.a",
+   "to": "lm12.IN+",
+   "conductors": [
+    {
+     "name": "+",
+     "from": "tb_p4.a",
+     "to": "fuse_lm12.in",
+     "colour": "kırmızı"
+    },
+    {
+     "name": "+",
+     "from": "fuse_lm12.out",
+     "to": "lm12.IN+",
+     "colour": "kırmızı"
+    },
+    {
+     "name": "-",
+     "from": "tb_n4.a",
+     "to": "lm12.IN-",
+     "colour": "siyah"
+    }
+   ],
+   "awg": 20,
+   "mm2": 0.518,
+   "r_mohm_per_m": 33.3,
+   "ampacity_a": 5.0,
+   "protection": {
+    "device": "fuse_lm12",
+    "rating_a": 2,
+    "type": "ATC/ATO 2 A"
+   },
+   "i_typ_a": 0.05,
+   "i_peak_a": 0.6,
+   "colour_note": "kırmızı, siyah",
+   "connectors": {
+    "from": "yüksük 0,5 mm²",
+    "to": "lehim pedi"
+   },
+   "glands": [],
+   "route": [
+    [
+     52.7,
+     -345,
+     104.0
+    ],
+    [
+     115,
+     -330,
+     104.0
+    ],
+    [
+     115,
+     -278,
+     104.0
+    ],
+    [
+     130,
+     -272,
+     104.0
+    ]
+   ],
+   "path": [
+    [
+     52.7,
+     -359.0,
+     110.0
+    ],
+    [
+     52.7,
+     -345.0,
+     104.0
+    ],
+    [
+     115.0,
+     -330.0,
+     104.0
+    ],
+    [
+     115.0,
+     -278.0,
+     104.0
+    ],
+    [
+     130.0,
+     -272.0,
+     104.0
+    ],
+    [
+     132.9,
+     -269.8,
+     97.7
+    ]
+   ],
+   "route_len_mm": 155,
+   "length_mm": 180,
+   "r_loop_mohm": 12.0,
+   "stock_len_mm": null,
+   "ties": [],
+   "bom_no": null,
+   "notes": "Kontaktörden ÖNCE: robot kendisi durunca (acil stop basılı olsa da) lamba yanabilir.",
+   "collisions": []
+  },
+  {
+   "id": "P12",
+   "function_tr": "12 V → röle COM; röle NO → siren / lamba; dönüş → 12 V -",
+   "kind": "power",
+   "from": "lm12.OUT+",
+   "to": "relay_siren.COM",
+   "conductors": [
+    {
+     "name": "+12 V",
+     "from": "lm12.OUT+",
+     "to": "relay_siren.COM",
+     "colour": "sarı"
+    },
+    {
+     "name": "+12 V köprü",
+     "from": "relay_siren.COM",
+     "to": "relay_lamp.COM",
+     "colour": "sarı"
+    }
+   ],
+   "awg": 20,
+   "mm2": 0.518,
+   "r_mohm_per_m": 33.3,
+   "ampacity_a": 5.0,
+   "protection": {
+    "device": "lm12",
+    "rating_a": 4.5,
+    "type": "LM2596 iç akım sınırı (tahmin)"
+   },
+   "i_typ_a": 0.05,
+   "i_peak_a": 1.2,
+   "colour_note": "sarı",
+   "connectors": {
+    "from": "lehim pedi",
+    "to": "vidalı klemens (yüksük 0,5 mm²); siren/lamba uçlarına lehim + makaron"
+   },
+   "glands": [],
+   "route": [
+    [
+     133,
+     -222,
+     104.0
+    ],
+    [
+     186,
+     -222,
+     104.0
+    ],
+    [
+     186,
+     -470,
+     104.0
+    ],
+    [
+     160,
+     -470,
+     104.0
+    ]
+   ],
+   "path": [
+    [
+     132.9,
+     -230.2,
+     97.7
+    ],
+    [
+     133.0,
+     -222.0,
+     104.0
+    ],
+    [
+     186.0,
+     -222.0,
+     104.0
+    ],
+    [
+     186.0,
+     -470.0,
+     104.0
+    ],
+    [
+     160.0,
+     -470.0,
+     104.0
+    ],
+    [
+     153.5,
+     -470.0,
+     102.2
+    ]
+   ],
+   "route_len_mm": 344,
+   "length_mm": 380,
+   "r_loop_mohm": 25.3,
+   "stock_len_mm": null,
+   "ties": [
+    {
+     "p": [
+      186.0,
+      -342.0,
+      104.0
+     ],
+     "zone": "kutu zemini"
+    },
+    {
+     "p": [
+      186.0,
+      -462.0,
+      104.0
+     ],
+     "zone": "kutu zemini"
+    }
+   ],
+   "bom_no": null,
+   "notes": "Siren ve lamba kolları P13/P14 ile devam eder. Onların 0 V (siyah) iletkenleri lm12.OUT- ucundan çıkar ve röleye kadar bu demetle birlikte gider.",
+   "collisions": []
+  },
+  {
+   "id": "P13",
+   "function_tr": "Siren uzatması: röle → güverte rakoru → siren",
+   "kind": "power",
+   "from": "relay_siren.NO",
+   "to": "siren.leads",
+   "conductors": [
+    {
+     "name": "siren +",
+     "from": "relay_siren.NO",
+     "to": "siren.leads",
+     "colour": "sarı"
+    },
+    {
+     "name": "siren -",
+     "from": "lm12.OUT-",
+     "to": "siren.leads",
+     "colour": "siyah"
+    }
+   ],
+   "awg": 20,
+   "mm2": 0.518,
+   "r_mohm_per_m": 33.3,
+   "ampacity_a": 5.0,
+   "protection": {
+    "device": "lm12",
+    "rating_a": 4.5,
+    "type": "LM2596 iç akım sınırı (tahmin)"
+   },
+   "i_typ_a": 0.2,
+   "i_peak_a": 0.3,
+   "colour_note": "sarı, siyah",
+   "connectors": {
+    "from": "vidalı klemens",
+    "to": "sirenin 220 mm uçlarına ek (lehim + makaron)"
+   },
+   "glands": [
+    "gl_siren"
+   ],
+   "route": [
+    [
+     165,
+     -465,
+     115
+    ],
+    [
+     165,
+     -525,
+     200
+    ],
+    [
+     130,
+     -530,
+     256
+    ],
+    [
+     130,
+     -522,
+     280
+    ]
+   ],
+   "path": [
+    [
+     153.5,
+     -464.9,
+     102.2
+    ],
+    [
+     165.0,
+     -465.0,
+     115.0
+    ],
+    [
+     165.0,
+     -525.0,
+     200.0
+    ],
+    [
+     130.0,
+     -530.0,
+     256.0
+    ],
+    [
+     130.0,
+     -522.0,
+     280.0
+    ],
+    [
+     130.0,
+     -512.2,
+     286.9
+    ]
+   ],
+   "route_len_mm": 225,
+   "length_mm": 250,
+   "r_loop_mohm": 16.6,
+   "stock_len_mm": null,
+   "ties": [],
+   "bom_no": null,
+   "notes": "",
+   "collisions": []
+  },
+  {
+   "id": "P14",
+   "function_tr": "Lamba: röle → güverte altı → direk içi → lamba",
+   "kind": "power",
+   "from": "relay_lamp.NO",
+   "to": "lamp.leads",
+   "conductors": [
+    {
+     "name": "lamba +",
+     "from": "relay_lamp.NO",
+     "to": "lamp.leads",
+     "colour": "sarı"
+    },
+    {
+     "name": "lamba -",
+     "from": "lm12.OUT-",
+     "to": "lamp.leads",
+     "colour": "siyah"
+    }
+   ],
+   "awg": 20,
+   "mm2": 0.518,
+   "r_mohm_per_m": 33.3,
+   "ampacity_a": 5.0,
+   "protection": {
+    "device": "lm12",
+    "rating_a": 4.5,
+    "type": "LM2596 iç akım sınırı (tahmin)"
+   },
+   "i_typ_a": 0.5,
+   "i_peak_a": 1.0,
+   "colour_note": "sarı, siyah",
+   "connectors": {
+    "from": "vidalı klemens",
+    "to": "lambanın kablosu (çakmak fişi kesilir), lehim + makaron"
+   },
+   "glands": [],
+   "route": [
+    [
+     165,
+     -500,
+     115
+    ],
+    [
+     160,
+     -530,
+     240.0
+    ],
+    [
+     -100,
+     -530,
+     240.0
+    ],
+    [
+     -130,
+     -480,
+     240.0
+    ],
+    [
+     -130,
+     -480,
+     256
+    ],
+    [
+     -130,
+     -480,
+     550
+    ]
+   ],
+   "path": [
+    [
+     153.5,
+     -499.9,
+     102.2
+    ],
+    [
+     165.0,
+     -500.0,
+     115.0
+    ],
+    [
+     160.0,
+     -530.0,
+     240.0
+    ],
+    [
+     -100.0,
+     -530.0,
+     240.0
+    ],
+    [
+     -130.0,
+     -480.0,
+     240.0
+    ],
+    [
+     -130.0,
+     -480.0,
+     256.0
+    ],
+    [
+     -130.0,
+     -480.0,
+     550.0
+    ],
+    [
+     -130.0,
+     -480.0,
+     556.0
+    ]
+   ],
+   "route_len_mm": 780,
+   "length_mm": 860,
+   "r_loop_mohm": 57.3,
+   "stock_len_mm": null,
+   "ties": [
+    {
+     "p": [
+      160.3,
+      -528.0,
+      231.6
+     ],
+     "zone": "kutu duvarı"
+    },
+    {
+     "p": [
+      40.0,
+      -530.0,
+      240.0
+     ],
+     "zone": "güverte altı"
+    },
+    {
+     "p": [
+      -80.0,
+      -530.0,
+      240.0
+     ],
+     "zone": "güverte altı"
+    }
+   ],
+   "bom_no": null,
+   "notes": "Direk Ø20×1,5 borunun içinden geçer (iç çap 17 mm).",
+   "collisions": []
+  },
+  {
+   "id": "M01",
+   "function_tr": "Sol motor: faz + Hall (stok)",
+   "kind": "phase",
+   "from": "wheel_l.cable",
+   "to": "hbmb.phL",
+   "conductors": [
+    {
+     "name": "faz U/V/W",
+     "from": "wheel_l.cable",
+     "to": "hbmb.phL",
+     "colour": "sarı/yeşil/mavi"
+    },
+    {
+     "name": "Hall 5 tel",
+     "from": "wheel_l.cable",
+     "to": "hbmb.hallL",
+     "colour": "kırmızı/siyah/sarı/yeşil/mavi"
+    }
+   ],
+   "awg": 16,
+   "mm2": 1.31,
+   "r_mohm_per_m": 13.2,
+   "ampacity_a": 10.0,
+   "protection": {
+    "device": "firmware",
+    "rating_a": 15,
+    "type": "EFeru I_MOT_MAX 15 A (faz akımı tepe sınırı, sigorta değil)"
+   },
+   "i_typ_a": 1.0,
+   "i_peak_a": 15.0,
+   "colour_note": "kırmızı/siyah/sarı/yeşil/mavi, sarı/yeşil/mavi",
+   "connectors": {
+    "from": "aks içinden",
+    "to": "stok"
+   },
+   "glands": [],
+   "route": [
+    [
+     -215,
+     0,
+     110
+    ]
+   ],
+   "path": [
+    [
+     -227.5,
+     0.0,
+     125.0
+    ],
+    [
+     -215.0,
+     0.0,
+     110.0
+    ],
+    [
+     -230.0,
+     -2.0,
+     95.2
+    ]
+   ],
+   "route_len_mm": 41,
+   "length_mm": 50,
+   "r_loop_mohm": 1.3,
+   "stock_len_mm": null,
+   "ties": [],
+   "bom_no": "1",
+   "notes": "Stok kablo, kesit tahmin. Dokunulmaz.",
+   "collisions": []
+  },
+  {
+   "id": "M02",
+   "function_tr": "Sağ motor: faz + Hall (stok, pivot borusundan geçer)",
+   "kind": "phase",
+   "from": "wheel_r.cable",
+   "to": "hbmb.phR",
+   "conductors": [
+    {
+     "name": "faz U/V/W",
+     "from": "wheel_r.cable",
+     "to": "hbmb.phR",
+     "colour": "sarı/yeşil/mavi"
+    },
+    {
+     "name": "Hall 5 tel",
+     "from": "wheel_r.cable",
+     "to": "hbmb.hallR",
+     "colour": "kırmızı/siyah/sarı/yeşil/mavi"
+    }
+   ],
+   "awg": 16,
+   "mm2": 1.31,
+   "r_mohm_per_m": 13.2,
+   "ampacity_a": 10.0,
+   "protection": {
+    "device": "firmware",
+    "rating_a": 15,
+    "type": "EFeru I_MOT_MAX 15 A (faz akımı tepe sınırı, sigorta değil)"
+   },
+   "i_typ_a": 1.0,
+   "i_peak_a": 15.0,
+   "colour_note": "kırmızı/siyah/sarı/yeşil/mavi, sarı/yeşil/mavi",
+   "connectors": {
+    "from": "aks içinden",
+    "to": "stok"
+   },
+   "glands": [],
+   "route": [
+    [
+     200,
+     0,
+     110
+    ],
+    [
+     0,
+     0,
+     130
+    ],
+    [
+     -50,
+     0,
+     100
+    ]
+   ],
+   "path": [
+    [
+     227.5,
+     0.0,
+     125.0
+    ],
+    [
+     200.0,
+     0.0,
+     110.0
+    ],
+    [
+     0.0,
+     0.0,
+     130.0
+    ],
+    [
+     -50.0,
+     0.0,
+     100.0
+    ],
+    [
+     -70.0,
+     -2.0,
+     95.2
+    ]
+   ],
+   "route_len_mm": 311,
+   "length_mm": 350,
+   "r_loop_mohm": 9.2,
+   "stock_len_mm": null,
+   "ties": [],
+   "bom_no": "1",
+   "notes": "",
+   "collisions": []
+  },
+  {
+   "id": "M03",
+   "function_tr": "Güç düğmesi (stok)",
+   "kind": "signal",
+   "from": "hbBody.pwrbtn",
+   "to": "hbmb.pwr",
+   "conductors": [
+    {
+     "name": "düğme",
+     "from": "hbBody.pwrbtn",
+     "to": "hbmb.pwr",
+     "colour": "stok"
+    }
+   ],
+   "awg": 24,
+   "mm2": 0.205,
+   "r_mohm_per_m": 84.2,
+   "ampacity_a": 2.0,
+   "protection": {
+    "device": "hbmb",
+    "rating_a": null,
+    "type": "kart içi"
+   },
+   "i_typ_a": 0.0,
+   "i_peak_a": 0.0,
+   "colour_note": "stok",
+   "connectors": {
+    "from": "stok",
+    "to": "stok"
+   },
+   "glands": [],
+   "route": [
+    [
+     200,
+     80,
+     101
+    ],
+    [
+     -100,
+     40,
+     100
+    ]
+   ],
+   "path": [
+    [
+     200.0,
+     95.0,
+     101.0
+    ],
+    [
+     200.0,
+     80.0,
+     101.0
+    ],
+    [
+     -100.0,
+     40.0,
+     100.0
+    ],
+    [
+     -110.0,
+     31.3,
+     100.6
+    ]
+   ],
+   "route_len_mm": 331,
+   "length_mm": 370,
+   "r_loop_mohm": 62.3,
+   "stock_len_mm": null,
+   "ties": [],
+   "bom_no": "1",
+   "notes": "Acil stoptan sonra kart bu düğmeyle yeniden açılır (EFeru güç mandalı; STARTUP_DELAY_MS 500).",
+   "collisions": []
+  },
+  {
+   "id": "U01",
+   "function_tr": "USB hub üst bağlantısı → Jetson USB-A (usb1)",
+   "kind": "usb",
+   "from": "hub.up",
+   "to": "jet.usb1",
+   "conductors": [
+    {
+     "name": "USB",
+     "from": "hub.up",
+     "to": "jet.usb1",
+     "colour": "siyah"
+    }
+   ],
+   "awg": 28,
+   "mm2": 0.081,
+   "r_mohm_per_m": 213.0,
+   "ampacity_a": 0.8,
+   "protection": {
+    "device": "usb_port",
+    "rating_a": 0.9,
+    "type": "USB port akım sınırı (0.9 A, tahmin)"
+   },
+   "i_typ_a": 0.7,
+   "i_peak_a": 1.76,
+   "colour_note": "siyah",
+   "connectors": {
+    "from": "hub sabit kablosu",
+    "to": "USB-A erkek"
+   },
+   "glands": [],
+   "route": [
+    [
+     -185,
+     -490,
+     104.0
+    ],
+    [
+     -185,
+     -362,
+     104.0
+    ],
+    [
+     -109,
+     -362,
+     111
+    ]
+   ],
+   "path": [
+    [
+     -176.0,
+     -490.0,
+     107.0
+    ],
+    [
+     -185.0,
+     -490.0,
+     104.0
+    ],
+    [
+     -185.0,
+     -362.0,
+     104.0
+    ],
+    [
+     -109.0,
+     -362.0,
+     111.0
+    ],
+    [
+     -109.0,
+     -345.2,
+     111.0
+    ]
+   ],
+   "route_len_mm": 231,
+   "length_mm": 260,
+   "r_loop_mohm": 110.8,
+   "stock_len_mm": null,
+   "ties": [
+    {
+     "p": [
+      -185.0,
+      -370.0,
+      104.0
+     ],
+     "zone": "kutu zemini"
+    }
+   ],
+   "bom_no": "23",
+   "notes": "Hub kendinden beslemeli değilse (doğrulanmadı) tüm USB yükü bu tek porttan çekilir: power.json usb_budget.",
+   "collisions": []
+  },
+  {
+   "id": "U02",
+   "function_tr": "CP2102 (hoverboard) → hub port 3 (0,3 m USB-A uzatma)",
+   "kind": "usb",
+   "from": "cp2102_hb.usb",
+   "to": "hub.p3",
+   "conductors": [
+    {
+     "name": "USB",
+     "from": "cp2102_hb.usb",
+     "to": "hub.p3",
+     "colour": "siyah"
+    }
+   ],
+   "awg": 28,
+   "mm2": 0.081,
+   "r_mohm_per_m": 213.0,
+   "ampacity_a": 0.8,
+   "protection": {
+    "device": "usb_port",
+    "rating_a": 0.5,
+    "type": "USB port akım sınırı (0.5 A, tahmin)"
+   },
+   "i_typ_a": 0.02,
+   "i_peak_a": 0.05,
+   "colour_note": "siyah",
+   "connectors": {
+    "from": "USB-A dişi (uzatma)",
+    "to": "USB-A erkek"
+   },
+   "glands": [],
+   "route": [
+    [
+     -150,
+     -410,
+     104.0
+    ],
+    [
+     -188,
+     -410,
+     104.0
+    ],
+    [
+     -188,
+     -462,
+     104.0
+    ],
+    [
+     -108,
+     -462,
+     135
+    ]
+   ],
+   "path": [
+    [
+     -150.0,
+     -419.0,
+     98.2
+    ],
+    [
+     -150.0,
+     -410.0,
+     104.0
+    ],
+    [
+     -188.0,
+     -410.0,
+     104.0
+    ],
+    [
+     -188.0,
+     -462.0,
+     104.0
+    ],
+    [
+     -108.0,
+     -462.0,
+     135.0
+    ],
+    [
+     -108.0,
+     -496.0,
+     117.6
+    ]
+   ],
+   "route_len_mm": 225,
+   "length_mm": 250,
+   "r_loop_mohm": 106.5,
+   "stock_len_mm": null,
+   "ties": [],
+   "bom_no": null,
+   "notes": "defaults() CP2102'yi tabana yatırır; gerçekte hub portuna doğrudan takılabilir. Uzatma BOM'da yok.",
+   "collisions": []
+  },
+  {
+   "id": "S01",
+   "function_tr": "CP2102 (hoverboard) ↔ hoverboard USART2 (TX↔RX çapraz, GND)",
+   "kind": "signal",
+   "from": "cp2102_hb.TX",
+   "to": "hbmb.uart2",
+   "conductors": [
+    {
+     "name": "TX→RX",
+     "from": "cp2102_hb.TX",
+     "to": "hbmb.uart2",
+     "colour": "yeşil"
+    },
+    {
+     "name": "RX←TX",
+     "from": "cp2102_hb.RX",
+     "to": "hbmb.uart2",
+     "colour": "beyaz"
+    },
+    {
+     "name": "GND",
+     "from": "cp2102_hb.GND",
+     "to": "hbmb.uart2",
+     "colour": "siyah"
+    }
+   ],
+   "awg": 24,
+   "mm2": 0.205,
+   "r_mohm_per_m": 84.2,
+   "ampacity_a": 2.0,
+   "protection": {
+    "device": "usb_port",
+    "rating_a": 0.5,
+    "type": "USB port akım sınırı (0.5 A, tahmin)"
+   },
+   "i_typ_a": 0.01,
+   "i_peak_a": 0.02,
+   "colour_note": "beyaz, siyah, yeşil",
+   "connectors": {
+    "from": "Dupont dişi",
+    "to": "JST (kartın yan kart soketi) — kırmızı 15 V teli kesilip izole edilir"
+   },
+   "glands": [
+    "gl_hb"
+   ],
+   "route": [
+    [
+     -150,
+     -464,
+     104.0
+    ],
+    [
+     -188,
+     -464,
+     104.0
+    ],
+    [
+     -188,
+     -110,
+     104.0
+    ],
+    [
+     10,
+     -108,
+     120
+    ],
+    [
+     20,
+     -101,
+     140
+    ],
+    [
+     20,
+     -70,
+     140
+    ],
+    [
+     -100,
+     -10,
+     125
+    ],
+    [
+     -176,
+     40,
+     105
+    ]
+   ],
+   "path": [
+    [
+     -153.8,
+     -461.0,
+     100.8
+    ],
+    [
+     -150.0,
+     -464.0,
+     104.0
+    ],
+    [
+     -188.0,
+     -464.0,
+     104.0
+    ],
+    [
+     -188.0,
+     -110.0,
+     104.0
+    ],
+    [
+     10.0,
+     -108.0,
+     120.0
+    ],
+    [
+     20.0,
+     -101.0,
+     140.0
+    ],
+    [
+     20.0,
+     -70.0,
+     140.0
+    ],
+    [
+     -100.0,
+     -10.0,
+     125.0
+    ],
+    [
+     -176.0,
+     40.0,
+     105.0
+    ],
+    [
+     -176.0,
+     31.3,
+     100.6
+    ]
+   ],
+   "route_len_mm": 889,
+   "length_mm": 980,
+   "r_loop_mohm": 165.0,
+   "stock_len_mm": null,
+   "ties": [
+    {
+     "p": [
+      -188.0,
+      -344.0,
+      104.0
+     ],
+     "zone": "kutu zemini"
+    },
+    {
+     "p": [
+      -188.0,
+      -224.0,
+      104.0
+     ],
+     "zone": "kutu zemini"
+    },
+    {
+     "p": [
+      -68.4,
+      -108.8,
+      113.7
+     ],
+     "zone": "kutu duvarı"
+    }
+   ],
+   "bom_no": null,
+   "notes": "115200 8N1 (EFeru USART2_BAUD). EFeru config.h: \"Be careful not to use the red wire of the cable. 15v will destroy everything.\" Seviye: 3,3 V TTL.",
+   "collisions": []
+  },
+  {
+   "id": "U03",
+   "function_tr": "CP2102 (GNSS) → hub port 4 (0,3 m USB-A uzatma)",
+   "kind": "usb",
+   "from": "cp2102_gnss.usb",
+   "to": "hub.p4",
+   "conductors": [
+    {
+     "name": "USB",
+     "from": "cp2102_gnss.usb",
+     "to": "hub.p4",
+     "colour": "siyah"
+    }
+   ],
+   "awg": 28,
+   "mm2": 0.081,
+   "r_mohm_per_m": 213.0,
+   "ampacity_a": 0.8,
+   "protection": {
+    "device": "usb_port",
+    "rating_a": 0.5,
+    "type": "USB port akım sınırı (0.5 A, tahmin)"
+   },
+   "i_typ_a": 0.02,
+   "i_peak_a": 0.05,
+   "colour_note": "siyah",
+   "connectors": {
+    "from": "USB-A dişi (uzatma)",
+    "to": "USB-A erkek"
+   },
+   "glands": [],
+   "route": [
+    [
+     -125,
+     -410,
+     104.0
+    ],
+    [
+     -125,
+     -455,
+     135
+    ],
+    [
+     -87,
+     -470,
+     135
+    ]
+   ],
+   "path": [
+    [
+     -125.0,
+     -419.0,
+     98.2
+    ],
+    [
+     -125.0,
+     -410.0,
+     104.0
+    ],
+    [
+     -125.0,
+     -455.0,
+     135.0
+    ],
+    [
+     -87.0,
+     -470.0,
+     135.0
+    ],
+    [
+     -87.0,
+     -496.0,
+     117.6
+    ]
+   ],
+   "route_len_mm": 137,
+   "length_mm": 160,
+   "r_loop_mohm": 68.2,
+   "stock_len_mm": null,
+   "ties": [],
+   "bom_no": null,
+   "notes": "",
+   "collisions": []
+  },
+  {
+   "id": "S02",
+   "function_tr": "CP2102 (GNSS) ↔ M8N (5 V, GND, TX↔RX) — direk içinden",
+   "kind": "signal",
+   "from": "cp2102_gnss.5V",
+   "to": "gnss.cable",
+   "conductors": [
+    {
+     "name": "5V",
+     "from": "cp2102_gnss.5V",
+     "to": "gnss.cable",
+     "colour": "kırmızı"
+    },
+    {
+     "name": "GND",
+     "from": "cp2102_gnss.GND",
+     "to": "gnss.cable",
+     "colour": "siyah"
+    },
+    {
+     "name": "TX→RX",
+     "from": "cp2102_gnss.TX",
+     "to": "gnss.cable",
+     "colour": "yeşil"
+    },
+    {
+     "name": "RX←TX",
+     "from": "cp2102_gnss.RX",
+     "to": "gnss.cable",
+     "colour": "beyaz"
+    }
+   ],
+   "awg": 24,
+   "mm2": 0.205,
+   "r_mohm_per_m": 84.2,
+   "ampacity_a": 2.0,
+   "protection": {
+    "device": "usb_port",
+    "rating_a": 0.5,
+    "type": "USB port akım sınırı (0.5 A, tahmin)"
+   },
+   "i_typ_a": 0.05,
+   "i_peak_a": 0.1,
+   "colour_note": "beyaz, kırmızı, siyah, yeşil",
+   "connectors": {
+    "from": "Dupont dişi",
+    "to": "GNSS kablosunun ucu (konnektör doğrulanmadı) — ek, lehim + makaron"
+   },
+   "glands": [
+    "gl_front"
+   ],
+   "route": [
+    [
+     -125,
+     -464,
+     104.0
+    ],
+    [
+     -188,
+     -464,
+     104.0
+    ],
+    [
+     -188,
+     -115,
+     104.0
+    ],
+    [
+     -185,
+     -112,
+     226
+    ],
+    [
+     -170,
+     -101,
+     226
+    ],
+    [
+     -60,
+     -60,
+     240.0
+    ],
+    [
+     0,
+     -60,
+     240.0
+    ],
+    [
+     0,
+     -60,
+     256
+    ],
+    [
+     0,
+     -60,
+     852
+    ],
+    [
+     0,
+     -72,
+     858
+    ]
+   ],
+   "path": [
+    [
+     -121.2,
+     -461.0,
+     100.8
+    ],
+    [
+     -125.0,
+     -464.0,
+     104.0
+    ],
+    [
+     -188.0,
+     -464.0,
+     104.0
+    ],
+    [
+     -188.0,
+     -115.0,
+     104.0
+    ],
+    [
+     -185.0,
+     -112.0,
+     226.0
+    ],
+    [
+     -170.0,
+     -101.0,
+     226.0
+    ],
+    [
+     -60.0,
+     -60.0,
+     240.0
+    ],
+    [
+     0.0,
+     -60.0,
+     240.0
+    ],
+    [
+     0.0,
+     -60.0,
+     256.0
+    ],
+    [
+     0.0,
+     -60.0,
+     852.0
+    ],
+    [
+     0.0,
+     -72.0,
+     858.0
+    ],
+    [
+     0.0,
+     -75.0,
+     862.0
+    ]
+   ],
+   "route_len_mm": 1367,
+   "length_mm": 1510,
+   "r_loop_mohm": 254.3,
+   "stock_len_mm": null,
+   "ties": [
+    {
+     "p": [
+      -188.0,
+      -344.0,
+      104.0
+     ],
+     "zone": "kutu zemini"
+    },
+    {
+     "p": [
+      -188.0,
+      -224.0,
+      104.0
+     ],
+     "zone": "kutu zemini"
+    },
+    {
+     "p": [
+      -185.1,
+      -112.1,
+      223.9
+     ],
+     "zone": "kutu duvarı"
+    }
+   ],
+   "bom_no": null,
+   "notes": "Pusula (SCL/SDA) bağlanmaz. Ekranlı 4 damarlı kablo önerilir (uzunluk ~1,6 m). Hız: UBX ile 5 Hz ve 115200 baud ayarlanıp kaydedilir.",
+   "collisions": []
+  },
+  {
+   "id": "S03",
+   "function_tr": "RPLidar C1 → USB adaptör (güverte altında)",
+   "kind": "signal",
+   "from": "lidar.xh",
+   "to": "lidar_usb.xh",
+   "conductors": [
+    {
+     "name": "VCC 5V",
+     "from": "lidar.xh",
+     "to": "lidar_usb.xh",
+     "colour": "kırmızı"
+    },
+    {
+     "name": "TX",
+     "from": "lidar.xh",
+     "to": "lidar_usb.xh",
+     "colour": "sarı"
+    },
+    {
+     "name": "RX",
+     "from": "lidar.xh",
+     "to": "lidar_usb.xh",
+     "colour": "yeşil"
+    },
+    {
+     "name": "GND",
+     "from": "lidar.xh",
+     "to": "lidar_usb.xh",
+     "colour": "siyah"
+    }
+   ],
+   "awg": 26,
+   "mm2": 0.129,
+   "r_mohm_per_m": 134.0,
+   "ampacity_a": 1.0,
+   "protection": {
+    "device": "usb_port",
+    "rating_a": 0.9,
+    "type": "USB port akım sınırı (0.9 A, tahmin)"
+   },
+   "i_typ_a": 0.23,
+   "i_peak_a": 0.8,
+   "colour_note": "kırmızı, sarı, siyah, yeşil",
+   "connectors": {
+    "from": "XH2.54-5P (lidarın kendi kablosu)",
+    "to": "XH2.54-5P (adaptör)"
+   },
+   "glands": [],
+   "route": [
+    [
+     0,
+     25,
+     405
+    ],
+    [
+     8,
+     50,
+     360
+    ],
+    [
+     8,
+     50,
+     262
+    ],
+    [
+     8,
+     50,
+     256
+    ],
+    [
+     20,
+     45,
+     240.0
+    ]
+   ],
+   "path": [
+    [
+     0.0,
+     32.0,
+     411.9
+    ],
+    [
+     0.0,
+     25.0,
+     405.0
+    ],
+    [
+     8.0,
+     50.0,
+     360.0
+    ],
+    [
+     8.0,
+     50.0,
+     262.0
+    ],
+    [
+     8.0,
+     50.0,
+     256.0
+    ],
+    [
+     20.0,
+     45.0,
+     240.0
+    ],
+    [
+     40.0,
+     30.0,
+     244.0
+    ]
+   ],
+   "route_len_mm": 212,
+   "length_mm": 240,
+   "r_loop_mohm": 64.3,
+   "stock_len_mm": null,
+   "ties": [],
+   "bom_no": "27",
+   "notes": "Renkler datasheet Fig 2-6 (kırmızı VCC, sarı TX, yeşil RX, siyah GND). Direğin dışından kelepçeyle iner, direk dibindeki güverte deliğinden (grommet) geçer. 460800 baud TTL: kablo kısa tutulur.",
+   "collisions": []
+  },
+  {
+   "id": "U04",
+   "function_tr": "Lidar USB adaptörü → hub port 2",
+   "kind": "usb",
+   "from": "lidar_usb.usb",
+   "to": "hub.p2",
+   "conductors": [
+    {
+     "name": "USB",
+     "from": "lidar_usb.usb",
+     "to": "hub.p2",
+     "colour": "siyah"
+    }
+   ],
+   "awg": 24,
+   "mm2": 0.205,
+   "r_mohm_per_m": 84.2,
+   "ampacity_a": 2.0,
+   "protection": {
+    "device": "usb_port",
+    "rating_a": 0.9,
+    "type": "USB port akım sınırı (0.9 A, tahmin)"
+   },
+   "i_typ_a": 0.23,
+   "i_peak_a": 0.8,
+   "colour_note": "siyah",
+   "connectors": {
+    "from": "adaptör USB soketi",
+    "to": "USB-A erkek"
+   },
+   "glands": [
+    "gl_front"
+   ],
+   "route": [
+    [
+     40,
+     60,
+     240.0
+    ],
+    [
+     -60,
+     -40,
+     240.0
+    ],
+    [
+     -170,
+     -95,
+     226
+    ],
+    [
+     -185,
+     -112,
+     226
+    ],
+    [
+     -188,
+     -115,
+     104.0
+    ],
+    [
+     -188,
+     -462,
+     104.0
+    ],
+    [
+     -129,
+     -462,
+     135
+    ]
+   ],
+   "path": [
+    [
+     40.0,
+     50.0,
+     244.0
+    ],
+    [
+     40.0,
+     60.0,
+     240.0
+    ],
+    [
+     -60.0,
+     -40.0,
+     240.0
+    ],
+    [
+     -170.0,
+     -95.0,
+     226.0
+    ],
+    [
+     -185.0,
+     -112.0,
+     226.0
+    ],
+    [
+     -188.0,
+     -115.0,
+     104.0
+    ],
+    [
+     -188.0,
+     -462.0,
+     104.0
+    ],
+    [
+     -129.0,
+     -462.0,
+     135.0
+    ],
+    [
+     -129.0,
+     -496.0,
+     117.6
+    ]
+   ],
+   "route_len_mm": 873,
+   "length_mm": 960,
+   "r_loop_mohm": 161.7,
+   "stock_len_mm": null,
+   "ties": [
+    {
+     "p": [
+      -44.9,
+      -24.9,
+      240.0
+     ],
+     "zone": "güverte altı"
+    },
+    {
+     "p": [
+      -166.6,
+      -93.3,
+      226.4
+     ],
+     "zone": "kutu duvarı"
+    },
+    {
+     "p": [
+      -187.9,
+      -114.9,
+      106.1
+     ],
+     "zone": "kutu zemini"
+    },
+    {
+     "p": [
+      -188.0,
+      -235.0,
+      104.0
+     ],
+     "zone": "kutu zemini"
+    },
+    {
+     "p": [
+      -188.0,
+      -355.0,
+      104.0
+     ],
+     "zone": "kutu zemini"
+    }
+   ],
+   "bom_no": null,
+   "notes": "Başlangıç akımı 800 mA (datasheet): ince (28 AWG) güç damarlı uzun USB kablosunda gerilim 4,8 V altına düşebilir; 24 AWG güç damarlı kısa kablo seçilir (power.json voltage_drop).",
+   "collisions": []
+  },
+  {
+   "id": "U05",
+   "function_tr": "C922 kamera → hub port 1",
+   "kind": "usb",
+   "from": "cam.usb",
+   "to": "hub.p1",
+   "conductors": [
+    {
+     "name": "USB",
+     "from": "cam.usb",
+     "to": "hub.p1",
+     "colour": "siyah"
+    }
+   ],
+   "awg": 28,
+   "mm2": 0.081,
+   "r_mohm_per_m": 213.0,
+   "ampacity_a": 0.8,
+   "protection": {
+    "device": "usb_port",
+    "rating_a": 0.5,
+    "type": "USB port akım sınırı (0.5 A, tahmin)"
+   },
+   "i_typ_a": 0.25,
+   "i_peak_a": 0.5,
+   "colour_note": "siyah",
+   "connectors": {
+    "from": "sabit kablo",
+    "to": "USB-A erkek"
+   },
+   "glands": [
+    "gl_cam",
+    "gl_front"
+   ],
+   "route": [
+    [
+     30,
+     105,
+     275
+    ],
+    [
+     40,
+     95,
+     256
+    ],
+    [
+     40,
+     85,
+     240.0
+    ],
+    [
+     -60,
+     -40,
+     240.0
+    ],
+    [
+     -170,
+     -95,
+     226
+    ],
+    [
+     -185,
+     -112,
+     226
+    ],
+    [
+     -188,
+     -115,
+     104.0
+    ],
+    [
+     -188,
+     -462,
+     104.0
+    ],
+    [
+     -150,
+     -462,
+     135
+    ]
+   ],
+   "path": [
+    [
+     30.0,
+     128.0,
+     290.7
+    ],
+    [
+     30.0,
+     105.0,
+     275.0
+    ],
+    [
+     40.0,
+     95.0,
+     256.0
+    ],
+    [
+     40.0,
+     85.0,
+     240.0
+    ],
+    [
+     -60.0,
+     -40.0,
+     240.0
+    ],
+    [
+     -170.0,
+     -95.0,
+     226.0
+    ],
+    [
+     -185.0,
+     -112.0,
+     226.0
+    ],
+    [
+     -188.0,
+     -115.0,
+     104.0
+    ],
+    [
+     -188.0,
+     -462.0,
+     104.0
+    ],
+    [
+     -150.0,
+     -462.0,
+     135.0
+    ],
+    [
+     -150.0,
+     -496.0,
+     117.6
+    ]
+   ],
+   "route_len_mm": 933,
+   "length_mm": 1030,
+   "r_loop_mohm": 438.8,
+   "stock_len_mm": 1500,
+   "ties": [
+    {
+     "p": [
+      -35.0,
+      -8.7,
+      240.0
+     ],
+     "zone": "güverte altı"
+    },
+    {
+     "p": [
+      -166.6,
+      -93.3,
+      226.4
+     ],
+     "zone": "kutu duvarı"
+    },
+    {
+     "p": [
+      -187.9,
+      -114.9,
+      106.1
+     ],
+     "zone": "kutu zemini"
+    },
+    {
+     "p": [
+      -188.0,
+      -235.0,
+      104.0
+     ],
+     "zone": "kutu zemini"
+    },
+    {
+     "p": [
+      -188.0,
+      -355.0,
+      104.0
+     ],
+     "zone": "kutu zemini"
+    }
+   ],
+   "bom_no": "7",
+   "notes": "Sabit 1,5 m kablo (Logitech). Artan boy kutu içinde gevşek bükülmeden toplanır.",
+   "collisions": [],
+   "excess_mm": 470
+  },
+  {
+   "id": "U06",
+   "function_tr": "Arduino Nano → hub port 5 (mini-USB kablo 0,3 m)",
+   "kind": "usb",
+   "from": "nano.usb",
+   "to": "hub.p5",
+   "conductors": [
+    {
+     "name": "USB",
+     "from": "nano.usb",
+     "to": "hub.p5",
+     "colour": "siyah"
+    }
+   ],
+   "awg": 28,
+   "mm2": 0.081,
+   "r_mohm_per_m": 213.0,
+   "ampacity_a": 0.8,
+   "protection": {
+    "device": "usb_port",
+    "rating_a": 0.5,
+    "type": "USB port akım sınırı (0.5 A, tahmin)"
+   },
+   "i_typ_a": 0.15,
+   "i_peak_a": 0.3,
+   "colour_note": "siyah",
+   "connectors": {
+    "from": "mini-USB B erkek",
+    "to": "USB-A erkek"
+   },
+   "glands": [],
+   "route": [
+    [
+     40,
+     -450,
+     112
+    ],
+    [
+     -20,
+     -450,
+     130
+    ],
+    [
+     -66,
+     -470,
+     135
+    ]
+   ],
+   "path": [
+    [
+     40.0,
+     -457.5,
+     108.0
+    ],
+    [
+     40.0,
+     -450.0,
+     112.0
+    ],
+    [
+     -20.0,
+     -450.0,
+     130.0
+    ],
+    [
+     -66.0,
+     -470.0,
+     135.0
+    ],
+    [
+     -66.0,
+     -496.0,
+     117.6
+    ]
+   ],
+   "route_len_mm": 153,
+   "length_mm": 170,
+   "r_loop_mohm": 72.4,
+   "stock_len_mm": null,
+   "ties": [],
+   "bom_no": null,
+   "notes": "",
+   "collisions": []
+  },
+  {
+   "id": "S04",
+   "function_tr": "Nano ↔ BNO085 (1) I²C (STEMMA QT → Dupont)",
+   "kind": "signal",
+   "from": "nano.5V",
+   "to": "imu1.qtL",
+   "conductors": [
+    {
+     "name": "VIN",
+     "from": "nano.5V",
+     "to": "imu1.qtL",
+     "colour": "kırmızı"
+    },
+    {
+     "name": "GND",
+     "from": "nano.GND",
+     "to": "imu1.qtL",
+     "colour": "siyah"
+    },
+    {
+     "name": "SDA",
+     "from": "nano.A4",
+     "to": "imu1.qtL",
+     "colour": "mavi"
+    },
+    {
+     "name": "SCL",
+     "from": "nano.A5",
+     "to": "imu1.qtL",
+     "colour": "sarı"
+    }
+   ],
+   "awg": 26,
+   "mm2": 0.129,
+   "r_mohm_per_m": 134.0,
+   "ampacity_a": 1.0,
+   "protection": {
+    "device": "usb_port",
+    "rating_a": 0.5,
+    "type": "USB port akım sınırı (0.5 A, tahmin)"
+   },
+   "i_typ_a": 0.015,
+   "i_peak_a": 0.02,
+   "colour_note": "kırmızı, mavi, sarı, siyah",
+   "connectors": {
+    "from": "Dupont dişi / vidalı adaptör",
+    "to": "JST SH 4 pin (STEMMA QT renkleri)"
+   },
+   "glands": [],
+   "route": [
+    [
+     25,
+     -470,
+     104.0
+    ],
+    [
+     22,
+     -420,
+     104.0
+    ],
+    [
+     22,
+     -215,
+     104.0
+    ],
+    [
+     120,
+     -205,
+     104.0
+    ],
+    [
+     125,
+     -150,
+     104.0
+    ]
+   ],
+   "path": [
+    [
+     32.4,
+     -490.2,
+     96.0
+    ],
+    [
+     25.0,
+     -470.0,
+     104.0
+    ],
+    [
+     22.0,
+     -420.0,
+     104.0
+    ],
+    [
+     22.0,
+     -215.0,
+     104.0
+    ],
+    [
+     120.0,
+     -205.0,
+     104.0
+    ],
+    [
+     125.0,
+     -150.0,
+     104.0
+    ],
+    [
+     137.2,
+     -150.0,
+     99.0
+    ]
+   ],
+   "route_len_mm": 445,
+   "length_mm": 490,
+   "r_loop_mohm": 131.3,
+   "stock_len_mm": null,
+   "ties": [
+    {
+     "p": [
+      22.0,
+      -300.0,
+      104.0
+     ],
+     "zone": "kutu zemini"
+    }
+   ],
+   "bom_no": null,
+   "notes": "Site diyagramı: BNO085 Nano'ya bağlı (görev metni \"IMU USB hub üzerinden\" diyor: Nano hub'a bağlı, çelişki not edildi). ~0,5 m I²C: 100 kHz ile başla. Alternatif: UART-RVC (100 Hz).",
+   "collisions": []
+  },
+  {
+   "id": "S05",
+   "function_tr": "Nano ↔ sonar kartı sol (5V, TRIG D2, ECHO D3, GND)",
+   "kind": "signal",
+   "from": "nano.5V",
+   "to": "usb_l.5V",
+   "conductors": [
+    {
+     "name": "5V",
+     "from": "nano.5V",
+     "to": "usb_l.5V",
+     "colour": "kırmızı"
+    },
+    {
+     "name": "TRIG",
+     "from": "nano.D2",
+     "to": "usb_l.TRIG",
+     "colour": "turuncu"
+    },
+    {
+     "name": "ECHO",
+     "from": "nano.D3",
+     "to": "usb_l.ECHO",
+     "colour": "sarı"
+    },
+    {
+     "name": "GND",
+     "from": "nano.GND",
+     "to": "usb_l.GND",
+     "colour": "siyah"
+    }
+   ],
+   "awg": 24,
+   "mm2": 0.205,
+   "r_mohm_per_m": 84.2,
+   "ampacity_a": 2.0,
+   "protection": {
+    "device": "usb_port",
+    "rating_a": 0.5,
+    "type": "USB port akım sınırı (0.5 A, tahmin)"
+   },
+   "i_typ_a": 0.01,
+   "i_peak_a": 0.03,
+   "colour_note": "kırmızı, sarı, siyah, turuncu",
+   "connectors": {
+    "from": "Dupont dişi / vidalı adaptör",
+    "to": "Dupont dişi"
+   },
+   "glands": [],
+   "route": [
+    [
+     40,
+     -452,
+     104.0
+    ],
+    [
+     -60,
+     -452,
+     104.0
+    ],
+    [
+     -188,
+     -452,
+     104.0
+    ],
+    [
+     -188,
+     -116,
+     104.0
+    ],
+    [
+     -160,
+     -112,
+     112
+    ]
+   ],
+   "path": [
+    [
+     32.4,
+     -490.2,
+     96.0
+    ],
+    [
+     40.0,
+     -452.0,
+     104.0
+    ],
+    [
+     -60.0,
+     -452.0,
+     104.0
+    ],
+    [
+     -188.0,
+     -452.0,
+     104.0
+    ],
+    [
+     -188.0,
+     -116.0,
+     104.0
+    ],
+    [
+     -160.0,
+     -112.0,
+     112.0
+    ],
+    [
+     -163.8,
+     -119.4,
+     106.5
+    ]
+   ],
+   "route_len_mm": 643,
+   "length_mm": 710,
+   "r_loop_mohm": 119.6,
+   "stock_len_mm": null,
+   "ties": [
+    {
+     "p": [
+      -180.0,
+      -452.0,
+      104.0
+     ],
+     "zone": "kutu zemini"
+    },
+    {
+     "p": [
+      -188.0,
+      -332.0,
+      104.0
+     ],
+     "zone": "kutu zemini"
+    },
+    {
+     "p": [
+      -188.0,
+      -212.0,
+      104.0
+     ],
+     "zone": "kutu zemini"
+    }
+   ],
+   "bom_no": null,
+   "notes": "5 V ve GND, Nano'nun vidalı klemens adaptöründen dağıtılır (adaptör BOM'da yok).",
+   "collisions": []
+  },
+  {
+   "id": "S06",
+   "function_tr": "Nano ↔ sonar kartı orta (5V, TRIG D4, ECHO D5, GND)",
+   "kind": "signal",
+   "from": "nano.5V",
+   "to": "usb_c.5V",
+   "conductors": [
+    {
+     "name": "5V",
+     "from": "nano.5V",
+     "to": "usb_c.5V",
+     "colour": "kırmızı"
+    },
+    {
+     "name": "TRIG",
+     "from": "nano.D4",
+     "to": "usb_c.TRIG",
+     "colour": "turuncu"
+    },
+    {
+     "name": "ECHO",
+     "from": "nano.D5",
+     "to": "usb_c.ECHO",
+     "colour": "sarı"
+    },
+    {
+     "name": "GND",
+     "from": "nano.GND",
+     "to": "usb_c.GND",
+     "colour": "siyah"
+    }
+   ],
+   "awg": 24,
+   "mm2": 0.205,
+   "r_mohm_per_m": 84.2,
+   "ampacity_a": 2.0,
+   "protection": {
+    "device": "usb_port",
+    "rating_a": 0.5,
+    "type": "USB port akım sınırı (0.5 A, tahmin)"
+   },
+   "i_typ_a": 0.01,
+   "i_peak_a": 0.03,
+   "colour_note": "kırmızı, sarı, siyah, turuncu",
+   "connectors": {
+    "from": "Dupont dişi / vidalı adaptör",
+    "to": "Dupont dişi"
+   },
+   "glands": [],
+   "route": [
+    [
+     40,
+     -452,
+     104.0
+    ],
+    [
+     -60,
+     -452,
+     104.0
+    ],
+    [
+     -188,
+     -452,
+     104.0
+    ],
+    [
+     -188,
+     -151,
+     104.0
+    ],
+    [
+     -160,
+     -147,
+     112
+    ]
+   ],
+   "path": [
+    [
+     32.4,
+     -490.2,
+     96.0
+    ],
+    [
+     40.0,
+     -452.0,
+     104.0
+    ],
+    [
+     -60.0,
+     -452.0,
+     104.0
+    ],
+    [
+     -188.0,
+     -452.0,
+     104.0
+    ],
+    [
+     -188.0,
+     -151.0,
+     104.0
+    ],
+    [
+     -160.0,
+     -147.0,
+     112.0
+    ],
+    [
+     -163.8,
+     -154.4,
+     106.5
+    ]
+   ],
+   "route_len_mm": 608,
+   "length_mm": 670,
+   "r_loop_mohm": 112.8,
+   "stock_len_mm": null,
+   "ties": [
+    {
+     "p": [
+      -180.0,
+      -452.0,
+      104.0
+     ],
+     "zone": "kutu zemini"
+    },
+    {
+     "p": [
+      -188.0,
+      -332.0,
+      104.0
+     ],
+     "zone": "kutu zemini"
+    },
+    {
+     "p": [
+      -188.0,
+      -212.0,
+      104.0
+     ],
+     "zone": "kutu zemini"
+    }
+   ],
+   "bom_no": null,
+   "notes": "5 V ve GND, Nano'nun vidalı klemens adaptöründen dağıtılır (adaptör BOM'da yok).",
+   "collisions": []
+  },
+  {
+   "id": "S07",
+   "function_tr": "Nano ↔ sonar kartı sağ (5V, TRIG D6, ECHO D7, GND)",
+   "kind": "signal",
+   "from": "nano.5V",
+   "to": "usb_r.5V",
+   "conductors": [
+    {
+     "name": "5V",
+     "from": "nano.5V",
+     "to": "usb_r.5V",
+     "colour": "kırmızı"
+    },
+    {
+     "name": "TRIG",
+     "from": "nano.D6",
+     "to": "usb_r.TRIG",
+     "colour": "turuncu"
+    },
+    {
+     "name": "ECHO",
+     "from": "nano.D7",
+     "to": "usb_r.ECHO",
+     "colour": "sarı"
+    },
+    {
+     "name": "GND",
+     "from": "nano.GND",
+     "to": "usb_r.GND",
+     "colour": "siyah"
+    }
+   ],
+   "awg": 24,
+   "mm2": 0.205,
+   "r_mohm_per_m": 84.2,
+   "ampacity_a": 2.0,
+   "protection": {
+    "device": "usb_port",
+    "rating_a": 0.5,
+    "type": "USB port akım sınırı (0.5 A, tahmin)"
+   },
+   "i_typ_a": 0.01,
+   "i_peak_a": 0.03,
+   "colour_note": "kırmızı, sarı, siyah, turuncu",
+   "connectors": {
+    "from": "Dupont dişi / vidalı adaptör",
+    "to": "Dupont dişi"
+   },
+   "glands": [],
+   "route": [
+    [
+     40,
+     -452,
+     104.0
+    ],
+    [
+     -60,
+     -452,
+     104.0
+    ],
+    [
+     -188,
+     -452,
+     104.0
+    ],
+    [
+     -188,
+     -186,
+     104.0
+    ],
+    [
+     -160,
+     -182,
+     112
+    ]
+   ],
+   "path": [
+    [
+     32.4,
+     -490.2,
+     96.0
+    ],
+    [
+     40.0,
+     -452.0,
+     104.0
+    ],
+    [
+     -60.0,
+     -452.0,
+     104.0
+    ],
+    [
+     -188.0,
+     -452.0,
+     104.0
+    ],
+    [
+     -188.0,
+     -186.0,
+     104.0
+    ],
+    [
+     -160.0,
+     -182.0,
+     112.0
+    ],
+    [
+     -163.8,
+     -189.4,
+     106.5
+    ]
+   ],
+   "route_len_mm": 573,
+   "length_mm": 640,
+   "r_loop_mohm": 107.8,
+   "stock_len_mm": null,
+   "ties": [
+    {
+     "p": [
+      -180.0,
+      -452.0,
+      104.0
+     ],
+     "zone": "kutu zemini"
+    },
+    {
+     "p": [
+      -188.0,
+      -332.0,
+      104.0
+     ],
+     "zone": "kutu zemini"
+    },
+    {
+     "p": [
+      -188.0,
+      -212.0,
+      104.0
+     ],
+     "zone": "kutu zemini"
+    }
+   ],
+   "bom_no": null,
+   "notes": "5 V ve GND, Nano'nun vidalı klemens adaptöründen dağıtılır (adaptör BOM'da yok).",
+   "collisions": []
+  },
+  {
+   "id": "S08",
+   "function_tr": "Sonar başlığı sol → kartı (stok 2,5 m)",
+   "kind": "transducer",
+   "from": "us_l.cable",
+   "to": "usb_l.xh",
+   "conductors": [
+    {
+     "name": "transdüser",
+     "from": "us_l.cable",
+     "to": "usb_l.xh",
+     "colour": "siyah (stok)"
+    }
+   ],
+   "awg": 26,
+   "mm2": 0.129,
+   "r_mohm_per_m": 134.0,
+   "ampacity_a": 1.0,
+   "protection": {
+    "device": "none",
+    "rating_a": null,
+    "type": "DC taşımaz (40 kHz sürüş sinyali)"
+   },
+   "i_typ_a": 0.0,
+   "i_peak_a": 0.0,
+   "colour_note": "siyah (stok)",
+   "connectors": {
+    "from": "stok kablo",
+    "to": "stok 2 pin fiş"
+   },
+   "glands": [
+    "gl_front"
+   ],
+   "route": [
+    [
+     -150,
+     90,
+     140
+    ],
+    [
+     -90.0,
+     90,
+     200
+    ],
+    [
+     -60,
+     60,
+     240.0
+    ],
+    [
+     -170,
+     -95,
+     226
+    ],
+    [
+     -185,
+     -112,
+     226
+    ],
+    [
+     -188,
+     -115,
+     104.0
+    ],
+    [
+     -188,
+     -125,
+     104.0
+    ]
+   ],
+   "path": [
+    [
+     -145.2,
+     101.2,
+     125.0
+    ],
+    [
+     -150.0,
+     90.0,
+     140.0
+    ],
+    [
+     -90.0,
+     90.0,
+     200.0
+    ],
+    [
+     -60.0,
+     60.0,
+     240.0
+    ],
+    [
+     -170.0,
+     -95.0,
+     226.0
+    ],
+    [
+     -185.0,
+     -112.0,
+     226.0
+    ],
+    [
+     -188.0,
+     -115.0,
+     104.0
+    ],
+    [
+     -188.0,
+     -125.0,
+     104.0
+    ],
+    [
+     -175.6,
+     -130.0,
+     101.1
+    ]
+   ],
+   "route_len_mm": 521,
+   "length_mm": 580,
+   "r_loop_mohm": 155.4,
+   "stock_len_mm": 2500,
+   "ties": [
+    {
+     "p": [
+      -129.3,
+      -37.6,
+      231.2
+     ],
+     "zone": "kutu duvarı"
+    },
+    {
+     "p": [
+      -187.9,
+      -114.9,
+      106.1
+     ],
+     "zone": "kutu zemini"
+    }
+   ],
+   "bom_no": "10",
+   "notes": "Başlık gövde ön yüzündeki delikte; kablo gövde yüzeyinden güverte altına çıkar. Artan ~1,7 m kutu içinde halka yapılıp bağlanır (kesilmez: koaksiyel).",
+   "collisions": [],
+   "excess_mm": 1920
+  },
+  {
+   "id": "S09",
+   "function_tr": "Sonar başlığı orta → kartı (stok 2,5 m)",
+   "kind": "transducer",
+   "from": "us_c.cable",
+   "to": "usb_c.xh",
+   "conductors": [
+    {
+     "name": "transdüser",
+     "from": "us_c.cable",
+     "to": "usb_c.xh",
+     "colour": "siyah (stok)"
+    }
+   ],
+   "awg": 26,
+   "mm2": 0.129,
+   "r_mohm_per_m": 134.0,
+   "ampacity_a": 1.0,
+   "protection": {
+    "device": "none",
+    "rating_a": null,
+    "type": "DC taşımaz (40 kHz sürüş sinyali)"
+   },
+   "i_typ_a": 0.0,
+   "i_peak_a": 0.0,
+   "colour_note": "siyah (stok)",
+   "connectors": {
+    "from": "stok kablo",
+    "to": "stok 2 pin fiş"
+   },
+   "glands": [
+    "gl_front"
+   ],
+   "route": [
+    [
+     0,
+     90,
+     140
+    ],
+    [
+     0.0,
+     90,
+     200
+    ],
+    [
+     -60,
+     60,
+     240.0
+    ],
+    [
+     -170,
+     -95,
+     226
+    ],
+    [
+     -185,
+     -112,
+     226
+    ],
+    [
+     -188,
+     -115,
+     104.0
+    ],
+    [
+     -188,
+     -160,
+     104.0
+    ]
+   ],
+   "path": [
+    [
+     0.0,
+     94.9,
+     125.0
+    ],
+    [
+     0.0,
+     90.0,
+     140.0
+    ],
+    [
+     0.0,
+     90.0,
+     200.0
+    ],
+    [
+     -60.0,
+     60.0,
+     240.0
+    ],
+    [
+     -170.0,
+     -95.0,
+     226.0
+    ],
+    [
+     -185.0,
+     -112.0,
+     226.0
+    ],
+    [
+     -188.0,
+     -115.0,
+     104.0
+    ],
+    [
+     -188.0,
+     -160.0,
+     104.0
+    ],
+    [
+     -175.6,
+     -165.0,
+     101.1
+    ]
+   ],
+   "route_len_mm": 548,
+   "length_mm": 610,
+   "r_loop_mohm": 163.5,
+   "stock_len_mm": 2500,
+   "ties": [
+    {
+     "p": [
+      -129.3,
+      -37.6,
+      231.2
+     ],
+     "zone": "kutu duvarı"
+    },
+    {
+     "p": [
+      -187.9,
+      -114.9,
+      106.1
+     ],
+     "zone": "kutu zemini"
+    }
+   ],
+   "bom_no": "10",
+   "notes": "Başlık gövde ön yüzündeki delikte; kablo gövde yüzeyinden güverte altına çıkar. Artan ~1,7 m kutu içinde halka yapılıp bağlanır (kesilmez: koaksiyel).",
+   "collisions": [],
+   "excess_mm": 1890
+  },
+  {
+   "id": "S10",
+   "function_tr": "Sonar başlığı sağ → kartı (stok 2,5 m)",
+   "kind": "transducer",
+   "from": "us_r.cable",
+   "to": "usb_r.xh",
+   "conductors": [
+    {
+     "name": "transdüser",
+     "from": "us_r.cable",
+     "to": "usb_r.xh",
+     "colour": "siyah (stok)"
+    }
+   ],
+   "awg": 26,
+   "mm2": 0.129,
+   "r_mohm_per_m": 134.0,
+   "ampacity_a": 1.0,
+   "protection": {
+    "device": "none",
+    "rating_a": null,
+    "type": "DC taşımaz (40 kHz sürüş sinyali)"
+   },
+   "i_typ_a": 0.0,
+   "i_peak_a": 0.0,
+   "colour_note": "siyah (stok)",
+   "connectors": {
+    "from": "stok kablo",
+    "to": "stok 2 pin fiş"
+   },
+   "glands": [
+    "gl_front"
+   ],
+   "route": [
+    [
+     150,
+     90,
+     140
+    ],
+    [
+     90.0,
+     90,
+     200
+    ],
+    [
+     -60,
+     60,
+     240.0
+    ],
+    [
+     -170,
+     -95,
+     226
+    ],
+    [
+     -185,
+     -112,
+     226
+    ],
+    [
+     -188,
+     -115,
+     104.0
+    ],
+    [
+     -188,
+     -195,
+     104.0
+    ]
+   ],
+   "path": [
+    [
+     145.2,
+     101.2,
+     125.0
+    ],
+    [
+     150.0,
+     90.0,
+     140.0
+    ],
+    [
+     90.0,
+     90.0,
+     200.0
+    ],
+    [
+     -60.0,
+     60.0,
+     240.0
+    ],
+    [
+     -170.0,
+     -95.0,
+     226.0
+    ],
+    [
+     -185.0,
+     -112.0,
+     226.0
+    ],
+    [
+     -188.0,
+     -115.0,
+     104.0
+    ],
+    [
+     -188.0,
+     -195.0,
+     104.0
+    ],
+    [
+     -175.6,
+     -200.0,
+     101.1
+    ]
+   ],
+   "route_len_mm": 691,
+   "length_mm": 770,
+   "r_loop_mohm": 206.4,
+   "stock_len_mm": 2500,
+   "ties": [
+    {
+     "p": [
+      -23.8,
+      67.2,
+      230.4
+     ],
+     "zone": "kutu duvarı"
+    },
+    {
+     "p": [
+      -129.3,
+      -37.6,
+      231.2
+     ],
+     "zone": "kutu duvarı"
+    },
+    {
+     "p": [
+      -187.9,
+      -114.9,
+      106.1
+     ],
+     "zone": "kutu zemini"
+    }
+   ],
+   "bom_no": "10",
+   "notes": "Başlık gövde ön yüzündeki delikte; kablo gövde yüzeyinden güverte altına çıkar. Artan ~1,7 m kutu içinde halka yapılıp bağlanır (kesilmez: koaksiyel).",
+   "collisions": [],
+   "excess_mm": 1730
+  },
+  {
+   "id": "S11",
+   "function_tr": "Yeşil yükleme düğmesi (NO 3-4) → Nano D8 / GND",
+   "kind": "signal",
+   "from": "btn.t3",
+   "to": "nano.D8",
+   "conductors": [
+    {
+     "name": "D8",
+     "from": "btn.t3",
+     "to": "nano.D8",
+     "colour": "yeşil"
+    },
+    {
+     "name": "GND",
+     "from": "btn.t4",
+     "to": "nano.GND",
+     "colour": "siyah"
+    }
+   ],
+   "awg": 24,
+   "mm2": 0.205,
+   "r_mohm_per_m": 84.2,
+   "ampacity_a": 2.0,
+   "protection": {
+    "device": "usb_port",
+    "rating_a": 0.5,
+    "type": "USB port akım sınırı (0.5 A, tahmin)"
+   },
+   "i_typ_a": 0.0,
+   "i_peak_a": 0.005,
+   "colour_note": "siyah, yeşil",
+   "connectors": {
+    "from": "yüksük 0,25 mm²",
+    "to": "vidalı adaptör"
+   },
+   "glands": [],
+   "route": [
+    [
+     58,
+     -495,
+     190
+    ],
+    [
+     48,
+     -478,
+     120
+    ]
+   ],
+   "path": [
+    [
+     60.0,
+     -490.0,
+     213.3
+    ],
+    [
+     58.0,
+     -495.0,
+     190.0
+    ],
+    [
+     48.0,
+     -478.0,
+     120.0
+    ],
+    [
+     47.6,
+     -472.4,
+     96.0
+    ]
+   ],
+   "route_len_mm": 121,
+   "length_mm": 140,
+   "r_loop_mohm": 23.6,
+   "stock_len_mm": null,
+   "ties": [],
+   "bom_no": null,
+   "notes": "INPUT_PULLUP, basınca LOW. Yazılımda 50 ms sıçrama süzgeci.",
+   "collisions": []
+  },
+  {
+   "id": "S12",
+   "function_tr": "Nano D9 → relay_siren tetik (VCC 5 V, GND, IN)",
+   "kind": "signal",
+   "from": "nano.D9",
+   "to": "relay_siren.IN",
+   "conductors": [
+    {
+     "name": "IN",
+     "from": "nano.D9",
+     "to": "relay_siren.IN",
+     "colour": "mor"
+    },
+    {
+     "name": "VCC",
+     "from": "nano.5V",
+     "to": "relay_siren.VCC",
+     "colour": "kırmızı"
+    },
+    {
+     "name": "GND",
+     "from": "nano.GND",
+     "to": "relay_siren.GND",
+     "colour": "siyah"
+    }
+   ],
+   "awg": 24,
+   "mm2": 0.205,
+   "r_mohm_per_m": 84.2,
+   "ampacity_a": 2.0,
+   "protection": {
+    "device": "usb_port",
+    "rating_a": 0.5,
+    "type": "USB port akım sınırı (0.5 A, tahmin)"
+   },
+   "i_typ_a": 0.0,
+   "i_peak_a": 0.075,
+   "colour_note": "kırmızı, mor, siyah",
+   "connectors": {
+    "from": "vidalı adaptör",
+    "to": "Dupont dişi"
+   },
+   "glands": [],
+   "route": [
+    [
+     55,
+     -470,
+     104.0
+    ],
+    [
+     100,
+     -470,
+     104.0
+    ]
+   ],
+   "path": [
+    [
+     47.6,
+     -469.8,
+     96.0
+    ],
+    [
+     55.0,
+     -470.0,
+     104.0
+    ],
+    [
+     100.0,
+     -470.0,
+     104.0
+    ],
+    [
+     109.2,
+     -472.5,
+     107.2
+    ]
+   ],
+   "route_len_mm": 66,
+   "length_mm": 80,
+   "r_loop_mohm": 13.5,
+   "stock_len_mm": null,
+   "ties": [],
+   "bom_no": null,
+   "notes": "Röle bobini ~72 mA (SRD-05VDC sınıfı, tahmin). Tetik seviyesi (LOW/HIGH) kartta ölçülmeli.",
+   "collisions": []
+  },
+  {
+   "id": "S13",
+   "function_tr": "Nano D10 → relay_lamp tetik (VCC 5 V, GND, IN)",
+   "kind": "signal",
+   "from": "nano.D10",
+   "to": "relay_lamp.IN",
+   "conductors": [
+    {
+     "name": "IN",
+     "from": "nano.D10",
+     "to": "relay_lamp.IN",
+     "colour": "mor"
+    },
+    {
+     "name": "VCC",
+     "from": "nano.5V",
+     "to": "relay_lamp.VCC",
+     "colour": "kırmızı"
+    },
+    {
+     "name": "GND",
+     "from": "nano.GND",
+     "to": "relay_lamp.GND",
+     "colour": "siyah"
+    }
+   ],
+   "awg": 24,
+   "mm2": 0.205,
+   "r_mohm_per_m": 84.2,
+   "ampacity_a": 2.0,
+   "protection": {
+    "device": "usb_port",
+    "rating_a": 0.5,
+    "type": "USB port akım sınırı (0.5 A, tahmin)"
+   },
+   "i_typ_a": 0.0,
+   "i_peak_a": 0.075,
+   "colour_note": "kırmızı, mor, siyah",
+   "connectors": {
+    "from": "vidalı adaptör",
+    "to": "Dupont dişi"
+   },
+   "glands": [],
+   "route": [
+    [
+     55,
+     -470,
+     104.0
+    ],
+    [
+     100,
+     -505,
+     104.0
+    ]
+   ],
+   "path": [
+    [
+     47.6,
+     -467.3,
+     96.0
+    ],
+    [
+     55.0,
+     -470.0,
+     104.0
+    ],
+    [
+     100.0,
+     -505.0,
+     104.0
+    ],
+    [
+     109.2,
+     -507.5,
+     107.2
+    ]
+   ],
+   "route_len_mm": 78,
+   "length_mm": 90,
+   "r_loop_mohm": 15.2,
+   "stock_len_mm": null,
+   "ties": [],
+   "bom_no": null,
+   "notes": "Röle bobini ~72 mA (SRD-05VDC sınıfı, tahmin). Tetik seviyesi (LOW/HIGH) kartta ölçülmeli.",
+   "collisions": []
+  },
+  {
+   "id": "S14",
+   "function_tr": "Kontaktör yardımcı kontağı 13-14 (NO) → Nano D11 / GND (acil stop durumu)",
+   "kind": "signal",
+   "from": "cont.t13",
+   "to": "nano.D11",
+   "conductors": [
+    {
+     "name": "D11",
+     "from": "cont.t13",
+     "to": "nano.D11",
+     "colour": "gri"
+    },
+    {
+     "name": "GND",
+     "from": "cont.t14",
+     "to": "nano.GND",
+     "colour": "siyah"
+    }
+   ],
+   "awg": 24,
+   "mm2": 0.205,
+   "r_mohm_per_m": 84.2,
+   "ampacity_a": 2.0,
+   "protection": {
+    "device": "usb_port",
+    "rating_a": 0.5,
+    "type": "USB port akım sınırı (0.5 A, tahmin)"
+   },
+   "i_typ_a": 0.0,
+   "i_peak_a": 0.005,
+   "colour_note": "gri, siyah",
+   "connectors": {
+    "from": "yüksük 0,25 mm²",
+    "to": "vidalı adaptör"
+   },
+   "glands": [],
+   "route": [
+    [
+     169,
+     -342,
+     120
+    ],
+    [
+     192,
+     -342,
+     104.0
+    ],
+    [
+     192,
+     -450,
+     104.0
+    ],
+    [
+     55,
+     -450,
+     104.0
+    ]
+   ],
+   "path": [
+    [
+     169.0,
+     -351.1,
+     139.0
+    ],
+    [
+     169.0,
+     -342.0,
+     120.0
+    ],
+    [
+     192.0,
+     -342.0,
+     104.0
+    ],
+    [
+     192.0,
+     -450.0,
+     104.0
+    ],
+    [
+     55.0,
+     -450.0,
+     104.0
+    ],
+    [
+     47.6,
+     -464.8,
+     96.0
+    ]
+   ],
+   "route_len_mm": 312,
+   "length_mm": 350,
+   "r_loop_mohm": 58.9,
+   "stock_len_mm": null,
+   "ties": [
+    {
+     "p": [
+      72.0,
+      -450.0,
+      104.0
+     ],
+     "zone": "kutu zemini"
+    }
+   ],
+   "bom_no": null,
+   "notes": "Kuru kontak: kontaktör kapalıyken D11 LOW (INPUT_PULLUP). Yazılım acil stop basıldığını buradan bilir.",
+   "collisions": []
+  }
+ ],
+ "protections": [
+  {
+   "id": "bms",
+   "name_tr": "Paket BMS",
+   "rating_a": null,
+   "protects": [
+    "P01",
+    "P02"
+   ],
+   "note": "Değer bilinmiyor; MCB öncesi bölümün tek koruması."
+  },
+  {
+   "id": "mcb",
+   "name_tr": "DC MCB 2P C20 (ana şalter + sigorta)",
+   "rating_a": 20,
+   "protects": [
+    "P03",
+    "P04",
+    "P05",
+    "P06"
+   ],
+   "note": "+ ve - birlikte keser."
+  },
+  {
+   "id": "cont",
+   "name_tr": "Kontaktör (acil stop)",
+   "rating_a": 12,
+   "protects": [
+    "P05",
+    "P06"
+   ],
+   "note": "Koruma değil, ayırma: yalnızca + hattı, 3 kutup seri."
+  },
+  {
+   "id": "fuse_jet",
+   "name_tr": "5 A bıçak sigorta",
+   "rating_a": 5,
+   "protects": [
+    "P07",
+    "P08"
+   ]
+  },
+  {
+   "id": "fuse_lm24",
+   "name_tr": "1 A bıçak sigorta",
+   "rating_a": 1,
+   "protects": [
+    "P09",
+    "P10"
+   ]
+  },
+  {
+   "id": "fuse_lm12",
+   "name_tr": "2 A bıçak sigorta",
+   "rating_a": 2,
+   "protects": [
+    "P11",
+    "P12",
+    "P13",
+    "P14"
+   ]
+  },
+  {
+   "id": "usb_port",
+   "name_tr": "USB port akım sınırı (Jetson / hub)",
+   "rating_a": 0.9,
+   "protects": [
+    "U01",
+    "U02",
+    "U03",
+    "U04",
+    "U05",
+    "U06",
+    "S01",
+    "S02",
+    "S03",
+    "S04",
+    "S05",
+    "S06",
+    "S07",
+    "S11",
+    "S12",
+    "S13",
+    "S14"
+   ],
+   "note": "Elektronik sınır, doğrulanmadı."
+  }
+ ],
+ "external": [
+  {
+   "id": "X01",
+   "function_tr": "Şarj aleti 42 V 2 A → paket şarj ucu (robot dışında; yedek paket aynı şekilde)",
+   "from": "charger",
+   "to": "bat.chg",
+   "note": "Paketler XT60'tan ayrılıp robot dışında şarj edilir; stok gövde şarj soketi bağlı değil."
+  },
+  {
+   "id": "X02",
+   "function_tr": "ST-Link V2 → hoverboard kartı SWD (yalnızca yazılım yükleme)",
+   "from": "stlink",
+   "to": "hbmb.swd",
+   "note": "3V3, SWCLK, GND, SWDIO. Kart 36 V ile beslenmezken ST-Link 3,3 V ile programlanır (EFeru wiki)."
+  },
+  {
+   "id": "X03",
+   "function_tr": "Kablolu Xbox 360 kumanda → hub port 6 (elle sürüş, veri toplama)",
+   "from": "gamepad",
+   "to": "hub.p6",
+   "note": "Yarış turunda takılı olmaz (otonom)."
+  }
+ ],
+ "colour_code": {
+  "+36 V (MCB sonrası, kontaktör öncesi)": "kırmızı",
+  "0 V (tüm raylar)": "siyah",
+  "+36 V anahtarlı (kontaktör sonrası, MOT+)": "kırmızı + sarı makaron \"MOT+\"",
+  "24 V DC kumanda (acil stop döngüsü)": "koyu mavi (IEC 60204-1 DC kumanda)",
+  "12 V yardımcı (siren, lamba)": "sarı",
+  "I²C": "SDA mavi, SCL sarı (STEMMA QT)",
+  "UART": "TX yeşil, RX beyaz",
+  "Sonar": "TRIG turuncu, ECHO sarı",
+  "Dijital giriş": "yeşil (düğme), gri (kontaktör geri bildirimi)",
+  "Röle tetik": "mor"
+ },
+ "assumptions": [
+  "Tüm konumlar sim3d.html defaults() yerleşiminden ve GLB yapım betiklerinin koordinatlarından türetildi; gerçek robot kurulunca ölçülüp güncellenir.",
+  "GLB yerel çerçevesi: x sağ, y ön, z yukarı, mm; layout parçalarında dünya = T(centre) · R_ZXY(rx,ry,rz) · S(size/CAT) · (yerel - GLB kutu merkezi). Fixed parçalarda dünya = origin + R · (scale ⊙ yerel).",
+  "Hoverboard ana kartı (hbmb) defaults() içinde yok: gövdenin sol yarısında (-150, 0, 88) varsayıldı.",
+  "Sonar kartı başlık sırası (5V, Trig, Echo, GND) ve Nano pin sırası Arduino Nano pin şemasından; model pinleri geneldir.",
+  "BNO085 (1) Nano'ya I²C ile bağlandı (site diyagramı). Görev metni \"IMU USB hub üzerinden\" diyor: Nano hub'a bağlı olduğu için IMU dolaylı olarak hub üzerinden; ikinci BNO085 yedek, bağlı değil.",
+  "Sonar transdüserleri gövde ön yüzünde; 2,5 m stok koaksiyel kablolar kesilmez, kutu içinde halka yapılır.",
+  "Kontaktör 36-42 V DC kesme değeri doğrulanmadı: üç ana kontak seri. Yalnızca + hattı anahtarlanır, 0 V sürekli.",
+  "Jetson, 24 V bobin çevirici ve 12 V yardımcı çevirici kontaktörden ÖNCE baraya bağlı: acil stop yalnız motor gücünü keser (site kararı).",
+  "Branş sigortaları (5 A, 1 A, 2 A), DIN rayı, klemensler, rakorlar ve kelepçeler BOM'da yok: catalog.json order_group \"oneri\".",
+  "Kablo kesitleri akım × pay ile seçildi; ampacity_a demet içi korunumlu tahmindir (üretici tablosu değil).",
+  "length_mm = güzergâh uzunluğu × 1,10 (bükülme, uç payı), 10 mm'ye yuvarlanmış.",
+  "Kelepçe noktaları (ties) her düz bölümde 120 mm aralıkla otomatik; hoverboard gövdesi içi ve direk borusu içi hariç. zone alanı yüzeyi söyler.",
+  "Branş kollarında bara klemensinden sigortaya kadar olan ~40-60 mm parça (18/20 AWG) yalnızca C20 MCB arkasındadır: kısa kol (tap) kabulü; kuyruk kısa, makaronlu ve sabit tutulur.",
+  "Jetson sigortası (5 A) Pololu'nun 36 V giriş tarafındadır; 12 V çıkış tarafını Pololu'nun kendi akım sınırı korur.",
+  "robot, dir_robot, path ve ties yalnızca sim3d.html defaults() yerleşimi için geçerlidir. Parçalar taşınırsa simülatör bunları local + yerleşim formülünden yeniden hesaplamalıdır.",
+  "Lidar USB adaptörünün kutudan çıkıp çıkmadığı doğrulanmadı; güverte altında sanal parça (lidar_usb).",
+  "Hub'ın harici besleme girişi doğrulanmadı: tüm USB yükü tek Jetson portundan (power.json usb_budget).",
+  "MCB ve kontaktör DIN rayına takılı varsayıldı; sim3d defaults() onları doğrudan tabana koyar (görsel fark 7,5 mm).",
+  "GNSS kablosunun ucundaki konnektör doğrulanmadı; CP2102'ye ek kabloyla (lehim + makaron) bağlanır."
+ ]
+}
