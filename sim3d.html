@@ -185,6 +185,7 @@ details.base[open] summary { margin-bottom: 6px; }
           <button class="tb" type="button" id="bRedo" title="Ctrl+Y">Yinele</button>
           <label class="chk"><input type="checkbox" id="cSnap" checked> 10 mm ızgara</label>
           <label class="chk"><input type="checkbox" id="cDeck" checked> Güverte</label>
+          <label class="chk"><input type="checkbox" id="cGlass" checked> Kutu saydam</label>
         </div>
         <div class="grp" aria-label="Dosya">
           <button class="tb" type="button" id="bExport">JSON indir</button>
@@ -295,6 +296,9 @@ THREE.Object3D.DEFAULT_UP.set(0, 0, 1);
 
 const $ = (id) => document.getElementById(id);
 const KEY = 'robotour-sim3d-v1';
+const HASH = new URLSearchParams(location.hash.slice(1));
+// test bayraklarıyla açılan sayfa kayıtlı yerleşimi ezmez
+const TEST = ['temiz', 'oztest', 'teker', 'adim', 'fren', 'poz', 'oto'].some((k) => HASH.has(k));
 const D2R = Math.PI / 180;
 const GACC = 9.81;
 const AX = ['x', 'y', 'z'];
@@ -341,7 +345,7 @@ const DEF_BASE = { wheelD: 254, wheelW: 75, track: 560, bodyL: 180, bodyH: 100, 
 
 /* ================= durum ================= */
 const S = { base: { ...DEF_BASE }, parts: [], nid: 1 };
-const UI = { sel: null, snap: true, deck: true, show: { com: true, lidar: true, cam: true, us: true, pip: true }, gizmo: 'off', drive: false, follow: true, turnR: 2, vmax: 1.5, acc: 1, mu: 0.7 };
+const UI = { sel: null, snap: true, deck: true, glass: true, show: { com: true, lidar: true, cam: true, us: true, pip: true }, gizmo: 'off', drive: false, follow: true, turnR: 2, vmax: 1.5, acc: 1, mu: 0.7 };
 let GB = {};          // taban geometrisi (hesaplanan)
 let BASE_BB = {};     // yüzey kutuları (robot çerçevesi, mm)
 
@@ -549,6 +553,7 @@ renderer.shadowMap.type = THREE.PCFShadowMap;
 renderer.shadowMap.autoUpdate = false;
 renderer.domElement.setAttribute('aria-label', 'Robotun 3D modeli');
 renderer.domElement.setAttribute('role', 'img');
+renderer.domElement.tabIndex = 0;
 vp.prepend(renderer.domElement);
 
 const scene = new THREE.Scene();
@@ -693,10 +698,11 @@ function buildBase() {
   baseG.children.slice().forEach((c) => { baseG.remove(c); disposeTree(c); });
   baseSurfMeshes = [];
   const b = S.base, g = GB;
-  const deck = bbMesh(BASE_BB.deck, '#d6c9a4', 'deck', { roughness: 0.85 });
+  const glass = UI.glass ? { transparent: true, opacity: 0.38, depthWrite: false } : {};
+  const deck = bbMesh(BASE_BB.deck, '#d6c9a4', 'deck', { roughness: 0.85, ...glass });
   deck.visible = UI.deck;
   baseG.add(deck);
-  ['floor', 'wallF', 'wallB', 'wallL', 'wallR'].forEach((k) => baseG.add(bbMesh(BASE_BB[k], k === 'floor' ? '#bfb79f' : '#d9d2bf', k)));
+  ['floor', 'wallF', 'wallB', 'wallL', 'wallR'].forEach((k) => baseG.add(bbMesh(BASE_BB[k], k === 'floor' ? '#bfb79f' : '#d9d2bf', k, k === 'floor' ? undefined : glass)));
   baseG.add(bbMesh(BASE_BB.hb, '#3a4352', 'hb', { roughness: 0.6 }));
   baseG.add(bbMesh(BASE_BB.tail, '#7d7660', 'tail'));
   // güverteyi hoverboard gövdesine bağlayan ayaklar
@@ -1037,11 +1043,15 @@ function stepDrive(dt) {
 }
 
 /* ================= okuma paneli ================= */
-let lastStatic = null;
-function refreshSim() {
+let lastStatic = null, lastDom = -1e9;
+function refreshSim(force) {
   const st = statics(D.ge); lastStatic = st;
   const st0 = UI.drive ? statics(D.g0) : st;
   updateOverlay(st);
+  // sürüşte fizik her karede, yazı paneli saniyede yaklaşık 10 kez
+  const now = performance.now();
+  if (UI.drive && !force && now - lastDom < 100) { markDirty(); return; }
+  lastDom = now;
   const warn = [];
   const M = st.M, ok = st.ins >= 0;
   $('rMass').textContent = fmt(M, 2) + ' kg';
@@ -1097,11 +1107,10 @@ function refreshSim() {
     if (D.hit) warn.push(['bad', 'Çarpma: ' + D.hit]);
     $('hud').innerHTML = 'Hız ' + fmt(D.v, 2) + ' m/s, dönüş ' + fmt(D.w / D2R, 0) + ' °/s<br>Eğim ' + fmt(D.pitch, 1) + '°, yatış ' + fmt(D.roll, 1) + '°<br>Yanal ' + fmt(latA, 2) + ' g / sınır ' + fmt(latLim, 2) + ' g<br>İleri ivme ' + fmt(D.a / GACC, 2) + ' g<br>Yük S/S/C ' + fmt(st.L, 1) + ' / ' + fmt(st.R, 1) + ' / ' + fmt(st.C, 1) + ' kg';
   }
-  $('warnList').innerHTML = warn.length ? warn.map((w) => '<p class="' + w[0] + '">' + esc(w[1]) + '</p>').join('') : '<p class="ok">Uyarı yok.</p>';
   warn.sort((a, b) => (a[0] === 'bad' ? 0 : 1) - (b[0] === 'bad' ? 0 : 1));
   $('warnList').innerHTML = warn.length ? warn.map((w) => '<p class="' + w[0] + '">' + esc(w[1]) + '</p>').join('') : '<p class="ok">Uyarı yok.</p>';
   $('chips').innerHTML = (warn.length ? warn.slice(0, 4) :[['ok', 'Denge uygun']]).map((w) => '<span class="' + w[0] + '">' + esc(w[1]) + '</span>').join('');
-  document.body.dataset.sim = JSON.stringify({ M: +M.toFixed(3), G: [+st.G.x.toFixed(1), +st.G.y.toFixed(1), +st.G.z.toFixed(1)], L: +st.L.toFixed(2), R: +st.R.toFixed(2), C: +st.C.toFixed(2), drive: +st.driveShare.toFixed(3), tip: [tp.F, tp.B, tp.L, tp.R].map((v) => +v.toFixed(1)), latG: +latG.toFixed(3), brakeG: +brakeG.toFixed(3), contactY: GB.contactY, track: S.base.track, lidar: [SENS.lidarHits, SENS.lidarSelf, SENS.lidarN], warn: warn.map((w) => w[1]) });
+  document.body.dataset.sim = JSON.stringify({ M: +M.toFixed(3), G: [+st.G.x.toFixed(1), +st.G.y.toFixed(1), +st.G.z.toFixed(1)], L: +st.L.toFixed(2), R: +st.R.toFixed(2), C: +st.C.toFixed(2), drive: +st.driveShare.toFixed(3), tip: [tp.F, tp.B, tp.L, tp.R].map((v) => +v.toFixed(1)), latG: +latG.toFixed(3), brakeG: +brakeG.toFixed(3), contactY: GB.contactY, track: S.base.track, stored: loaded, lidar: [SENS.lidarHits, SENS.lidarSelf, SENS.lidarN], warn: warn.map((w) => w[1]) });
   markDirty();
 }
 
@@ -1184,7 +1193,8 @@ function commit() {
 function commitSoon() { clearTimeout(histTimer); histTimer = setTimeout(commit, 450); }
 function undoState() { $('bUndo').disabled = hi <= 0; $('bRedo').disabled = hi >= hist.length - 1; }
 function save() {
-  try { localStorage.setItem(KEY, JSON.stringify({ model: snapshot(), ui: { snap: UI.snap, deck: UI.deck, show: UI.show, follow: UI.follow, turnR: UI.turnR, vmax: UI.vmax, acc: UI.acc, mu: UI.mu } })); } catch (e) { /* kota ya da gizli mod */ }
+  if (TEST) return;
+  try { localStorage.setItem(KEY, JSON.stringify({ model: snapshot(), ui: { snap: UI.snap, deck: UI.deck, glass: UI.glass, show: UI.show, follow: UI.follow, turnR: UI.turnR, vmax: UI.vmax, acc: UI.acc, mu: UI.mu } })); } catch (e) { /* kota ya da gizli mod */ }
 }
 function sanitizePart(r) {
   if (!r || typeof r !== 'object') return null;
@@ -1450,7 +1460,7 @@ function setDrive(on) {
   UI.drive = on;
   $('bDrive').setAttribute('aria-pressed', String(on)); $('bDrive').textContent = on ? 'Sürüşü bitir' : 'Sür';
   $('bHome').disabled = !on; $('joy').hidden = !on; $('hud').hidden = !on;
-  if (on) { cancelPlacing(); D.v = D.w = D.a = 0; D.blocked = D.hit = ''; hint('W A S D ya da oklarla sür, Boşluk sert fren. Dokunmatikte sürüş kolunu kullan.', 3500); }
+  if (on) { cancelPlacing(); if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); renderer.domElement.focus({ preventScroll: true }); D.v = D.w = D.a = 0; D.blocked = D.hit = ''; hint('W A S D ya da oklarla sür, Boşluk sert fren. Dokunmatikte sürüş kolunu kullan.', 3500); }
   else { D.X = D.Y = D.psi = D.v = D.w = D.a = 0; D.keys.clear(); D.auto = null; if (casterG) casterG.rotation.z = 0; sun.position.set(-1800, -1400, 4200); sun.target.position.set(0, 0, 0); sun.target.updateMatrixWorld(); }
   poseRobot(); attachGizmo(); updateSelBox(); sensorsDirty = true; refreshSim();
   if (!on) setView('persp');
@@ -1472,6 +1482,7 @@ function restore(s) { cancelPlacing(); loadModel(JSON.parse(s)); buildBase(); ap
 $('bUndo').addEventListener('click', undo);
 $('bRedo').addEventListener('click', redo);
 $('cSnap').addEventListener('change', (e) => { UI.snap = e.target.checked; attachGizmo(); save(); });
+$('cGlass').addEventListener('change', (e) => { UI.glass = e.target.checked; afterChange({ base: true, hist: false }); save(); });
 $('cDeck').addEventListener('change', (e) => { UI.deck = e.target.checked; const d = baseSurfMeshes.find((m) => m.name === 'deck'); if (d) d.visible = UI.deck; sensorsDirty = true; markDirty(); save(); });
 [['sCom', 'com'], ['sLidar', 'lidar'], ['sCam', 'cam'], ['sUs', 'us'], ['sPip', 'pip']].forEach(([id, k]) => $(id).addEventListener('change', (e) => {
   UI.show[k] = e.target.checked;
@@ -1516,11 +1527,15 @@ function showTab(k, focus) {
 document.querySelector('.tabs').addEventListener('click', (e) => { const b = e.target.closest('[data-tab]'); if (b) showTab(b.getAttribute('data-tab'), false); });
 
 /* ---- klavye ---- */
+function isTyping(t) {
+  if (!t || !t.tagName) return false;
+  if (t.tagName === 'SELECT' || t.tagName === 'TEXTAREA') return true;
+  return t.tagName === 'INPUT' && !['checkbox', 'radio', 'button', 'color', 'file'].includes(t.type);
+}
 const DRIVE_KEYS = new Set(['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' ']);
 document.addEventListener('keydown', (e) => {
-  const tg = e.target, typing = tg && (tg.tagName === 'INPUT' || tg.tagName === 'SELECT' || tg.tagName === 'TEXTAREA');
-  if (typing) return;
   const k = e.key.toLowerCase();
+  if (isTyping(e.target)) return;
   if ((e.ctrlKey || e.metaKey) && k === 'z' && !e.shiftKey) { e.preventDefault(); undo(); return; }
   if ((e.ctrlKey || e.metaKey) && (k === 'y' || (k === 'z' && e.shiftKey))) { e.preventDefault(); redo(); return; }
   if ((e.ctrlKey || e.metaKey) && k === 'd') { e.preventDefault(); dupSel(); return; }
@@ -1531,7 +1546,11 @@ document.addEventListener('keydown', (e) => {
   if (k === 't') setGizmo('move'); else if (k === 'e') setGizmo('rot'); else if (k === 'q') setGizmo('off', true);
   else if (k === '1') setView('ust'); else if (k === '2') setView('yan'); else if (k === '3') setView('on'); else if (k === '4') setView('persp'); else if (k === 'f') fitView();
 });
-document.addEventListener('keyup', (e) => { D.keys.delete(e.key.toLowerCase()); });
+document.addEventListener('keyup', (e) => {
+  const k = e.key.toLowerCase();
+  D.keys.delete(k);
+  if (UI.drive && DRIVE_KEYS.has(k) && !isTyping(e.target)) e.preventDefault();
+});
 window.addEventListener('blur', () => D.keys.clear());
 
 /* ---- sürüş kolu ---- */
@@ -1587,7 +1606,6 @@ function loop(t) {
 }
 
 /* ================= başlat ================= */
-const HASH = new URLSearchParams(location.hash.slice(1));
 let loaded = false;
 if (!HASH.has('temiz')) {
   try {
@@ -1595,12 +1613,12 @@ if (!HASH.has('temiz')) {
     if (raw) {
       const o = JSON.parse(raw);
       loaded = loadModel(o.model);
-      if (loaded && o.ui) { ['snap', 'deck', 'follow'].forEach((k) => { if (typeof o.ui[k] === 'boolean') UI[k] = o.ui[k]; }); if (o.ui.show) Object.keys(UI.show).forEach((k) => { if (typeof o.ui.show[k] === 'boolean') UI.show[k] = o.ui.show[k]; }); ['turnR', 'vmax', 'acc', 'mu'].forEach((k) => { if (isFinite(o.ui[k])) UI[k] = o.ui[k]; }); }
+      if (loaded && o.ui) { ['snap', 'deck', 'glass', 'follow'].forEach((k) => { if (typeof o.ui[k] === 'boolean') UI[k] = o.ui[k]; }); if (o.ui.show) Object.keys(UI.show).forEach((k) => { if (typeof o.ui.show[k] === 'boolean') UI.show[k] = o.ui.show[k]; }); ['turnR', 'vmax', 'acc', 'mu'].forEach((k) => { if (isFinite(o.ui[k])) UI[k] = o.ui[k]; }); }
     }
   } catch (e) { loaded = false; }
 }
 if (!loaded) defaults();
-$('cSnap').checked = UI.snap; $('cDeck').checked = UI.deck; $('cFollow').checked = UI.follow;
+$('cSnap').checked = UI.snap; $('cDeck').checked = UI.deck; $('cGlass').checked = UI.glass; $('cFollow').checked = UI.follow;
 $('sCom').checked = UI.show.com; $('sLidar').checked = UI.show.lidar; $('sCam').checked = UI.show.cam; $('sUs').checked = UI.show.us; $('sPip').checked = UI.show.pip;
 $('iTurnR').value = UI.turnR; $('iVmax').value = UI.vmax; $('iAcc').value = UI.acc; $('iMu').value = UI.mu;
 buildBase(); applyAnchors(); rebuildParts();
@@ -1644,7 +1662,18 @@ if (HASH.has('oztest')) {
     R.base = { gnssDz: +(g2.z - gz).toFixed(1), barrelDz: +(b2.z - bz).toFixed(1), jetsonDz: +(j2.z - jz).toFixed(1) };
     const mast = find('GNSS direği'), gx = g2.x; mast.x += 100; rebind(mast); afterChange({ hist: 'now' });
     R.follow = +(find('Radiolink M8N GNSS').x - gx).toFixed(1);
-    R.ok = R.drop.n === 1 && R.rot.seated && R.dup === 2 && R.del === 1 && R.undo1 === 2 && R.undo2 === 1 && R.redo === 2 && R.base.gnssDz === 50 && R.base.barrelDz === 50 && R.base.jetsonDz === 0 && R.follow === 100;
+    const t0 = performance.now();
+    setDrive(true); D.auto = [1, 0.6];
+    for (let i = 0; i < 200; i++) { stepDrive(1 / 60); refreshSim(); }
+    const t1 = performance.now();
+    for (let i = 0; i < 10; i++) scanSensors();
+    const t2 = performance.now();
+    R.ms = { stepAndSim: +((t1 - t0) / 200).toFixed(3), scan: +((t2 - t1) / 10).toFixed(2) };
+    setDrive(false);
+    const m2d = from2D({ app: 'robotour-sandbox', base: { wheelD: 216, track: 560, mCh: 4 }, items: [{ k: 'lidar', x: 0, y: 120, rot: 0, w: 56, m: 0.11 }, { k: 'nuc', x: 0, y: -300, rot: 90, w: 117, l: 112, m: 0.6 }] });
+    loadModel(m2d); buildBase(); applyAnchors(); rebuildParts();
+    R.import2d = { n: S.parts.length, wheelD: S.base.wheelD, onDeck: S.parts.every((p) => Math.abs(p.z - halfExt(p, 2) - GB.deckZ1) < 0.01), rz: S.parts[1].rz };
+    R.ok = R.import2d.n === 2 && R.import2d.onDeck && R.drop.n === 1 && R.rot.seated && R.dup === 2 && R.del === 1 && R.undo1 === 2 && R.undo2 === 1 && R.redo === 2 && R.base.gnssDz === 50 && R.base.barrelDz === 50 && R.base.jetsonDz === 0 && R.follow === 100;
   } catch (err) { R.error = String(err && err.stack || err); }
   document.body.dataset.test = JSON.stringify(R);
 }
