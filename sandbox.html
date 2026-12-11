@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Üstten görünüş yerleşim sandbox'ı | Robotour 2027 dosyası</title>
+<meta name="description" content="Robotun gerçek ölçekli üstten görünüşü: sensörleri ve parçaları sürükleyip yerleştir, ağırlık dağılımını ve görüş alanlarını gör.">
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@500&display=swap">
+<link rel="stylesheet" href="style.css">
+<style>
+.sb::before { display: none; }
+.sb { max-width: 1500px; margin: 0 auto; padding: 18px 16px 48px; }
+.sb h1 { font-family: var(--font-display); font-size: clamp(1.4rem, 2.6vw, 1.9rem); line-height: 1.15; margin: 0 0 6px; }
+.sb .lead { margin: 0 0 14px; color: var(--ink-soft); max-width: 78ch; font-size: .95rem; }
+.sb-grid { display: grid; grid-template-columns: 250px minmax(0, 1fr) 310px; gap: 14px; align-items: start; }
+.card { background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius-card); padding: 12px 14px; box-shadow: var(--shadow); }
+.card + .card { margin-top: 12px; }
+.card h2 { font-family: var(--font-display); font-size: 1rem; margin: 0 0 8px; }
+.card h3 { font-size: .8rem; margin: 10px 0 4px; color: var(--ink-soft); text-transform: uppercase; letter-spacing: .04em; }
+.note { font-size: .8rem; color: var(--ink-soft); margin: 6px 0 0; }
+.palette { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.chip { font: inherit; font-size: .8rem; text-align: left; line-height: 1.25; padding: 7px 9px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); cursor: pointer; border-left-width: 5px; }
+.chip small { display: block; color: var(--ink-soft); font-size: .72rem; font-family: var(--font-mono); }
+.chip:hover { background: var(--blue-wash); }
+.stage { background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius-card); box-shadow: var(--shadow); overflow: hidden; }
+.tools { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 10px; border-bottom: 1px solid var(--line); background: var(--bg); align-items: center; }
+.tb { font: inherit; font-size: .82rem; font-weight: 600; padding: 6px 12px; border-radius: 999px; border: 1.5px solid var(--blue); background: transparent; color: var(--blue); cursor: pointer; min-height: 34px; }
+.tb:hover { background: var(--blue-wash); }
+.tb.pri { background: var(--blue); color: #fff; }
+.tb.pri:hover { background: var(--blue-deep); }
+.tb.dng { border-color: #a63a2c; color: #a63a2c; }
+.tb.dng:hover { background: #f6dcd7; }
+.tools .sp { flex: 1; }
+.chk { display: inline-flex; align-items: center; gap: 6px; font-size: .82rem; }
+.chk input { width: 18px; height: 18px; }
+#cv { display: block; width: 100%; height: clamp(520px, calc(100vh - 230px), 900px); background: #fbf9f1; user-select: none; -webkit-user-select: none; }
+.item { cursor: grab; touch-action: none; }
+.handle { cursor: grab; touch-action: none; }
+.readout { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; padding: 10px; border-top: 1px solid var(--line); background: var(--bg); }
+.stat { background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 6px 10px; min-width: 0; }
+.stat b { display: block; font-size: .72rem; font-weight: 600; color: var(--ink-soft); text-transform: uppercase; letter-spacing: .03em; }
+.stat span { font-family: var(--font-mono); font-size: .95rem; }
+.stat.ok { background: var(--sage-wash); border-color: var(--sage); }
+.stat.warn { background: var(--warn-wash); border-color: var(--honey); }
+.stat.bad { background: #f6dcd7; border-color: #a63a2c; }
+.bar { height: 10px; border-radius: 999px; background: var(--honey); overflow: hidden; margin-top: 4px; }
+.bar i { display: block; height: 100%; background: var(--blue); }
+.msgs { padding: 0 10px 10px; background: var(--bg); font-size: .85rem; }
+.msgs p { margin: 4px 0 0; padding: 6px 10px; border-radius: 8px; }
+.msgs .warn { background: var(--warn-wash); }
+.msgs .bad { background: #f6dcd7; }
+.form { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 10px; }
+.form label { display: flex; flex-direction: column; font-size: .75rem; color: var(--ink-soft); gap: 2px; min-width: 0; }
+.form label.wide { grid-column: 1 / -1; }
+.form input[type=number], .form input[type=text], .form select { font: inherit; font-size: .9rem; padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; background: #fff; color: var(--ink); min-height: 36px; width: 100%; }
+.form label.chk2 { flex-direction: row; align-items: center; gap: 8px; font-size: .85rem; color: var(--ink); }
+.form label.chk2 input { width: 18px; height: 18px; }
+.btnrow { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 0; }
+.list { list-style: none; padding: 0; margin: 0; max-height: 220px; overflow: auto; }
+.list button { font: inherit; font-size: .8rem; width: 100%; text-align: left; padding: 5px 8px; border: 0; background: transparent; border-radius: 8px; cursor: pointer; display: flex; justify-content: space-between; gap: 8px; }
+.list button:hover { background: var(--blue-wash); }
+.list button[aria-current=true] { background: var(--honey-wash); font-weight: 600; }
+.list span:last-child { font-family: var(--font-mono); color: var(--ink-soft); }
+@media (max-width: 1100px) {
+  .sb-grid { grid-template-columns: minmax(0, 1fr) 300px; }
+  .sb-left { grid-column: 1 / -1; order: 3; }
+  .palette { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+}
+@media (max-width: 760px) {
+  .sb-grid { grid-template-columns: minmax(0, 1fr); }
+  .sb-right { order: 2; }
+  #cv { height: 62vh; min-height: 400px; }
+  .readout { grid-template-columns: 1fr 1fr; }
+  .tb { min-height: 40px; }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#icerik">İçeriğe geç</a>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">IEC</span>Robotour 2027 dosyası</a>
+    <nav class="nav" aria-label="Bölümler">
+      <a href="index.html">Ana sayfa</a>
+      <a href="en_iyi_robot.html" class="nav-decision">En iyi robot</a>
+      <a href="sandbox.html" class="nav-decision is-active" aria-current="page">Sandbox (üstten görünüş)</a>
+    </nav>
+  </div>
+</header>
+
+<main id="icerik" class="sb">
+  <h1>Üstten görünüş yerleşim sandbox'ı</h1>
+  <p class="lead">Seçilen tasarımın (A: önde hoverboard tekerleri, arkada en az 200 mm dönen caster) gerçek ölçekli kuşbakışı. Sensörü ya da parçayı soldan ekle, sürükleyerek yerleştir. Ekranın üstü robotun önüdür. Tüm ölçüler yaklaşık, ölçünce düzelt. Değişiklikler bu tarayıcıda otomatik saklanır.</p>
+
+  <div class="sb-grid">
+    <aside class="sb-left" aria-label="Parça paleti">
+      <div class="card">
+        <h2>Parça paleti</h2>
+        <div class="palette" id="palette"></div>
+        <p class="note">Dokun ya da tıkla, parça robotun ortasına eklenir. Sonra sürükle.</p>
+      </div>
+      <div class="card">
+        <h2>Yerleştirilenler</h2>
+        <ul class="list" id="itemList"></ul>
+      </div>
+    </aside>
+
+    <section class="stage" aria-label="Robot çizimi">
+      <div class="tools">
+        <button class="tb" id="zin" type="button" aria-label="Yakınlaştır">Yakınlaştır +</button>
+        <button class="tb" id="zout" type="button" aria-label="Uzaklaştır">Uzaklaştır -</button>
+        <button class="tb" id="zfit" type="button">Sığdır</button>
+        <label class="chk"><input type="checkbox" id="snap"> 10 mm ızgaraya yapış</label>
+        <label class="chk"><input type="checkbox" id="tri"> Destek üçgeni</label>
+        <span class="sp"></span>
+        <button class="tb" id="exJson" type="button">JSON indir</button>
+        <button class="tb" id="imJson" type="button">JSON yükle</button>
+        <button class="tb" id="exPng" type="button">PNG indir</button>
+        <button class="tb dng" id="reset" type="button">Sıfırla</button>
+        <input type="file" id="file" accept="application/json,.json" hidden>
+      </div>
+      <svg id="cv" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Robotun üstten görünüşü" font-family="Segoe UI, Arial, sans-serif">
+        <defs>
+          <pattern id="g10" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M10 0H0V10" fill="none" stroke="#e4dec9" stroke-width=".6"/></pattern>
+          <pattern id="g50" width="50" height="50" patternUnits="userSpaceOnUse"><path d="M50 0H0V50" fill="none" stroke="#d6cfb8" stroke-width=".9"/></pattern>
+          <pattern id="g100" width="100" height="100" patternUnits="userSpaceOnUse"><path d="M100 0H0V100" fill="none" stroke="#bdb392" stroke-width="1.2"/></pattern>
+        </defs>
+        <g id="grid">
+          <rect id="gr10" x="-3000" y="-3000" width="6000" height="6000" fill="url(#g10)"/>
+          <rect x="-3000" y="-3000" width="6000" height="6000" fill="url(#g50)"/>
+          <rect x="-3000" y="-3000" width="6000" height="6000" fill="url(#g100)"/>
+        </g>
+        <g id="base"></g>
+        <g id="overlay"></g>
+        <g id="items"></g>
+        <g id="meta"></g>
+        <g id="hud"></g>
+      </svg>
+      <div class="readout" aria-live="polite">
+        <div class="stat" id="stCom"><b>Ağırlık merkezi</b><span id="vCom">-</span></div>
+        <div class="stat" id="stDrive"><b>Tahrik tekerleri</b><span id="vDrive">-</span><div class="bar"><i id="barDrive"></i></div></div>
+        <div class="stat" id="stCaster"><b>Caster</b><span id="vCaster">-</span></div>
+        <div class="stat"><b>Toplam kütle / boyut</b><span id="vTot">-</span></div>
+      </div>
+      <div class="msgs" id="msgs"></div>
+    </section>
+
+    <aside class="sb-right" aria-label="Ayarlar">
+      <div class="card" id="selCard">
+        <h2>Seçili parça</h2>
+        <div id="selPanel"><p class="note">Bir parçaya dokun ya da tıkla. Klavye: R döndürür, Shift+R ters döndürür, Delete siler, oklar kaydırır.</p></div>
+      </div>
+      <div class="card">
+        <h2>Taban ayarları</h2>
+        <div class="form" id="baseForm"></div>
+        <p class="note">Varsayılanlar yaklaşık, ölçünce düzelt. Hoverboard gövdesi tekerlerin arasında 180 mm uzunlukta çizilir.</p>
+      </div>
+    </aside>
+  </div>
+</main>
+
+<script>
+(function () {
+'use strict';
+var NS = 'http://www.w3.org/2000/svg';
+var KEY = 'robotour-sandbox-v1';
+var $ = function (id) { return document.getElementById(id); };
+var svg = $('cv');
+
+/* ---------- veri ---------- */
+var COL = {
+  sens: ['#1f4e8c', '#dbe6f4'], comp: ['#8a5f0b', '#f8ecc9'], pow: ['#3f5e42', '#dfeadb'],
+  load: ['#6b4b2a', '#ead9c0'], safe: ['#a63a2c', '#f6dcd7'], gen: ['#46546a', '#e6e9ee']
+};
+var PARTS = [
+  { k: 'lidar', name: 'RPLidar C1', cat: 'sens', round: true, w: 56, m: 0.11, fov: 'ring', range: 500 },
+  { k: 'cam', name: 'Logitech C922', cat: 'sens', w: 95, l: 30, m: 0.16, fov: 'wedge', ang: 78, range: 600 },
+  { k: 'gnss', name: 'GNSS M8N', cat: 'sens', round: true, w: 60, m: 0.05 },
+  { k: 'imu', name: 'BNO085 IMU', cat: 'sens', w: 25, l: 20, m: 0.01 },
+  { k: 'us', name: 'JSN-SR04T', cat: 'sens', round: true, w: 22, m: 0.03, fov: 'wedge', ang: 75, range: 400 },
+  { k: 'nuc', name: 'Intel NUC', cat: 'comp', w: 117, l: 112, m: 0.6 },
+  { k: 'jet', name: 'Jetson Orin Nano', cat: 'comp', w: 103, l: 91, m: 0.25 },
+  { k: 'bat', name: '36 V batarya', cat: 'pow', w: 230, l: 90, m: 2.0, hint: 'ölç' },
+  { k: 'barrel', name: '5 L fıçı / yük', cat: 'load', round: true, w: 190, m: 5.5 },
+  { k: 'can', name: '500 ml teneke', cat: 'load', round: true, w: 66, m: 0.55 },
+  { k: 'estop', name: 'E-stop düğmesi', cat: 'safe', round: true, w: 40, m: 0.1 },
+  { k: 'cont', name: 'Kontaktör', cat: 'pow', w: 45, l: 80, m: 0.35 },
+  { k: 'dcdc', name: 'Pololu DC-DC', cat: 'pow', w: 25, l: 30, m: 0.02 },
+  { k: 'lamp', name: 'Sinyal lambası / siren', cat: 'safe', round: true, w: 60, m: 0.15 },
+  { k: 'hub', name: 'USB hub', cat: 'comp', w: 110, l: 40, m: 0.1 },
+  { k: 'hbmb', name: 'Hoverboard ana kart', cat: 'comp', w: 100, l: 60, m: 0.1 },
+  { k: 'box', name: 'Genel kutu', cat: 'gen', w: 100, l: 100, m: 0.1 }
+];
+var PBY = {}; PARTS.forEach(function (p) { PBY[p.k] = p; });
+
+var DEF_BASE = { wheelD: 254, wheelW: 75, track: 560, bodyL: 180, cw: 400, cl: 450, tw: 60, tl: 200, casterW: 50, casterL: 200, swivel: 230, mHb: 10, mCh: 4 };
+
+var S = { base: Object.assign({}, DEF_BASE), items: [], snap: true, tri: true, sel: null, nid: 1 };
+var view = { cx: 0, cy: 300, w: 1300 };
+
+function mk(k, x, y, rot, label) {
+  var p = PBY[k];
+  var it = { id: S.nid++, k: k, label: label || p.name, x: x, y: y, rot: rot || 0, w: p.w, l: p.round ? p.w : p.l, m: p.m, round: !!p.round, cat: p.cat,
+    fov: !!p.fov, fk: p.fov || '', ang: p.ang || 360, range: p.range || 0 };
+  return it;
+}
+function defaults() {
+  S.base = Object.assign({}, DEF_BASE); S.items = []; S.nid = 1; S.sel = null;
+  S.items.push(mk('lidar', 0, 120, 0));
+  S.items.push(mk('cam', -140, 100, 0, 'Kamera'));
+  S.items.push(mk('gnss', 0, 0, 0));
+  S.items.push(mk('bat', 0, -100, 0));
+  S.items.push(mk('barrel', 0, -250, 0));
+  S.items.push(mk('nuc', 0, -420, 0));
+  S.items.push(mk('estop', 0, -515, 0));
+}
+
+/* ---------- geometri ---------- */
+function geo() {
+  var b = S.base, boxTop = -b.bodyL / 2, boxBot = boxTop - b.cl, tailBot = boxBot - b.tl;
+  return { boxTop: boxTop, boxBot: boxBot, tailBot: tailBot, pivot: tailBot };
+}
+function n(v, d) { v = parseFloat(v); return isFinite(v) ? v : d; }
+function fmt(v, d) { return (Math.round(v * Math.pow(10, d)) / Math.pow(10, d)).toFixed(d).replace('.', ','); }
+function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+
+function calc() {
+  var g = geo(), b = S.base;
+  var parts = [{ m: b.mHb, x: 0, y: 0 }, { m: b.mCh, x: 0, y: (g.boxTop + g.tailBot) / 2 }];
+  S.items.forEach(function (i) { parts.push({ m: i.m, x: i.x, y: i.y }); });
+  var M = 0, sx = 0, sy = 0;
+  parts.forEach(function (p) { M += p.m; sx += p.m * p.x; sy += p.m * p.y; });
+  var cx = M ? sx / M : 0, cy = M ? sy / M : 0;
+  var casterShare = cy / g.pivot; // pivot negatif, cy negatifse pozitif
+  var driveShare = 1 - casterShare;
+  // destek üçgeni: (-t/2,0) (t/2,0) (0,pivot)
+  var t = b.track / 2, inside = false;
+  if (g.pivot < 0) {
+    var ty = cy / g.pivot; // 0 aks, 1 caster
+    inside = ty >= 0 && ty <= 1 && Math.abs(cx) <= t * (1 - ty);
+  }
+  // kaplama
+  var x0 = -(b.track / 2 + b.wheelW / 2), x1 = -x0, y1 = b.wheelD / 2, y0 = g.pivot - Math.max(b.swivel / 2, b.casterL / 2);
+  x0 = Math.min(x0, -b.cw / 2, -b.swivel / 2); x1 = -x0;
+  S.items.forEach(function (i) {
+    var hw = i.w / 2, hl = i.l / 2, ex, ey;
+    if (i.round) { ex = hw; ey = hw; }
+    else { var r = i.rot * Math.PI / 180, c = Math.abs(Math.cos(r)), s = Math.abs(Math.sin(r)); ex = hw * c + hl * s; ey = hw * s + hl * c; }
+    x0 = Math.min(x0, i.x - ex); x1 = Math.max(x1, i.x + ex); y0 = Math.min(y0, i.y - ey); y1 = Math.max(y1, i.y + ey);
+  });
+  return { M: M, cx: cx, cy: cy, casterShare: casterShare, driveShare: driveShare, inside: inside, g: g, len: y1 - y0, wid: x1 - x0, ext: { x0: x0, x1: x1, y0: y0, y1: y1 } };
+}
+
+/* ---------- çizim ---------- */
+function fovSvg(i) {
+  if (!i.fov || !i.fk) return '';
+  var c = COL[i.cat][0], r = i.range;
+  if (i.fk === 'ring') return '<circle r="' + r + '" fill="' + c + '" fill-opacity=".06" stroke="' + c + '" stroke-opacity=".6" stroke-width="2" stroke-dasharray="10 8" pointer-events="none"/>';
+  var a = Math.max(1, Math.min(359, i.ang)) / 2 * Math.PI / 180, sx = r * Math.sin(a), sy = -r * Math.cos(a);
+  return '<path d="M0 0 L' + R1(-sx) + ' ' + R1(sy) + ' A' + r + ' ' + r + ' 0 ' + (i.ang > 180 ? 1 : 0) + ' 1 ' + R1(sx) + ' ' + R1(sy) + ' Z" fill="' + c + '" fill-opacity=".14" stroke="' + c + '" stroke-opacity=".6" stroke-width="2" pointer-events="none"/>';
+}
+function R1(v) { return Math.round(v * 10) / 10; }
+
+function itemSvg(i) {
+  var c = COL[i.cat] || COL.gen, sel = i.id === S.sel, hw = i.w / 2, hl = i.l / 2;
+  var s = '<g class="item" id="it-' + i.id + '" data-id="' + i.id + '" transform="' + tf(i) + '">';
+  s += fovSvg(i);
+  if (i.round) s += '<circle r="' + hw + '" fill="' + c[1] + '" stroke="' + c[0] + '" stroke-width="3"/>';
+  else s += '<rect x="' + -hw + '" y="' + -hl + '" width="' + i.w + '" height="' + i.l + '" rx="4" fill="' + c[1] + '" stroke="' + c[0] + '" stroke-width="3"/>';
+  var fr = Math.max(hl, hw * (i.round ? 1 : 0)) ;
+  s += '<path d="M-8 ' + (-hl + 14) + ' L0 ' + (-hl + 2) + ' L8 ' + (-hl + 14) + '" fill="none" stroke="' + c[0] + '" stroke-width="2.5" stroke-linecap="round" opacity=".7"/>';
+  var hitW = Math.max(i.w, 60), hitL = Math.max(i.l, 60);
+  s += '<rect x="' + -hitW / 2 + '" y="' + -hitL / 2 + '" width="' + hitW + '" height="' + hitL + '" fill="transparent"/>';
+  var fs = Math.max(14, Math.min(22, Math.min(i.w, 140) / 5));
+  s += '<text transform="rotate(' + -i.rot + ')" y="' + fs * 0.35 + '" text-anchor="middle" font-size="' + fs + '" fill="#1d2a3a" stroke="#fffdf7" stroke-width="4" paint-order="stroke" pointer-events="none">' + esc(i.label) + '</text>';
+  if (sel) {
+    var ho = hl + 60;
+    s += '<g class="ui"><rect x="' + (-hw - 6) + '" y="' + (-hl - 6) + '" width="' + (i.w + 12) + '" height="' + (i.l + 12) + '" rx="8" fill="none" stroke="#1f4e8c" stroke-width="2.5" stroke-dasharray="8 6" pointer-events="none"/>' +
+      '<line x1="0" y1="' + -(hl + 6) + '" x2="0" y2="' + -(ho - 14) + '" stroke="#1f4e8c" stroke-width="2" pointer-events="none"/>' +
+      '<circle class="handle" data-h="1" cx="0" cy="' + -ho + '" r="15" fill="#fff" stroke="#1f4e8c" stroke-width="3"/>' +
+      '<path d="M-6 ' + (-ho + 2) + ' A7 7 0 1 1 6 ' + (-ho + 2) + '" fill="none" stroke="#1f4e8c" stroke-width="2.5" pointer-events="none"/></g>';
+  }
+  return s + '</g>';
+}
+function tf(i) { return 'translate(' + R1(i.x) + ' ' + R1(-i.y) + ') rotate(' + R1(i.rot) + ')'; }
+
+function baseSvg() {
+  var b = S.base, g = geo(), s = '';
+  var half = b.track / 2, bodyW = Math.max(60, b.track - b.wheelW - 15);
+  // destek üçgeni zemin: ayrı katmanda
+  // tail
+  s += '<rect x="' + -b.tw / 2 + '" y="' + -g.boxBot + '" width="' + b.tw + '" height="' + b.tl + '" fill="#cfc8b4" stroke="#7d7660" stroke-width="2.5"/>';
+  // box
+  s += '<rect x="' + -b.cw / 2 + '" y="' + -g.boxTop + '" width="' + b.cw + '" height="' + b.cl + '" rx="6" fill="#ece7d8" fill-opacity=".85" stroke="#7d7660" stroke-width="3"/>';
+  s += '<text x="' + (-b.cw / 2 + 10) + '" y="' + (-g.boxTop + b.cl - 12) + '" font-size="16" fill="#7d7660">şasi kutusu ' + b.cw + ' x ' + b.cl + '</text>';
+  // body
+  s += '<rect x="' + -bodyW / 2 + '" y="' + -b.bodyL / 2 + '" width="' + bodyW + '" height="' + b.bodyL + '" rx="14" fill="#b9c4d3" stroke="#46546a" stroke-width="3"/>';
+  s += '<text x="0" y="' + (-b.bodyL / 2 + 22) + '" text-anchor="middle" font-size="18" fill="#2c384a">hoverboard gövdesi</text>';
+  // wheels
+  [-1, 1].forEach(function (sg) {
+    s += '<rect x="' + (sg * half - b.wheelW / 2) + '" y="' + -b.wheelD / 2 + '" width="' + b.wheelW + '" height="' + b.wheelD + '" rx="10" fill="#2b2f36" stroke="#111" stroke-width="2"/>';
+  });
+  s += '<text x="' + (-half) + '" y="' + (b.wheelD / 2 + 24) + '" text-anchor="middle" font-size="18" fill="#2b2f36">Ø ' + b.wheelD + '</text>';
+  // caster
+  s += '<circle cx="0" cy="' + -g.pivot + '" r="' + b.swivel / 2 + '" fill="none" stroke="#46546a" stroke-width="2" stroke-dasharray="10 8"/>';
+  s += '<rect x="' + -b.casterW / 2 + '" y="' + (-g.pivot - b.casterL / 2) + '" width="' + b.casterW + '" height="' + b.casterL + '" rx="8" fill="#4a5160" stroke="#111" stroke-width="2"/>';
+  s += '<circle cx="0" cy="' + -g.pivot + '" r="6" fill="#e0a526" stroke="#111" stroke-width="1.5"/>';
+  s += '<text x="' + (b.swivel / 2 + 8) + '" y="' + (-g.pivot + 6) + '" font-size="18" fill="#46546a">caster ' + b.casterL + ' x ' + b.casterW + ', süpürme Ø ' + b.swivel + '</text>';
+  // aks
+  s += '<line x1="' + (-half - 190) + '" y1="0" x2="' + (half + 190) + '" y2="0" stroke="#e0a526" stroke-width="3" stroke-dasharray="14 8"/>';
+  s += '<text x="' + (half + 190) + '" y="-8" text-anchor="end" font-size="18" fill="#7a5408">sürüş aksı (y = 0)</text>';
+  s += '<path d="M0 -12 V12 M-12 0 H12" stroke="#7a5408" stroke-width="2.5"/>';
+  return s;
+}
+
+function overlaySvg(c) {
+  var b = S.base, g = c.g, s = '';
+  if (S.tri) s += '<polygon points="' + (-b.track / 2) + ',0 ' + (b.track / 2) + ',0 0,' + -g.pivot + '" fill="#8aa889" fill-opacity=".10" stroke="#3f5e42" stroke-width="2" stroke-dasharray="6 6" pointer-events="none"/>';
+  return s;
+}
+function comSvg(c) {
+  var col = c.inside ? '#2d7a3a' : '#a63a2c';
+  return '<g id="com" transform="translate(' + R1(c.cx) + ' ' + R1(-c.cy) + ')" pointer-events="none"><circle r="16" fill="#fff" fill-opacity=".8" stroke="' + col + '" stroke-width="3"/><path d="M-26 0H26M0 -26V26" stroke="' + col + '" stroke-width="2.5"/>' +
+    '<text x="22" y="-18" font-size="18" font-weight="700" fill="' + col + '" stroke="#fffdf7" stroke-width="4" paint-order="stroke">KM</text></g>';
+}
+function hudSvg() {
+  var w = view.w, h = view.h || w, x0 = view.cx - w / 2, y0 = view.cy - h / 2, fs = w / 55, s = '';
+  var nice = [50, 100, 200, 500, 1000], len = 100;
+  for (var k = 0; k < nice.length; k++) { len = nice[k]; if (len >= w / 7) break; }
+  var bx = x0 + w * 0.03, by = y0 + h - fs * 2.2;
+  s += '<g pointer-events="none"><line x1="' + bx + '" y1="' + by + '" x2="' + (bx + len) + '" y2="' + by + '" stroke="#1d2a3a" stroke-width="' + fs / 6 + '"/>' +
+    '<line x1="' + bx + '" y1="' + (by - fs / 2) + '" x2="' + bx + '" y2="' + (by + fs / 2) + '" stroke="#1d2a3a" stroke-width="' + fs / 6 + '"/>' +
+    '<line x1="' + (bx + len) + '" y1="' + (by - fs / 2) + '" x2="' + (bx + len) + '" y2="' + (by + fs / 2) + '" stroke="#1d2a3a" stroke-width="' + fs / 6 + '"/>' +
+    '<text x="' + bx + '" y="' + (by - fs * 0.8) + '" font-size="' + fs + '" fill="#1d2a3a">' + len + ' mm</text>';
+  var ax = x0 + w / 2, ay = y0 + fs * 3.2;
+  s += '<path d="M' + ax + ' ' + (ay + fs * 1.2) + ' V' + (ay - fs * 1.4) + ' M' + (ax - fs * 0.6) + ' ' + (ay - fs * 0.6) + ' L' + ax + ' ' + (ay - fs * 1.5) + ' L' + (ax + fs * 0.6) + ' ' + (ay - fs * 0.6) + '" fill="none" stroke="#1f4e8c" stroke-width="' + fs / 6 + '" stroke-linecap="round" stroke-linejoin="round"/>' +
+    '<text x="' + (ax + fs) + '" y="' + (ay + fs * 0.4) + '" font-size="' + fs * 1.1 + '" font-weight="700" fill="#1f4e8c">ÖN</text></g>';
+  return s;
+}
+
+function setView() {
+  var r = svg.getBoundingClientRect(), asp = r.width ? r.height / r.width : 1;
+  view.h = view.w * asp;
+  svg.setAttribute('viewBox', (view.cx - view.w / 2) + ' ' + (view.cy - view.h / 2) + ' ' + view.w + ' ' + view.h);
+  $('gr10').setAttribute('opacity', view.w < 1000 ? 1 : 0);
+  $('hud').innerHTML = hudSvg();
+}
+function fit() {
+  var c = calc(), e = c.ext, r = svg.getBoundingClientRect(), asp = r.width ? r.height / r.width : 1;
+  var pw = (e.x1 - e.x0) + 260, ph = (e.y1 - e.y0) + 260;
+  view.w = Math.max(pw, ph / asp);
+  view.cx = (e.x0 + e.x1) / 2; view.cy = -(e.y0 + e.y1) / 2;
+  setView();
+}
+
+function draw() {
+  var c = calc();
+  $('base').innerHTML = baseSvg();
+  $('overlay').innerHTML = overlaySvg(c);
+  $('items').innerHTML = S.items.map(itemSvg).join('');
+  $('meta').innerHTML = comSvg(c);
+  readout(c);
+  list();
+}
+function readout(c) {
+  c = c || calc();
+  var b = S.base;
+  $('vCom').textContent = 'x ' + fmt(c.cx, 0) + ', y ' + fmt(c.cy, 0) + ' mm';
+  $('vDrive').textContent = '% ' + fmt(c.driveShare * 100, 0) + '  (' + fmt(c.M * c.driveShare, 1) + ' kg)';
+  $('vCaster').textContent = '% ' + fmt(c.casterShare * 100, 0) + '  (' + fmt(c.M * c.casterShare, 1) + ' kg)';
+  $('vTot').textContent = fmt(c.M, 1) + ' kg, ' + fmt(c.len, 0) + ' x ' + fmt(c.wid, 0) + ' mm';
+  $('barDrive').style.width = Math.max(0, Math.min(100, c.driveShare * 100)) + '%';
+  var dOk = c.driveShare >= 0.7;
+  $('stDrive').className = 'stat ' + (dOk ? 'ok' : 'warn');
+  $('stCaster').className = 'stat ' + (c.casterShare < 0 ? 'bad' : 'ok');
+  $('stCom').className = 'stat ' + (c.inside ? 'ok' : 'bad');
+  var m = '';
+  if (!c.inside) m += '<p class="bad">Ağırlık merkezi destek üçgeninin (iki tekerlek ve caster) dışında. Robot devrilebilir.</p>';
+  if (c.casterShare < 0) m += '<p class="bad">Ağırlık merkezi sürüş aksının önünde: caster havalanır.</p>';
+  else if (!dOk) m += '<p class="warn">Tahrik tekerlerindeki pay % 70 altında (% ' + fmt(c.driveShare * 100, 0) + '). Tekerlekler yeterince tutunmayabilir, ağırlığı öne al.</p>';
+  $('msgs').innerHTML = m;
+  var com = $('com'); if (com) com.setAttribute('transform', 'translate(' + R1(c.cx) + ' ' + R1(-c.cy) + ')');
+  var col = c.inside ? '#2d7a3a' : '#a63a2c';
+  if (com) Array.prototype.forEach.call(com.querySelectorAll('circle,path,text'), function (e) { if (e.tagName === 'text') e.setAttribute('fill', col); else e.setAttribute('stroke', col); });
+}
+
+/* ---------- liste, panel ---------- */
+function list() {
+  $('itemList').innerHTML = S.items.length ? S.items.map(function (i) {
+    return '<li><button type="button" data-pick="' + i.id + '"' + (i.id === S.sel ? ' aria-current="true"' : '') + '><span>' + esc(i.label) + '</span><span>' + fmt(i.m, 2) + ' kg</span></button></li>';
+  }).join('') : '<li class="note">Henüz parça yok.</li>';
+}
+function byId(id) { for (var k = 0; k < S.items.length; k++) if (S.items[k].id === id) return S.items[k]; return null; }
+
+function numF(label, f, v, step, min) { return '<label>' + label + '<input type="number" data-f="' + f + '" value="' + R1(v) + '" step="' + step + '"' + (min !== undefined ? ' min="' + min + '"' : '') + ' inputmode="decimal"></label>'; }
+function panel() {
+  var i = byId(S.sel), el = $('selPanel');
+  if (!i) { el.innerHTML = '<p class="note">Bir parçaya dokun ya da tıkla. Klavye: R döndürür, Shift+R ters döndürür, Delete siler, oklar kaydırır.</p>'; return; }
+  var h = '<div class="form">';
+  h += '<label class="wide">Etiket<input type="text" data-f="label" value="' + esc(i.label) + '" maxlength="30"></label>';
+  h += numF('x (mm, sağ +)', 'x', i.x, 10) + numF('y (mm, ön +)', 'y', i.y, 10);
+  h += numF('Dönüş (derece, saat yönü)', 'rot', i.rot, 5);
+  h += numF('Kütle (kg)', 'm', i.m, 0.05, 0);
+  h += i.round ? numF('Çap (mm)', 'w', i.w, 1, 1) : numF('Genişlik x (mm)', 'w', i.w, 1, 1) + numF('Uzunluk y (mm)', 'l', i.l, 1, 1);
+  if (i.fk) {
+    h += '<label class="chk2 wide"><input type="checkbox" data-f="fov"' + (i.fov ? ' checked' : '') + '> ' + (i.fk === 'ring' ? '360° menzil halkasını göster' : 'Görüş alanını göster') + '</label>';
+    if (i.fk === 'wedge') h += numF('Açı (derece)', 'ang', i.ang, 1, 1);
+    h += numF('Çizim menzili (mm)', 'range', i.range, 50, 10);
+  }
+  h += '</div><div class="btnrow">' +
+    '<button class="tb" type="button" data-act="rot" data-v="-90">-90°</button><button class="tb" type="button" data-act="rot" data-v="-15">-15°</button>' +
+    '<button class="tb" type="button" data-act="rot" data-v="15">+15°</button><button class="tb" type="button" data-act="rot" data-v="90">+90°</button>' +
+    '<button class="tb" type="button" data-act="dup">Çoğalt</button><button class="tb dng" type="button" data-act="del">Sil</button></div>';
+  if (PBY[i.k] && PBY[i.k].hint) h += '<p class="note">Bu parçanın ölçüsü ve kütlesi: ' + PBY[i.k].hint + '.</p>';
+  el.innerHTML = h;
+}
+function syncPanel() {
+  var i = byId(S.sel); if (!i) return;
+  ['x', 'y', 'rot'].forEach(function (f) {
+    var e = document.querySelector('#selPanel [data-f="' + f + '"]');
+    if (e && e !== document.activeElement) e.value = R1(i[f]);
+  });
+}
+var BASEF = [['wheelD', 'Tekerlek çapı', 'sel'], ['track', 'İz genişliği (teker merkezleri), mm'], ['wheelW', 'Tekerlek eni, mm'], ['cw', 'Şasi kutusu genişliği, mm'], ['cl', 'Şasi kutusu uzunluğu, mm'], ['tw', 'Kol genişliği, mm'], ['tl', 'Kol uzunluğu, mm'], ['casterL', 'Caster uzunluğu, mm'], ['casterW', 'Caster eni, mm'], ['swivel', 'Dönme süpürmesi Ø, mm'], ['mHb', 'Hoverboard kütlesi (kg)'], ['mCh', 'Şasi+kol+caster (kg)']];
+function baseForm() {
+  var h = '';
+  BASEF.forEach(function (f) {
+    if (f[2] === 'sel') {
+      var opts = [[165, '6,5" (Ø 165)'], [216, '8,5" (Ø 216)'], [254, '10" (Ø 254)']];
+      if (!opts.some(function (o) { return o[0] === S.base.wheelD; })) opts.push([S.base.wheelD, 'Ø ' + S.base.wheelD]);
+      h += '<label class="wide">' + f[1] + '<select data-b="wheelD">' + opts.map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === S.base.wheelD ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select></label>';
+    } else h += '<label>' + f[1] + '<input type="number" data-b="' + f[0] + '" value="' + S.base[f[0]] + '" step="' + (f[0][0] === 'm' ? 0.5 : 5) + '" min="0" inputmode="decimal"></label>';
+  });
+  $('baseForm').innerHTML = h;
+}
+
+/* ---------- kalıcılık ---------- */
+function save() { try { localStorage.setItem(KEY, JSON.stringify({ base: S.base, items: S.items, snap: S.snap, tri: S.tri, nid: S.nid })); } catch (e) {} }
+function load(o) {
+  if (!o || typeof o !== 'object' || !Array.isArray(o.items)) return false;
+  var base = Object.assign({}, DEF_BASE);
+  Object.keys(DEF_BASE).forEach(function (k) { if (o.base && isFinite(parseFloat(o.base[k]))) base[k] = parseFloat(o.base[k]); });
+  S.base = base; S.items = []; S.nid = 1;
+  o.items.forEach(function (r) {
+    if (!r || typeof r !== 'object') return;
+    var p = PBY[r.k] || PBY.box, i = mk(PBY[r.k] ? r.k : 'box', n(r.x, 0), n(r.y, 0), n(r.rot, 0), typeof r.label === 'string' ? r.label.slice(0, 30) : p.name);
+    i.w = Math.max(1, n(r.w, i.w)); i.l = i.round ? i.w : Math.max(1, n(r.l, i.l)); i.m = Math.max(0, n(r.m, i.m));
+    if (i.fk) { i.fov = r.fov !== false; i.ang = Math.max(1, n(r.ang, i.ang)); i.range = Math.max(10, n(r.range, i.range)); }
+    S.items.push(i);
+  });
+  if (typeof o.snap === 'boolean') S.snap = o.snap;
+  if (typeof o.tri === 'boolean') S.tri = o.tri;
+  S.sel = null;
+  return true;
+}
+function commit() { draw(); save(); }
+function refreshAll() { baseForm(); panel(); $('snap').checked = S.snap; $('tri').checked = S.tri; commit(); }
+
+/* ---------- etkileşim ---------- */
+function toWorld(e) {
+  var pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY;
+  var p = pt.matrixTransform(svg.getScreenCTM().inverse());
+  return { x: p.x, y: -p.y };
+}
+function snapV(v) { return S.snap ? Math.round(v / 10) * 10 : Math.round(v); }
+function normRot(r) { r = ((r % 360) + 360) % 360; return r > 180 ? r - 360 : r; }
+function place(i) { var g = $('it-' + i.id); if (g) g.setAttribute('transform', tf(i)); }
+
+var drag = null;
+function startDrag(e, mode, i) {
+  e.preventDefault();
+  var p = toWorld(e);
+  drag = { mode: mode, id: i.id, ox: p.x - i.x, oy: p.y - i.y, moved: false, pid: e.pointerId };
+  window.addEventListener('pointermove', onMove);
+  window.addEventListener('pointerup', onUp);
+  window.addEventListener('pointercancel', onUp);
+}
+function onMove(e) {
+  if (!drag || e.pointerId !== drag.pid) return;
+  var i = byId(drag.id); if (!i) return;
+  var p = toWorld(e); drag.moved = true;
+  if (drag.mode === 'move') { i.x = snapV(p.x - drag.ox); i.y = snapV(p.y - drag.oy); }
+  else if (drag.mode === 'rot') {
+    var a = Math.atan2(p.x - i.x, p.y - i.y) * 180 / Math.PI;
+    i.rot = normRot(S.snap ? Math.round(a / 5) * 5 : Math.round(a));
+  } else if (drag.mode === 'pan') {
+    var rect = svg.getBoundingClientRect(), k = view.w / rect.width;
+    view.cx = drag.vx - (e.clientX - drag.sx) * k; view.cy = drag.vy - (e.clientY - drag.sy) * k;
+    setView(); return;
+  }
+  place(i); readout(); syncPanel();
+}
+function onUp(e) {
+  if (!drag || e.pointerId !== drag.pid) return;
+  window.removeEventListener('pointermove', onMove);
+  window.removeEventListener('pointerup', onUp);
+  window.removeEventListener('pointercancel', onUp);
+  var mode = drag.mode, moved = drag.moved; drag = null;
+  if (mode === 'pan') { return; }
+  if (moved) commit();
+}
+svg.addEventListener('pointerdown', function (e) {
+  var t = e.target, h = t.closest && t.closest('[data-h]'), g = t.closest && t.closest('.item');
+  if (g) {
+    var i = byId(parseInt(g.getAttribute('data-id'), 10)); if (!i) return;
+    var newSel = S.sel !== i.id;
+    if (newSel) { S.sel = i.id; draw(); panel(); i = byId(i.id); }
+    startDrag(e, h ? 'rot' : 'move', i);
+    return;
+  }
+  if (S.sel !== null) { S.sel = null; draw(); panel(); }
+  if (e.pointerType === 'mouse') {
+    e.preventDefault();
+    drag = { mode: 'pan', sx: e.clientX, sy: e.clientY, vx: view.cx, vy: view.cy, pid: e.pointerId };
+    window.addEventListener('pointermove', onMove); window.addEventListener('pointerup', onUp); window.addEventListener('pointercancel', onUp);
+  }
+});
+window.addEventListener('touchmove', function (e) { if (drag && drag.mode !== 'pan') e.preventDefault(); }, { passive: false });
+svg.addEventListener('wheel', function (e) { e.preventDefault(); zoom(e.deltaY < 0 ? 0.88 : 1.14); }, { passive: false });
+
+function select(id) { S.sel = id; draw(); panel(); }
+function addItem(k) {
+  var g = geo(), c = S.items.length, p = PBY[k];
+  var i = mk(k, (c % 3 - 1) * 20, (g.boxTop + g.boxBot) / 2 - (c % 3) * 20, 0);
+  S.items.push(i); S.sel = i.id; panel(); commit();
+}
+function rotSel(d) { var i = byId(S.sel); if (!i) return; i.rot = normRot(i.rot + d); panel(); commit(); }
+function delSel() { var i = byId(S.sel); if (!i) return; S.items = S.items.filter(function (x) { return x !== i; }); S.sel = null; panel(); commit(); }
+function dupSel() {
+  var i = byId(S.sel); if (!i) return;
+  var c = Object.assign({}, i, { id: S.nid++, x: i.x + 30, y: i.y - 30 });
+  S.items.push(c); S.sel = c.id; panel(); commit();
+}
+function zoom(f) { view.w = Math.max(150, Math.min(5000, view.w * f)); setView(); }
+
+$('palette').innerHTML = PARTS.map(function (p) {
+  var d = p.round ? 'Ø ' + p.w : p.w + ' x ' + p.l;
+  return '<button class="chip" type="button" data-add="' + p.k + '" style="border-left-color:' + COL[p.cat][0] + '">' + esc(p.name) + '<small>' + d + ' mm, ' + fmt(p.m, 2) + ' kg</small></button>';
+}).join('');
+$('palette').addEventListener('click', function (e) { var b = e.target.closest('[data-add]'); if (b) addItem(b.getAttribute('data-add')); });
+$('itemList').addEventListener('click', function (e) { var b = e.target.closest('[data-pick]'); if (b) select(parseInt(b.getAttribute('data-pick'), 10)); });
+$('selPanel').addEventListener('click', function (e) {
+  var b = e.target.closest('[data-act]'); if (!b) return;
+  var a = b.getAttribute('data-act');
+  if (a === 'rot') rotSel(parseFloat(b.getAttribute('data-v'))); else if (a === 'dup') dupSel(); else if (a === 'del') delSel();
+});
+$('selPanel').addEventListener('input', function (e) {
+  var f = e.target.getAttribute('data-f'), i = byId(S.sel); if (!f || !i) return;
+  if (f === 'label') i.label = e.target.value.slice(0, 30);
+  else if (f === 'fov') i.fov = e.target.checked;
+  else {
+    var v = parseFloat(e.target.value); if (!isFinite(v)) return;
+    if (f === 'rot') v = normRot(v);
+    if (f === 'm') v = Math.max(0, v);
+    if (f === 'w' || f === 'l') { v = Math.max(1, v); }
+    if (f === 'ang') v = Math.max(1, Math.min(360, v));
+    if (f === 'range') v = Math.max(10, v);
+    i[f] = v;
+    if (f === 'w' && i.round) i.l = v;
+  }
+  commit();
+});
+$('baseForm').addEventListener('input', function (e) {
+  var f = e.target.getAttribute('data-b'); if (!f) return;
+  var v = parseFloat(e.target.value); if (!isFinite(v) || v < 0) return;
+  S.base[f] = v; commit();
+});
+$('snap').addEventListener('change', function (e) { S.snap = e.target.checked; save(); });
+$('tri').addEventListener('change', function (e) { S.tri = e.target.checked; commit(); });
+$('zin').addEventListener('click', function () { zoom(0.8); });
+$('zout').addEventListener('click', function () { zoom(1.25); });
+$('zfit').addEventListener('click', fit);
+window.addEventListener('resize', setView);
+document.addEventListener('keydown', function (e) {
+  var tg = e.target, typing = tg && (tg.tagName === 'INPUT' || tg.tagName === 'SELECT' || tg.tagName === 'TEXTAREA');
+  if (typing || e.ctrlKey || e.metaKey || e.altKey) return;
+  var i = byId(S.sel);
+  if (e.key === 'Escape') { S.sel = null; draw(); panel(); return; }
+  if (!i) return;
+  if (e.key === 'r' || e.key === 'R') { e.preventDefault(); rotSel(e.shiftKey ? -15 : 15); }
+  else if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); delSel(); }
+  else if (e.key.indexOf('Arrow') === 0) {
+    e.preventDefault(); var st = S.snap ? 10 : 1;
+    if (e.key === 'ArrowLeft') i.x -= st; if (e.key === 'ArrowRight') i.x += st; if (e.key === 'ArrowUp') i.y += st; if (e.key === 'ArrowDown') i.y -= st;
+    place(i); readout(); syncPanel(); save();
+  }
+});
+
+/* ---------- dosya ---------- */
+function download(blob, name) {
+  var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+}
+$('exJson').addEventListener('click', function () {
+  download(new Blob([JSON.stringify({ app: 'robotour-sandbox', version: 1, base: S.base, items: S.items, snap: S.snap, tri: S.tri }, null, 2)], { type: 'application/json' }), 'robot-yerlesim.json');
+});
+$('imJson').addEventListener('click', function () { $('file').click(); });
+$('file').addEventListener('change', function (e) {
+  var f = e.target.files[0]; if (!f) return;
+  var r = new FileReader();
+  r.onload = function () {
+    try { if (!load(JSON.parse(r.result))) throw 0; refreshAll(); fit(); }
+    catch (x) { alert('Bu dosya geçerli bir yerleşim JSON\'u değil.'); }
+  };
+  r.readAsText(f); e.target.value = '';
+});
+$('exPng').addEventListener('click', function () {
+  var clone = svg.cloneNode(true);
+  Array.prototype.forEach.call(clone.querySelectorAll('.ui'), function (x) { x.remove(); });
+  var vb = svg.viewBox.baseVal, W = 1800, H = Math.round(W * vb.height / vb.width);
+  clone.setAttribute('xmlns', NS); clone.setAttribute('width', W); clone.setAttribute('height', H);
+  clone.removeAttribute('id'); clone.removeAttribute('role'); clone.removeAttribute('aria-label');
+  var bg = document.createElementNS(NS, 'rect');
+  ['x', vb.x, 'y', vb.y, 'width', vb.width, 'height', vb.height, 'fill', '#fbf9f1'].reduce(function (a, v, k, arr) { if (k % 2 === 0) bg.setAttribute(v, arr[k + 1]); return a; }, 0);
+  clone.insertBefore(bg, clone.querySelector('defs').nextSibling);
+  var img = new Image();
+  img.onload = function () {
+    var cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    var ctx = cv.getContext('2d'); ctx.drawImage(img, 0, 0, W, H);
+    cv.toBlob(function (b) { if (b) download(b, 'robot-yerlesim.png'); }, 'image/png');
+  };
+  img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(clone));
+});
+$('reset').addEventListener('click', function () {
+  if (!confirm('Tüm yerleşim ve taban ayarları varsayılana döner. Emin misin?')) return;
+  defaults(); refreshAll(); fit();
+});
+
+/* ---------- başlat ---------- */
+var loaded = false;
+try { var raw = localStorage.getItem(KEY); if (raw) loaded = load(JSON.parse(raw)); } catch (e) { loaded = false; }
+if (!loaded) defaults();
+refreshAll();
+fit();
+})();
+</script>
+</body>
+</html>
