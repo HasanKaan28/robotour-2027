@@ -106,6 +106,8 @@
 .list button[aria-current=true] { background: var(--honey-wash); font-weight: 600; }
 .list span:last-child { font-family: var(--font-mono); color: var(--ink-soft); white-space: nowrap; }
 .tabs { display: none; }
+.attrline { margin: 0; padding: 4px 10px; font-size: .72rem; color: var(--ink-soft); border-top: 1px solid var(--line); background: var(--bg); }
+#pane-oto { margin-top: 10px; }
 details.base summary { cursor: pointer; font-family: var(--font-display); font-weight: 700; font-size: .98rem; }
 details.base[open] summary { margin-bottom: 6px; }
 @media (max-width: 1180px) {
@@ -196,6 +198,7 @@ details.base[open] summary { margin-bottom: 6px; }
           <button class="tb" type="button" id="bHome" disabled>Başa dön</button>
           <label class="chk"><input type="checkbox" id="cFollow" checked> Takip</label>
         </div>
+        <div class="grp" id="grpOto" aria-label="Otonom test" hidden></div>
         <div class="grp" aria-label="Düzenleme">
           <button class="tb" type="button" id="bGizT" aria-pressed="false" title="Kısayol T">Serbest taşı</button>
           <button class="tb" type="button" id="bGizR" aria-pressed="false" title="Kısayol E">Döndür</button>
@@ -241,6 +244,7 @@ details.base[open] summary { margin-bottom: 6px; }
           </dl>
         </div>
       </div>
+      <p class="attrline" id="attr" hidden></p>
     </section>
 
     <div class="tabs" role="tablist" aria-label="Paneller">
@@ -248,6 +252,7 @@ details.base[open] summary { margin-bottom: 6px; }
       <button type="button" role="tab" data-tab="sel" aria-selected="false">Seçili</button>
       <button type="button" role="tab" data-tab="sim" aria-selected="false">Sonuç</button>
       <button type="button" role="tab" data-tab="base" aria-selected="false">Taban</button>
+      <button type="button" role="tab" data-tab="oto" aria-selected="false" id="tabOto" hidden>Otonom</button>
     </div>
 
     <aside class="col col-right" aria-label="Ayarlar ve sonuçlar">
@@ -288,6 +293,8 @@ details.base[open] summary { margin-bottom: 6px; }
         <p class="note">Destek üçgeni: iki tahrik tekerinin temas noktası ve caster teker temas noktası (ileri sürüşte pivotun arkasında, ofset kadar). Devrilme açısı, ağırlık merkezinin yere izdüşümü üçgenden çıkana kadar robotun o yöne eğilebileceği açı.</p>
       </div>
 
+      <div class="pane" data-pane="oto" id="pane-oto" hidden></div>
+
       <div class="card pane" data-pane="base" id="pane-base">
         <details class="base" open>
           <summary>Taban ayarları</summary>
@@ -321,7 +328,7 @@ const $ = (id) => document.getElementById(id);
 const KEY = 'robotour-sim3d-v2', KEY_V1 = 'robotour-sim3d-v1';
 const HASH = new URLSearchParams(location.hash.slice(1));
 // test bayraklarıyla açılan sayfa kayıtlı yerleşimi ezmez
-const TEST = ['temiz', 'oztest', 'teker', 'adim', 'fren', 'poz', 'oto'].some((k) => HASH.has(k));
+const TEST = ['temiz', 'oztest', 'teker', 'adim', 'fren', 'poz', 'oto', 'otonom', 'modtest', 'rapor', 'seed', 'tur', 'senaryo', 'sure', 'modul'].some((k) => HASH.has(k));
 const D2R = Math.PI / 180;
 const GACC = 9.81;
 const AX = ['x', 'y', 'z'];
@@ -556,7 +563,7 @@ function massList() {
     { m: b.mBox, x: 0, y: (g.boxTop + g.boxBot) / 2, z: (g.boxZ0 + g.deckZ1) / 2 },
     { m: b.mTail, x: 0, y: (g.tailY1 + g.contactY) / 2, z: (g.casterTop + 30) / 2 }
   ];
-  for (const p of S.parts) L.push({ m: p.m, x: p.x, y: p.y, z: p.z });
+  for (const p of S.parts) { if (RT.noPayload && PAYLOAD_K.has(p.k)) continue; L.push({ m: p.m, x: p.x, y: p.y, z: p.z }); }
   return L;
 }
 function triEdges() {
@@ -802,6 +809,241 @@ const MAT = {
 };
 Object.values(MAT).forEach(keep);
 
+/* ================= modül çekirdeği (sim/CONTRACT.md) ================= */
+// olay yolu: modüller ctx.bus ile dinler/yayar; bir dinleyicinin hatası diğerlerini durdurmaz
+const BUS = (() => {
+  const L = {}, err = {};
+  const bus = {
+    on(ev, fn) { (L[ev] || (L[ev] = [])).push(fn); return () => bus.off(ev, fn); },
+    off(ev, fn) { const a = L[ev]; if (!a) return; const i = a.indexOf(fn); if (i >= 0) a.splice(i, 1); },
+    emit(ev, data) {
+      const a = L[ev]; if (!a || !a.length) return;
+      for (const fn of a.slice()) { try { fn(data); } catch (e) { err[ev] = (err[ev] || 0) + 1; if (err[ev] <= 3) console.error('[sim3d] ' + ev, e); } }
+    },
+    errors: err
+  };
+  return bus;
+})();
+const RT = { noPayload: false };              // çalışma anı durumu (kaydedilmez)
+const PAYLOAD_K = new Set(['barrel', 'can']);   // yük parçaları: hakem yükler/indirir
+
+/* ---- ışın vekilleri: sensör ışınları GLB ağlarına değil basit biçimlere atılır ---- */
+// prim: { k: 'box' | 'cyl' | 'cvx', ax, m, inv, bs: [x, y, z, r], name, pid, robot, fp? }
+// box: birim kutu [-0,5, 0,5]^3; cyl: ax ekseni (0 x, 1 y, 2 z) boyunca boy 1, çap 1; m: birim -> çerçeve, inv tersi.
+// cvx: dışbükey cisim, düzlemler [nx, ny, nz, d, ...] (iç: n·p <= d), dünya çerçevesinde.
+const _pm = new THREE.Matrix4(), _pm2 = new THREE.Matrix4(), _pq = new THREE.Quaternion(), _pv = new THREE.Vector3(), _ps = new THREE.Vector3(), _pe = new THREE.Euler(), _q0 = new THREE.Quaternion();
+const RH = { t: 0, nx: 0, ny: 0, nz: 1 };   // son rayPrim vuruşu (çerçeve normali, birim)
+const LO = new Float64Array(3), LD = new Float64Array(3), SL = { t0: 0, t1: 0, ax: -1, sg: 0 };
+// birim kutunun i eksenindeki dilimi: giriş/çıkış aralığını daraltır (SL)
+function slab(i) {
+  if (Math.abs(LD[i]) < 1e-12) return LO[i] >= -0.5 && LO[i] <= 0.5;
+  let a = (-0.5 - LO[i]) / LD[i], c = (0.5 - LO[i]) / LD[i], s2 = -1;
+  if (a > c) { const q = a; a = c; c = q; s2 = 1; }
+  if (a > SL.t0) { SL.t0 = a; SL.ax = i; SL.sg = s2; }
+  if (c < SL.t1) SL.t1 = c;
+  return SL.t0 <= SL.t1;
+}
+function setPrimMatrix(pr, mat) {
+  const e = mat.elements; pr.m.set(e); _pm.copy(mat).invert(); pr.inv.set(_pm.elements);
+  pr.bs[0] = e[12]; pr.bs[1] = e[13]; pr.bs[2] = e[14];
+  pr.bs[3] = 0.5 * Math.hypot(Math.hypot(e[0], e[1], e[2]), Math.hypot(e[4], e[5], e[6]), Math.hypot(e[8], e[9], e[10]));
+  return pr;
+}
+function primFrom(k, mat, meta) { return setPrimMatrix(Object.assign({ k, ax: 2, name: '', pid: 0, robot: false, m: new Float64Array(16), inv: new Float64Array(16), bs: [0, 0, 0, 0] }, meta), mat); }
+// kutu: merkez (mm), boyut w (x) l (y) h (z), z ekseni çevresinde yaw (rad)
+function primBox(x, y, z, w, l, h, yaw, meta) { _pe.set(0, 0, yaw || 0); _pq.setFromEuler(_pe); return primFrom('box', _pm2.compose(_pv.set(x, y, z), _pq, _ps.set(w, l, h)), meta); }
+// dik silindir: merkez (mm), çap, boy
+function primCyl(x, y, z, d, h, meta) { return primFrom('cyl', _pm2.compose(_pv.set(x, y, z), _q0, _ps.set(d, d, h)), meta); }
+function primConvex(planes, bs, meta) { return Object.assign({ k: 'cvx', planes: Float64Array.from(planes), bs: bs.slice(0, 4), name: '', pid: 0, robot: false }, meta); }
+// kutu/silindiri yeniden konumla (ölçek korunur, dönüş yalnız yaw olur)
+function movePrim(pr, x, y, z, yaw) {
+  if (pr.k === 'cvx') throw new Error('cvx taşınmaz');
+  _pm2.fromArray(pr.m).decompose(_pv, _pq, _ps); _pe.set(0, 0, yaw || 0); _pq.setFromEuler(_pe);
+  return setPrimMatrix(pr, _pm2.compose(_pv.set(x, y, z), _pq, _ps));
+}
+// ışın (o + t·d, d birim) ile prim: giriş uzaklığı t (near <= t <= far) ya da -1. İçeriden çıkan ışın vurmaz.
+function rayPrim(pr, ox, oy, oz, dx, dy, dz, near, far) {
+  const b = pr.bs, vx = b[0] - ox, vy = b[1] - oy, vz = b[2] - oz, tc = vx * dx + vy * dy + vz * dz;
+  const d2 = vx * vx + vy * vy + vz * vz - tc * tc, r2 = b[3] * b[3];
+  if (d2 > r2) return -1;
+  const th = Math.sqrt(r2 - d2); if (tc + th < near || tc - th > far) return -1;
+  let t0 = -Infinity, t1 = Infinity;
+  if (pr.k === 'cvx') {
+    const P = pr.planes; let n0 = 0, n1 = 0, n2 = 1;
+    for (let i = 0; i < P.length; i += 4) {
+      const den = P[i] * dx + P[i + 1] * dy + P[i + 2] * dz, dist = P[i + 3] - (P[i] * ox + P[i + 1] * oy + P[i + 2] * oz);
+      if (Math.abs(den) < 1e-12) { if (dist < 0) return -1; continue; }
+      const t = dist / den;
+      if (den < 0) { if (t > t0) { t0 = t; n0 = P[i]; n1 = P[i + 1]; n2 = P[i + 2]; } } else if (t < t1) t1 = t;
+      if (t0 > t1) return -1;
+    }
+    if (t0 < near || t0 > far) return -1;
+    RH.t = t0; RH.nx = n0; RH.ny = n1; RH.nz = n2; return t0;
+  }
+  const e = pr.inv;
+  LO[0] = e[0] * ox + e[4] * oy + e[8] * oz + e[12]; LO[1] = e[1] * ox + e[5] * oy + e[9] * oz + e[13]; LO[2] = e[2] * ox + e[6] * oy + e[10] * oz + e[14];
+  LD[0] = e[0] * dx + e[4] * dy + e[8] * dz; LD[1] = e[1] * dx + e[5] * dy + e[9] * dz; LD[2] = e[2] * dx + e[6] * dy + e[10] * dz;
+  SL.t0 = -Infinity; SL.t1 = Infinity; SL.ax = -1; SL.sg = 0;
+  let l0 = 0, l1 = 0, l2 = 0, ax, sg;
+  if (pr.k === 'box') {
+    if (!slab(0) || !slab(1) || !slab(2)) return -1;
+    t0 = SL.t0; ax = SL.ax; sg = SL.sg;
+    if (t0 < near || t0 > far) return -1;
+    if (ax === 0) l0 = sg; else if (ax === 1) l1 = sg; else l2 = sg;
+  } else {
+    const a = pr.ax, u = (a + 1) % 3, v = (a + 2) % 3;
+    if (!slab(a)) return -1;
+    t0 = SL.t0; t1 = SL.t1; ax = SL.ax; sg = SL.sg;
+    const A = LD[u] * LD[u] + LD[v] * LD[v], B = 2 * (LO[u] * LD[u] + LO[v] * LD[v]), C = LO[u] * LO[u] + LO[v] * LO[v] - 0.25;
+    if (A < 1e-12) { if (C > 0) return -1; }
+    else {
+      const disc = B * B - 4 * A * C; if (disc < 0) return -1;
+      const sq = Math.sqrt(disc), c0 = (-B - sq) / (2 * A), c1 = (-B + sq) / (2 * A);
+      if (c0 > t0) { t0 = c0; ax = -2; }
+      if (c1 < t1) t1 = c1;
+      if (t0 > t1) return -1;
+    }
+    if (t0 < near || t0 > far) return -1;
+    const ln = [0, 0, 0];
+    if (ax === -2) { ln[u] = LO[u] + LD[u] * t0; ln[v] = LO[v] + LD[v] * t0; } else ln[a] = sg;
+    l0 = ln[0]; l1 = ln[1]; l2 = ln[2];
+  }
+  // normal: inv^T · yerel normal
+  let nx = e[0] * l0 + e[1] * l1 + e[2] * l2, ny = e[4] * l0 + e[5] * l1 + e[6] * l2, nz = e[8] * l0 + e[9] * l1 + e[10] * l2;
+  const nl = Math.hypot(nx, ny, nz) || 1;
+  RH.t = t0; RH.nx = nx / nl; RH.ny = ny / nl; RH.nz = nz / nl;
+  return t0;
+}
+// çok sayıda sabit prim için 2B ızgara (hücre mm): { raycast(...), near(x, y, r) -> ayak izleri }
+function makeIndex(prims, cell) {
+  cell = cell || 4000;
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  for (const p of prims) { x0 = Math.min(x0, p.bs[0] - p.bs[3]); x1 = Math.max(x1, p.bs[0] + p.bs[3]); y0 = Math.min(y0, p.bs[1] - p.bs[3]); y1 = Math.max(y1, p.bs[1] + p.bs[3]); }
+  if (!prims.length) { x0 = y0 = 0; x1 = y1 = 1; }
+  const nx = Math.max(1, Math.ceil((x1 - x0) / cell)), ny = Math.max(1, Math.ceil((y1 - y0) / cell));
+  const cells = new Array(nx * ny);
+  const ci = (v, o, n) => Math.min(n - 1, Math.max(0, Math.floor((v - o) / cell)));
+  for (const p of prims) {
+    p._st = 0;
+    for (let iy = ci(p.bs[1] - p.bs[3], y0, ny); iy <= ci(p.bs[1] + p.bs[3], y0, ny); iy++)
+      for (let ix = ci(p.bs[0] - p.bs[3], x0, nx); ix <= ci(p.bs[0] + p.bs[3], x0, nx); ix++) (cells[iy * nx + ix] || (cells[iy * nx + ix] = [])).push(p);
+  }
+  let stamp = 0;
+  const hit = { d: 0, nx: 0, ny: 0, nz: 1, name: '', prim: null }, fps = [];
+  return {
+    prims, cell, bounds: [x0, y0, x1, y1],
+    raycast(ox, oy, oz, dx, dy, dz, near, far, opt) {
+      stamp++;
+      let tmin = Math.max(0, near), tmax = far;
+      for (const [o, d, lo, hi] of [[ox, dx, x0, x1], [oy, dy, y0, y1]]) {
+        if (Math.abs(d) < 1e-12) { if (o < lo || o > hi) return null; continue; }
+        let a = (lo - o) / d, c = (hi - o) / d; if (a > c) { const q = a; a = c; c = q; }
+        tmin = Math.max(tmin, a); tmax = Math.min(tmax, c); if (tmin > tmax) return null;
+      }
+      let ix = ci(ox + dx * tmin, x0, nx), iy = ci(oy + dy * tmin, y0, ny);
+      const sx = dx > 0 ? 1 : -1, sy = dy > 0 ? 1 : -1;
+      const tdx = Math.abs(dx) > 1e-12 ? cell / Math.abs(dx) : Infinity, tdy = Math.abs(dy) > 1e-12 ? cell / Math.abs(dy) : Infinity;
+      let tx = Math.abs(dx) > 1e-12 ? (x0 + (ix + (dx > 0 ? 1 : 0)) * cell - ox) / dx : Infinity;
+      let ty = Math.abs(dy) > 1e-12 ? (y0 + (iy + (dy > 0 ? 1 : 0)) * cell - oy) / dy : Infinity;
+      let best = far, got = null, gn0 = 0, gn1 = 0, gn2 = 1;
+      for (;;) {
+        const L = cells[iy * nx + ix];
+        if (L) for (const p of L) {
+          if (p._st === stamp) continue; p._st = stamp;
+          const t = rayPrim(p, ox, oy, oz, dx, dy, dz, near, best);
+          if (t < 0 || (opt && opt.skipUp && RH.nz >= 0.7)) continue;
+          best = t; got = p; gn0 = RH.nx; gn1 = RH.ny; gn2 = RH.nz;
+        }
+        const tn = Math.min(tx, ty);
+        if (best <= tn || tn > tmax) break;
+        if (tx < ty) { ix += sx; tx += tdx; if (ix < 0 || ix >= nx) break; } else { iy += sy; ty += tdy; if (iy < 0 || iy >= ny) break; }
+      }
+      if (!got) return null;
+      hit.d = best; hit.nx = gn0; hit.ny = gn1; hit.nz = gn2; hit.name = got.name; hit.prim = got;
+      return hit;
+    },
+    near(x, y, r) {
+      stamp++; fps.length = 0;
+      for (let iy = ci(y - r, y0, ny); iy <= ci(y + r, y0, ny); iy++) for (let ix = ci(x - r, x0, nx); ix <= ci(x + r, x0, nx); ix++) {
+        const L = cells[iy * nx + ix]; if (!L) continue;
+        for (const p of L) { if (p._st === stamp) continue; p._st = stamp; if (p.fp) fps.push(p.fp); }
+      }
+      return fps;
+    }
+  };
+}
+const SELF = { prims: [], dirty: true };   // robotun kendi vekilleri (robot çerçevesi)
+const WPRIM = [];                           // deneme parkuru vekilleri (dünya)
+const SOURCES = [];                         // modüllerin engel kaynakları (dünya)
+const robotInv = new THREE.Matrix4();
+const HIT = { d: 0, x: 0, y: 0, z: 0, nx: 0, ny: 0, nz: 1, name: '', robot: false, src: '', pid: 0, prim: null };
+let ENV = null;                             // etkin dış ortam (ör. Stromovka parkuru); null = deneme parkuru
+// tek ışın, dünya çerçevesi (mm), d birim. opt: { near, self, world, ground, skipUp, exclude }. Dönen nesne paylaşılır.
+function castRay(ox, oy, oz, dx, dy, dz, far, opt) {
+  opt = opt || {};
+  const near = opt.near || 0, skipUp = !!opt.skipUp;
+  let best = far, got = false;
+  const take = (t, nx, ny, nz, name, robot, src, pid, prim) => { best = t; got = true; HIT.nx = nx; HIT.ny = ny; HIT.nz = nz; HIT.name = name; HIT.robot = robot; HIT.src = src; HIT.pid = pid; HIT.prim = prim; };
+  if (opt.ground !== false && !skipUp && dz < -1e-9) { const t = (((ENV && ENV.groundZ) || 0) - oz) / dz; if (t >= near && t < best) take(t, 0, 0, 1, 'zemin', false, 'ground', 0, null); }
+  if (opt.world !== false) {
+    if (!ENV) for (const p of WPRIM) { const t = rayPrim(p, ox, oy, oz, dx, dy, dz, near, best); if (t >= 0 && !(skipUp && RH.nz >= 0.7)) take(t, RH.nx, RH.ny, RH.nz, p.name, false, 'test', 0, p); }
+    for (const s of SOURCES) {
+      if (s.enabled === false) continue;
+      if (s.raycast) { const h = s.raycast(ox, oy, oz, dx, dy, dz, near, best, opt); if (h && h.d < best) take(h.d, h.nx, h.ny, h.nz, h.name || s.id, false, s.id, 0, h.prim || null); }
+      else if (s.prims) for (const p of s.prims) { const t = rayPrim(p, ox, oy, oz, dx, dy, dz, near, best); if (t >= 0 && !(skipUp && RH.nz >= 0.7)) take(t, RH.nx, RH.ny, RH.nz, p.name || s.id, false, s.id, 0, p); }
+    }
+  }
+  if (opt.self !== false) {
+    if (SELF.dirty) buildSelfPrims();
+    const e = robotInv.elements;
+    const lx = e[0] * ox + e[4] * oy + e[8] * oz + e[12], ly = e[1] * ox + e[5] * oy + e[9] * oz + e[13], lz = e[2] * ox + e[6] * oy + e[10] * oz + e[14];
+    const ux = e[0] * dx + e[4] * dy + e[8] * dz, uy = e[1] * dx + e[5] * dy + e[9] * dz, uz = e[2] * dx + e[6] * dy + e[10] * dz;
+    const m = robot.matrix.elements;
+    for (const p of SELF.prims) {
+      if (opt.exclude && p.pid === opt.exclude) continue;
+      const t = rayPrim(p, lx, ly, lz, ux, uy, uz, near, best);
+      if (t < 0) continue;
+      const nx = m[0] * RH.nx + m[4] * RH.ny + m[8] * RH.nz, ny = m[1] * RH.nx + m[5] * RH.ny + m[9] * RH.nz, nz = m[2] * RH.nx + m[6] * RH.ny + m[10] * RH.nz;
+      if (skipUp && nz >= 0.7) continue;
+      take(t, nx, ny, nz, p.name, true, 'robot', p.pid, p);
+    }
+  }
+  if (!got) return null;
+  HIT.d = best; HIT.x = ox + dx * best; HIT.y = oy + dy * best; HIT.z = oz + dz * best;
+  return HIT;
+}
+// düzlemsel tarama (lidar): sensör çerçevesinde xy düzlemi, açı i/n·2π (+x'ten saat yönü tersine); ranges mm (vuruş yoksa Infinity)
+const _sd = new THREE.Vector3();
+function scanPlanar(org, q, n, far, opt, ranges, pts) {
+  let hits = 0;
+  for (let i = 0; i < n; i++) {
+    const a = i / n * Math.PI * 2;
+    _sd.set(Math.cos(a), Math.sin(a), 0).applyQuaternion(q);
+    const h = castRay(org.x, org.y, org.z, _sd.x, _sd.y, _sd.z, far, opt);
+    if (ranges) ranges[i] = h ? h.d : Infinity;
+    if (h) { if (pts) { pts[i * 3] = h.x; pts[i * 3 + 1] = h.y; pts[i * 3 + 2] = h.z; } hits++; }
+  }
+  return hits;
+}
+// robotun görünür, robot işaretli ağlarından vekil üret (birim geometri + ölçek; diğerleri sınır kutusu)
+function buildSelfPrims() {
+  robot.updateMatrixWorld(true);
+  _pm.copy(robot.matrixWorld).invert();
+  const inv = _pm.clone(), out = [], bb = new THREE.Box3(), rel = new THREE.Matrix4(), unit = new THREE.Matrix4();
+  const add = (c, pid) => {
+    const g = c.geometry; if (!g) return;
+    if (!g.boundingBox) g.computeBoundingBox();
+    bb.copy(g.boundingBox); bb.getCenter(_pv); bb.getSize(_ps); _ps.max(new THREE.Vector3(1e-3, 1e-3, 1e-3));
+    let k = 'box', ax = 2;
+    if (g === UNIT.cyl) k = 'cyl'; else if (g === UNIT.cylY) { k = 'cyl'; ax = 1; } else if (g === UNIT.cylX) { k = 'cyl'; ax = 0; }
+    rel.multiplyMatrices(inv, c.matrixWorld).multiply(unit.compose(_pv, _q0, _ps));
+    out.push(primFrom(k, rel, { ax, pid: pid || 0, name: c.name || (pid ? (byId(pid) || {}).label || '' : 'robot'), robot: true }));
+  };
+  baseG.traverse((c) => { if (c.isMesh && c.userData.robot && c.visible) add(c, 0); });
+  partsG.children.forEach((o) => { if (!(o.userData.pid > 0) || !o.visible) return; o.traverse((c) => { if (c.isMesh && c.userData.robot) add(c, c.userData.pid); }); });
+  SELF.prims = out; SELF.dirty = false;
+}
+
 /* ---- zemin, ızgara, parkur ---- */
 const world = new THREE.Group(); scene.add(world);
 function decal(material, x0, x1, y0, y1, z, tile) {
@@ -822,6 +1064,7 @@ RAMP.h = (RAMP.y1 - RAMP.y0) * RAMP.tan;
 const CURB = { x0: -1000, x1: 1000, y0: 3000, y1: 6000, h: 50 };
 const PATH = { x0: 1750, x1: 3250, y0: 2000, y1: 11000 };
 function terrain(x, y) {
+  if (ENV) return ENV.terrain ? ENV.terrain(x, y) : 0;
   let z = 0;
   if (x >= RAMP.x0 && x <= RAMP.x1) {
     if (y >= RAMP.y0 && y < RAMP.y1) z = (y - RAMP.y0) * RAMP.tan;
@@ -831,8 +1074,7 @@ function terrain(x, y) {
   if (x >= CURB.x0 && x <= CURB.x1 && y >= CURB.y0 && y <= CURB.y1) z = Math.max(z, CURB.h);
   return z;
 }
-const solids = [];    // lidar/sonar için sabit cisimler
-const OBST = [];      // çarpışma ayak izleri
+const OBST = [];      // çarpışma ayak izleri (deneme parkuru)
 {
   const shape = new THREE.Shape();
   shape.moveTo(RAMP.y0, 0); shape.lineTo(RAMP.y1, RAMP.h); shape.lineTo(RAMP.y2, RAMP.h); shape.lineTo(RAMP.y3, 0); shape.lineTo(RAMP.y0, 0);
@@ -840,11 +1082,17 @@ const OBST = [];      // çarpışma ayak izleri
   geo.applyMatrix4(new THREE.Matrix4().makeBasis(new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, 0, 1), new THREE.Vector3(1, 0, 0)));
   geo.translate(RAMP.x0, 0, 0);
   tileUV(geo, 1 / 1200, 1 / 1200);
-  const ramp = new THREE.Mesh(geo, MAT.concrete); ramp.castShadow = ramp.receiveShadow = true; world.add(ramp); solids.push(ramp);
+  const ramp = new THREE.Mesh(geo, MAT.concrete); ramp.castShadow = ramp.receiveShadow = true; world.add(ramp);
+  {
+    const T = RAMP.tan, L = Math.hypot(1, T);
+    WPRIM.push(primConvex([1, 0, 0, RAMP.x1, -1, 0, 0, -RAMP.x0, 0, 0, -1, 0, 0, 0, 1, RAMP.h, 0, -T / L, 1 / L, -T * RAMP.y0 / L, 0, T / L, 1 / L, T * RAMP.y3 / L],
+      [(RAMP.x0 + RAMP.x1) / 2, (RAMP.y0 + RAMP.y3) / 2, RAMP.h / 2, Math.hypot(RAMP.x1 - RAMP.x0, RAMP.y3 - RAMP.y0, RAMP.h) / 2], { name: 'rampa' }));
+  }
   const cgeo = new THREE.BoxGeometry(CURB.x1 - CURB.x0, CURB.y1 - CURB.y0, CURB.h);
   tileUV(cgeo, 2, 2);
   const curb = new THREE.Mesh(cgeo, MAT.concrete);
-  curb.position.set((CURB.x0 + CURB.x1) / 2, (CURB.y0 + CURB.y1) / 2, CURB.h / 2); curb.castShadow = curb.receiveShadow = true; world.add(curb); solids.push(curb);
+  curb.position.set((CURB.x0 + CURB.x1) / 2, (CURB.y0 + CURB.y1) / 2, CURB.h / 2); curb.castShadow = curb.receiveShadow = true; world.add(curb);
+  WPRIM.push(primBox((CURB.x0 + CURB.x1) / 2, (CURB.y0 + CURB.y1) / 2, CURB.h / 2, CURB.x1 - CURB.x0, CURB.y1 - CURB.y0, CURB.h, 0, { name: 'bordür' }));
   // zemin bölgeleri: başlangıç betonu, asfalt saha, çakıl, dar asfalt yol (iki yanı çim)
   decal(MAT.concrete, -2000, 1400, -2600, 2600, 1.5, 1500);
   decal(MAT.asphalt, -4400, 1400, 2600, 9400, 1.5, 2000);
@@ -863,8 +1111,9 @@ const OBST = [];      // çarpışma ayak izleri
     const body = new THREE.Mesh(new THREE.CylinderGeometry(200, 200, 1450, 20).rotateX(Math.PI / 2), MAT.cloth); body.position.z = 725;
     const head = new THREE.Mesh(new THREE.SphereGeometry(110, 16, 12), MAT.skin); head.position.z = 1580;
     g.add(body, head); g.position.set(x, y, 0);
-    g.traverse((c) => { if (c.isMesh) { c.castShadow = c.receiveShadow = true; solids.push(c); } });
+    g.traverse((c) => { if (c.isMesh) c.castShadow = c.receiveShadow = true; });
     world.add(g); OBST.push({ t: 'cyl', x, y, r: 200, name: 'yaya' });
+    WPRIM.push(primCyl(x, y, 725, 400, 1450, { name: 'yaya' }), primCyl(x, y, 1580, 220, 220, { name: 'yaya' }));
   };
   person(2200, 4500); person(2850, 6800); person(0, 7600); person(-2800, 10200);
   const bench = new THREE.Group(), wood = MAT.wood, metal = MAT.paint;
@@ -874,8 +1123,10 @@ const OBST = [];      // çarpışma ayak izleri
   bench.add(seat, back);
   for (const lx of [-1, 1]) for (const ly of [-1, 1]) { const leg = new THREE.Mesh(new THREE.BoxGeometry(40, 40, 400), metal); leg.position.set(lx * (bw / 2 - 30), ly * (bl / 2 - 60), 200); bench.add(leg); }
   bench.position.set(bx, by, 0);
-  bench.traverse((c) => { if (c.isMesh) { c.castShadow = c.receiveShadow = true; solids.push(c); } });
+  bench.traverse((c) => { if (c.isMesh) c.castShadow = c.receiveShadow = true; });
   world.add(bench); OBST.push({ t: 'box', x: bx, y: by, w: bw, l: bl, name: 'bank' });
+  WPRIM.push(primBox(bx, by, 425, bw, bl, 50, 0, { name: 'bank' }), primBox(bx + bw / 2 - 20, by, 650, 40, bl, 350, 0, { name: 'bank' }));
+  for (const lx of [-1, 1]) for (const ly of [-1, 1]) WPRIM.push(primBox(bx + lx * (bw / 2 - 30), by + ly * (bl / 2 - 60), 200, 40, 40, 400, 0, { name: 'bank' }));
 }
 function label(text, size, col) {
   const cv = document.createElement('canvas'), ctx = cv.getContext('2d'), fs = 64;
@@ -1099,6 +1350,7 @@ function buildBase() {
   am.position.set(0, Math.max(g.r, g.deckY1) + 160, 7);
   const al = label('ÖN', 110, '#1f4e8c'); al.position.set(0, Math.max(g.r, g.deckY1) + 420, 60);
   baseG.add(setOverlay(am), al);
+  SELF.dirty = true; BUS.emit('base', { params: S.base, geom: GB });
 }
 
 /* ---- parçalar ---- */
@@ -1132,6 +1384,7 @@ function buildPart(p, ghost) {
   grp.userData = { pid: p.id, body, glb: !!vis };
   if (p.sen && !ghost) addSensorVis(p, grp);
   placeObj(grp, p);
+  if (!ghost && RT.noPayload && PAYLOAD_K.has(p.k)) grp.visible = false;
   return grp;
 }
 function placeObj(o, p) { o.position.set(p.x, p.y, p.z); o.rotation.set(p.rx * D2R, p.ry * D2R, p.rz * D2R, 'ZXY'); o.updateMatrixWorld(true); }
@@ -1169,8 +1422,9 @@ function rebuildParts() {
   UI.sel = byId(keepSel) ? keepSel : null;
   attachGizmo();
   updateSelBox();
+  SELF.dirty = true; BUS.emit('layout', { ids: null, rebuilt: true });
 }
-function syncPartObjs(ids) { for (const p of S.parts) { if (ids && !ids.has(p.id)) continue; const o = partObj.get(p.id); if (o) placeObj(o, p); } updateSelBox(); }
+function syncPartObjs(ids) { for (const p of S.parts) { if (ids && !ids.has(p.id)) continue; const o = partObj.get(p.id); if (o) placeObj(o, p); } updateSelBox(); SELF.dirty = true; BUS.emit('layout', { ids: ids || null, rebuilt: false }); }
 
 /* ---- kaplamalar: KM, destek üçgeni, yük çubukları, seçim ---- */
 const comM = new THREE.Mesh(new THREE.SphereGeometry(22, 20, 14), new THREE.MeshBasicMaterial({ color: '#2d7a3a', depthTest: false, transparent: true }));
@@ -1248,36 +1502,27 @@ const lidarDots = new THREE.Points(new THREE.BufferGeometry(), new THREE.PointsM
 lidarDots.geometry.setAttribute('position', new THREE.BufferAttribute(lidarPts, 3));
 lidarLines.frustumCulled = lidarDots.frustumCulled = false;
 scene.add(setOverlay(lidarLines), setOverlay(lidarDots));
-const ray = new THREE.Raycaster();
+const ray = new THREE.Raycaster();   // yalnız fareyle seçim için; sensörler castRay kullanır
 const SENS = { lidarSelf: 0, lidarHits: 0, lidarN: 0, us: [], cam: 0 };
-function robotMeshes(exclude) {
-  const out = [];
-  baseG.traverse((c) => { if (c.isMesh && c.userData.robot && c.visible) out.push(c); });
-  partsG.traverse((c) => { if (c.isMesh && c.userData.robot && (!exclude || c.userData.pid !== exclude)) out.push(c); });
-  return out;
-}
 function scanSensors() {
   scene.updateMatrixWorld(true);
   const lid = S.parts.find((p) => p.sen && p.sen.t === 'lidar');
   let nl = 0, np = 0, self = 0;
   if (lid && UI.show.lidar && lid.sen.show !== false) {
     const o = partObj.get(lid.id);
-    const targets = robotMeshes(lid.id).concat(solids, [ground]);
     // tarama düzlemi tabandan 29,8 mm yukarıda (C1 datasheet), kutu merkezine göre +0,22 h
     const org = new THREE.Vector3(0, 0, lid.h * (29.8 / 41.3 - 0.5)).applyMatrix4(o.matrixWorld);
     const q = new THREE.Quaternion(); o.getWorldQuaternion(q);
     const nRays = clamp(Math.round(lid.sen.rays || 360), 8, NR), far = (lid.sen.range || 12) * 1000;
-    ray.far = far; ray.near = 50;
-    const dir = new THREE.Vector3();
+    const dir = new THREE.Vector3(), opt = { near: 50, exclude: lid.id };
     for (let i = 0; i < nRays; i++) {
       const a = i / nRays * Math.PI * 2;
       dir.set(Math.cos(a), Math.sin(a), 0).applyQuaternion(q);
-      ray.set(org, dir);
-      const hit = ray.intersectObjects(targets, false)[0];
+      const hit = castRay(org.x, org.y, org.z, dir.x, dir.y, dir.z, far, opt);
       if (!hit) continue;
-      if (hit.object.userData.robot) self++;
-      lidarPos.set([org.x, org.y, org.z, hit.point.x, hit.point.y, hit.point.z], nl * 6); nl++;
-      lidarPts.set([hit.point.x, hit.point.y, hit.point.z], np * 3); np++;
+      if (hit.robot) self++;
+      lidarPos.set([org.x, org.y, org.z, hit.x, hit.y, hit.z], nl * 6); nl++;
+      lidarPts.set([hit.x, hit.y, hit.z], np * 3); np++;
     }
     SENS.lidarN = nRays;
   } else SENS.lidarN = 0;
@@ -1287,7 +1532,7 @@ function scanSensors() {
   lidarLines.visible = lidarDots.visible = !!lid && UI.show.lidar;
   // sonarlar
   SENS.us = [];
-  const usTargets = solids;
+  const usOpt = { near: 0, self: false, ground: false, skipUp: true };
   for (const p of S.parts) {
     if (!p.sen || p.sen.t !== 'us') continue;
     const o = partObj.get(p.id); if (!o) continue;
@@ -1295,19 +1540,16 @@ function scanSensors() {
     const org = new THREE.Vector3(0, p.l / 2, 0).applyMatrix4(o.matrixWorld);
     const q = new THREE.Quaternion(); o.getWorldQuaternion(q);
     const half = (p.sen.fov || 75) / 2 * D2R, R = (p.sen.range || 4.5) * 1000, mn = (p.sen.min || 0.2) * 1000;
-    ray.near = 0; ray.far = R;
     let best = Infinity;
     for (const [ax, az] of [[0, 0], [half, 0], [-half, 0], [0, half * 0.6], [0, -half * 0.6], [half * 0.6, half * 0.4], [-half * 0.6, half * 0.4], [half * 0.5, 0], [-half * 0.5, 0]]) {
       const d = new THREE.Vector3(-Math.sin(ax) * Math.cos(az), Math.cos(ax) * Math.cos(az), Math.sin(az)).applyQuaternion(q);
-      ray.set(org, d);
       // zemin gibi yukarı bakan yüzeyler (rampa üstü, bordür üstü) engel sayılmaz
-      const hit = ray.intersectObjects(usTargets, false).find((h) => !h.face || h.face.normal.clone().transformDirection(h.object.matrixWorld).z < 0.7);
-      if (hit && hit.distance >= mn) best = Math.min(best, hit.distance);
+      const hit = castRay(org.x, org.y, org.z, d.x, d.y, d.z, R, usOpt);
+      if (hit && hit.d >= mn) best = Math.min(best, hit.d);
     }
     if (cone) { cone.material.color.set(best < Infinity ? '#c0392b' : '#3f5e42'); cone.material.opacity = best < Infinity ? 0.28 : 0.12; cone.visible = UI.show.us && p.sen.show !== false; }
     SENS.us.push({ label: p.label, d: best });
   }
-  ray.near = 0; ray.far = Infinity;
 }
 function gnssCheck() {
   const out = [];
@@ -1328,7 +1570,9 @@ function gnssCheck() {
 }
 
 /* ================= sürüş ================= */
-const D = { X: 0, Y: 0, psi: 0, v: 0, w: 0, a: 0, keys: new Set(), jx: 0, jy: 0, auto: null, blocked: '', hit: '', pitch: 0, roll: 0, ge: { x: 0, y: 0, z: -1 }, g0: { x: 0, y: 0, z: -1 }, mid: new THREE.Vector3() };
+// cmd: dış komut {v m/s, w rad/s} (otonom); vcap: hız tavanı (batarya); estop: motor gücü kesik, robot serbest yuvarlanır (coast m/s², tahmin)
+const D = { X: 0, Y: 0, psi: 0, v: 0, w: 0, a: 0, keys: new Set(), jx: 0, jy: 0, auto: null, blocked: '', hit: '', pitch: 0, roll: 0, ge: { x: 0, y: 0, z: -1 }, g0: { x: 0, y: 0, z: -1 }, mid: new THREE.Vector3(),
+  cmd: null, vcap: Infinity, estop: false, coast: 0.12, lastHit: '' };
 function wheelZ(px, py, dx, dy, r) {
   let zc = -Infinity;
   for (let i = -4; i <= 4; i++) { const s = i / 4 * r * 0.95; const z = terrain(px + dx * s, py + dy * s) + Math.sqrt(r * r - s * s); if (z > zc) zc = z; }
@@ -1349,25 +1593,37 @@ function stepBlocked(X, Y, psi, dirSign) {
   }
   return '';
 }
+// ayak izi: { t: 'cyl', x, y, r, name } | { t: 'box', x, y, w, l, yaw?, name } (mm, rad)
+function fpHit(o, wpts, X, Y, psi, e) {
+  const cy = Math.cos(o.yaw || 0), sy = Math.sin(o.yaw || 0);
+  for (const [wx, wy] of wpts) {
+    if (o.t === 'cyl') { if (Math.hypot(wx - o.x, wy - o.y) < o.r) return true; continue; }
+    const dx = wx - o.x, dy = wy - o.y;
+    if (Math.abs(dx * cy + dy * sy) < o.w / 2 && Math.abs(-dx * sy + dy * cy) < o.l / 2) return true;
+  }
+  const c = Math.cos(-psi), s = Math.sin(-psi), lx = (o.x - X) * c - (o.y - Y) * s, ly = (o.x - X) * s + (o.y - Y) * c;
+  return lx > e.x0 && lx < e.x1 && ly > e.y0 && ly < e.y1;
+}
 function collides(X, Y, psi) {
-  const b = S.base, e = extents();
-  const xs = [e.x0, e.x1], pts = [];
+  const e = extents(), pts = [];
   for (let i = 0; i <= 6; i++) { const y = e.y0 + (e.y1 - e.y0) * i / 6; pts.push([e.x0, y], [e.x1, y]); }
   for (let i = 1; i < 4; i++) { const x = e.x0 + (e.x1 - e.x0) * i / 4; pts.push([x, e.y0], [x, e.y1]); }
-  for (const o of OBST) {
-    for (const [x, y] of pts) {
-      const [wx, wy] = toWorld(X, Y, psi, x, y);
-      if (o.t === 'cyl' && Math.hypot(wx - o.x, wy - o.y) < o.r) return o.name;
-      if (o.t === 'box' && Math.abs(wx - o.x) < o.w / 2 && Math.abs(wy - o.y) < o.l / 2) return o.name;
+  const wpts = pts.map(([x, y]) => toWorld(X, Y, psi, x, y));
+  if (!ENV) for (const o of OBST) if (fpHit(o, wpts, X, Y, psi, e)) return o.name;
+  if (SOURCES.length) {
+    const rr = Math.max(...pts.map(([x, y]) => Math.hypot(x, y)));
+    for (const s of SOURCES) {
+      if (s.enabled === false) continue;
+      const L = s.near ? s.near(X, Y, rr + 3000) : s.fps;
+      if (L) for (const o of L) if (fpHit(o, wpts, X, Y, psi, e)) return o.name || s.id;
     }
-    const c = Math.cos(-psi), s = Math.sin(-psi), lx = (o.x - X) * c - (o.y - Y) * s, ly = (o.x - X) * s + (o.y - Y) * c;
-    if (lx > xs[0] && lx < xs[1] && ly > e.y0 && ly < e.y1) return o.name;
   }
   return '';
 }
 const _m = new THREE.Matrix4();
-function poseRobot() {
-  if (!UI.drive) { robot.matrix.identity(); robot.matrixWorldNeedsUpdate = true; robot.updateMatrixWorld(true); D.ge = { x: 0, y: 0, z: -1 }; D.g0 = D.ge; D.pitch = D.roll = 0; return; }
+// lazy: yalnız robot matrisi; alt ağaç çizimde güncellenir (sabit adımlı döngü için)
+function poseRobot(lazy) {
+  if (!UI.drive) { robot.matrix.identity(); robot.matrixWorldNeedsUpdate = true; robot.updateMatrixWorld(true); robotInv.identity(); D.ge = { x: 0, y: 0, z: -1 }; D.g0 = D.ge; D.pitch = D.roll = 0; return; }
   const fx = -Math.sin(D.psi), fy = Math.cos(D.psi);
   const P3 = contacts(D.X, D.Y, D.psi).map(([pt, r]) => new THREE.Vector3(pt[0], pt[1], wheelZ(pt[0], pt[1], fx, fy, r)));
   const [L, R, C] = P3;
@@ -1378,7 +1634,9 @@ function poseRobot() {
   if (ez.z < 0) ez.negate();
   const ey = new THREE.Vector3().crossVectors(ez, ex).normalize();
   _m.makeBasis(ex, ey, ez).setPosition(mid);
-  robot.matrix.copy(_m); robot.matrixWorldNeedsUpdate = true; robot.updateMatrixWorld(true);
+  robot.matrix.copy(_m); robot.matrixWorldNeedsUpdate = true;
+  if (lazy) robot.matrixWorld.copy(_m); else robot.updateMatrixWorld(true);
+  robotInv.copy(_m).invert();
   D.mid.copy(mid);
   D.pitch = Math.asin(clamp(ey.z, -1, 1)) / D2R; D.roll = Math.asin(clamp(-ex.z, -1, 1)) / D2R;
   const g0 = { x: -ex.z, y: -ey.z, z: -ez.z };
@@ -1403,12 +1661,15 @@ function stepDrive(dt) {
   thr += D.jy; turn -= D.jx;
   if (D.auto) { thr = D.auto[0]; turn = D.auto[1]; }
   thr = clamp(thr, -1, 1); turn = clamp(turn, -1, 1);
-  const vmax = clamp(UI.vmax, 0.1, 2.5), t = S.base.track / 1000, brake = k.has(' ');
-  const aLim = brake ? UI.mu * GACC : UI.acc;
-  const vT = brake ? 0 : thr * vmax;
-  const wmax = Math.min(2.5, 2 * vmax / t), wT = brake ? 0 : turn * wmax;
+  const vmax = Math.max(0.01, Math.min(clamp(UI.vmax, 0.1, 2.5), D.vcap)), t = S.base.track / 1000, brake = k.has(' ');
+  const sf = ENV && ENV.surface ? ENV.surface(D.X, D.Y) : null, mu = sf && isFinite(sf.mu) ? sf.mu : UI.mu;
+  const aLim = D.estop ? (sf && isFinite(sf.crr) ? sf.crr * GACC : D.coast) : brake ? mu * GACC : UI.acc;
+  const wmax = Math.min(2.5, 2 * vmax / t);
+  let vT = brake ? 0 : thr * vmax, wT = brake ? 0 : turn * wmax;
+  if (D.cmd && !brake) { vT = clamp(D.cmd.v, -vmax, vmax); wT = clamp(D.cmd.w, -wmax, wmax); }
+  if (D.estop) vT = wT = 0;
   const dv = clamp(vT - D.v, -aLim * dt, aLim * dt);
-  const alpha = brake ? 4 * aLim / t : 2 * UI.acc / t;
+  const alpha = brake || D.estop ? 4 * aLim / t : 2 * UI.acc / t;
   const dw = clamp(wT - D.w, -alpha * dt, alpha * dt);
   let v = D.v + dv, w = D.w + dw;
   const kk = (Math.abs(v) + Math.abs(w) * t / 2) / vmax; if (kk > 1) { v /= kk; w /= kk; }
@@ -1420,9 +1681,11 @@ function stepDrive(dt) {
     D.blocked = blk; D.hit = hit; D.v = 0; D.a = 0;
     if (!collides(D.X, D.Y, psi2)) { D.psi = psi2; D.w = w; } else D.w = 0;
   } else { D.blocked = ''; D.hit = ''; D.X = X2; D.Y = Y2; D.psi = psi2; D.v = v; D.w = w; D.a = a; }
+  if (D.hit && D.hit !== D.lastHit) BUS.emit('collision', { name: D.hit, t: SIM.t, x: X2, y: Y2 });
+  D.lastHit = D.hit;
   const prev = D.mid.clone();
   spinWheels(dt);
-  poseRobot();
+  poseRobot(true);
   if (UI.follow) { const d = D.mid.clone().sub(prev); camera.position.add(d); controls.target.add(d); }
   sun.position.set(D.mid.x - 1800, D.mid.y - 1400, D.mid.z + 4200); sun.target.position.copy(D.mid); sun.target.updateMatrixWorld();
 }
@@ -1493,7 +1756,9 @@ function refreshSim(force) {
     $('hud').innerHTML = narrowVp()
       ? 'Hız ' + fmt(D.v, 2) + ' m/s · ' + fmt(D.w / D2R, 0) + '°/s<br>Eğim ' + fmt(D.pitch, 1) + '° · yatış ' + fmt(D.roll, 1) + '°<br>Yanal ' + fmt(latA, 2) + ' / ' + fmt(latLim, 2) + ' g<br>İvme ' + fmt(D.a / GACC, 2) + ' g<br>Yük ' + fmt(st.L, 1) + '/' + fmt(st.R, 1) + '/' + fmt(st.C, 1) + ' kg'
       : 'Hız ' + fmt(D.v, 2) + ' m/s, dönüş ' + fmt(D.w / D2R, 0) + ' °/s<br>Eğim ' + fmt(D.pitch, 1) + '°, yatış ' + fmt(D.roll, 1) + '°<br>Yanal ' + fmt(latA, 2) + ' g / sınır ' + fmt(latLim, 2) + ' g<br>İleri ivme ' + fmt(D.a / GACC, 2) + ' g<br>Yük S/S/C ' + fmt(st.L, 1) + ' / ' + fmt(st.R, 1) + ' / ' + fmt(st.C, 1) + ' kg';
+    if (HUDX.size) $('hud').innerHTML += '<br>' + [...HUDX.values()].join('<br>');
   }
+  for (const w of WARNX.values()) warn.push(w);
   warn.sort((a, b) => (a[0] === 'bad' ? 0 : 1) - (b[0] === 'bad' ? 0 : 1));
   $('warnList').innerHTML = warn.length ? warn.map((w) => '<p class="' + w[0] + '">' + esc(w[1]) + '</p>').join('') : '<p class="ok">Uyarı yok.</p>';
   $('chips').innerHTML = (warn.length ? warn.slice(0, narrowVp() && UI.drive ? 2 : 4) : [['ok', 'Denge uygun']]).map((w) => '<span class="' + w[0] + '">' + esc(w[1]) + '</span>').join('');
@@ -1901,9 +2166,10 @@ function setDrive(on) {
   $('bDrive').setAttribute('aria-pressed', String(on)); $('bDrive').textContent = on ? 'Sürüşü bitir' : 'Sür';
   $('bHome').disabled = !on; $('joy').hidden = !on; $('hud').hidden = !on;
   if (on) { cancelPlacing(); if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); renderer.domElement.focus({ preventScroll: true }); D.v = D.w = D.a = 0; D.blocked = D.hit = ''; hint(matchMedia('(pointer: coarse)').matches ? 'Sürüş kolunu sürükle: yukarı ileri, yanlar dönüş.' : 'W A S D ya da oklarla sür, Boşluk sert fren. Dokunmatikte sürüş kolunu kullan.', 3500); }
-  else { D.X = D.Y = D.psi = D.v = D.w = D.a = 0; D.keys.clear(); D.auto = null; setCasterYaw(0); sun.position.set(-1800, -1400, 4200); sun.target.position.set(0, 0, 0); sun.target.updateMatrixWorld(); }
+  else { D.X = D.Y = D.psi = D.v = D.w = D.a = 0; D.keys.clear(); D.auto = null; D.cmd = null; D.estop = false; setCasterYaw(0); sun.position.set(-1800, -1400, 4200); sun.target.position.set(0, 0, 0); sun.target.updateMatrixWorld(); }
   poseRobot(); attachGizmo(); updateSelBox(); sensorsDirty = true; refreshSim(true); layoutOverlays();
   if (!on) setView('persp');
+  BUS.emit('drive', { on });
 }
 $('bDrive').addEventListener('click', () => setDrive(!UI.drive));
 $('bHome').addEventListener('click', () => { const prev = D.mid.clone(); D.X = D.Y = D.psi = D.v = D.w = D.a = 0; poseRobot(); if (UI.follow) { const d = D.mid.clone().sub(prev); camera.position.add(d); controls.target.add(d); } refreshSim(); });
@@ -1934,7 +2200,7 @@ $('bUndo').addEventListener('click', undo);
 $('bRedo').addEventListener('click', redo);
 $('cSnap').addEventListener('change', (e) => { UI.snap = e.target.checked; attachGizmo(); save(); });
 $('cGlass').addEventListener('change', (e) => { UI.glass = e.target.checked; afterChange({ base: true, hist: false }); save(); });
-$('cDeck').addEventListener('change', (e) => { UI.deck = e.target.checked; const d = baseSurfMeshes.find((m) => m.name === 'deck'); if (d) d.visible = UI.deck; sensorsDirty = true; markDirty(); save(); });
+$('cDeck').addEventListener('change', (e) => { UI.deck = e.target.checked; const d = baseSurfMeshes.find((m) => m.name === 'deck'); if (d) d.visible = UI.deck; SELF.dirty = true; sensorsDirty = true; markDirty(); save(); });
 [['sCom', 'com'], ['sLidar', 'lidar'], ['sCam', 'cam'], ['sUs', 'us'], ['sPip', 'pip']].forEach(([id, k]) => $(id).addEventListener('change', (e) => {
   UI.show[k] = e.target.checked;
   partsG.traverse((c) => { if (c.name === 'frustum') c.visible = UI.show.cam; if (c.name === 'cone') c.visible = UI.show.us; });
@@ -2051,9 +2317,178 @@ function loop(t) {
   requestAnimationFrame(loop);
   const dt = Math.min(0.05, Math.max(0, (t - last) / 1000)); last = t;
   controls.update();
-  if (UI.drive) { stepDrive(dt); refreshSim(); }
+  if (UI.drive) {
+    // sabit adım (50 Hz) kare hızından bağımsız; scale ile hızlandırılır, kare başına en çok maxPerFrame adım
+    if (!SIM.paused) { SIM.acc = Math.min(SIM.acc + dt * SIM.scale, SIM.dt * SIM.maxPerFrame); while (SIM.acc >= SIM.dt - 1e-9) { simTick(); SIM.acc -= SIM.dt; } }
+    refreshSim();
+  }
+  BUS.emit('frame', { dt, t });
   if ((sensorsDirty || UI.drive) && t - lastScan >= 100) { scanSensors(); lastScan = t; sensorsDirty = false; refreshSim(); }
   if (dirty) { dirty = false; renderFrame(); }
+}
+
+/* ================= modül API'leri (sim/CONTRACT.md) ================= */
+const SIM = { hz: 50, dt: 0.02, t: 0, n: 0, acc: 0, scale: 1, paused: false, maxPerFrame: 60 };
+// bir adım: dünya (yayalar) -> denetim (otonom komut) -> fizik -> hakem/enerji
+function simTick() {
+  const ev = { t: SIM.t, dt: SIM.dt, n: SIM.n };
+  BUS.emit('tick:pre', ev); BUS.emit('tick:control', ev);
+  stepDrive(SIM.dt);
+  SIM.t += SIM.dt; SIM.n++;
+  ev.t = SIM.t; ev.n = SIM.n; BUS.emit('tick:post', ev);
+}
+const CLOCK = {
+  hz: SIM.hz, dt: SIM.dt,
+  get t() { return SIM.t; }, get n() { return SIM.n; }, get scale() { return SIM.scale; }, get paused() { return SIM.paused; },
+  get running() { return UI.drive && !SIM.paused; },
+  pause(on) { SIM.paused = on !== false; },
+  setScale(k) { SIM.scale = clamp(+k || 1, 0.05, 500); },
+  reset() { SIM.t = 0; SIM.n = 0; SIM.acc = 0; },
+  // eşzamanlı n adım (başsız test); çizim/DOM yok. until() true olunca durur. Dönüş: çalışan adım sayısı
+  step(n, until) {
+    if (!UI.drive) setDrive(true);
+    let i = 0; const N = Math.max(0, Math.floor(n));
+    for (; i < N; i++) { if (until && until()) break; simTick(); }
+    sensorsDirty = true; markDirty();
+    return i;
+  },
+  runUntil(pred, maxTicks) { return CLOCK.step(maxTicks, pred); }
+};
+const ROBOT = {
+  group: robot, baseGroup: baseG, partsGroup: partsG,
+  pose: () => ({ x: D.X, y: D.Y, z: D.mid.z, yaw: D.psi, pitch: D.pitch, roll: D.roll }),
+  // robotu dünyada konumla (sürüş modunu açar); takip açıksa kamera da taşınır
+  setPose(x, y, yaw) {
+    if (!UI.drive) setDrive(true);
+    const prev = D.mid.clone();
+    D.X = +x || 0; D.Y = +y || 0; D.psi = +yaw || 0; D.v = D.w = D.a = 0; poseRobot();
+    if (UI.follow) { const d = D.mid.clone().sub(prev); camera.position.add(d); controls.target.add(d); }
+    sensorsDirty = true; markDirty();
+  },
+  state() {
+    const t = S.base.track / 1000;
+    return { t: SIM.t, v: D.v, w: D.w, a: D.a, vL: D.v - D.w * t / 2, vR: D.v + D.w * t / 2, pitch: D.pitch, roll: D.roll, blocked: D.blocked, hit: D.hit, estop: D.estop,
+      vmax: Math.max(0.01, Math.min(clamp(UI.vmax, 0.1, 2.5), D.vcap)), cmd: D.cmd ? { ...D.cmd } : null, driving: UI.drive, payload: !RT.noPayload };
+  },
+  setCmd(v, w) { D.cmd = { v: +v || 0, w: +w || 0 }; },
+  clearCmd() { D.cmd = null; },
+  setSpeedCap(v) { D.vcap = v > 0 ? +v : 0; },
+  setEstop(on) { const was = D.estop; D.estop = !!on; if (was !== D.estop) BUS.emit('estop', { on: D.estop, t: SIM.t }); },
+  setCoastDecel(a) { D.coast = Math.max(0.01, +a || 0.12); },
+  setPayload(on) {
+    RT.noPayload = !on;
+    for (const p of S.parts) if (PAYLOAD_K.has(p.k)) { const o = partObj.get(p.id); if (o) o.visible = !RT.noPayload; }
+    SELF.dirty = true; sensorsDirty = true; refreshSim(true); BUS.emit('payload', { on: !RT.noPayload, t: SIM.t });
+  },
+  hasPayload: () => !RT.noPayload,
+  limits: () => ({ vmax: Math.max(0.01, Math.min(clamp(UI.vmax, 0.1, 2.5), D.vcap)), vmaxUser: UI.vmax, acc: UI.acc, mu: UI.mu, track_m: S.base.track / 1000, wheelR_m: S.base.wheelD / 2000, wmax: Math.min(2.5, 2 * Math.min(clamp(UI.vmax, 0.1, 2.5), D.vcap) / (S.base.track / 1000)) }),
+  parts: () => S.parts,
+  part: (id) => byId(id),
+  partObject: (id) => partObj.get(id) || null,
+  sensors: (t) => S.parts.filter((p) => p.sen && (!t || p.sen.t === t)),
+  // parça merkezinin robot çerçevesindeki dönüşümü (ölçeksiz)
+  partMatrix(id, out) { const p = byId(id); if (!p) return null; return (out || new THREE.Matrix4()).copy(rotMat(p)).setPosition(p.x, p.y, p.z); },
+  partWorld(id, out) { const m = ROBOT.partMatrix(id, out); return m ? m.premultiply(robot.matrix) : null; },
+  // GLB (Blender) yerel noktası (mm) -> robot çerçevesi; wiring.json 'layout' formülü. ctr: GLB yüklenmediyse kullanılacak kutu merkezi
+  partLocalToRobot(id, local, out, ctr) {
+    const p = byId(id), c = p && CBY[p.k]; if (!p || !c) return null;
+    const G = GLB[p.k], cc = G && G.status === 'glb' ? [G.ctr.x, G.ctr.y, G.ctr.z] : (ctr || [0, 0, 0]);
+    const v = (out || new THREE.Vector3()).set((local[0] - cc[0]) * p.w / c.w, (local[1] - cc[1]) * p.l / c.l, (local[2] - cc[2]) * p.h / c.h);
+    return v.applyMatrix4(rotMat(p)).add(_pv.set(p.x, p.y, p.z));
+  },
+  robotToWorld: (v) => v.applyMatrix4(robot.matrix),
+  worldToRobot: (v) => v.applyMatrix4(robotInv),
+  base: () => ({ params: S.base, geom: GB, surfaces: BASE_BB, wheels: wheelObjs, caster: casterG }),
+  statics: () => lastStatic,
+  massList: () => massList(),
+  extents: () => extents(),
+  colliders() { if (SELF.dirty) buildSelfPrims(); return SELF.prims; }
+};
+const RAY = { cast: castRay, scanPlanar, test: rayPrim, last: RH, box: primBox, cyl: primCyl, convex: primConvex, fromMatrix: primFrom, move: movePrim, index: makeIndex };
+const ENV0 = { far: camera.far, fogNear: scene.fog.near, fogFar: scene.fog.far, maxDistance: controls.maxDistance };
+const WORLD = {
+  testGroup: world,
+  get env() { return ENV; },
+  // env: { id, terrain(x, y) -> mm, surface(x, y) -> { kind, mu, crr } | null, groundZ?, view?: { far, fogNear, fogFar, maxDistance } } | null
+  setEnv(env) {
+    ENV = env || null; world.visible = !ENV;
+    const v = (ENV && ENV.view) || {};
+    camera.far = v.far || ENV0.far; camera.updateProjectionMatrix();
+    scene.fog.near = v.fogNear || ENV0.fogNear; scene.fog.far = v.fogFar || ENV0.fogFar;
+    controls.maxDistance = v.maxDistance || ENV0.maxDistance;
+    sensorsDirty = true; markDirty(); BUS.emit('env', { id: ENV ? ENV.id : 'test' });
+  },
+  terrain: (x, y) => terrain(x, y),
+  surfaceAt: (x, y) => (ENV && ENV.surface ? ENV.surface(x, y) : null),
+  // src: { id, raycast?(ox,oy,oz,dx,dy,dz,near,far,opt) -> {d,nx,ny,nz,name}|null, prims?: [], near?(x,y,r) -> ayak izleri, fps?: [], enabled? }
+  addSource(src) { if (!src || !src.id) throw new Error('kaynak id gerekli'); WORLD.removeSource(src.id); SOURCES.push(src); sensorsDirty = true; return src; },
+  removeSource(id) { const i = SOURCES.findIndex((s) => s.id === id); if (i >= 0) SOURCES.splice(i, 1); },
+  sources: () => SOURCES.slice(),
+  collides: (X, Y, psi) => collides(X, Y, psi)
+};
+const HUDX = new Map(), WARNX = new Map(), ATTRX = new Map();
+const UIX = {
+  // kart ekle: col 'right' (Otonom sekmesi) | 'left' (parça paleti sütunu). Dönen öğe kartın gövdesi.
+  addPanel(o) {
+    o = o || {};
+    const card = document.createElement('div'); card.className = 'card'; card.id = 'mod-' + (o.id || 'x');
+    const h = document.createElement('h2'); h.textContent = o.title || ''; card.appendChild(h);
+    const body = document.createElement('div'); card.appendChild(body);
+    if (o.col === 'left') $('pane-pal').appendChild(card);
+    else { $('pane-oto').appendChild(card); $('pane-oto').hidden = false; $('tabOto').hidden = false; }
+    return body;
+  },
+  addButton(label, fn, o) {
+    o = o || {};
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'tb' + (o.cls ? ' ' + o.cls : ''); b.textContent = label;
+    if (o.id) b.id = o.id; if (o.title) b.title = o.title;
+    b.addEventListener('click', fn); $('grpOto').appendChild(b); $('grpOto').hidden = false; return b;
+  },
+  setHud(key, html) { if (html == null) HUDX.delete(key); else HUDX.set(key, String(html)); markDirty(); },
+  setWarn(key, level, text) { if (!text) WARNX.delete(key); else WARNX.set(key, [level === 'bad' ? 'bad' : level === 'ok' ? 'ok' : 'warn', String(text)]); },
+  setAttribution(key, html) { if (!html) ATTRX.delete(key); else ATTRX.set(key, String(html)); $('attr').innerHTML = [...ATTRX.values()].join(' · '); $('attr').hidden = !ATTRX.size; },
+  note(text) { const f = $('fileNote'); f.hidden = false; f.textContent = (f.textContent ? f.textContent + ' ' : '') + text; },
+  hint: (t, ms) => hint(t, ms),
+  showTab: (k) => showTab(k, false),
+  refresh: () => refreshSim(true),
+  esc, fmt
+};
+// tohumlu rastgele sayı: akış k, tohum seed + k (realism.json rng)
+const SEED = (() => { const v = Math.round(n(HASH.get('seed'), 20260919)); return v >>> 0; })();
+function rngStream(k) {
+  let a = (SEED + (k | 0)) >>> 0; a = Math.imul(a ^ (a >>> 16), 0x45d9f3b) >>> 0; a = Math.imul(a ^ (a >>> 16), 0x45d9f3b) >>> 0; a = (a ^ (a >>> 16)) >>> 0;
+  return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+}
+function gauss(r) { let u = 0; while (u === 0) u = r(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * r()); }
+const STORE = {
+  get(key, def) { try { const v = localStorage.getItem('robotour-sim3d-' + key); return v === null ? def : JSON.parse(v); } catch (e) { return def; } },
+  set(key, val) { if (TEST) return false; try { localStorage.setItem('robotour-sim3d-' + key, JSON.stringify(val)); return true; } catch (e) { return false; } }
+};
+async function fetchJSON(path) { const r = await fetch(path, { cache: 'no-cache' }); if (!r.ok) throw new Error(path + ': HTTP ' + r.status); return r.json(); }
+const MOD_ORDER = ['course', 'harness', 'autonomy', 'race'];
+const MODSTAT = {};
+const ctx = {
+  version: 1, THREE, scene, renderer, camera, controls,
+  flags: HASH, test: TEST, seed: SEED, rng: rngStream, gauss,
+  bus: BUS, on: BUS.on, off: BUS.off, emit: BUS.emit,
+  clock: CLOCK, robot: ROBOT, ray: RAY, world: WORLD, ui: UIX, store: STORE,
+  fetchJSON, mods: {}, status: MODSTAT,
+  drive: (on) => { if (!!on !== UI.drive) setDrive(!!on); }, isDriving: () => UI.drive,
+  markDirty: () => markDirty(), keep, parts: { CAT, CBY, PD, GLB }, units: { len: 'mm', mass: 'kg', time: 's', angle: 'rad' },
+  publishReport: (extra) => publishReport(extra)
+};
+window.__sim = ctx;
+function publishReport(extra) {
+  const R = { schema: 'robotour-sim3d-report/1', seed: SEED, flags: Object.fromEntries(HASH.entries()), modules: MODSTAT, ok: true, ...(extra || {}) };
+  for (const id of MOD_ORDER) { const a = ctx.mods[id]; if (a && typeof a.report === 'function') { try { R[id] = a.report(); } catch (e) { R[id] = { ok: false, error: String(e && e.stack || e) }; } } }
+  R.busErrors = { ...BUS.errors };
+  R.ok = !R.error && Object.values(MODSTAT).every((s) => s.status !== 'error') && MOD_ORDER.every((id) => !R[id] || R[id].ok !== false) &&
+    (!R.modtest || Object.values(R.modtest).every((v) => v && v.ok !== false));
+  window.__simReport = R;
+  document.body.dataset.report = JSON.stringify(R);
+  if (window.parent !== window) window.parent.postMessage({ simReport: R }, '*');
+  BUS.emit('report', R);
+  return R;
 }
 
 /* ================= başlat ================= */
@@ -2090,11 +2525,14 @@ GLB_IDS.forEach((id) => { if (!GLB[id] || GLB[id].status === 'load') GLB[id] = {
 glbDone = glbTotal; loadStatus();
 {
   const nOk = GLB_IDS.filter((id) => GLB[id].status === 'glb').length;
-  if (nOk < GLB_IDS.length) {
+  if (location.protocol === 'file:') {
     $('fileNote').hidden = false;
-    $('fileNote').textContent = location.protocol === 'file:'
-      ? 'Sayfa dosyadan (file://) açıldığı için tarayıcı 3D modelleri yüklemedi (' + nOk + ' / ' + GLB_IDS.length + '); parçalar basit kutu ve silindirle gösteriliyor. Ölçüler ve hesaplar aynı. Modelleri görmek için sayfayı GitHub Pages adresinden ya da yerel bir web sunucusuyla açın.'
-      : '3D modellerin bir kısmı yüklenemedi (' + nOk + ' / ' + GLB_IDS.length + '); eksikler basit biçimle gösteriliyor. Bağlantıyı kontrol edip sayfayı yenileyin.';
+    $('fileNote').textContent = nOk < GLB_IDS.length
+      ? 'Sayfa dosyadan (file://) açıldığı için tarayıcı 3D modelleri yüklemedi (' + nOk + ' / ' + GLB_IDS.length + '); parçalar basit kutu ve silindirle gösteriliyor. Ölçüler ve hesaplar aynı. 3D modeller, otonom mod ve parkur için siteyi açın (GitHub Pages adresi ya da yerel bir web sunucusu).'
+      : 'Sayfa dosyadan (file://) açıldı; otonom mod ve parkur için siteyi açın (GitHub Pages adresi ya da yerel bir web sunucusu).';
+  } else if (nOk < GLB_IDS.length) {
+    $('fileNote').hidden = false;
+    $('fileNote').textContent = '3D modellerin bir kısmı yüklenemedi (' + nOk + ' / ' + GLB_IDS.length + '); eksikler basit biçimle gösteriliyor. Bağlantıyı kontrol edip sayfayı yenileyin.';
   }
 }
 if (!placing.part && !drag) { buildBase(); applyAnchors(); rebuildParts(); poseRobot(); renderBase(); renderPanel(); sensorsDirty = true; refreshSim(true); markDirty(); }
@@ -2209,6 +2647,55 @@ if (HASH.has('oztest')) {
   } catch (err) { R.error = String(err && err.stack || err); }
   document.body.dataset.test = JSON.stringify(R);
   if (window.parent !== window) window.parent.postMessage({ oztest: R }, '*');
+}
+
+/* ================= modüller: sim/*.js (sözleşme: sim/CONTRACT.md) ================= */
+// sırayla yüklenir; biri yoksa ya da hata verirse sayfa onsuz çalışır. #oztest yalnız çekirdeği sınar.
+if (!HASH.has('oztest')) {
+  const want = HASH.has('modul') ? HASH.get('modul').split(',').map((s) => s.trim()) : MOD_ORDER;
+  for (const id of MOD_ORDER) {
+    if (location.protocol === 'file:') { MODSTAT[id] = { status: 'file' }; continue; }
+    if (!want.includes(id)) { MODSTAT[id] = { status: 'off' }; continue; }
+    let m = null;
+    try { m = await import('./sim/' + id + '.js'); } catch (e) { MODSTAT[id] = { status: 'missing', err: String(e && e.message || e) }; continue; }
+    try {
+      const t0 = performance.now();
+      let api = await m.init(ctx); if (!api || typeof api !== 'object') api = {};
+      ctx.mods[id] = api; MODSTAT[id] = { status: 'ok', ms: Math.round(performance.now() - t0) };
+      Object.defineProperty(api, '__module', { value: m, enumerable: false });
+    } catch (e) { MODSTAT[id] = { status: 'error', err: String(e && e.stack || e) }; console.error('[sim3d] modül ' + id, e); }
+  }
+  window.__simReady = true; document.body.dataset.ready = JSON.stringify(MODSTAT);
+  BUS.emit('ready', { status: MODSTAT });
+  // başsız test: #otonom&tur=1&adim=N | sure=S | rapor=1 (yarış bitene dek), seed=..., modtest
+  if (HASH.has('otonom') || HASH.has('modtest')) {
+    const extra = {}, w0 = performance.now();
+    try {
+      if (HASH.has('modtest')) {
+        extra.modtest = {};
+        for (const id of MOD_ORDER) { const a = ctx.mods[id], m = a && a.__module; if (m && typeof m.selfTest === 'function') { try { extra.modtest[id] = await m.selfTest(ctx); } catch (e) { extra.modtest[id] = { ok: false, error: String(e && e.stack || e) }; } } }
+      }
+      if (HASH.has('otonom')) {
+        const opts = { round: HASH.get('tur') || '1', scenario: HASH.get('senaryo') || null, seed: SEED, flags: HASH, headless: HASH.has('adim') || HASH.has('sure') || HASH.has('rapor') };
+        const starter = ctx.mods.race && typeof ctx.mods.race.start === 'function' ? 'race' : ctx.mods.autonomy && typeof ctx.mods.autonomy.start === 'function' ? 'autonomy' : null;
+        extra.started = starter;
+        if (starter) await ctx.mods[starter].start(opts); else ctx.drive(true);
+        if (opts.headless) {
+          const w1 = performance.now();
+          let ticks;
+          if (HASH.has('adim')) ticks = CLOCK.step(clamp(Math.round(n(HASH.get('adim'), 0)), 0, 1e7));
+          else if (HASH.has('sure')) ticks = CLOCK.step(Math.round(clamp(n(HASH.get('sure'), 0), 0, 86400) * SIM.hz));
+          else ticks = CLOCK.runUntil(() => !!(ctx.mods.race && typeof ctx.mods.race.done === 'function' && ctx.mods.race.done()), Math.round(clamp(n(HASH.get('azami'), 4200), 1, 86400) * SIM.hz));
+          const wall = performance.now() - w1, P = ROBOT.pose();
+          extra.core = { ticks, simTime_s: +SIM.t.toFixed(3), wall_ms: Math.round(wall), ms_per_tick: ticks ? +(wall / ticks).toFixed(4) : 0,
+            pose: { x: +P.x.toFixed(1), y: +P.y.toFixed(1), yaw: +P.yaw.toFixed(5) }, v: +D.v.toFixed(4), hit: D.hit, blocked: D.blocked };
+          scanSensors(); refreshSim(true); markDirty();
+        }
+      }
+    } catch (e) { extra.error = String(e && e.stack || e); }
+    extra.wall_ms = Math.round(performance.now() - w0);
+    if (HASH.has('modtest') || HASH.has('adim') || HASH.has('sure') || HASH.has('rapor')) publishReport(extra);
+  }
 }
 </script>
 </body>
