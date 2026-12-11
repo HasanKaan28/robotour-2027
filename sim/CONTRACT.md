@@ -79,7 +79,7 @@ clock.hz = 50; clock.dt = 0.02          // s
 clock.t, clock.n                         // simulated seconds, ticks since page load (never reset by the core)
 clock.running                            // drive mode on and not paused
 clock.pause(on = true); clock.paused
-clock.setScale(k); clock.scale           // real-time multiplier for the interactive loop (0.05 to 500); at most 60 ticks per frame
+clock.setScale(k); clock.scale           // real-time multiplier for the interactive loop (0.05 to 500); the loop accumulates real frame time (≤ 1 s per frame), at most 60 ticks per frame
 clock.reset()                            // t = n = 0 (race calls this at round start if it wants round time = clock.t)
 clock.step(n, until?) -> ticksRun        // synchronous; turns drive mode on; no render, no DOM; stops early when until() is true
 clock.runUntil(pred, maxTicks) -> ticksRun
@@ -106,7 +106,7 @@ robot.baseGroup, robot.partsGroup   // rebuilt and DISPOSED by the core on every
 robot.pose()  -> { x, y, z, yaw, pitch, roll }     // mm, rad (yaw = ψ), pitch/roll deg; truth, not an estimate
 robot.setPose(x, y, yaw)    // teleport (turns drive mode on, zeroes v/ω/a, moves the follow camera)
 robot.state() -> { t, v, w, a, vL, vR, pitch, roll, blocked, hit, estop, vmax, cmd, driving, payload }
-robot.setCmd(v, w)          // m/s, rad/s; overrides keyboard/joystick; still limited by accel (UI acc m/s²), vmax, wmax = min(2.5, 2·vmax/track)
+robot.setCmd(v, w)          // m/s, rad/s; overrides keyboard/joystick; still limited by accel (UI acc m/s², also when slowing: no hard-brake path yet), vmax, wmax = min(2.5, 2·vmax/track)
 robot.clearCmd()
 robot.setSpeedCap(mps)      // harness: battery-limited top speed; Infinity = none
 robot.setEstop(on)          // motor power cut: commands ignored, robot coasts (decel = surface crr·g, else coast decel); emits 'estop'
@@ -127,7 +127,7 @@ robot.massList(), robot.extents() -> { x0, x1, y0, y1, z0, z1 }   // robot-frame
 robot.colliders()           // self ray proxies (robot frame), rebuilt lazily after layout changes
 ```
 
-Core physics notes: wheels are placed on `terrain(x, y)`; a step taller than ¼ wheel diameter blocks (`state().blocked`). Any footprint contact stops the motion: `state().hit` = obstacle name, plus a `collision` event on each new contact. The keyboard/joystick still drive when no `cmd` is set. Space (hard brake) overrides `cmd`, so a human can always stop the robot. Ending drive mode ("Sürüşü bitir") clears `cmd` and `estop` and emits `drive {on:false}`; modules must stop their runs on it.
+Core physics notes: wheels are placed on `terrain(x, y)`; a step taller than ¼ wheel diameter blocks (`state().blocked`). Any footprint contact stops the motion (a robot overlapped by a moving actor stays blocked until the actor moves away): `state().hit` = obstacle name, plus a `collision` event on each new contact. The keyboard/joystick still drive when no `cmd` is set. Space (hard brake) overrides `cmd`, so a human can always stop the robot. Ending drive mode ("Sürüşü bitir") clears `cmd` and `estop` and emits `drive {on:false}`; modules must stop their runs on it.
 
 ### 3.3 `ctx.ray`: proxies only, never GLB meshes
 
@@ -138,7 +138,7 @@ ray.box(x, y, z, w, l, h, yaw, meta) -> prim     // centre mm, size mm, yaw rad 
 ray.cyl(x, y, z, d, h, meta) -> prim             // vertical cylinder: centre, diameter, height
 ray.convex(planes[], boundingSphere[4], meta)    // planes [nx,ny,nz,d,…], inside = n·p ≤ d (e.g. ramps, building prisms)
 ray.fromMatrix(k, matrix4, meta)                 // 'box'|'cyl' from a unit-shape matrix (meta.ax = cylinder axis 0|1|2)
-ray.move(prim, x, y, z, yaw)                     // re-place a box/cyl (keeps size); use for moving actors
+ray.move(prim, x, y, z, yaw)                     // re-place a box/cyl (keeps size) and its fp (x, y, box yaw); use for moving actors
 ray.index(prims, cellMm = 4000) -> { raycast, near, prims, bounds }   // uniform 2D grid for static prim sets
 ray.cast(ox, oy, oz, dx, dy, dz, far, opt) -> hit | null
     // world mm, d unit; opt { near = 0, self = true, world = true, ground = true, skipUp = false, exclude: partId }
@@ -162,7 +162,7 @@ world.terrain(x, y), world.surfaceAt(x, y)
 world.addSource(src) / removeSource(id) / sources()
   src = { id, enabled?: bool,
           raycast?(ox,oy,oz,dx,dy,dz,near,far,opt) -> { d, nx, ny, nz, name, prim? } | null,   // e.g. index.raycast
-          prims?: [],              // small linear list (≤ ~100), used when raycast is absent
+          prims?: [],              // small linear list (≤ ~100): rays when raycast is absent, collisions via each prim.fp when near/fps are absent
           near?(x, y, rMm) -> footprints[],   // e.g. index.near
           fps?: [] }               // small linear footprint list, used when near is absent
 world.collides(X, Y, psi) -> name | ''
@@ -203,11 +203,11 @@ UI rules:
 | Event | Payload | From |
 | --- | --- | --- |
 | `tick:pre`, `tick:control`, `tick:post` | `{ t, dt, n }` | core clock |
-| `frame` | `{ dt, t }` (real time, ms) | core render loop |
+| `frame` | `{ dt, t }`: dt real seconds since the last frame (capped at 0.05), t the rAF timestamp in ms | core render loop |
 | `layout` | `{ ids: Set|null, rebuilt }` (part moved or rebuilt; fires on every drag move, so debounce heavy work) | core |
 | `base` | `{ params, geom }` (base dimensions changed) | core |
 | `drive` | `{ on }` | core |
-| `collision` | `{ name, t, x, y }` | core physics |
+| `collision` | `{ name, t, x, y }`; can fire again during one contact (e.g. while the robot turns against the obstacle), so race must latch it per attempt | core physics |
 | `estop` | `{ on, t }` | core (robot.setEstop) |
 | `payload` | `{ on, t }` | core (robot.setPayload) |
 | `env` | `{ id }` ('test' or env id) | core |
