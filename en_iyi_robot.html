@@ -143,12 +143,12 @@ footer{max-width:1180px;margin:0 auto;padding:20px;color:var(--ink-soft);font-si
       <li>Taban: 1 hoverboard (yalnızca STM32F103RCT6 / GD32F103RCT6 kartlı, EFeru FOC), çekiş tekerleri önde, arkada ≥ 200 mm döner destek tekeri. Şase ikinci aksı alacak şekilde yapılır: Nisan rampa testi kötü çıkarsa aynı ilandaki ikinci hoverboard takılır ve robot (b)'ye döner.</li>
       <li>Konum: M8N GPS + iyi jiroskop (BNO085, bir yedekli) + tekerlek turu. OSM rotası Dijkstra ile, hedef rotanın birkaç metre ilerisindeki nokta.</li>
       <li>Kamera: yol maskesinden yanal düzeltme ve yol dışı cezası. M8N ile yanal referans kameradır; kamera güvenini kaybederse robot yavaşlar, gerekirse ışık yakıp durur (cezasız). Kamerasız sürüş ancak RTK aşamasından sonra.</li>
-      <li>Engel: RPLidar C1 ve 3 ultrasonik. Bilgisayar Intel NUC i5-8259U, 36 V paketten Pololu 12 V çeviriciyle.</li>
+      <li>Engel: RPLidar C1 ve 3 ultrasonik. Tek bilgisayar NVIDIA Jetson Orin Nano Super (8 GB): navigasyon ve kamera modeli aynı kartta çalışır. 36 V paketten Pololu 12 V çeviriciyle beslenir <span class="tag unv">Jetson DC giriş aralığı doğrulanmadı</span>; 12 V uymuyorsa uygun çevirici alınır. Eğitim kendi RTX 5070 Ti dizüstümüzde, model TensorRT'ye çevrilip Jetson'a konur.</li>
       <li>Mart 2027 kapısı: M8N ağaç altında tutmazsa UM980 + geodezik anten + düzeltme servisi (FBiHPOS ya da PointPerfect) alınır.</li>
     </ul>
     <div class="stats">
-      <div class="stat"><b>1.960 KM</b><span>linkli parçalar (BiH 1.386 + ithal 574)</span></div>
-      <div class="stat alt2"><b>≈ 2.210 KM</b><span>linki bulunamayan kalemlerin tahminiyle (+250). RTK ikinci aşaması dahil değil</span></div>
+      <div class="stat"><b>2.710 KM</b><span>linkli parçalar (BiH 1.301 + ithal 1.409)</span></div>
+      <div class="stat alt2"><b>≈ 2.960 KM</b><span>linki bulunamayan kalemlerin tahminiyle (+250). RTK ikinci aşaması dahil değil</span></div>
       <div class="stat alt"><b>4 → 14</b><span>taban oran → hedef. İlk yılındaki robotlar genelde 1-4 puan alır. Hedef: bir turda yükleme noktası (11) + üç turda otonom alan (3). İlk 5 için 2026'da 24 gerekiyordu</span></div>
       <div class="stat alt"><b>Nisan-Mayıs 2027</b><span>homologasyon videosu hedefi</span></div>
     </div>
@@ -388,7 +388,7 @@ footer{max-width:1180px;margin:0 auto;padding:20px;color:var(--ink-soft);font-si
     <caption>Aday mimariler: maliyet ve zorluk puanları</caption>
     <thead><tr><th scope="col">Mimari</th><th scope="col" class="num">Maliyet (KM)</th><th scope="col">Maliyet</th><th scope="col">Yapım kolaylığı</th><th scope="col">Yazılım kolaylığı</th><th scope="col">Robotour arazisinde güvenilirlik</th><th scope="col">Beklenen puan</th><th scope="col">Video süresi</th><th scope="col" class="num">Toplam</th></tr></thead>
     <tbody>
-      <tr class="win"><th scope="row">(a) Tek hoverboard üç teker (≥ 200 mm arka destek tekeri) + M8N GPS + BNO085 jiroskop + tekerlek turu + OSM rotası; kamera yardımcı; RPLidar C1</th><td class="num">1.960 linkli<br><small>+ ≈ 250 tahmin (şase, beşik)</small></td><td><span class="score s4">4</span><br><small>iki hoverboard dahil</small></td><td><span class="score s4">4</span><br><small>tek kart, şase ikinci aksa hazır</small></td><td><span class="score s4">4</span><br><small>rota takibi basit, kamera şart değil</small></td><td><span class="score s3">3</span><br><small>M8N ağaç altında, 2WD rampada</small></td><td><span class="score s4">4</span><br><small>≈ 20 (model)</small></td><td><span class="score s4">4</span><br><small>Nisan-Mayıs</small></td><td class="num"><b>23</b></td></tr>
+      <tr class="win"><th scope="row">(a) Tek hoverboard üç teker (≥ 200 mm arka destek tekeri) + M8N GPS + BNO085 jiroskop + tekerlek turu + OSM rotası; kamera yardımcı; RPLidar C1</th><td class="num">2.710 linkli<br><small>+ ≈ 250 tahmin (şase, beşik)</small></td><td><span class="score s4">4</span><br><small>iki hoverboard dahil</small></td><td><span class="score s4">4</span><br><small>tek kart, şase ikinci aksa hazır</small></td><td><span class="score s4">4</span><br><small>rota takibi basit, kamera şart değil</small></td><td><span class="score s3">3</span><br><small>M8N ağaç altında, 2WD rampada</small></td><td><span class="score s4">4</span><br><small>≈ 20 (model)</small></td><td><span class="score s4">4</span><br><small>Nisan-Mayıs</small></td><td class="num"><b>23</b></td></tr>
       <tr><th scope="row">(b) İki hoverboard 4 tekerlekli skid steer, aks başına bir kart, iki ayrı paket (<code>iki_hoverboard_robot.md</code>)</th><td class="num">≈ 1.812 dosyada<br><small>BNO085 + yedek akü ile ≈ 2.120; kaynak işçiliği hariç</small></td><td><span class="score s4">4</span></td><td><span class="score s3">3</span><br><small>iki kart, kaynaklı şase; iki kartlı kurulum ROS sürücülerinde denenmemiş</small></td><td><span class="score s3">3</span><br><small>kayarak dönüşte odometri bozulur</small></td><td><span class="score s4">4</span><br><small>kum ve rampada iyi; asfaltta yerinde dönüş zor</small></td><td><span class="score s3">3</span><br><small>≈ 19 (model)</small></td><td><span class="score s3">3</span><br><small>Mayıs-Haziran</small></td><td class="num">20</td></tr>
       <tr><th scope="row">(c) GNSS-RTK ağırlıklı, kamerasız ("Unidroids tarzı": UM980 + geodezik anten + kaliteli jiroskop + lidar)</th><td class="num">≈ 2.500-3.500<br><small>(a) + RTK aşaması; ucuz AliExpress yolu linksiz</small></td><td><span class="score s2">2</span></td><td><span class="score s4">4</span></td><td><span class="score s4">4</span><br><small>waypoint takibi basit</small></td><td><span class="score s3">3</span><br><small>Stromovka'da kanıtlı; ağaç ve bakır çatı yansıması, düzeltme servisi sözleşmesi</small></td><td><span class="score s3">3</span><br><small>≈ 16 (model), iki uçlu</small></td><td><span class="score s4">4</span><br><small>Nisan-Mayıs</small></td><td class="num">20</td></tr>
       <tr><th scope="row">(d) Lidar ağırlıklı, MRVK tarzı (3B lidar + RTK + Jetson + ROS 2 Nav2 + yol ayırma)</th><td class="num">≈ 4.000-4.500<br><small>tahmin</small></td><td><span class="score s1">1</span></td><td><span class="score s2">2</span></td><td><span class="score s1">1</span><br><small>FAST-LIVO2, MPPI ayarı</small></td><td><span class="score s3">3</span></td><td><span class="score s2">2</span><br><small>≈ 12</small></td><td><span class="score s1">1</span><br><small>Temmuz ve sonrası</small></td><td class="num">10</td></tr>
@@ -450,7 +450,7 @@ footer{max-width:1180px;margin:0 auto;padding:20px;color:var(--ink-soft);font-si
   <div class="diagram">
   <svg viewBox="0 0 980 560" role="img" aria-labelledby="svgt svgd" xmlns="http://www.w3.org/2000/svg">
     <title id="svgt">Seçilen robotun blok diyagramı</title>
-    <desc id="svgd">Solda güç zinciri: 36 V hoverboard aküsü, DC şalter-sigorta, kırmızı acil stop ve kontaktör üzerinden hoverboard ana kartına gider, kart öndeki iki göbek motorunu sürer, arkada 200 mm döner teker var. Ortada Intel NUC bilgisayar (36 V hattından, DC şalterden sonra ama kontaktörden önce, Pololu 12 V çeviriciyle beslenir; acil stop bilgisayarı kapatmaz) USB hub ile kamera, RPLidar C1, M8N GPS (ileride UM980 RTK), Arduino Nano ve hoverboard seri hattına bağlanır. Arduino Nano BNO085 jiroskopu, üç ultrasonik sensörü, yeşil yükleme düğmesini ve röleler üzerinden siren ile ışığı yönetir. Sağda yazılım katmanları: konum (GNSS, jiroskop, tekerlek turu), OSM rotası, yardımcı kamera algılaması, görev durum makinesi ve hareket kontrolü.</desc>
+    <desc id="svgd">Solda güç zinciri: 36 V hoverboard aküsü, DC şalter-sigorta, kırmızı acil stop ve kontaktör üzerinden hoverboard ana kartına gider, kart öndeki iki göbek motorunu sürer, arkada 200 mm döner teker var. Ortada Jetson Orin Nano Super bilgisayar (36 V hattından, DC şalterden sonra ama kontaktörden önce, Pololu 12 V çeviriciyle beslenir; Jetson DC giriş aralığı doğrulanmadı; acil stop bilgisayarı kapatmaz) USB hub ile kamera, RPLidar C1, M8N GPS (ileride UM980 RTK), Arduino Nano ve hoverboard seri hattına bağlanır. Arduino Nano BNO085 jiroskopu, üç ultrasonik sensörü, yeşil yükleme düğmesini ve röleler üzerinden siren ile ışığı yönetir. Sağda yazılım katmanları: konum (GNSS, jiroskop, tekerlek turu), OSM rotası, yardımcı kamera algılaması, görev durum makinesi ve hareket kontrolü.</desc>
     <defs>
       <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1f4e8c"/></marker>
       <marker id="arh" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b5820f"/></marker>
@@ -468,7 +468,7 @@ footer{max-width:1180px;margin:0 auto;padding:20px;color:var(--ink-soft);font-si
     </style>
     <text x="20" y="28" class="h">GÜÇ VE TAHRİK</text>
     <text x="330" y="28" class="h">ALGILAMA VE G/Ç</text>
-    <text x="745" y="28" class="h">YAZILIM (NUC)</text>
+    <text x="745" y="28" class="h">YAZILIM (JETSON)</text>
 
     <rect x="20" y="45" width="230" height="56" rx="10" class="pw"/><text x="34" y="68" class="t">Hoverboard aküsü 36 V</text><text x="34" y="88" class="s">+ yedek akü, 42 V şarj</text>
     <rect x="20" y="125" width="230" height="44" rx="10" class="pw"/><text x="34" y="152" class="t">DC şalter-sigorta 2P C20</text>
@@ -492,7 +492,7 @@ footer{max-width:1180px;margin:0 auto;padding:20px;color:var(--ink-soft);font-si
     <path d="M520 70 H536 V162 H558" class="ln"/><path d="M520 130 H546 V178 H558" class="ln"/><path d="M520 196 H558" class="ln"/><path d="M520 246 H558" class="ln"/><path d="M520 332 H546 V262 H558" class="ln"/>
 
     <path d="M250 160 H310 V447 H635 V444" class="lp"/><rect x="560" y="400" width="150" height="42" rx="10" class="pw"/><text x="572" y="418" class="s">Pololu 36 V → 12 V</text><text x="572" y="434" class="s">kontaktörden önce</text><path d="M635 400 V392" class="lp"/>
-    <rect x="560" y="300" width="150" height="90" rx="12" class="sw"/><text x="574" y="326" class="t">Intel NUC 8i5</text><text x="574" y="346" class="s">i5-8259U, Ubuntu,</text><text x="574" y="362" class="s">OpenVINO</text>
+    <rect x="560" y="300" width="150" height="90" rx="12" class="sw"/><text x="574" y="326" class="t">Jetson Orin Nano</text><text x="574" y="346" class="s">Super 8 GB, Ubuntu,</text><text x="574" y="362" class="s">TensorRT</text>
     <path d="M635 270 V298" class="ln"/>
 
     <rect x="745" y="45" width="215" height="58" rx="10" class="sw"/><text x="759" y="68" class="t">Konum (ana)</text><text x="759" y="88" class="s">GNSS + BNO085 + tur, EKF</text>
@@ -521,8 +521,8 @@ footer{max-width:1180px;margin:0 auto;padding:20px;color:var(--ink-soft);font-si
       <tr><td>2</td><td>İkinci hoverboard (aynı ilan, siyah, "daha az bakımlı")</td><td class="num">1</td><td class="num">100,00</td><td><a href="https://olx.ba/artikal/hoverboard-original-64324169">aynı ilan, metinde 100 KM</a></td><td>Aynı model: yedek kart ve motor (MOSFET arızası en sık arıza), gerekirse ikinci aks ((b)'ye geçiş)</td></tr>
       <tr><td>3</td><td>Yedek 36 V akü (5,2 Ah, yeni)</td><td class="num">1</td><td class="num">120,00</td><td><a href="https://olx.ba/artikal/hoverboard-baterija-hoverbord-howerboard-36v-52ah-skuter-77681535">olx.ba/…-36v-52ah-skuter-77681535</a></td><td>Turlar arasında değiştirmek için</td></tr>
       <tr><td>4</td><td>42 V 2 A şarj aleti</td><td class="num">1</td><td class="num">28,00</td><td><a href="https://olx.ba/artikal/punjac-42v-2a-za-el-romobile-trotinete-hoverboarde-81047401">olx.ba/…-hoverboarde-81047401</a></td><td>İkinci akü için. Fiş tipini sor</td></tr>
-      <tr><td>5</td><td>Bilgisayar: Intel NUC 8i5BEH, i5-8259U, 12 GB / 256 GB</td><td class="num">1</td><td class="num">280,00</td><td><a href="https://olx.ba/artikal/intel-nuc-8i5beh-mini-pc-i5-8259u-12256gb-81956738">olx.ba/…-i5-8259u-12256gb-81956738</a></td><td>Kullanılmış, adaptör yazmıyor. 12 V'u #28 Pololu verir. BIOS'ta güç sınırı (yaklaşık 25-28 W). analiz/05'in fps tahminleri bu işlemci için</td></tr>
-      <tr><td>6</td><td>5,5×2,5 mm fişli 10 A kablo (NUC besleme ucu)</td><td class="num">1</td><td class="num">15,50</td><td><a href="https://olx.ba/artikal/punjac-za-auto-sa-konektorom-55x25-7-12v-10a-a13-63b-017817-47703364">olx.ba/…-55x25-…-47703364</a></td><td>Çakmak fişi kesilir, kablo ve fiş kullanılır. NUC fişinin 5,5×2,5 olduğunu doğrula</td></tr>
+      <tr><td>5</td><td>NVMe SSD: Kingston NV3 500 GB, M.2 2280</td><td class="num">1</td><td class="num">195,00</td><td><a href="https://olx.ba/artikal/kingston-nv3-500gb-nvme-m2-5000-mbs-65881078">olx.ba/…-nvme-m2-5000-mbs-65881078</a></td><td>Yeni, satıcı mickey84, fatura ve garanti belirtilmiş. Jetson kitinde SSD olmadığı bilindiği kadarıyla; <span class="tag unv">doğrula</span>. Sistem ve kayıtlar bunda durur</td></tr>
+      <tr><td>6</td><td>5,5×2,5 mm fişli 10 A kablo (Jetson besleme ucu)</td><td class="num">1</td><td class="num">15,50</td><td><a href="https://olx.ba/artikal/punjac-za-auto-sa-konektorom-55x25-7-12v-10a-a13-63b-017817-47703364">olx.ba/…-55x25-…-47703364</a></td><td>Çakmak fişi kesilir, kablo ve fiş kullanılır. Jetson jakı doğrulanmalı: 5,5×2,5 mm olduğu doğrulanmadı</td></tr>
       <tr><td>7</td><td>Kamera: Logitech C922 (sıfır, garantili)</td><td class="num">1</td><td class="num">141,99</td><td><a href="https://olx.ba/artikal/logitech-c922-hd-pro-stream-hd-52438520">olx.ba/…-c922-hd-pro-stream-hd-52438520</a></td><td>Yardımcı algılama ve QR. Pozlama elle kilitlenir</td></tr>
       <tr><td>8</td><td>GPS: Radiolink TS100 M8N</td><td class="num">1</td><td class="num">90,00</td><td><a href="https://olx.ba/artikal/gps-modul-radiolink-ts100-m8n-za-dron-rc-avion-79669205">olx.ba/…-m8n-za-dron-rc-avion-79669205</a></td><td>Tek bantlı. Metal kalkan ve zemin plakasıyla, robotun en üstüne (Istrobotics yöntemi). Mart kapısında ölçülür</td></tr>
       <tr><td>9</td><td>Arduino Nano V3</td><td class="num">1</td><td class="num">24,00</td><td><a href="https://www.electronic.ba/p/mikrokontroler-arduino-nano-usb-v3">electronic.ba/p/mikrokontroler-arduino-nano-usb-v3</a></td><td>BNO085, sonarlar, düğme ve röleler. "Dostupno"</td></tr>
@@ -543,7 +543,7 @@ footer{max-width:1180px;margin:0 auto;padding:20px;color:var(--ink-soft);font-si
       <tr><td>24</td><td>Kablolu Xbox 360 kumanda</td><td class="num">1</td><td class="num">20,00</td><td><a href="https://olx.ba/artikal/zicani-xbox-360-kontroler-81082452">olx.ba/artikal/zicani-xbox-360-kontroler-81082452</a></td><td>Elle sürüş ve veri toplama. Kullanılmış, USB kablolu</td></tr>
       <tr><td>25</td><td>Arka döner teker 200 mm ("200/50/100")</td><td class="num">1</td><td class="num">25,00</td><td><a href="https://olx.ba/artikal/tocakkotac-okretni-20050100-54107588">olx.ba/…-okretni-20050100-54107588</a></td><td>Yeni. Malzeme ve taşıma yükü ilanda yok, sor. Havalı 200 mm döner teker olx'ta bulunamadı; bulunursa o tercih (titreşim azalır)</td></tr>
       <tr><td>26</td><td>Lehim seti (havya, kalay, pompa, multimetre)</td><td class="num">1</td><td class="num">35,00</td><td><a href="https://olx.ba/artikal/set-alata-za-lemljenje-lemilica-letkon-unimer-kalaj-pum-58314713">olx.ba/…-kalaj-pum-58314713</a></td><td></td></tr>
-      <tr class="total"><td></td><td colspan="2">Bosna toplamı (26 satır)</td><td class="num">1.386,14</td><td colspan="2"></td></tr>
+      <tr class="total"><td></td><td colspan="2">Bosna toplamı (26 satır)</td><td class="num">1.301,14</td><td colspan="2"></td></tr>
     </tbody>
   </table>
   </div>
@@ -554,7 +554,7 @@ footer{max-width:1180px;margin:0 auto;padding:20px;color:var(--ink-soft);font-si
     <thead><tr><th scope="col">#</th><th scope="col">Parça</th><th scope="col" class="num">Fiyat</th><th scope="col" class="num">KM</th><th scope="col">Link</th><th scope="col">Not</th></tr></thead>
     <tbody>
       <tr><td>27</td><td>Lidar: Slamtec RPLidar C1 (360°, dToF, 12 m)</td><td class="num">75,90 EUR</td><td class="num">148,45</td><td><a href="https://eu.robotshop.com/products/slamtec-rplidar-c1-360-dtof-laser-scanner">eu.robotshop.com/products/slamtec-rplidar-c1-360-dtof-laser-scanner</a></td><td>"In stock". Kutuda USB adaptörü olduğu sayfada yazmıyor</td></tr>
-      <tr><td>28</td><td>12 V çevirici: Pololu D36V50F12 (en çok 50 V giriş, 4,5 A)</td><td class="num">43,95 EUR</td><td class="num">85,96</td><td><a href="https://eu.robotshop.com/products/12v-45a-step-down-voltage-regulator-d36v50f12">eu.robotshop.com/products/12v-45a-step-down-voltage-regulator-d36v50f12</a></td><td>"Available on backorder", bekleme süresini sor. 42 V dolu pakette çalışır. Yalnızca NUC'u besler. Eski sepetteki AMPUL çeviricisinin yerine (AMPUL Bosna'ya göndermiyor)</td></tr>
+      <tr><td>28</td><td>12 V çevirici: Pololu D36V50F12 (en çok 50 V giriş, 4,5 A)</td><td class="num">43,95 EUR</td><td class="num">85,96</td><td><a href="https://eu.robotshop.com/products/12v-45a-step-down-voltage-regulator-d36v50f12">eu.robotshop.com/products/12v-45a-step-down-voltage-regulator-d36v50f12</a></td><td>"Available on backorder", bekleme süresini sor. 42 V dolu pakette çalışır. Yalnızca Jetson'u besler; Jetson DC giriş aralığı doğrulanmadı, 12 V uymuyorsa uygun çevirici. Eski sepetteki AMPUL çeviricisinin yerine (AMPUL Bosna'ya göndermiyor)</td></tr>
       <tr><td></td><td>Kargo (tahmin, 25 EUR)</td><td class="num"></td><td class="num">48,90</td><td>-</td><td>Bosna'ya kargo ödeme sayfasında kontrol edilmeli <span class="tag unv">tahmin</span></td></tr>
       <tr><td></td><td>Gümrük %2,5 (mal + kargo)</td><td class="num"></td><td class="num">7,08</td><td>-</td><td>Oran tahmin</td></tr>
       <tr><td></td><td>KDV %17 (mal + kargo + gümrük)</td><td class="num"></td><td class="num">49,37</td><td>-</td><td>Sayfa fiyatın AB KDV'si içerip içermediğini yazmıyor</td></tr>
@@ -581,14 +581,29 @@ footer{max-width:1180px;margin:0 auto;padding:20px;color:var(--ink-soft);font-si
 
   <div class="tablewrap">
   <table>
+    <caption>Yurt dışından, sipariş 3: Arrow (Jetson)</caption>
+    <thead><tr><th scope="col">#</th><th scope="col">Parça</th><th scope="col" class="num">Fiyat</th><th scope="col" class="num">KM</th><th scope="col">Link</th><th scope="col">Not</th></tr></thead>
+    <tbody>
+      <tr><td>30</td><td>Bilgisayar: NVIDIA Jetson Orin Nano Super Developer Kit (8 GB), AB bölgesi SKU 945-13766-0005-000</td><td class="num">399 USD</td><td class="num">671,12</td><td><a href="https://www.arrow.com/en/products/945-13766-0005-000/nvidia.html">arrow.com/…/945-13766-0005-000/nvidia.html</a></td><td>Stokta (1 adet görüldü). 1 USD ≈ 0,86 EUR varsayıldı. Yaklaşık 67 TOPS (INT8, seyrek), 7-25 W. Kitte SSD yok, #5 gerekir</td></tr>
+      <tr><td></td><td>Kargo (100 USD üstü uluslararası standart kargo ücretsiz)</td><td class="num"></td><td class="num">0,00</td><td>-</td><td>Arrow'da sepette Bosna denenmedi <span class="tag unv">tahmin</span></td></tr>
+      <tr><td></td><td>Gümrük %2,5 (mal + kargo)</td><td class="num"></td><td class="num">16,78</td><td>-</td><td>Oran tahmin. DDP değil: kurye teslimde BiH gümrüğünü ve KDV'yi tahsil eder</td></tr>
+      <tr><td></td><td>KDV %17 (mal + kargo + gümrük)</td><td class="num"></td><td class="num">116,94</td><td>-</td><td>Tahmin; sepette Bosna denenmedi</td></tr>
+      <tr><td></td><td>Posta / acente işlem ücreti</td><td class="num"></td><td class="num">30,00</td><td>-</td><td><span class="tag unv">tahmin</span></td></tr>
+      <tr class="total"><td></td><td colspan="2">Sipariş 3 toplamı</td><td class="num">834,84</td><td colspan="2"></td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="tablewrap">
+  <table>
     <caption>Toplamlar</caption>
     <thead><tr><th scope="col">Kalem</th><th scope="col" class="num">KM</th><th scope="col" class="num">EUR karşılığı</th></tr></thead>
     <tbody>
-      <tr><td>Bosna (26 satır)</td><td class="num">1.386,14</td><td class="num">708,72</td></tr>
-      <tr><td>İthalat (iki sipariş, kargo + gümrük + KDV + işlem dahil)</td><td class="num">573,86</td><td class="num">293,41</td></tr>
-      <tr class="total"><td>Linkli parçaların toplamı</td><td class="num">1.960,00</td><td class="num">1.002,13</td></tr>
+      <tr><td>Bosna (26 satır)</td><td class="num">1.301,14</td><td class="num">665,26</td></tr>
+      <tr><td>İthalat (üç sipariş, kargo + gümrük + KDV + işlem dahil)</td><td class="num">1.408,70</td><td class="num">720,26</td></tr>
+      <tr class="total"><td>Linkli parçaların toplamı</td><td class="num">2.709,84</td><td class="num">1.385,52</td></tr>
       <tr><td>Linki bulunamayan kalemler için tahmin (aşağıdaki not, toplamın içinde DEĞİL)</td><td class="num">≈ 250</td><td class="num">≈ 128</td></tr>
-      <tr class="total"><td>Tahminle birlikte</td><td class="num">≈ 2.210</td><td class="num">≈ 1.130</td></tr>
+      <tr class="total"><td>Tahminle birlikte</td><td class="num">≈ 2.960</td><td class="num">≈ 1.510</td></tr>
     </tbody>
   </table>
   </div>
@@ -627,7 +642,7 @@ footer{max-width:1180px;margin:0 auto;padding:20px;color:var(--ink-soft);font-si
       <h3>Alt katman</h3>
       <ul>
         <li><a href="https://github.com/EFeru/hoverboard-firmware-hack-FOC">EFeru/hoverboard-firmware-hack-FOC</a>: <code>VARIANT_USART</code>, FOC hız kipi. Wiki'nin test sırası: tekerlekler havada önce SIN + ADC, sonra FOC gerilim, sonra FOC hız. Tekerlek tick'i için <a href="https://github.com/hoverboard-robotics/hoverboard-firmware-hack-FOC">hoverboard-robotics</a> çatalı. <code>config.h</code>: <code>SERIAL_TIMEOUT</code> düşük, <code>I_MOT_MAX</code> başta 8-10 A, <code>INACTIVITY_TIMEOUT</code> kapalı. Eğimde dururken konum tutma test edilir (Unidroids'te reset hatası vardı).</li>
-        <li>Arduino Nano: BNO085 (I²C ya da UART-RVC), 3 sonar, düğme ve röleler. NUC'a basit seri protokol.</li>
+        <li>Arduino Nano: BNO085 (I²C ya da UART-RVC), 3 sonar, düğme ve röleler. Jetson'a basit seri protokol.</li>
         <li><a href="https://github.com/Slamtec/rplidar_sdk">Slamtec/rplidar_sdk</a> (C1 destekli) ya da bir Python sürücüsü.</li>
         <li><code>pyserial</code> + <code>pynmea2</code> (GPS, hAcc dahil), OpenCV QR okuyucu (<code>geo:lat,lon</code>), <code>pyzmq</code>.</li>
       </ul>
@@ -644,7 +659,7 @@ footer{max-width:1180px;margin:0 auto;padding:20px;color:var(--ink-soft);font-si
       <h3>Kamera (yardımcı)</h3>
       <ul>
         <li>Görev: yol maskesinden yanal hata (görüntü uzayında orta çizgi) ve yol dışı pikselleri "pahalı" sayan bir maliyet haritası. Kavşak kararı haritanın, kamera yalnızca doğrular.</li>
-        <li>1. adım: HSV ile robotun önündeki yamadan renk modeli. 2. adım: SegFormer-B0 ya da YOLO11n-seg, OpenVINO ile NUC CPU'sunda. analiz/05'in tahmini 256×448 girişte 13-20 fps, 512×512'de 6-9 fps <span class="tag unv">ölçülmeli</span> (ilk iş <code>benchmark_app</code>).</li>
+        <li>1. adım: HSV ile robotun önündeki yamadan renk modeli. 2. adım: SegFormer-B0 ya da YOLO11n-seg, TensorRT ile Jetson'da. Eğitim RTX 5070 Ti dizüstüde (CUDA), model TensorRT'ye çevrilip Jetson'a konur. Orin Nano Super yaklaşık 67 TOPS (INT8, seyrek) verir, eski NUC yaklaşık 2 TOPS'tu. SegFormer-B0 + YOLO-seg için 15 fps'te yaklaşık 5-10 TOPS gerektiği tahmin ediliyor, yani 3-6 kat pay var <span class="tag unv">tahmin, ölçülmeli</span> (ilk iş <code>trtexec</code> ile fps ölçümü). Unidroids (2026 birincisi) her şeyi tek Orin Nano 8 GB'de çalıştırdı.</li>
         <li>Veri: RUGD park/patika alt kümesi + kendi rotalarımızdan 300-500 kare (ilk model), sonra 1.000-1.500 kare. Etiket SAM 2 / Grounded-SAM 2 ile otomatik, elle düzeltme. Gölge ve parlaklık artırma, kilitli pozlama, "yol dışı koyu yüzey" sınıfı (Istrobotics'in çiçek tarhı hatası).</li>
         <li>M8N ile kamera yanal referanstır. Güveni düşükse robot yavaşlar, uzun sürerse ışık yakıp durur. RTK aşamasından sonra güveni düşük kamera yok sayılıp GNSS rotasıyla devam edilebilir.</li>
       </ul>
@@ -670,7 +685,7 @@ footer{max-width:1180px;margin:0 auto;padding:20px;color:var(--ink-soft);font-si
       <tr><th scope="row">1. Takım lideri, entegrasyon ve test</th><td>Haftalık plan, saha testlerini yönetmek, log arşivi, kayıt videosu ve HW/SW açıklaması, organizatöre sorular, 18 yaş üstü sorumlu kişi ve hakem kişiyi belirlemek</td><td>Ocak: test protokolü ve log klasör yapısı</td></tr>
       <tr><th scope="row">2. Mekanik ve güç</th><td>Şase (atölye, ikinci aks bağlantısı hazır), 200 mm arka teker, fıçı beşiği, akü değişimi, acil stop + kontaktör, DC şalter, Pololu 12 V hattı, kablolama, su ve toz koruması, GPS kalkanı</td><td>Şubat: kumandayla sürülen, acil stopu çalışan robot</td></tr>
       <tr><th scope="row">3. Gömülü yazılım ve sürüş</th><td>EFeru yazılımını yüklemek, UART hız kontrolü, tekerlek tick'i, Arduino (BNO085, sonar, düğme, röle), hız sınırı, akım telemetrisi</td><td>Ocak: masada dönen tekerlek, Şubat: odometri</td></tr>
-      <tr><th scope="row">4. Görüntü (yardımcı) ve veri</th><td>Veri toplama (kumandayla sürüş), otomatik etiket + düzeltme, HSV ve sonra SegFormer-B0 / YOLO-seg, NUC'ta fps ölçümü, yanal hata çıkışı, QR okuma, pozlama</td><td>Nisan: GNSS rotasındaki robotu yanal olarak düzelten kamera</td></tr>
+      <tr><th scope="row">4. Görüntü (yardımcı) ve veri</th><td>Veri toplama (kumandayla sürüş), otomatik etiket + düzeltme, HSV ve sonra SegFormer-B0 / YOLO-seg, Jetson'da fps ölçümü, yanal hata çıkışı, QR okuma, pozlama</td><td>Nisan: GNSS rotasındaki robotu yanal olarak düzelten kamera</td></tr>
       <tr><th scope="row">5. Navigasyon, GNSS ve harita (ana yol)</th><td>GNSS + BNO085 + tur EKF, hAcc kuralları, Mart GPS ölçümü ve RTK kararı, OSM çıkarma ve düzeltme, rota, lidar engel kaçınma, görev durum makinesi</td><td>Mart: 300 m'lik OSM rotasını kavşak hatası olmadan izleyen robot (yanal düzeltme HSV ile)</td></tr>
     </tbody>
   </table>
@@ -682,10 +697,10 @@ footer{max-width:1180px;margin:0 auto;padding:20px;color:var(--ink-soft);font-si
   <h2 id="h-takvim">Aralık 2026 - Eylül 2027 takvimi</h2>
   <ol class="timeline">
     <li><span class="m">Aralık 2026</span><span>Organizatöre sorular (kullanıcı gönderir): 2027 tarihi, kurallar, alan yarıçapı mı çapı mı, kaydedilmiş GPS izi serbest mi. Hoverboardları al (kart fotoğrafı ve teker boyu önce sorulur), ST-Link ile EFeru yazılımını yükle, tekerlekleri havada döndür. BNO085 siparişi. Telefonla Sarajevo park yollarının videosunu çekmeye başla.</span></li>
-    <li><span class="m">Ocak 2027</span><span>Şase atölyede yapılır (ikinci aks bağlantısı dahil). Acil stop, kontaktör, DC şalter, Pololu ile NUC beslemesi. Kumandayla sürüş. NUC'a Ubuntu, Python süreç iskeleti, kayıt sistemi. Robotour <code>master</code> kurallarını yeniden oku.</span></li>
+    <li><span class="m">Ocak 2027</span><span>Şase atölyede yapılır (ikinci aks bağlantısı dahil). Acil stop, kontaktör, DC şalter, Pololu ile Jetson beslemesi. Kumandayla sürüş. Jetson'a JetPack (Ubuntu), Python süreç iskeleti, kayıt sistemi. Robotour <code>master</code> kurallarını yeniden oku.</span></li>
     <li><span class="m">Şubat</span><span>BNO085 + tur ölü hesap ve GNSS EKF. Kampüste kayıtlı noktalara GNSS ile sürüş. HSV yol maskesiyle ilk yanal düzeltme. Lidarla engelde durma. Taslak video: 10 m sürüş, engelde durma, acil stop. Kamera için veri toplamaya başla.</span></li>
     <li class="gate"><span class="m">Mart</span><span><b>GPS karar kapısı</b> (yukarıda): M8N yeterli mi, RTK siparişi ve FBiHPOS kaydı gerekir mi. OSM rotası ve ileri hedef. Parkta ilk 300 m'lik otonom rota (kavşaklar GNSS + OSM, yanal düzeltme HSV).</span></li>
-    <li class="gate"><span class="m">Nisan</span><span>Kamera yardımcısı v1 (RUGD + 300-500 Sarajevo karesi), NUC'ta fps ölçümü. Schengen vizesi randevusunu al (aylar önceden). <b>Taban kapısı:</b> kum, çakıl, kenar ve rampa testi; teker akımı sürekli 5 A'yı aşarsa ya da döner teker gevşek çakılda gömülürse ikinci aks takılır. İki döner teker yerleşimi (arkada, öne taşınmış) de denenir. <b>Homologasyon videosu v1</b> (organizatör robot hareket eder etmez video gönderilebileceğini söylüyor).</span></li>
+    <li class="gate"><span class="m">Nisan</span><span>Kamera yardımcısı v1 (RUGD + 300-500 Sarajevo karesi), Jetson'da fps ölçümü. Schengen vizesi randevusunu al (aylar önceden). <b>Taban kapısı:</b> kum, çakıl, kenar ve rampa testi; teker akımı sürekli 5 A'yı aşarsa ya da döner teker gevşek çakılda gömülürse ikinci aks takılır. İki döner teker yerleşimi (arkada, öne taşınmış) de denenir. <b>Homologasyon videosu v1</b> (organizatör robot hareket eder etmez video gönderilebileceğini söylüyor).</span></li>
     <li><span class="m">Mayıs</span><span>QR okuma, siren, yeşil düğme, görev durum makinesi. İlk tam döngü: yükleme, teslim, dönüş. 60 dakikalık akü testi.</span></li>
     <li><span class="m">Haziran</span><span>Haftada 2 park günü. Yeri bilinmeyen QR kodlarıyla sahte turlar. Hata listesi ve düzeltme. Farklı ışıkta veri toplayıp modeli yeniden eğitme.</span></li>
     <li class="gate"><span class="m">Temmuz</span><span><b>Kayıt e-postası ve son YouTube videosu</b>, yeni robot için ayrıntılı HW/SW açıklaması (2026 düzeninde son tarih Temmuz sonuydu). Yedek parça seti.</span></li>
@@ -711,7 +726,7 @@ footer{max-width:1180px;margin:0 auto;padding:20px;color:var(--ink-soft);font-si
       <tr><td>USB, kablo ya da kamera arızası</td><td>Short Circuits 2023 USB hub, ARBot 2025 USB kamera</td><td>Kısa kablo, gerilim azaltıcı bağlantı, sabit udev adları, yedek kamera, sabitlenmiş hub.</td></tr>
       <tr><td>Döner teker kumda, çakılda ya da kenarda takılır</td><td>ARBot 2023; <code>iki_hoverboard_robot.md</code> (125 mm teker için)</td><td>Arkada ≥ 200 mm destek tekeri, çekiş önde (Helhest düzeni; Unidroids tersini kullandı), kaldırım rotada engel. Nisan testi kötü çıkarsa ikinci aks.</td></tr>
       <tr><td>Fıçı düşer</td><td>Istrobotics 2025, köprü yaklaşımı</td><td>Kenarlı beşik, kayış, rampada test.</td></tr>
-      <tr><td>Tek kullanılmış paket hem motorları hem NUC'u besler; paket değişiminde NUC kapanır</td><td>60 dakikalık tur, kullanılmış akü</td><td>Yeni yedek paket (#3), 60 dakikalık akü testi (Mayıs), NUC beslemesi kontaktörden önce (acil stop bilgisayarı kapatmaz), paket yalnızca turlar arasında değişir, otomatik açılış ve hızlı başlangıç betiği.</td></tr>
+      <tr><td>Tek kullanılmış paket hem motorları hem Jetson'u besler; paket değişiminde Jetson kapanır</td><td>60 dakikalık tur, kullanılmış akü</td><td>Yeni yedek paket (#3), 60 dakikalık akü testi (Mayıs), Jetson beslemesi kontaktörden önce (acil stop bilgisayarı kapatmaz), paket yalnızca turlar arasında değişir, otomatik açılış ve hızlı başlangıç betiği.</td></tr>
       <tr><td>Kontaktör 36 V DC akımı kesemez</td><td>Kesme kapasitesi doğrulanmadı</td><td>Elektrikçi onayı, gerekirse DC kontaktör. Homologasyondan önce acil stop testi.</td></tr>
       <tr><td>Yükleme noktasında kilitlenme ya da çarpışma</td><td>2026'da 4. turda 4 takım kilitlendi, MRVK ile Cogito kafa kafaya çarpıştı</td><td>Sağdan gitme kuralı, bekleme ve yol verme davranışı, lidarla yavaşlama.</td></tr>
       <tr><td>2027 kuralları, tarih ya da yer değişir</td><td>Organizatör GPS'e dayalı çözümü ve robot boyunu tartışıyor</td><td>Ocak'ta ve Haziran'da kuralları yeniden oku. Yalnızca OSM kullan, kayıtlı GPS izine dayanma.</td></tr>
@@ -751,9 +766,9 @@ footer{max-width:1180px;margin:0 auto;padding:20px;color:var(--ink-soft);font-si
     <li>Düzeltme servisleri: <a href="https://www.fgu.com.ba/bs/ukratko.html">FBiHPOS (FGU)</a>, <a href="https://czepos.cuzk.gov.cz/">CZEPOS</a>, <a href="https://geoportal.cuzk.gov.cz/Dokumenty/CENIK.pdf">CZEPOS fiyat listesi</a> (analiz/04'ten)</li>
     <li>Parça sayfaları: <a href="https://www.digikey.ie/en/products/detail/adafruit-industries-llc/4754/13426653">BNO085 (DigiKey)</a>, <a href="https://www.digikey.ie/en/products/detail/ardusimple/AS-RTK3B-UM980-L125-NH/26255744">UM980 kartı (DigiKey)</a>, <a href="https://www.digikey.ie/en/products/detail/ardusimple/AS-ANT3B-BUDSUR-L1L2L5-25SMA/26255752">survey anten (DigiKey)</a>, <a href="https://www.pololu.com/product/4095">Pololu D36V50F12</a></li>
     <li>Önceki çalışmalar (bu klasör): robotour_briefing.md, benzer_yarismalar.md, sepet.md, unidroids_klon_maliyet.md, iki_hoverboard_robot.md</li>
-    <li>Derin analizler (analiz/): 01_robotour_sonuc_tarihcesi.md (puan dağılımı, taban oranlar), 02_robotour_takim_dosyalari.md (takım dosyaları, iki tarif, lisanslar), 03_tsukuba_nakanoshima.md (TERAKATA, Tsukuba anketi), 04_igvc_ve_digerleri.md (ucuz RTK, anten dersi, CZEPOS ve FBiHPOS), 05_hoverboard_ve_kamera.md (kart uyumu, teker boyu, döner teker hesabı, NUC fps tahmini)</li>
+    <li>Derin analizler (analiz/): 01_robotour_sonuc_tarihcesi.md (puan dağılımı, taban oranlar), 02_robotour_takim_dosyalari.md (takım dosyaları, iki tarif, lisanslar), 03_tsukuba_nakanoshima.md (TERAKATA, Tsukuba anketi), 04_igvc_ve_digerleri.md (ucuz RTK, anten dersi, CZEPOS ve FBiHPOS), 05_hoverboard_ve_kamera.md (kart uyumu, teker boyu, döner teker hesabı, eski NUC fps tahmini; bilgisayar kararı sonradan Jetson'a döndü)</li>
   </ul>
-  <div class="note"><b>Doğrulanamayanlar.</b> 2027 tarihi, yeri ve kuralları. Yükleme alanının çapı mı yarıçapı mı olduğu. Unidroids'in 164 / 156 puanı, MRVK'nin 84 / 94 puanı. Stromovka rampalarının eğimi ve kenar yükseklikleri. Hoverboard kartının işlemcisi ve teker boyu. 200 mm döner tekerin malzemesi ve taşıma yükü. Kargo, gümrük ve acente tutarları, RobotShop ve DigiKey'in Bosna'ya gönderimi. Kontaktörün DC kesme kapasitesi. NUC'ta yol ayırma hızı (yalnızca tahmin). FBiHPOS tarifesi, CZEPOS'un yabancı takıma hesap açıp açmadığı, PointPerfect'in UM980 ile uyumu ve "ayda 40 saat ücretsiz" iddiası. Teker akımı için 5 A sınırı (tek kullanıcı yorumu). Bütün olasılık ve puan tahminleri bana ait.</div>
+  <div class="note"><b>Doğrulanamayanlar.</b> 2027 tarihi, yeri ve kuralları. Yükleme alanının çapı mı yarıçapı mı olduğu. Unidroids'in 164 / 156 puanı, MRVK'nin 84 / 94 puanı. Stromovka rampalarının eğimi ve kenar yükseklikleri. Hoverboard kartının işlemcisi ve teker boyu. 200 mm döner tekerin malzemesi ve taşıma yükü. Kargo, gümrük ve acente tutarları, RobotShop ve DigiKey'in Bosna'ya gönderimi. Kontaktörün DC kesme kapasitesi. Jetson'da yol ayırma hızı (yalnızca tahmin), Jetson DC giriş aralığı ve jak tipi, kitte SSD olmadığı bilgisi, Arrow'un Bosna'ya gönderimi ve gümrük tutarı. FBiHPOS tarifesi, CZEPOS'un yabancı takıma hesap açıp açmadığı, PointPerfect'in UM980 ile uyumu ve "ayda 40 saat ücretsiz" iddiası. Teker akımı için 5 A sınırı (tek kullanıcı yorumu). Bütün olasılık ve puan tahminleri bana ait.</div>
 </section>
 </main>
 <footer>IUS Engineering Club · Robotour 2027 çalışma dosyası · Hazırlanma 9 Aralık 2026 · Fiyatlar bilgi amaçlıdır, satın almadan önce yeniden kontrol edin. <a href="index.html">← Ana sayfa</a></footer>
