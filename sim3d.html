@@ -1,0 +1,1654 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3D robot yerleşimi ve simülasyon | Robotour 2027 dosyası</title>
+<meta name="description" content="Robotun gerçek ölçekli 3D modeli: parçaları yapboz gibi yerleştir, ağırlık merkezini, teker yüklerini, devrilme sınırlarını ve sensör görüşünü canlı gör, test parkurunda sür.">
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@500&display=swap">
+<link rel="stylesheet" href="style.css">
+<style>
+.s3::before { display: none; }
+.s3 { max-width: 1680px; margin: 0 auto; padding: 14px 14px 40px; }
+.s3 h1 { font-family: var(--font-display); font-size: clamp(1.35rem, 2.4vw, 1.8rem); line-height: 1.15; margin: 0 0 4px; }
+.s3 .lead { margin: 0 0 12px; color: var(--ink-soft); max-width: 96ch; font-size: .92rem; }
+.s3 .lead b { color: var(--ink); }
+.s3-grid { display: grid; grid-template-columns: 236px minmax(0, 1fr) 340px; gap: 12px; align-items: start; }
+.col { position: sticky; top: calc(var(--nav-h) + 8px); max-height: calc(100vh - var(--nav-h) - 16px); overflow: auto; scrollbar-width: thin; }
+.card { background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius-card); padding: 10px 12px; box-shadow: var(--shadow); }
+.card + .card { margin-top: 10px; }
+.card h2 { font-family: var(--font-display); font-size: .98rem; margin: 0 0 6px; }
+.card h3 { font-size: .72rem; margin: 10px 0 4px; color: var(--ink-soft); text-transform: uppercase; letter-spacing: .05em; }
+.note { font-size: .78rem; color: var(--ink-soft); margin: 6px 0 0; line-height: 1.45; }
+.palette { display: grid; gap: 5px; }
+.chip { font: inherit; font-size: .8rem; text-align: left; line-height: 1.25; padding: 6px 8px; border-radius: 9px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); cursor: pointer; border-left-width: 5px; display: block; width: 100%; }
+.chip small { display: block; color: var(--ink-soft); font-size: .7rem; font-family: var(--font-mono); }
+.chip .q { float: right; font-family: var(--font-mono); font-size: .7rem; color: var(--ink-soft); }
+.chip:hover { background: var(--blue-wash); }
+.chip[aria-pressed=true] { background: var(--honey-wash); border-color: var(--honey); }
+.stage { background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius-card); box-shadow: var(--shadow); overflow: hidden; min-width: 0; }
+.tools { display: flex; flex-wrap: wrap; gap: 5px; padding: 7px 8px; border-bottom: 1px solid var(--line); background: var(--bg); align-items: center; }
+.tools .grp { display: flex; gap: 4px; align-items: center; flex-wrap: wrap; padding-right: 6px; margin-right: 2px; border-right: 1px solid var(--line); }
+.tools .grp:last-child { border-right: 0; }
+.tb { font: inherit; font-size: .8rem; font-weight: 600; padding: 5px 11px; border-radius: 999px; border: 1.5px solid var(--blue); background: transparent; color: var(--blue); cursor: pointer; min-height: 32px; white-space: nowrap; }
+.tb:hover { background: var(--blue-wash); }
+.tb.pri, .tb[aria-pressed=true] { background: var(--blue); color: #fff; }
+.tb.pri:hover, .tb[aria-pressed=true]:hover { background: var(--blue-deep); }
+.tb.dng { border-color: #a63a2c; color: #a63a2c; }
+.tb.dng:hover { background: #f6dcd7; }
+.tb:disabled { opacity: .45; cursor: default; }
+.tb.drive[aria-pressed=true] { background: #2d7a3a; border-color: #2d7a3a; }
+.chk { display: inline-flex; align-items: center; gap: 5px; font-size: .8rem; white-space: nowrap; }
+.chk input { width: 17px; height: 17px; margin: 0; }
+.layers { display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 0 0 8px; }
+.vp { position: relative; height: clamp(480px, calc(100vh - var(--nav-h) - 140px), 980px); background: #efeadb; touch-action: none; }
+.vp canvas { display: block; width: 100%; height: 100%; outline: none; }
+.fallback { position: absolute; inset: 0; display: grid; place-items: center; padding: 20px; text-align: center; color: var(--ink-soft); font-size: .95rem; }
+.chips { position: absolute; left: 10px; top: 10px; right: 10px; display: flex; flex-wrap: wrap; gap: 6px; pointer-events: none; }
+.chips span { font-size: .78rem; padding: 4px 10px; border-radius: 999px; background: rgba(255, 253, 247, .92); border: 1px solid var(--line); box-shadow: var(--shadow); }
+.chips .warn { background: var(--warn-wash); border-color: var(--honey); }
+.chips .bad { background: #f6dcd7; border-color: #a63a2c; color: #7d2216; font-weight: 600; }
+.chips .ok { background: var(--sage-wash); border-color: var(--sage); }
+.hint { position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); background: var(--ink); color: #fff; font-size: .8rem; padding: 6px 12px; border-radius: 999px; pointer-events: none; max-width: 90%; text-align: center; }
+.piplab { position: absolute; right: 10px; font-size: .72rem; font-weight: 600; color: #fff; background: rgba(29, 42, 58, .82); padding: 2px 8px; border-radius: 6px 6px 0 0; pointer-events: none; }
+.hud { position: absolute; left: 10px; bottom: 10px; background: rgba(255, 253, 247, .94); border: 1px solid var(--line); border-radius: 10px; padding: 6px 10px; font-family: var(--font-mono); font-size: .76rem; line-height: 1.5; pointer-events: none; box-shadow: var(--shadow); }
+.joy { position: absolute; left: 14px; bottom: 120px; width: 116px; height: 116px; border-radius: 50%; background: rgba(31, 78, 140, .12); border: 2px solid rgba(31, 78, 140, .45); touch-action: none; }
+.joy i { position: absolute; left: 50%; top: 50%; width: 46px; height: 46px; margin: -23px 0 0 -23px; border-radius: 50%; background: var(--blue); opacity: .85; }
+.joy b { position: absolute; left: 0; right: 0; top: -20px; text-align: center; font-size: .7rem; color: var(--ink-soft); font-weight: 600; }
+.pop { position: absolute; right: 10px; top: 10px; width: min(360px, calc(100% - 20px)); background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius-card); box-shadow: var(--shadow); padding: 10px 14px; font-size: .8rem; z-index: 5; max-height: calc(100% - 20px); overflow: auto; }
+.pop h2 { font-family: var(--font-display); font-size: .95rem; margin: 0 0 6px; }
+.pop dl { display: grid; grid-template-columns: auto 1fr; gap: 3px 10px; margin: 0; }
+.pop dt { font-family: var(--font-mono); font-size: .74rem; white-space: nowrap; }
+.pop dd { margin: 0; color: var(--ink-soft); }
+.stats { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.stat { background: var(--bg); border: 1px solid var(--line); border-radius: 9px; padding: 5px 8px; min-width: 0; }
+.stat.w2 { grid-column: 1 / -1; }
+.stat b { display: block; font-size: .68rem; font-weight: 600; color: var(--ink-soft); text-transform: uppercase; letter-spacing: .03em; }
+.stat span { font-family: var(--font-mono); font-size: .84rem; display: block; }
+.stat.ok { background: var(--sage-wash); border-color: var(--sage); }
+.stat.warn { background: var(--warn-wash); border-color: var(--honey); }
+.stat.bad { background: #f6dcd7; border-color: #a63a2c; }
+.bar { height: 8px; border-radius: 999px; background: var(--honey); overflow: hidden; margin-top: 3px; }
+.bar i { display: block; height: 100%; background: var(--blue); }
+.msgs { font-size: .8rem; margin-top: 6px; }
+.msgs p { margin: 4px 0 0; padding: 5px 9px; border-radius: 8px; line-height: 1.4; }
+.msgs .warn { background: var(--warn-wash); }
+.msgs .bad { background: #f6dcd7; }
+.msgs .ok { background: var(--sage-wash); }
+.form { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px 8px; }
+.form.two { grid-template-columns: 1fr 1fr; }
+.form label { display: flex; flex-direction: column; font-size: .7rem; color: var(--ink-soft); gap: 2px; min-width: 0; }
+.form label.wide, .form .wide { grid-column: 1 / -1; }
+.form input[type=number], .form input[type=text], .form select { font: inherit; font-size: .84rem; padding: 4px 6px; border: 1px solid var(--line); border-radius: 7px; background: #fff; color: var(--ink); min-height: 32px; width: 100%; }
+.form input[type=color] { width: 100%; min-height: 32px; border: 1px solid var(--line); border-radius: 7px; background: #fff; padding: 2px; }
+.form label.chk2 { flex-direction: row; align-items: center; gap: 7px; font-size: .8rem; color: var(--ink); }
+.form label.chk2 input { width: 17px; height: 17px; }
+.form .ro { font-family: var(--font-mono); font-size: .76rem; color: var(--ink); margin: 2px 0 0; }
+.btnrow { display: flex; flex-wrap: wrap; gap: 5px; margin: 8px 0 0; }
+.btnrow .tb { padding: 4px 9px; min-height: 30px; font-size: .76rem; }
+.list { list-style: none; padding: 0; margin: 0; max-height: 260px; overflow: auto; }
+.list button { font: inherit; font-size: .78rem; width: 100%; text-align: left; padding: 4px 7px; border: 0; background: transparent; border-radius: 7px; cursor: pointer; display: flex; justify-content: space-between; gap: 8px; color: var(--ink); }
+.list button:hover { background: var(--blue-wash); }
+.list button[aria-current=true] { background: var(--honey-wash); font-weight: 600; }
+.list span:last-child { font-family: var(--font-mono); color: var(--ink-soft); white-space: nowrap; }
+.tabs { display: none; }
+details.base summary { cursor: pointer; font-family: var(--font-display); font-weight: 700; font-size: .98rem; }
+details.base[open] summary { margin-bottom: 6px; }
+@media (max-width: 1180px) {
+  .s3-grid { grid-template-columns: 210px minmax(0, 1fr) 300px; }
+  .form { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 900px) {
+  .s3 { padding: 10px 8px 30px; }
+  .s3-grid { grid-template-columns: minmax(0, 1fr); }
+  .col { position: static; max-height: none; overflow: visible; }
+  .stage { order: 1; }
+  .tabs { order: 2; display: flex; gap: 4px; overflow-x: auto; }
+  .tabs button { font: inherit; font-size: .84rem; font-weight: 600; padding: 8px 12px; border-radius: 999px; border: 1.5px solid var(--blue); background: var(--paper); color: var(--blue); min-height: 40px; white-space: nowrap; }
+  .tabs button[aria-selected=true] { background: var(--blue); color: #fff; }
+  .col-left { order: 3; }
+  .col-right { order: 4; }
+  .pane { display: none; }
+  .pane.on { display: block; }
+  .card + .card { margin-top: 0; }
+  .col-right .pane.on + .pane.on { margin-top: 10px; }
+  .vp { height: 58vh; min-height: 360px; }
+  .tools { flex-wrap: nowrap; overflow-x: auto; }
+  .tools .grp { flex-wrap: nowrap; }
+  .tb { min-height: 38px; }
+  .palette { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+  .joy { bottom: 110px; }
+}
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+<a class="skip" href="#icerik">İçeriğe geç</a>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">IEC</span>Robotour 2027 dosyası</a>
+    <nav class="nav" aria-label="Bölümler">
+      <a href="index.html">Ana sayfa</a>
+      <a href="en_iyi_robot.html" class="nav-decision">En iyi robot</a>
+      <a href="sandbox.html" class="nav-decision">Sandbox (üstten görünüş)</a>
+      <a href="sim3d.html" class="nav-decision is-active" aria-current="page">3D simülasyon</a>
+    </nav>
+  </div>
+</header>
+
+<main id="icerik" class="s3">
+  <h1>3D robot yerleşimi ve simülasyon</h1>
+  <p class="lead"><b>Ölçüler ve kütleler yaklaşık; ölçünce düzeltin. Simülasyon basit statik/kinematik hesaptır, gerçek test yerine geçmez.</b> Seçilen tasarım (A): önde iki hoverboard tekeri, arkada 200 mm döner teker. Soldan parça seç, robotta bir yüzeye tıkla ya da dokun. Parçayı sürükleyerek taşı, sağda her ölçüyü değiştir. Sonuçlar her değişiklikte yeniden hesaplanır, yerleşim bu tarayıcıda otomatik saklanır.</p>
+
+  <div class="s3-grid">
+    <aside class="col col-left pane on" data-pane="pal" id="pane-pal" aria-label="Parça paleti">
+      <div class="card">
+        <h2>Parça paleti</h2>
+        <div id="palette"></div>
+        <p class="note">Parçaya tıkla, sonra robotta bir yüzeye tıkla. Parçalar güvertenin, kutunun, birbirinin üstüne ya da yan yüzlere oturur. Kutunun içine koymak için "Güverte" kutusunu kapat.</p>
+      </div>
+      <div class="card">
+        <h2>Yerleştirilenler</h2>
+        <ul class="list" id="itemList"></ul>
+      </div>
+    </aside>
+
+    <section class="stage" aria-label="3D sahne">
+      <div class="tools" role="toolbar" aria-label="Sahne araçları">
+        <div class="grp" aria-label="Görünüm">
+          <button class="tb" type="button" data-view="ust" title="Kısayol 1">Üst</button>
+          <button class="tb" type="button" data-view="yan" title="Kısayol 2">Yan</button>
+          <button class="tb" type="button" data-view="on" title="Kısayol 3">Ön</button>
+          <button class="tb" type="button" data-view="persp" title="Kısayol 4">Perspektif</button>
+          <button class="tb" type="button" id="bFit" title="Kısayol F">Sığdır</button>
+        </div>
+        <div class="grp" aria-label="Sürüş">
+          <button class="tb drive" type="button" id="bDrive" aria-pressed="false">Sür</button>
+          <button class="tb" type="button" id="bHome" disabled>Başa dön</button>
+          <label class="chk"><input type="checkbox" id="cFollow" checked> Takip</label>
+        </div>
+        <div class="grp" aria-label="Düzenleme">
+          <button class="tb" type="button" id="bGizT" aria-pressed="false" title="Kısayol T">Serbest taşı</button>
+          <button class="tb" type="button" id="bGizR" aria-pressed="false" title="Kısayol E">Döndür</button>
+          <button class="tb" type="button" id="bUndo" title="Ctrl+Z">Geri al</button>
+          <button class="tb" type="button" id="bRedo" title="Ctrl+Y">Yinele</button>
+          <label class="chk"><input type="checkbox" id="cSnap" checked> 10 mm ızgara</label>
+          <label class="chk"><input type="checkbox" id="cDeck" checked> Güverte</label>
+        </div>
+        <div class="grp" aria-label="Dosya">
+          <button class="tb" type="button" id="bExport">JSON indir</button>
+          <button class="tb" type="button" id="bImport">JSON yükle</button>
+          <button class="tb" type="button" id="bPng">PNG</button>
+          <button class="tb dng" type="button" id="bReset">Varsayılan yerleşim</button>
+          <button class="tb" type="button" id="bKeys" aria-expanded="false" aria-controls="keysPop">Kısayollar</button>
+          <input type="file" id="file" accept="application/json,.json" hidden>
+        </div>
+      </div>
+      <div class="vp" id="vp">
+        <div class="fallback" id="fallback">3D sahne yükleniyor. Three.js kütüphanesi internetten (jsdelivr) gelir.</div>
+        <div class="chips" id="chips" aria-hidden="true"></div>
+        <div class="piplab" id="pipLab" hidden>Kamera görüntüsü</div>
+        <div class="hud" id="hud" hidden aria-live="off"></div>
+        <div class="joy" id="joy" hidden aria-label="Sürüş kolu: yukarı ileri, yanlar dönüş"><b>Sürüş kolu</b><i></i></div>
+        <div class="hint" id="hint" hidden></div>
+        <div class="pop" id="keysPop" hidden>
+          <h2>Kısayollar</h2>
+          <dl>
+            <dt>Sol tık / dokun</dt><dd>Parça seç; paletten seçiliyken yüzeye bırak</dd>
+            <dt>Sürükle (parça)</dt><dd>Parçayı yüzey üzerinde taşı</dd>
+            <dt>Sürükle (boşluk)</dt><dd>Kamerayı döndür; sağ tık ya da iki parmak kaydırır</dd>
+            <dt>Tekerlek / iki parmak</dt><dd>Yakınlaştır</dd>
+            <dt>Delete</dt><dd>Seçili parçayı sil</dd>
+            <dt>Ctrl+Z / Ctrl+Y</dt><dd>Geri al / yinele</dd>
+            <dt>Ctrl+D</dt><dd>Seçili parçayı çoğalt</dd>
+            <dt>T / E / Q</dt><dd>Serbest taşı / döndür / kapat</dd>
+            <dt>Esc</dt><dd>Bırakmayı iptal et, seçimi kaldır</dd>
+            <dt>1 2 3 4, F</dt><dd>Üst, yan, ön, perspektif, sığdır</dd>
+            <dt>W A S D, oklar</dt><dd>Sür modunda ileri, geri, dönüş</dd>
+            <dt>Boşluk</dt><dd>Sür modunda sert fren (tutunma sınırında)</dd>
+          </dl>
+        </div>
+      </div>
+    </section>
+
+    <div class="tabs" role="tablist" aria-label="Paneller">
+      <button type="button" role="tab" data-tab="pal" aria-selected="true">Parçalar</button>
+      <button type="button" role="tab" data-tab="sel" aria-selected="false">Seçili</button>
+      <button type="button" role="tab" data-tab="sim" aria-selected="false">Sonuç</button>
+      <button type="button" role="tab" data-tab="base" aria-selected="false">Taban</button>
+    </div>
+
+    <aside class="col col-right" aria-label="Ayarlar ve sonuçlar">
+      <div class="card pane" data-pane="sel" id="pane-sel">
+        <h2>Seçili parça</h2>
+        <div id="selPanel"></div>
+      </div>
+
+      <div class="card pane" data-pane="sim" id="pane-sim">
+        <h2>Canlı sonuç</h2>
+        <div class="layers" role="group" aria-label="Sahnede göster">
+          <label class="chk"><input type="checkbox" id="sCom" checked> KM ve üçgen</label>
+          <label class="chk"><input type="checkbox" id="sLidar" checked> Lidar</label>
+          <label class="chk"><input type="checkbox" id="sCam" checked> Kamera konisi</label>
+          <label class="chk"><input type="checkbox" id="sUs" checked> Sonar</label>
+          <label class="chk"><input type="checkbox" id="sPip" checked> Kamera görüntüsü</label>
+        </div>
+        <div class="stats" aria-live="polite">
+          <div class="stat" id="stMass"><b>Toplam kütle</b><span id="rMass">-</span></div>
+          <div class="stat" id="stCom"><b>Ağırlık merkezi (x, y, z)</b><span id="rCom">-</span></div>
+          <div class="stat w2" id="stDrive"><b>Teker yükleri: sol / sağ / caster</b><span id="rLoads">-</span><div class="bar"><i id="barDrive"></i></div><span id="rDrive">-</span></div>
+          <div class="stat w2" id="stTip"><b>Devrilme açısı: ön / arka / sol / sağ</b><span id="rTip">-</span></div>
+          <div class="stat" id="stLat"><b>Yanal ivme sınırı</b><span id="rLat">-</span></div>
+          <div class="stat" id="stV"><b>Dönüşte en çok hız</b><span id="rVmax">-</span></div>
+          <div class="stat" id="stBrake"><b>Fren sınırı (öne devrilme)</b><span id="rBrake">-</span></div>
+          <div class="stat" id="stGrip"><b>Tutunma sınırı (μ x pay)</b><span id="rGrip">-</span></div>
+          <div class="stat w2"><b>Boyut: uzunluk x genişlik x yükseklik</b><span id="rSize">-</span></div>
+          <div class="stat w2" id="stSens"><b>Sensörler</b><span id="rSens">-</span></div>
+        </div>
+        <div class="msgs" id="warnList"></div>
+        <h3>Hesap ayarları</h3>
+        <div class="form">
+          <label>Dönüş yarıçapı (m)<input type="number" id="iTurnR" value="2" step="0.5" min="0.2" inputmode="decimal"></label>
+          <label>En çok hız (m/s)<input type="number" id="iVmax" value="1.5" step="0.1" min="0.1" max="2.5" inputmode="decimal"></label>
+          <label>İvme (m/s²)<input type="number" id="iAcc" value="1" step="0.1" min="0.1" inputmode="decimal"></label>
+          <label>Sürtünme μ<input type="number" id="iMu" value="0.7" step="0.05" min="0.1" max="1.5" inputmode="decimal"></label>
+        </div>
+        <p class="note">Destek üçgeni: iki tahrik tekerinin temas noktası ve caster teker temas noktası (ileri sürüşte pivotun arkasında, ofset kadar). Devrilme açısı, ağırlık merkezinin yere izdüşümü üçgenden çıkana kadar robotun o yöne eğilebileceği açı.</p>
+      </div>
+
+      <div class="card pane" data-pane="base" id="pane-base">
+        <details class="base" open>
+          <summary>Taban ayarları</summary>
+          <div class="form" id="baseForm"></div>
+          <p class="note" id="baseNote"></p>
+        </details>
+      </div>
+    </aside>
+  </div>
+</main>
+
+<script>
+window.setTimeout(function () {
+  if (window.__sim3dOK) return;
+  var f = document.getElementById('fallback');
+  if (f) f.textContent = '3D kütüphanesi yüklenemedi. İnternet bağlantısını kontrol edip sayfayı yenileyin (three.js jsdelivr üzerinden yüklenir). Sayfa çok eski bir tarayıcıda açıldıysa güncel Chrome, Edge, Firefox ya da Safari deneyin.';
+}, 12000);
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { TransformControls } from 'three/addons/controls/TransformControls.js';
+
+window.__sim3dOK = true;
+THREE.Object3D.DEFAULT_UP.set(0, 0, 1);
+
+const $ = (id) => document.getElementById(id);
+const KEY = 'robotour-sim3d-v1';
+const D2R = Math.PI / 180;
+const GACC = 9.81;
+const AX = ['x', 'y', 'z'];
+const OVERLAY = 1;
+
+/* ================= katalog ================= */
+const GROUPS = [['comp', 'Bilgisayar ve elektronik'], ['sens', 'Sensörler'], ['pow', 'Güç'], ['safe', 'Güvenlik'], ['load', 'Yük'], ['gen', 'Diğer']];
+const GCOL = { comp: '#8a5f0b', sens: '#1f4e8c', pow: '#3f5e42', safe: '#a63a2c', load: '#6b4b2a', gen: '#46546a' };
+// w: x (sağ), l: y (ileri), h: z (yukarı), mm; m: kg. shape: box | cyl (dik eksen) | cylY (ileri eksen)
+const CAT = [
+  { k: 'jet', g: 'comp', name: 'Jetson Orin Nano Super', w: 103, l: 91, h: 62, m: 0.25, col: '#5d6b3a', q: 1 },
+  { k: 'ssd', g: 'comp', name: 'Kingston NV3 SSD', w: 22, l: 80, h: 3, m: 0.01, col: '#26303d', q: 1 },
+  { k: 'nano', g: 'comp', name: 'Arduino Nano V3', w: 18, l: 45, h: 8, m: 0.01, col: '#2a6fb0', q: 1 },
+  { k: 'hub', g: 'comp', name: 'USB hub (7 port)', w: 110, l: 40, h: 22, m: 0.1, col: '#8d939b', q: 1 },
+  { k: 'relay', g: 'comp', name: 'Röle modülü OKY3011', w: 50, l: 26, h: 19, m: 0.02, col: '#2f68b8', q: 2 },
+  { k: 'hbmb', g: 'comp', name: 'Hoverboard ana kartı', w: 100, l: 60, h: 20, m: 0.1, col: '#3d6b45', q: 1, hint: 'Normalde hoverboard gövdesinde, kütlesi hoverboard kütlesine dahil olabilir' },
+  { k: 'lidar', g: 'sens', name: 'RPLidar C1', shape: 'cyl', w: 56, l: 56, h: 41, m: 0.11, col: '#2b2f36', q: 1, sen: { t: 'lidar', range: 12, rays: 360, show: true } },
+  { k: 'cam', g: 'sens', name: 'Logitech C922 kamera', w: 95, l: 30, h: 30, m: 0.16, col: '#1d2a3a', q: 1, sen: { t: 'cam', hfov: 70, vfov: 43, range: 3, show: true } },
+  { k: 'gnss', g: 'sens', name: 'Radiolink M8N GNSS', shape: 'cyl', w: 60, l: 60, h: 17, m: 0.05, col: '#e8e4d8', q: 1, sen: { t: 'gnss' } },
+  { k: 'gplate', g: 'sens', name: 'GNSS zemin plakası', shape: 'cyl', w: 100, l: 100, h: 2, m: 0.04, col: '#a7adb5', q: 1 },
+  { k: 'imu', g: 'sens', name: 'BNO085 jiroskop', w: 26, l: 18, h: 5, m: 0.003, col: '#2b4f8a', q: 2 },
+  { k: 'us', g: 'sens', name: 'JSN-SR04T sonar', shape: 'cylY', w: 22, l: 25, h: 22, m: 0.03, col: '#4b5563', q: 3, sen: { t: 'us', fov: 75, min: 0.2, range: 4.5, show: true } },
+  { k: 'bat', g: 'pow', name: '36 V batarya paketi', w: 230, l: 90, h: 70, m: 2.0, col: '#3f5e42', q: 1, hint: 'Hoverboard kütlesi bu paketi zaten içeriyorsa hoverboard kütlesini düşürün' },
+  { k: 'spare', g: 'pow', name: 'Yedek 36 V paket', w: 230, l: 90, h: 70, m: 2.0, col: '#55775a', q: 1, hint: 'Turlar arasında değişim için; robotta taşınmıyorsa yerleştirmeyin' },
+  { k: 'pololu', g: 'pow', name: 'Pololu D36V50F12 12 V', w: 25, l: 30, h: 10, m: 0.02, col: '#2e6b3a', q: 1 },
+  { k: 'lm24', g: 'pow', name: 'LM2596HVS 24 V', w: 43, l: 21, h: 14, m: 0.015, col: '#2f5f9e', q: 1 },
+  { k: 'lm12', g: 'pow', name: 'LM2596HVS 12 V', w: 43, l: 21, h: 14, m: 0.015, col: '#2f5f9e', q: 1 },
+  { k: 'cont', g: 'pow', name: 'Kontaktör 24 V, 12 A', w: 45, l: 75, h: 80, m: 0.35, col: '#d8d3c4', q: 1 },
+  { k: 'mcb', g: 'pow', name: 'DC sigorta-şalter (MCB)', w: 36, l: 75, h: 80, m: 0.25, col: '#eeeae0', q: 1 },
+  { k: 'estop', g: 'safe', name: 'Acil stop (40 mm)', shape: 'cyl', w: 40, l: 40, h: 60, m: 0.1, col: '#c62f22', q: 1 },
+  { k: 'btn', g: 'safe', name: 'Yeşil yükleme düğmesi', shape: 'cyl', w: 30, l: 30, h: 45, m: 0.04, col: '#2e8b3a', q: 1 },
+  { k: 'siren', g: 'safe', name: 'Siren 12 V 105 dB', shape: 'cyl', w: 70, l: 70, h: 55, m: 0.12, col: '#e6e1d3', q: 1 },
+  { k: 'lamp', g: 'safe', name: 'Sinyal lambası 12 V', shape: 'cyl', w: 90, l: 90, h: 85, m: 0.2, col: '#e8a317', q: 1 },
+  { k: 'barrel', g: 'load', name: '5 L fıçı (dolu)', shape: 'cyl', w: 190, l: 190, h: 250, m: 5.5, col: '#b9bcbf', q: 1 },
+  { k: 'cradle', g: 'load', name: 'Fıçı beşiği', w: 240, l: 240, h: 40, m: 0.6, col: '#8b6a43', q: 1 },
+  { k: 'can', g: 'load', name: '500 ml teneke (dolu)', shape: 'cyl', w: 66, l: 66, h: 168, m: 0.55, col: '#c9d2da', q: 1 },
+  { k: 'mast', g: 'gen', name: 'Direk (alüminyum)', shape: 'cyl', w: 20, l: 20, h: 400, m: 0.15, col: '#9aa3ad', q: 1 },
+  { k: 'cable', g: 'gen', name: 'Kablo ve küçük parçalar', w: 120, l: 80, h: 40, m: 0.6, col: '#6b6f78', q: 1, hint: 'XT60, sigortalar, CP2102, kablolar tek parça sayıldı' },
+  { k: 'box', g: 'gen', name: 'Genel kutu', w: 100, l: 100, h: 60, m: 0.1, col: '#cfc8b4', q: 1 }
+];
+const CBY = {}; CAT.forEach((c) => { CBY[c.k] = c; });
+
+const DEF_BASE = { wheelD: 254, wheelW: 75, track: 560, bodyL: 180, bodyH: 100, cw: 400, cl: 450, ch: 180, clear: 70, deckF: 60, tw: 60, tl: 200, casterD: 200, casterW: 50, casterOff: 40, mHb: 10, mBox: 3, mTail: 1 };
+
+/* ================= durum ================= */
+const S = { base: { ...DEF_BASE }, parts: [], nid: 1 };
+const UI = { sel: null, snap: true, deck: true, show: { com: true, lidar: true, cam: true, us: true, pip: true }, gizmo: 'off', drive: false, follow: true, turnR: 2, vmax: 1.5, acc: 1, mu: 0.7 };
+let GB = {};          // taban geometrisi (hesaplanan)
+let BASE_BB = {};     // yüzey kutuları (robot çerçevesi, mm)
+
+function n(v, d) { v = parseFloat(v); return isFinite(v) ? v : d; }
+function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+function fmt(v, d = 0) { if (!isFinite(v)) return '-'; const s = (Math.round(v * 10 ** d) / 10 ** d).toFixed(d); return (s === '-0' ? '0' : s).replace('.', ','); }
+function esc(s) { return String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
+function byId(id) { for (const p of S.parts) if (p.id === id) return p; return null; }
+const getP = (p, a) => p[AX[a]];
+const setP = (p, a, v) => { p[AX[a]] = v; };
+
+function mkPart(k) {
+  const c = CBY[k] || CBY.box;
+  return { id: S.nid++, k: c.k, label: c.name, shape: c.shape || 'box', w: c.w, l: c.l, h: c.h, m: c.m, col: c.col,
+    x: 0, y: 0, z: 0, rx: 0, ry: 0, rz: 0, sen: c.sen ? { ...c.sen } : null, anc: null };
+}
+
+/* ================= taban geometrisi ================= */
+function computeBase() {
+  const b = S.base, r = b.wheelD / 2;
+  const g = { r };
+  g.bodyW = Math.max(60, b.track - b.wheelW - 15);
+  g.bodyZ0 = Math.max(10, r - b.bodyH / 2); g.bodyZ1 = g.bodyZ0 + b.bodyH;
+  g.boxTop = -b.bodyL / 2; g.boxBot = g.boxTop - b.cl;
+  g.boxZ0 = b.clear; g.boxZ1 = b.clear + b.ch; g.deckZ1 = g.boxZ1 + 6;
+  g.deckY1 = b.bodyL / 2 + b.deckF; g.deckY0 = g.boxBot;
+  g.tailY0 = g.boxBot - b.tl; g.tailY1 = g.boxBot;
+  g.casterTop = b.casterD + 45;
+  g.pivotY = g.tailY0; g.contactY = g.pivotY - b.casterOff;
+  const cw = b.cw / 2, t = 6;
+  BASE_BB = {
+    deck: { min: [-cw, g.deckY0, g.boxZ1], max: [cw, g.deckY1, g.deckZ1] },
+    floor: { min: [-cw, g.boxBot, g.boxZ0], max: [cw, g.boxTop, g.boxZ0 + t] },
+    wallF: { min: [-cw, g.boxTop - t, g.boxZ0], max: [cw, g.boxTop, g.boxZ1] },
+    wallB: { min: [-cw, g.boxBot, g.boxZ0], max: [cw, g.boxBot + t, g.boxZ1] },
+    wallL: { min: [-cw, g.boxBot, g.boxZ0], max: [-cw + t, g.boxTop, g.boxZ1] },
+    wallR: { min: [cw - t, g.boxBot, g.boxZ0], max: [cw, g.boxTop, g.boxZ1] },
+    hb: { min: [-g.bodyW / 2, -b.bodyL / 2, g.bodyZ0], max: [g.bodyW / 2, b.bodyL / 2, g.bodyZ1] },
+    tail: { min: [-b.tw / 2, g.tailY0, g.casterTop], max: [b.tw / 2, g.tailY1, g.casterTop + 30] }
+  };
+  GB = g;
+}
+const SURF_NAME = { deck: 'Güverte', floor: 'Kutu tabanı', wallF: 'Kutu ön duvarı', wallB: 'Kutu arka duvarı', wallL: 'Kutu sol duvarı', wallR: 'Kutu sağ duvarı', hb: 'Hoverboard gövdesi', tail: 'Caster kolu' };
+
+/* ================= bağlantı (anchor) ================= */
+function rotMat(p) { return new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(p.rx * D2R, p.ry * D2R, p.rz * D2R, 'ZXY')); }
+function halfExt(p, a) {
+  const e = rotMat(p).elements, s = [p.w, p.l, p.h]; let h = 0;
+  for (let c = 0; c < 3; c++) h += Math.abs(e[c * 4 + a]) * s[c] / 2;
+  return h;
+}
+function surfVal(a) {
+  if (a.ref.startsWith('b:')) { const bb = BASE_BB[a.ref.slice(2)]; if (!bb) return null; return a.sg > 0 ? bb.max[a.ax] : bb.min[a.ax]; }
+  const q = byId(+a.ref.slice(2)); if (!q) return null;
+  return getP(q, a.ax) + a.sg * halfExt(q, a.ax);
+}
+function applyAnchor(p) {
+  const a = p.anc; if (!a) return;
+  const v = surfVal(a); if (v === null) { p.anc = null; return; }
+  setP(p, a.ax, v + a.sg * (halfExt(p, a.ax) + a.gap));
+  if (a.ref.startsWith('p:')) { const q = byId(+a.ref.slice(2)); for (let i = 0; i < 3; i++) if (i !== a.ax) setP(p, i, getP(q, i) + (a.off[i] || 0)); }
+}
+function rebind(p) {
+  const a = p.anc; if (!a) return;
+  const v = surfVal(a); if (v === null) { p.anc = null; return; }
+  a.gap = Math.round((a.sg * (getP(p, a.ax) - v) - halfExt(p, a.ax)) * 100) / 100;
+  if (Math.abs(a.gap) < 0.01) a.gap = 0;
+  if (a.ref.startsWith('p:')) { const q = byId(+a.ref.slice(2)); a.off = [0, 1, 2].map((i) => (i === a.ax ? 0 : getP(p, i) - getP(q, i))); }
+}
+function parentId(p) { return p.anc && p.anc.ref.startsWith('p:') ? +p.anc.ref.slice(2) : null; }
+function applyAnchors() {
+  const done = new Set(); let pend = S.parts.slice();
+  for (let guard = 0; pend.length && guard < 60; guard++) {
+    const next = [];
+    for (const p of pend) {
+      const pid = parentId(p);
+      if (pid !== null && byId(pid) && !done.has(pid)) { next.push(p); continue; }
+      applyAnchor(p); done.add(p.id);
+    }
+    if (next.length === pend.length) { next.forEach((p) => { p.anc = null; }); break; }
+    pend = next;
+  }
+}
+function descendants(p) {
+  const out = new Set([p.id]); let grew = true;
+  while (grew) { grew = false; for (const q of S.parts) { const pid = parentId(q); if (pid !== null && out.has(pid) && !out.has(q.id)) { out.add(q.id); grew = true; } } }
+  return out;
+}
+function ancName(p) {
+  const a = p.anc; if (!a) return 'serbest';
+  const side = ['x', 'y', 'z'][a.ax] + (a.sg > 0 ? '+' : '-');
+  if (a.ref.startsWith('b:')) return (SURF_NAME[a.ref.slice(2)] || a.ref) + ' (' + side + ')' + (a.gap ? ', boşluk ' + fmt(a.gap, 0) + ' mm' : '');
+  const q = byId(+a.ref.slice(2)); return (q ? q.label : '?') + ' üstünde/yanında (' + side + ')';
+}
+
+/* ================= varsayılan yerleşim ================= */
+function defaults() {
+  S.base = { ...DEF_BASE }; S.parts = []; S.nid = 1; computeBase();
+  const put = (k, ref, ax, sg, pos, extra) => { const p = mkPart(k); Object.assign(p, pos || {}, extra || {}); p.anc = { ref, ax, sg, gap: 0, off: [0, 0, 0] }; S.parts.push(p); return p; };
+  const deck = (k, x, y, extra) => put(k, 'b:deck', 2, 1, { x, y }, extra);
+  const floor = (k, x, y, extra) => put(k, 'b:floor', 2, 1, { x, y }, extra);
+  const on = (k, par, extra) => put(k, 'p:' + par.id, 2, 1, {}, extra);
+  const m1 = deck('mast', 0, 110, { h: 150, m: 0.06, label: 'Lidar direği' });
+  on('lidar', m1);
+  deck('cam', 0, 135, { rx: -15, label: 'Kamera (C922)' });
+  const m2 = deck('mast', 0, 0, { h: 600, m: 0.2, label: 'GNSS direği' });
+  const gp = on('gplate', m2);
+  on('gnss', gp);
+  put('us', 'b:hb', 1, 1, { x: -150, z: GB.r }, { rz: 30, label: 'Sonar sol' });
+  put('us', 'b:hb', 1, 1, { x: 0, z: GB.r }, { label: 'Sonar orta' });
+  put('us', 'b:hb', 1, 1, { x: 150, z: GB.r }, { rz: -30, label: 'Sonar sağ' });
+  floor('bat', 0, -150);
+  const cr = deck('cradle', 0, -210);
+  on('barrel', cr);
+  floor('jet', -90, -290);
+  floor('ssd', -170, -400);
+  floor('pololu', 60, -250);
+  floor('lm24', 115, -250);
+  floor('lm12', 115, -285);
+  floor('imu', 150, -150, { label: 'BNO085 (1)' });
+  floor('imu', 150, -180, { label: 'BNO085 (2, yedek)' });
+  floor('cont', 155, -380);
+  floor('mcb', 90, -380);
+  floor('cable', -60, -400);
+  floor('nano', 40, -470);
+  floor('hub', -80, -485);
+  floor('relay', 120, -470, { label: 'Röle (siren)' });
+  floor('relay', 120, -505, { label: 'Röle (lamba)' });
+  deck('estop', 0, -500);
+  deck('btn', 60, -500);
+  deck('siren', 130, -470);
+  const m3 = deck('mast', -130, -480, { h: 300, m: 0.12, label: 'Lamba direği' });
+  on('lamp', m3);
+  applyAnchors();
+}
+
+/* ================= statik hesap ================= */
+function massList() {
+  const b = S.base, g = GB;
+  const L = [
+    { m: b.mHb, x: 0, y: 0, z: g.r },
+    { m: b.mBox, x: 0, y: (g.boxTop + g.boxBot) / 2, z: (g.boxZ0 + g.deckZ1) / 2 },
+    { m: b.mTail, x: 0, y: (g.tailY1 + g.contactY) / 2, z: (g.casterTop + 30) / 2 }
+  ];
+  for (const p of S.parts) L.push({ m: p.m, x: p.x, y: p.y, z: p.z });
+  return L;
+}
+function triEdges() {
+  const t = S.base.track / 2, yc = GB.contactY;
+  const tri = [[-t, 0], [0, yc], [t, 0]];
+  const cx = 0, cy = yc / 3;
+  return tri.map((a, i) => {
+    const b = tri[(i + 1) % 3]; let nx = b[1] - a[1], ny = -(b[0] - a[0]); const L = Math.hypot(nx, ny) || 1; nx /= L; ny /= L;
+    if (nx * (cx - a[0]) + ny * (cy - a[1]) > 0) { nx = -nx; ny = -ny; }
+    return { nx, ny, c: nx * a[0] + ny * a[1] };
+  });
+}
+function insideDist(E, x, y) { let m = Infinity; for (const e of E) m = Math.min(m, e.c - (e.nx * x + e.ny * y)); return m; }
+function rayExit(E, x, y, ux, uy) { let s = Infinity; for (const e of E) { const d = e.nx * ux + e.ny * uy; if (d > 1e-9) s = Math.min(s, (e.c - (e.nx * x + e.ny * y)) / d); } return s; }
+
+// ge: robot çerçevesinde etkin yerçekimi (g birimi), ge.z < 0
+function statics(ge) {
+  const ms = massList(); let M = 0, sx = 0, sy = 0, sz = 0;
+  for (const q of ms) { M += q.m; sx += q.m * q.x; sy += q.m * q.y; sz += q.m * q.z; }
+  M = M || 1e-6;
+  const G = { x: sx / M, y: sy / M, z: sz / M };
+  const gz = Math.max(1e-3, -ge.z);
+  const P = { x: G.x + G.z * ge.x / gz, y: G.y + G.z * ge.y / gz };
+  const t = S.base.track, yc = GB.contactY, W = M * gz;
+  const C = W * P.y / yc, LR = W - C;
+  const R = LR / 2 + W * P.x / t, L = LR / 2 - W * P.x / t;
+  const E = triEdges();
+  const ins = insideDist(E, P.x, P.y);
+  const ex = (ux, uy) => (ins < 0 ? 0 : rayExit(E, P.x, P.y, ux, uy));
+  const s = { F: ex(0, 1), B: ex(0, -1), L: ex(-1, 0), R: ex(1, 0) };
+  const h = Math.max(1, G.z);
+  return { M, G, P, W, L, R, C, ins, s, h,
+    tip: { F: Math.atan2(s.F, h) / D2R, B: Math.atan2(s.B, h) / D2R, L: Math.atan2(s.L, h) / D2R, R: Math.atan2(s.R, h) / D2R },
+    driveShare: LR / W, E };
+}
+function extents() {
+  const b = S.base, g = GB;
+  let x0 = -(b.track / 2 + b.wheelW / 2), x1 = -x0, y0 = g.contactY - b.casterD / 2, y1 = Math.max(g.r, g.deckY1), z1 = Math.max(b.wheelD, g.deckZ1, g.casterTop + 30);
+  x0 = Math.min(x0, -b.cw / 2); x1 = Math.max(x1, b.cw / 2);
+  for (const p of S.parts) {
+    const hx = halfExt(p, 0), hy = halfExt(p, 1), hz = halfExt(p, 2);
+    x0 = Math.min(x0, p.x - hx); x1 = Math.max(x1, p.x + hx); y0 = Math.min(y0, p.y - hy); y1 = Math.max(y1, p.y + hy); z1 = Math.max(z1, p.z + hz);
+  }
+  return { x0, x1, y0, y1, z0: 0, z1 };
+}
+
+/* ================= sahne ================= */
+const vp = $('vp');
+let renderer;
+try {
+  renderer = new THREE.WebGLRenderer({ antialias: true });
+} catch (e) {
+  $('fallback').textContent = 'Bu tarayıcıda WebGL açılamadı. 3D sahne için WebGL destekli bir tarayıcı gerekli.';
+  throw e;
+}
+$('fallback').remove();
+renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFShadowMap;
+renderer.shadowMap.autoUpdate = false;
+renderer.domElement.setAttribute('aria-label', 'Robotun 3D modeli');
+renderer.domElement.setAttribute('role', 'img');
+vp.prepend(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color('#f1ede2');
+scene.fog = new THREE.Fog('#f1ede2', 18000, 42000);
+const camera = new THREE.PerspectiveCamera(40, 1, 10, 120000);
+camera.layers.enable(OVERLAY);
+camera.position.set(1500, 1500, 1100);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.target.set(0, -200, 200);
+controls.enableDamping = true; controls.dampingFactor = 0.14;
+controls.screenSpacePanning = true;
+controls.minDistance = 150; controls.maxDistance = 40000;
+controls.maxPolarAngle = Math.PI * 0.497;
+controls.update();
+
+scene.add(new THREE.HemisphereLight('#fffaf0', '#a89e82', 1.5));
+const sun = new THREE.DirectionalLight('#ffffff', 2.4);
+sun.position.set(-1800, -1400, 4200);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, { left: -2200, right: 2200, top: 2200, bottom: -2200, near: 100, far: 12000 });
+sun.shadow.bias = -0.0004; sun.shadow.normalBias = 1.5;
+scene.add(sun, sun.target);
+
+function setOverlay(o) { o.traverse((c) => c.layers.set(OVERLAY)); return o; }
+function mat(col, extra) { return new THREE.MeshStandardMaterial({ color: col, roughness: 0.75, metalness: 0.05, ...extra }); }
+
+/* ---- zemin, ızgara, parkur ---- */
+const world = new THREE.Group(); scene.add(world);
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(60000, 60000), mat('#e4dfd0', { roughness: 0.95 }));
+ground.receiveShadow = true; ground.name = 'ground'; world.add(ground);
+function grid(size, div, col, op, z) {
+  const gh = new THREE.GridHelper(size, div, col, col);
+  gh.rotation.x = Math.PI / 2; gh.position.z = z;
+  gh.material.transparent = true; gh.material.opacity = op; gh.material.depthWrite = false;
+  return setOverlay(gh);
+}
+world.add(grid(6000, 60, '#b9b095', 0.45, 0.6), grid(30000, 30, '#8f8564', 0.55, 1.2));
+
+const RAMP = { x0: -3800, x1: -1800, y0: 3000, y1: 5000, y2: 6500, y3: 8500, tan: Math.tan(10 * D2R) };
+RAMP.h = (RAMP.y1 - RAMP.y0) * RAMP.tan;
+const CURB = { x0: -1000, x1: 1000, y0: 3000, y1: 6000, h: 50 };
+const PATH = { x0: 1750, x1: 3250, y0: 2000, y1: 11000 };
+function terrain(x, y) {
+  let z = 0;
+  if (x >= RAMP.x0 && x <= RAMP.x1) {
+    if (y >= RAMP.y0 && y < RAMP.y1) z = (y - RAMP.y0) * RAMP.tan;
+    else if (y >= RAMP.y1 && y <= RAMP.y2) z = RAMP.h;
+    else if (y > RAMP.y2 && y <= RAMP.y3) z = (RAMP.y3 - y) * RAMP.tan;
+  }
+  if (x >= CURB.x0 && x <= CURB.x1 && y >= CURB.y0 && y <= CURB.y1) z = Math.max(z, CURB.h);
+  return z;
+}
+const solids = [];    // lidar/sonar için sabit cisimler
+const OBST = [];      // çarpışma ayak izleri
+{
+  const shape = new THREE.Shape();
+  shape.moveTo(RAMP.y0, 0); shape.lineTo(RAMP.y1, RAMP.h); shape.lineTo(RAMP.y2, RAMP.h); shape.lineTo(RAMP.y3, 0); shape.lineTo(RAMP.y0, 0);
+  const geo = new THREE.ExtrudeGeometry(shape, { depth: RAMP.x1 - RAMP.x0, bevelEnabled: false });
+  geo.applyMatrix4(new THREE.Matrix4().makeBasis(new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, 0, 1), new THREE.Vector3(1, 0, 0)));
+  geo.translate(RAMP.x0, 0, 0);
+  const ramp = new THREE.Mesh(geo, mat('#c9c2b0')); ramp.castShadow = ramp.receiveShadow = true; world.add(ramp); solids.push(ramp);
+  const curb = new THREE.Mesh(new THREE.BoxGeometry(CURB.x1 - CURB.x0, CURB.y1 - CURB.y0, CURB.h), mat('#bdb4a0'));
+  curb.position.set((CURB.x0 + CURB.x1) / 2, (CURB.y0 + CURB.y1) / 2, CURB.h / 2); curb.castShadow = curb.receiveShadow = true; world.add(curb); solids.push(curb);
+  const grass = mat('#a9c49a', { roughness: 1 });
+  for (const gx of [PATH.x0 - 400, PATH.x1 + 400]) {
+    const s = new THREE.Mesh(new THREE.PlaneGeometry(800, PATH.y1 - PATH.y0), grass);
+    s.position.set(gx, (PATH.y0 + PATH.y1) / 2, 2); s.receiveShadow = true; world.add(s);
+  }
+  const pathM = new THREE.Mesh(new THREE.PlaneGeometry(PATH.x1 - PATH.x0, PATH.y1 - PATH.y0), mat('#cfc6b0', { roughness: 1 }));
+  pathM.position.set((PATH.x0 + PATH.x1) / 2, (PATH.y0 + PATH.y1) / 2, 1.5); pathM.receiveShadow = true; world.add(pathM);
+  const personMat = mat('#46546a'), headMat = mat('#d9b48f');
+  const person = (x, y) => {
+    const g = new THREE.Group();
+    const body = new THREE.Mesh(new THREE.CylinderGeometry(200, 200, 1450, 20).rotateX(Math.PI / 2), personMat); body.position.z = 725;
+    const head = new THREE.Mesh(new THREE.SphereGeometry(110, 16, 12), headMat); head.position.z = 1580;
+    g.add(body, head); g.position.set(x, y, 0);
+    g.traverse((c) => { if (c.isMesh) { c.castShadow = c.receiveShadow = true; solids.push(c); } });
+    world.add(g); OBST.push({ t: 'cyl', x, y, r: 200, name: 'yaya' });
+  };
+  person(2200, 4500); person(2850, 6800); person(0, 7600); person(-2800, 10200);
+  const bench = new THREE.Group(), wood = mat('#8b6a43'), metal = mat('#5b616b');
+  const bx = 3000, by = 9000, bl = 1500, bw = 450;
+  const seat = new THREE.Mesh(new THREE.BoxGeometry(bw, bl, 50), wood); seat.position.set(0, 0, 425);
+  const back = new THREE.Mesh(new THREE.BoxGeometry(40, bl, 350), wood); back.position.set(bw / 2 - 20, 0, 650);
+  bench.add(seat, back);
+  for (const lx of [-1, 1]) for (const ly of [-1, 1]) { const leg = new THREE.Mesh(new THREE.BoxGeometry(40, 40, 400), metal); leg.position.set(lx * (bw / 2 - 30), ly * (bl / 2 - 60), 200); bench.add(leg); }
+  bench.position.set(bx, by, 0);
+  bench.traverse((c) => { if (c.isMesh) { c.castShadow = c.receiveShadow = true; solids.push(c); } });
+  world.add(bench); OBST.push({ t: 'box', x: bx, y: by, w: bw, l: bl, name: 'bank' });
+}
+function label(text, size, col) {
+  const cv = document.createElement('canvas'), ctx = cv.getContext('2d'), fs = 64;
+  ctx.font = '700 ' + fs + 'px Segoe UI, Arial, sans-serif';
+  const w = Math.ceil(ctx.measureText(text).width) + 40; cv.width = w; cv.height = fs + 30;
+  ctx.font = '700 ' + fs + 'px Segoe UI, Arial, sans-serif';
+  ctx.fillStyle = 'rgba(255,253,247,.88)'; ctx.fillRect(0, 0, w, cv.height);
+  ctx.fillStyle = col || '#1d2a3a'; ctx.textBaseline = 'middle'; ctx.fillText(text, 20, cv.height / 2 + 2);
+  const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace;
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, depthTest: false, transparent: true }));
+  sp.scale.set(size * w / cv.height, size, 1); sp.renderOrder = 10;
+  return setOverlay(sp);
+}
+function groundLabel(text, size, x, y) {
+  const sp = label(text, size), tex = sp.material.map, w = sp.scale.x;
+  sp.material.dispose();
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, size), new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false }));
+  m.position.set(x, y, 4); world.add(setOverlay(m));
+}
+groundLabel('10° rampa', 240, (RAMP.x0 + RAMP.x1) / 2, RAMP.y0 - 350);
+groundLabel('5 cm bordür', 240, 0, CURB.y0 - 350);
+groundLabel('1,5 m dar yol', 240, (PATH.x0 + PATH.x1) / 2, PATH.y0 - 350);
+
+/* ---- robot ---- */
+const robot = new THREE.Group(); robot.matrixAutoUpdate = false; scene.add(robot);
+const baseG = new THREE.Group(); robot.add(baseG);
+const partsG = new THREE.Group(); robot.add(partsG);
+const overG = setOverlay(new THREE.Group()); robot.add(overG);
+let baseSurfMeshes = [];
+let casterG = null;
+const UNIT = {
+  box: new THREE.BoxGeometry(1, 1, 1),
+  cyl: new THREE.CylinderGeometry(0.5, 0.5, 1, 28).rotateX(Math.PI / 2),
+  cylY: new THREE.CylinderGeometry(0.5, 0.5, 1, 28)
+};
+const EDGE = { box: new THREE.EdgesGeometry(UNIT.box), cyl: new THREE.EdgesGeometry(UNIT.cyl, 30), cylY: new THREE.EdgesGeometry(UNIT.cylY, 30) };
+const edgeMat = new THREE.LineBasicMaterial({ color: '#1d2a3a', transparent: true, opacity: 0.35 });
+
+function disposeTree(o) { o.traverse((c) => { if (c.geometry && !Object.values(UNIT).includes(c.geometry) && !Object.values(EDGE).includes(c.geometry)) c.geometry.dispose(); if (c.material && c.material !== edgeMat) { const ms = Array.isArray(c.material) ? c.material : [c.material]; ms.forEach((m) => { if (m.map) m.map.dispose(); m.dispose(); }); } }); }
+function bbMesh(bb, col, name, opts) {
+  const s = [0, 1, 2].map((i) => bb.max[i] - bb.min[i]);
+  const m = new THREE.Mesh(new THREE.BoxGeometry(s[0], s[1], s[2]), mat(col, opts));
+  m.position.set((bb.min[0] + bb.max[0]) / 2, (bb.min[1] + bb.max[1]) / 2, (bb.min[2] + bb.max[2]) / 2);
+  m.castShadow = m.receiveShadow = true;
+  if (name) { m.userData.ref = 'b:' + name; m.name = name; baseSurfMeshes.push(m); }
+  m.userData.robot = true;
+  return m;
+}
+function buildBase() {
+  computeBase();
+  baseG.children.slice().forEach((c) => { baseG.remove(c); disposeTree(c); });
+  baseSurfMeshes = [];
+  const b = S.base, g = GB;
+  const deck = bbMesh(BASE_BB.deck, '#d6c9a4', 'deck', { roughness: 0.85 });
+  deck.visible = UI.deck;
+  baseG.add(deck);
+  ['floor', 'wallF', 'wallB', 'wallL', 'wallR'].forEach((k) => baseG.add(bbMesh(BASE_BB[k], k === 'floor' ? '#bfb79f' : '#d9d2bf', k)));
+  baseG.add(bbMesh(BASE_BB.hb, '#3a4352', 'hb', { roughness: 0.6 }));
+  baseG.add(bbMesh(BASE_BB.tail, '#7d7660', 'tail'));
+  // güverteyi hoverboard gövdesine bağlayan ayaklar
+  for (const sx of [-1, 1]) {
+    const z0 = g.bodyZ1, z1 = g.boxZ1;
+    if (z1 - z0 > 2) baseG.add(bbMesh({ min: [sx * 120 - 15, -15, z0], max: [sx * 120 + 15, 15, z1] }, '#7d7660'));
+  }
+  // tekerler
+  const tyre = mat('#2b2f36', { roughness: 0.9 }), hub = mat('#9aa3ad', { metalness: 0.3, roughness: 0.5 });
+  for (const sx of [-1, 1]) {
+    const w = new THREE.Mesh(new THREE.CylinderGeometry(g.r, g.r, b.wheelW, 40).rotateZ(Math.PI / 2), tyre);
+    w.position.set(sx * b.track / 2, 0, g.r); w.castShadow = w.receiveShadow = true; w.userData.robot = true;
+    const h = new THREE.Mesh(new THREE.CylinderGeometry(g.r * 0.62, g.r * 0.62, b.wheelW + 6, 32).rotateZ(Math.PI / 2), hub);
+    h.position.copy(w.position); h.castShadow = true; h.userData.robot = true;
+    baseG.add(w, h);
+  }
+  // caster (pivot etrafında döner)
+  casterG = new THREE.Group(); casterG.position.set(0, g.pivotY, 0);
+  const cr = b.casterD / 2;
+  const cw = new THREE.Mesh(new THREE.CylinderGeometry(cr, cr, b.casterW, 32).rotateZ(Math.PI / 2), tyre);
+  cw.position.set(0, -b.casterOff, cr); cw.castShadow = true; cw.userData.robot = true;
+  const forkM = mat('#46546a', { metalness: 0.3 });
+  for (const sx of [-1, 1]) {
+    const len = g.casterTop - 15 - cr;
+    const f = new THREE.Mesh(new THREE.BoxGeometry(6, 40, Math.max(10, len)), forkM);
+    f.position.set(sx * (b.casterW / 2 + 8), -b.casterOff / 2, cr + len / 2); f.castShadow = true; f.userData.robot = true;
+    casterG.add(f);
+  }
+  const plate = new THREE.Mesh(new THREE.BoxGeometry(b.casterW + 30, 90, 15), forkM);
+  plate.position.set(0, 0, g.casterTop - 7.5); plate.castShadow = true; plate.userData.robot = true;
+  casterG.add(cw, plate);
+  baseG.add(casterG);
+  // ÖN işareti
+  const arrow = new THREE.Shape(); arrow.moveTo(-90, 0); arrow.lineTo(0, 150); arrow.lineTo(90, 0); arrow.lineTo(30, 0); arrow.lineTo(30, -60); arrow.lineTo(-30, -60); arrow.lineTo(-30, 0); arrow.lineTo(-90, 0);
+  const am = new THREE.Mesh(new THREE.ShapeGeometry(arrow), new THREE.MeshBasicMaterial({ color: '#1f4e8c', transparent: true, opacity: 0.85, depthWrite: false }));
+  am.position.set(0, Math.max(g.r, g.deckY1) + 120, 3);
+  const al = label('ÖN', 110, '#1f4e8c'); al.position.set(0, Math.max(g.r, g.deckY1) + 380, 60);
+  baseG.add(setOverlay(am), al);
+}
+
+/* ---- parçalar ---- */
+const partObj = new Map();
+function buildPart(p, ghost) {
+  const grp = new THREE.Group(); grp.rotation.order = 'ZXY';
+  const m = mat(p.col, ghost ? { transparent: true, opacity: 0.55 } : undefined);
+  const body = new THREE.Mesh(UNIT[p.shape] || UNIT.box, m);
+  body.scale.set(p.w, p.l, p.h); body.castShadow = !ghost; body.receiveShadow = true;
+  body.userData = { pid: p.id, ref: 'p:' + p.id, robot: true };
+  const ed = new THREE.LineSegments(EDGE[p.shape] || EDGE.box, edgeMat); ed.scale.copy(body.scale); ed.raycast = () => {};
+  grp.add(body, ed);
+  grp.userData = { pid: p.id, body };
+  if (p.sen && !ghost) addSensorVis(p, grp);
+  placeObj(grp, p);
+  return grp;
+}
+function placeObj(o, p) { o.position.set(p.x, p.y, p.z); o.rotation.set(p.rx * D2R, p.ry * D2R, p.rz * D2R, 'ZXY'); o.updateMatrixWorld(true); }
+function addSensorVis(p, grp) {
+  const s = p.sen;
+  if (s.t === 'cam') {
+    const R = s.range * 1000, tx = Math.tan(s.hfov / 2 * D2R) * R, tz = Math.tan(s.vfov / 2 * D2R) * R, o = p.l / 2;
+    const v = [[-tx, R, -tz], [tx, R, -tz], [tx, R, tz], [-tx, R, tz]];
+    const pts = [];
+    v.forEach((c) => pts.push(0, o, 0, c[0], c[1] + o, c[2]));
+    for (let i = 0; i < 4; i++) { const a = v[i], b = v[(i + 1) % 4]; pts.push(a[0], a[1] + o, a[2], b[0], b[1] + o, b[2]); }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
+    const fr = new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: '#1f4e8c', transparent: true, opacity: 0.8 }));
+    fr.name = 'frustum'; fr.visible = UI.show.cam; grp.add(setOverlay(fr));
+    const pc = new THREE.PerspectiveCamera(s.vfov, Math.tan(s.hfov / 2 * D2R) / Math.tan(s.vfov / 2 * D2R), 20, 40000);
+    pc.rotation.x = Math.PI / 2; pc.position.set(0, o, 0); pc.name = 'pipcam'; grp.add(pc);
+  } else if (s.t === 'us') {
+    const R = s.range * 1000, rr = Math.tan(s.fov / 2 * D2R) * R;
+    const cg = new THREE.ConeGeometry(rr, R, 28, 1, true); cg.translate(0, -R / 2, 0); cg.rotateZ(Math.PI);
+    const cone = new THREE.Mesh(cg, new THREE.MeshBasicMaterial({ color: '#3f5e42', transparent: true, opacity: 0.12, depthWrite: false, side: THREE.DoubleSide }));
+    cone.position.y = p.l / 2; cone.name = 'cone'; cone.visible = UI.show.us; grp.add(setOverlay(cone));
+  } else if (s.t === 'gnss') {
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(Math.max(p.w, p.l) / 2 + 25, 5, 8, 40), new THREE.MeshBasicMaterial({ color: '#2d7a3a' }));
+    ring.position.z = p.h / 2 + 15; ring.name = 'sky'; grp.add(setOverlay(ring));
+  }
+}
+function rebuildParts() {
+  const keepSel = UI.sel;
+  if (placing.obj) cancelPlacing();
+  if (tc.object) tc.detach();
+  partsG.children.slice().forEach((c) => { partsG.remove(c); disposeTree(c); });
+  partObj.clear();
+  for (const p of S.parts) { const o = buildPart(p); partsG.add(o); partObj.set(p.id, o); }
+  UI.sel = byId(keepSel) ? keepSel : null;
+  attachGizmo();
+  updateSelBox();
+}
+function syncPartObjs(ids) { for (const p of S.parts) { if (ids && !ids.has(p.id)) continue; const o = partObj.get(p.id); if (o) placeObj(o, p); } updateSelBox(); }
+
+/* ---- kaplamalar: KM, destek üçgeni, yük çubukları, seçim ---- */
+const comM = new THREE.Mesh(new THREE.SphereGeometry(22, 20, 14), new THREE.MeshBasicMaterial({ color: '#2d7a3a', depthTest: false, transparent: true }));
+comM.renderOrder = 20;
+const comLine = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]), new THREE.LineDashedMaterial({ color: '#2d7a3a', dashSize: 20, gapSize: 12, depthTest: false, transparent: true }));
+comLine.renderOrder = 20;
+const pCross = new THREE.Mesh(new THREE.RingGeometry(18, 30, 24), new THREE.MeshBasicMaterial({ color: '#2d7a3a', depthTest: false, transparent: true }));
+pCross.renderOrder = 20;
+const triFill = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial({ color: '#8aa889', transparent: true, opacity: 0.28, depthWrite: false, side: THREE.DoubleSide }));
+const triLine = new THREE.LineLoop(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: '#3f5e42', depthTest: false, transparent: true, opacity: 0.9 }));
+triLine.renderOrder = 18;
+triFill.geometry.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(9), 3));
+triLine.geometry.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(9), 3));
+const loadBars = [0, 1, 2].map(() => { const m = new THREE.Mesh(new THREE.CylinderGeometry(14, 14, 1, 12).rotateX(Math.PI / 2).translate(0, 0, 0.5), new THREE.MeshBasicMaterial({ color: '#1f4e8c', transparent: true, opacity: 0.8, depthTest: false })); m.renderOrder = 19; return m; });
+const comGroup = new THREE.Group(); comGroup.add(comM, comLine, pCross, triFill, triLine, ...loadBars);
+overG.add(comGroup); setOverlay(comGroup);
+const selBox = new THREE.Box3Helper(new THREE.Box3(), new THREE.Color('#e0a526')); selBox.visible = false; scene.add(setOverlay(selBox));
+selBox.material.depthTest = false; selBox.renderOrder = 25;
+
+function updateOverlay(st) {
+  const ok = st.ins >= 0, col = new THREE.Color(ok ? '#2d7a3a' : '#a63a2c');
+  [comM, comLine, pCross].forEach((m) => m.material.color.copy(col));
+  comM.position.set(st.G.x, st.G.y, st.G.z);
+  comLine.geometry.setFromPoints([new THREE.Vector3(st.G.x, st.G.y, st.G.z), new THREE.Vector3(st.P.x, st.P.y, 4)]); comLine.computeLineDistances();
+  pCross.position.set(st.P.x, st.P.y, 4);
+  const t = S.base.track / 2, yc = GB.contactY;
+  const tri = [-t, 0, 3, t, 0, 3, 0, yc, 3];
+  triFill.geometry.attributes.position.array.set(tri); triFill.geometry.attributes.position.needsUpdate = true; triFill.geometry.computeBoundingSphere();
+  triLine.geometry.attributes.position.array.set(tri); triLine.geometry.attributes.position.needsUpdate = true; triLine.geometry.computeBoundingSphere();
+  triFill.material.color.set(ok ? '#8aa889' : '#d98b7e');
+  triLine.material.color.set(ok ? '#3f5e42' : '#a63a2c');
+  const pts = [[-t, 0], [t, 0], [0, yc]], vals = [st.L, st.R, st.C], scale = 400 / Math.max(1, st.W);
+  loadBars.forEach((b, i) => { const v = vals[i]; b.position.set(pts[i][0], pts[i][1], 5); b.scale.set(1, 1, Math.max(1, Math.abs(v) * scale)); b.material.color.set(v < 0 ? '#a63a2c' : '#1f4e8c'); });
+  comGroup.visible = UI.show.com;
+}
+function updateSelBox() {
+  const o = UI.sel !== null ? partObj.get(UI.sel) : null;
+  if (!o) { selBox.visible = false; return; }
+  o.updateMatrixWorld(true);
+  selBox.box.setFromObject(o.userData.body).expandByScalar(6);
+  selBox.visible = true;
+}
+
+/* ---- serbest taşıma (TransformControls) ---- */
+const tc = new TransformControls(camera, renderer.domElement);
+tc.setSize(0.8);
+const tcHelper = tc.getHelper();
+scene.add(tcHelper);
+let tcDragged = false;
+tc.addEventListener('dragging-changed', (e) => { controls.enabled = !e.value; if (e.value) tcDragged = true; });
+tc.addEventListener('change', markDirty);
+tc.addEventListener('objectChange', () => {
+  const p = byId(UI.sel), o = tc.object; if (!p || !o) return;
+  p.x = Math.round(o.position.x * 10) / 10; p.y = Math.round(o.position.y * 10) / 10; p.z = Math.round(o.position.z * 10) / 10;
+  p.rx = Math.round(o.rotation.x / D2R * 100) / 100; p.ry = Math.round(o.rotation.y / D2R * 100) / 100; p.rz = Math.round(o.rotation.z / D2R * 100) / 100;
+  rebind(p); applyAnchors(); syncPartObjs(descendants(p)); refreshSim(); syncPanel();
+});
+tc.addEventListener('mouseUp', () => { commit(); });
+function attachGizmo() {
+  const o = UI.sel !== null ? partObj.get(UI.sel) : null;
+  if (UI.gizmo === 'off' || !o || UI.drive) { if (tc.object) tc.detach(); tcHelper.visible = false; return; }
+  tc.setMode(UI.gizmo === 'rot' ? 'rotate' : 'translate');
+  tc.setSpace(UI.gizmo === 'rot' ? 'local' : 'world');
+  tc.setTranslationSnap(UI.snap ? 10 : null);
+  tc.setRotationSnap(UI.snap ? 15 * D2R : null);
+  tc.attach(o); tcHelper.visible = true;
+}
+
+/* ================= sensörler ================= */
+const NR = 720;
+const lidarPos = new Float32Array(NR * 2 * 3), lidarPts = new Float32Array(NR * 3);
+const lidarLines = new THREE.LineSegments(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: '#d0542c', transparent: true, opacity: 0.32, depthWrite: false }));
+lidarLines.geometry.setAttribute('position', new THREE.BufferAttribute(lidarPos, 3));
+const lidarDots = new THREE.Points(new THREE.BufferGeometry(), new THREE.PointsMaterial({ color: '#c0391b', size: 5, sizeAttenuation: false }));
+lidarDots.geometry.setAttribute('position', new THREE.BufferAttribute(lidarPts, 3));
+lidarLines.frustumCulled = lidarDots.frustumCulled = false;
+scene.add(setOverlay(lidarLines), setOverlay(lidarDots));
+const ray = new THREE.Raycaster();
+const SENS = { lidarSelf: 0, lidarHits: 0, lidarN: 0, us: [], cam: 0 };
+function robotMeshes(exclude) {
+  const out = [];
+  baseG.traverse((c) => { if (c.isMesh && c.userData.robot && c.visible) out.push(c); });
+  partsG.traverse((c) => { if (c.isMesh && c.userData.robot && (!exclude || c.userData.pid !== exclude)) out.push(c); });
+  return out;
+}
+function scanSensors() {
+  scene.updateMatrixWorld(true);
+  const lid = S.parts.find((p) => p.sen && p.sen.t === 'lidar');
+  let nl = 0, np = 0, self = 0;
+  if (lid && UI.show.lidar && lid.sen.show !== false) {
+    const o = partObj.get(lid.id);
+    const targets = robotMeshes(lid.id).concat(solids, [ground]);
+    const org = new THREE.Vector3(0, 0, lid.h * 0.25).applyMatrix4(o.matrixWorld);
+    const q = new THREE.Quaternion(); o.getWorldQuaternion(q);
+    const nRays = clamp(Math.round(lid.sen.rays || 360), 8, NR), far = (lid.sen.range || 12) * 1000;
+    ray.far = far; ray.near = 50;
+    const dir = new THREE.Vector3();
+    for (let i = 0; i < nRays; i++) {
+      const a = i / nRays * Math.PI * 2;
+      dir.set(Math.cos(a), Math.sin(a), 0).applyQuaternion(q);
+      ray.set(org, dir);
+      const hit = ray.intersectObjects(targets, false)[0];
+      if (!hit) continue;
+      if (hit.object.userData.robot) self++;
+      lidarPos.set([org.x, org.y, org.z, hit.point.x, hit.point.y, hit.point.z], nl * 6); nl++;
+      lidarPts.set([hit.point.x, hit.point.y, hit.point.z], np * 3); np++;
+    }
+    SENS.lidarN = nRays;
+  } else SENS.lidarN = 0;
+  SENS.lidarSelf = self; SENS.lidarHits = np;
+  lidarLines.geometry.setDrawRange(0, nl * 2); lidarLines.geometry.attributes.position.needsUpdate = true;
+  lidarDots.geometry.setDrawRange(0, np); lidarDots.geometry.attributes.position.needsUpdate = true;
+  lidarLines.visible = lidarDots.visible = !!lid && UI.show.lidar;
+  // sonarlar
+  SENS.us = [];
+  const usTargets = solids;
+  for (const p of S.parts) {
+    if (!p.sen || p.sen.t !== 'us') continue;
+    const o = partObj.get(p.id); if (!o) continue;
+    const cone = o.getObjectByName('cone');
+    const org = new THREE.Vector3(0, p.l / 2, 0).applyMatrix4(o.matrixWorld);
+    const q = new THREE.Quaternion(); o.getWorldQuaternion(q);
+    const half = (p.sen.fov || 75) / 2 * D2R, R = (p.sen.range || 4.5) * 1000, mn = (p.sen.min || 0.2) * 1000;
+    ray.near = 0; ray.far = R;
+    let best = Infinity;
+    for (const [ax, az] of [[0, 0], [half, 0], [-half, 0], [0, half * 0.6], [0, -half * 0.6], [half * 0.6, half * 0.4], [-half * 0.6, half * 0.4], [half * 0.5, 0], [-half * 0.5, 0]]) {
+      const d = new THREE.Vector3(-Math.sin(ax) * Math.cos(az), Math.cos(ax) * Math.cos(az), Math.sin(az)).applyQuaternion(q);
+      ray.set(org, d);
+      // zemin gibi yukarı bakan yüzeyler (rampa üstü, bordür üstü) engel sayılmaz
+      const hit = ray.intersectObjects(usTargets, false).find((h) => !h.face || h.face.normal.clone().transformDirection(h.object.matrixWorld).z < 0.7);
+      if (hit && hit.distance >= mn) best = Math.min(best, hit.distance);
+    }
+    if (cone) { cone.material.color.set(best < Infinity ? '#c0392b' : '#3f5e42'); cone.material.opacity = best < Infinity ? 0.28 : 0.12; cone.visible = UI.show.us && p.sen.show !== false; }
+    SENS.us.push({ label: p.label, d: best });
+  }
+  ray.near = 0; ray.far = Infinity;
+}
+function gnssCheck() {
+  const out = [];
+  for (const g of S.parts) {
+    if (!g.sen || g.sen.t !== 'gnss') continue;
+    const gx = [g.x - halfExt(g, 0), g.x + halfExt(g, 0)], gy = [g.y - halfExt(g, 1), g.y + halfExt(g, 1)], top = g.z + halfExt(g, 2);
+    const block = [];
+    for (const p of S.parts) {
+      if (p === g) continue;
+      const hx = halfExt(p, 0), hy = halfExt(p, 1), pt = p.z + halfExt(p, 2);
+      if (pt > top + 1 && p.x + hx > gx[0] && p.x - hx < gx[1] && p.y + hy > gy[0] && p.y - hy < gy[1]) block.push(p.label);
+    }
+    const o = partObj.get(g.id), ring = o && o.getObjectByName('sky');
+    if (ring) ring.material.color.set(block.length ? '#c0392b' : '#2d7a3a');
+    out.push({ label: g.label, block });
+  }
+  return out;
+}
+
+/* ================= sürüş ================= */
+const D = { X: 0, Y: 0, psi: 0, v: 0, w: 0, a: 0, keys: new Set(), jx: 0, jy: 0, auto: null, blocked: '', hit: '', pitch: 0, roll: 0, ge: { x: 0, y: 0, z: -1 }, g0: { x: 0, y: 0, z: -1 }, mid: new THREE.Vector3() };
+function wheelZ(px, py, dx, dy, r) {
+  let zc = -Infinity;
+  for (let i = -4; i <= 4; i++) { const s = i / 4 * r * 0.95; const z = terrain(px + dx * s, py + dy * s) + Math.sqrt(r * r - s * s); if (z > zc) zc = z; }
+  return zc - r;
+}
+function toWorld(X, Y, psi, x, y) { const c = Math.cos(psi), s = Math.sin(psi); return [X + x * c - y * s, Y + x * s + y * c]; }
+function contacts(X, Y, psi) {
+  const t = S.base.track / 2;
+  return [[toWorld(X, Y, psi, -t, 0), GB.r, 'sol teker'], [toWorld(X, Y, psi, t, 0), GB.r, 'sağ teker'], [toWorld(X, Y, psi, 0, GB.contactY), S.base.casterD / 2, 'caster']];
+}
+function stepBlocked(X, Y, psi, dirSign) {
+  if (!dirSign) return '';
+  const fx = -Math.sin(psi) * dirSign, fy = Math.cos(psi) * dirSign;
+  for (const [pt, r, name] of contacts(X, Y, psi)) {
+    const z0 = terrain(pt[0], pt[1]); let up = 0;
+    for (let i = 1; i <= 4; i++) up = Math.max(up, terrain(pt[0] + fx * r * i / 4, pt[1] + fy * r * i / 4) - z0);
+    if (up > 0.25 * 2 * r + 0.01) return name + ' ' + fmt(up, 0) + ' mm basamağa takılır (sınır ≈ ' + fmt(0.25 * 2 * r, 0) + ' mm)';
+  }
+  return '';
+}
+function collides(X, Y, psi) {
+  const b = S.base, e = extents();
+  const xs = [e.x0, e.x1], pts = [];
+  for (let i = 0; i <= 6; i++) { const y = e.y0 + (e.y1 - e.y0) * i / 6; pts.push([e.x0, y], [e.x1, y]); }
+  for (let i = 1; i < 4; i++) { const x = e.x0 + (e.x1 - e.x0) * i / 4; pts.push([x, e.y0], [x, e.y1]); }
+  for (const o of OBST) {
+    for (const [x, y] of pts) {
+      const [wx, wy] = toWorld(X, Y, psi, x, y);
+      if (o.t === 'cyl' && Math.hypot(wx - o.x, wy - o.y) < o.r) return o.name;
+      if (o.t === 'box' && Math.abs(wx - o.x) < o.w / 2 && Math.abs(wy - o.y) < o.l / 2) return o.name;
+    }
+    const c = Math.cos(-psi), s = Math.sin(-psi), lx = (o.x - X) * c - (o.y - Y) * s, ly = (o.x - X) * s + (o.y - Y) * c;
+    if (lx > xs[0] && lx < xs[1] && ly > e.y0 && ly < e.y1) return o.name;
+  }
+  return '';
+}
+const _m = new THREE.Matrix4();
+function poseRobot() {
+  if (!UI.drive) { robot.matrix.identity(); robot.matrixWorldNeedsUpdate = true; robot.updateMatrixWorld(true); D.ge = { x: 0, y: 0, z: -1 }; D.g0 = D.ge; D.pitch = D.roll = 0; return; }
+  const fx = -Math.sin(D.psi), fy = Math.cos(D.psi);
+  const P3 = contacts(D.X, D.Y, D.psi).map(([pt, r]) => new THREE.Vector3(pt[0], pt[1], wheelZ(pt[0], pt[1], fx, fy, r)));
+  const [L, R, C] = P3;
+  const mid = L.clone().add(R).multiplyScalar(0.5);
+  const ex = R.clone().sub(L).normalize();
+  const bk = C.clone().sub(mid);
+  const ez = new THREE.Vector3().crossVectors(bk, ex).normalize();
+  if (ez.z < 0) ez.negate();
+  const ey = new THREE.Vector3().crossVectors(ez, ex).normalize();
+  _m.makeBasis(ex, ey, ez).setPosition(mid);
+  robot.matrix.copy(_m); robot.matrixWorldNeedsUpdate = true; robot.updateMatrixWorld(true);
+  D.mid.copy(mid);
+  D.pitch = Math.asin(clamp(ey.z, -1, 1)) / D2R; D.roll = Math.asin(clamp(-ex.z, -1, 1)) / D2R;
+  const g0 = { x: -ex.z, y: -ey.z, z: -ez.z };
+  D.g0 = g0;
+  D.ge = { x: g0.x + D.v * D.w / GACC, y: g0.y - D.a / GACC, z: g0.z };
+  // caster yönü: pivot noktasındaki hızın tersine
+  const vx = -D.w * GB.pivotY / 1000, vy = D.v; // pivot noktasının hızı, m/s
+  if (casterG && Math.hypot(vx, vy) > 0.02) casterG.rotation.z = Math.atan2(-vx, vy);
+}
+function stepDrive(dt) {
+  let thr = 0, turn = 0; const k = D.keys;
+  if (k.has('w') || k.has('arrowup')) thr += 1;
+  if (k.has('s') || k.has('arrowdown')) thr -= 1;
+  if (k.has('a') || k.has('arrowleft')) turn += 1;
+  if (k.has('d') || k.has('arrowright')) turn -= 1;
+  thr += D.jy; turn -= D.jx;
+  if (D.auto) { thr = D.auto[0]; turn = D.auto[1]; }
+  thr = clamp(thr, -1, 1); turn = clamp(turn, -1, 1);
+  const vmax = clamp(UI.vmax, 0.1, 2.5), t = S.base.track / 1000, brake = k.has(' ');
+  const aLim = brake ? UI.mu * GACC : UI.acc;
+  const vT = brake ? 0 : thr * vmax;
+  const wmax = Math.min(2.5, 2 * vmax / t), wT = brake ? 0 : turn * wmax;
+  const dv = clamp(vT - D.v, -aLim * dt, aLim * dt);
+  const alpha = brake ? 4 * aLim / t : 2 * UI.acc / t;
+  const dw = clamp(wT - D.w, -alpha * dt, alpha * dt);
+  let v = D.v + dv, w = D.w + dw;
+  const kk = (Math.abs(v) + Math.abs(w) * t / 2) / vmax; if (kk > 1) { v /= kk; w /= kk; }
+  const a = dt > 0 ? (v - D.v) / dt : 0;
+  const psi2 = D.psi + w * dt, X2 = D.X - Math.sin(psi2) * v * dt * 1000, Y2 = D.Y + Math.cos(psi2) * v * dt * 1000;
+  const blk = stepBlocked(D.X, D.Y, D.psi, Math.abs(v) > 1e-4 ? Math.sign(v) : 0);
+  const hit = blk ? '' : collides(X2, Y2, psi2);
+  if (blk || hit) {
+    D.blocked = blk; D.hit = hit; D.v = 0; D.a = 0;
+    if (!collides(D.X, D.Y, psi2)) { D.psi = psi2; D.w = w; } else D.w = 0;
+  } else { D.blocked = ''; D.hit = ''; D.X = X2; D.Y = Y2; D.psi = psi2; D.v = v; D.w = w; D.a = a; }
+  const prev = D.mid.clone();
+  poseRobot();
+  if (UI.follow) { const d = D.mid.clone().sub(prev); camera.position.add(d); controls.target.add(d); }
+  sun.position.set(D.mid.x - 1800, D.mid.y - 1400, D.mid.z + 4200); sun.target.position.copy(D.mid); sun.target.updateMatrixWorld();
+}
+
+/* ================= okuma paneli ================= */
+let lastStatic = null;
+function refreshSim() {
+  const st = statics(D.ge); lastStatic = st;
+  const st0 = UI.drive ? statics(D.g0) : st;
+  updateOverlay(st);
+  const warn = [];
+  const M = st.M, ok = st.ins >= 0;
+  $('rMass').textContent = fmt(M, 2) + ' kg';
+  $('rCom').textContent = fmt(st.G.x, 0) + ', ' + fmt(st.G.y, 0) + ', ' + fmt(st.G.z, 0) + ' mm';
+  const W = st.W;
+  $('rLoads').textContent = fmt(st.L, 1) + ' / ' + fmt(st.R, 1) + ' / ' + fmt(st.C, 1) + ' kg';
+  $('rDrive').textContent = 'Tahrik tekerleri % ' + fmt(st.driveShare * 100, 0) + ', caster % ' + fmt(st.C / W * 100, 0);
+  $('barDrive').style.width = clamp(st.driveShare * 100, 0, 100) + '%';
+  $('stDrive').className = 'stat w2 ' + (st.C < 0 || st.L < 0 || st.R < 0 ? 'bad' : st.driveShare < 0.7 ? 'warn' : 'ok');
+  $('stCom').className = 'stat ' + (ok ? 'ok' : 'bad');
+  const tp = st0.tip, minTip = Math.min(tp.F, tp.B, tp.L, tp.R);
+  $('rTip').textContent = ok ? fmt(tp.F, 0) + '° / ' + fmt(tp.B, 0) + '° / ' + fmt(tp.L, 0) + '° / ' + fmt(tp.R, 0) + '°' : 'devrik';
+  $('stTip').className = 'stat w2 ' + (!ok || minTip < 12 ? 'bad' : minTip < 20 ? 'warn' : 'ok');
+  const latG = Math.min(st0.s.L, st0.s.R) / st0.h;
+  $('rLat').textContent = fmt(latG, 2) + ' g (' + fmt(latG * GACC, 1) + ' m/s²)';
+  const vmaxR = Math.sqrt(Math.max(0, latG) * GACC * UI.turnR);
+  $('rVmax').textContent = fmt(vmaxR, 1) + ' m/s, R ' + fmt(UI.turnR, 1) + ' m';
+  $('stV').className = 'stat ' + (vmaxR < Math.min(2.5, UI.vmax) ? 'warn' : 'ok');
+  const brakeG = st0.s.F / st0.h;
+  $('rBrake').textContent = fmt(brakeG, 2) + ' g';
+  const gripG = UI.mu * st0.driveShare;
+  $('rGrip').textContent = fmt(gripG, 2) + ' g';
+  $('stBrake').className = 'stat ' + (brakeG < gripG ? 'warn' : 'ok');
+  const e = extents();
+  $('rSize').textContent = fmt(e.y1 - e.y0, 0) + ' x ' + fmt(e.x1 - e.x0, 0) + ' x ' + fmt(e.z1, 0) + ' mm';
+  // uyarılar
+  if (!ok) warn.push(['bad', UI.drive ? 'Devrilme: bileşke kuvvet destek üçgeninin dışına çıktı' : 'Ağırlık merkezi destek üçgeninin dışında: robot devrilir']);
+  if (st.C < 0 && ok === false) warn.push(['bad', 'Caster yerden kalkar (öne devrilme)']);
+  if (ok && st.driveShare < 0.7) warn.push(['warn', 'Tahrik tekerlerinde pay % ' + fmt(st.driveShare * 100, 0) + ' (< % 70): tekerler kayabilir, ağırlığı öne al']);
+  if (ok && minTip < 20) warn.push([minTip < 12 ? 'bad' : 'warn', 'Devrilme açısı düşük: ' + fmt(minTip, 0) + '°']);
+  if (!UI.drive && brakeG < gripG) warn.push(['warn', 'Sert frende öne devrilme tutunmadan önce gelir (' + fmt(brakeG, 2) + ' g < ' + fmt(gripG, 2) + ' g)']);
+  const gn = gnssCheck();
+  gn.forEach((g) => { if (g.block.length) warn.push(['warn', g.label + ': üstünde parça var, gökyüzünü kapatıyor (' + g.block.join(', ') + ')']); });
+  // sensör özeti
+  const sens = [];
+  if (SENS.lidarN) sens.push('Lidar: ' + SENS.lidarHits + '/' + SENS.lidarN + ' ışın çarptı, % ' + fmt(SENS.lidarSelf / SENS.lidarN * 100, 0) + ' robotun kendisine');
+  const usHit = SENS.us.filter((u) => u.d < Infinity);
+  if (SENS.us.length) sens.push('Sonar: ' + (usHit.length ? usHit.map((u) => u.label + ' ' + fmt(u.d / 1000, 2) + ' m').join(', ') : 'engel yok'));
+  if (!gn.length) sens.push('GNSS yok'); else sens.push('GNSS: ' + (gn.some((g) => g.block.length) ? 'üstü kapalı' : 'gökyüzü açık'));
+  $('rSens').textContent = sens.join('. ') || '-';
+  if (SENS.lidarN && SENS.lidarSelf / SENS.lidarN > 0.25) warn.push(['warn', 'Lidar taramasının % ' + fmt(SENS.lidarSelf / SENS.lidarN * 100, 0) + ' kadarı robotun kendi parçalarına çarpıyor']);
+  $('stSens').className = 'stat w2 ' + (gn.some((g) => g.block.length) ? 'warn' : '');
+  // sürüş
+  if (UI.drive) {
+    const latA = D.v * D.w / GACC, side = latA >= 0 ? st0.s.R : st0.s.L, latLim = side / st0.h;
+    const ratio = latLim > 0 ? Math.abs(latA) / latLim : 9;
+    if (Math.abs(latA) > 0.02 && ratio > 0.8) warn.push([ratio > 1 ? 'bad' : 'warn', 'Dönüşte yanal ivme ' + fmt(Math.abs(latA), 2) + ' g, devrilme sınırı ' + fmt(latLim, 2) + ' g']);
+    if (D.a < -0.3 && D.v >= 0) { const bl = st0.s.F / st0.h, r2 = -D.a / GACC / Math.max(1e-3, bl); if (r2 > 0.8) warn.push([r2 > 1 ? 'bad' : 'warn', 'Frende öne devrilme: ' + fmt(-D.a / GACC, 2) + ' g, sınır ' + fmt(bl, 2) + ' g']); }
+    const need = M * (D.a / GACC - D.g0.y), avail = UI.mu * (st.L + st.R);
+    if (Math.abs(need) > avail) warn.push(['warn', 'Tekerler kayar: gereken çekiş ' + fmt(Math.abs(need), 1) + ' kgf, tutunma ' + fmt(avail, 1) + ' kgf']);
+    SENS.us.filter((u) => u.d < Infinity).forEach((u) => warn.push(['warn', u.label + ': engel ' + fmt(u.d / 1000, 2) + ' m']));
+    if (D.blocked) warn.push(['bad', 'Takılır: ' + D.blocked]);
+    if (D.hit) warn.push(['bad', 'Çarpma: ' + D.hit]);
+    $('hud').innerHTML = 'Hız ' + fmt(D.v, 2) + ' m/s, dönüş ' + fmt(D.w / D2R, 0) + ' °/s<br>Eğim ' + fmt(D.pitch, 1) + '°, yatış ' + fmt(D.roll, 1) + '°<br>Yanal ' + fmt(latA, 2) + ' g / sınır ' + fmt(latLim, 2) + ' g<br>İleri ivme ' + fmt(D.a / GACC, 2) + ' g<br>Yük S/S/C ' + fmt(st.L, 1) + ' / ' + fmt(st.R, 1) + ' / ' + fmt(st.C, 1) + ' kg';
+  }
+  $('warnList').innerHTML = warn.length ? warn.map((w) => '<p class="' + w[0] + '">' + esc(w[1]) + '</p>').join('') : '<p class="ok">Uyarı yok.</p>';
+  warn.sort((a, b) => (a[0] === 'bad' ? 0 : 1) - (b[0] === 'bad' ? 0 : 1));
+  $('warnList').innerHTML = warn.length ? warn.map((w) => '<p class="' + w[0] + '">' + esc(w[1]) + '</p>').join('') : '<p class="ok">Uyarı yok.</p>';
+  $('chips').innerHTML = (warn.length ? warn.slice(0, 4) :[['ok', 'Denge uygun']]).map((w) => '<span class="' + w[0] + '">' + esc(w[1]) + '</span>').join('');
+  document.body.dataset.sim = JSON.stringify({ M: +M.toFixed(3), G: [+st.G.x.toFixed(1), +st.G.y.toFixed(1), +st.G.z.toFixed(1)], L: +st.L.toFixed(2), R: +st.R.toFixed(2), C: +st.C.toFixed(2), drive: +st.driveShare.toFixed(3), tip: [tp.F, tp.B, tp.L, tp.R].map((v) => +v.toFixed(1)), latG: +latG.toFixed(3), brakeG: +brakeG.toFixed(3), contactY: GB.contactY, track: S.base.track, lidar: [SENS.lidarHits, SENS.lidarSelf, SENS.lidarN], warn: warn.map((w) => w[1]) });
+  markDirty();
+}
+
+/* ================= panel: palet, liste, seçili, taban ================= */
+function renderPalette() {
+  $('palette').innerHTML = GROUPS.map(([g, title]) => '<h3>' + title + '</h3><div class="palette">' + CAT.filter((c) => c.g === g).map((c) => {
+    const d = (c.shape === 'cyl' ? 'Ø ' + c.w + ' x ' + c.h : c.w + ' x ' + c.l + ' x ' + c.h) + ' mm, ' + fmt(c.m, c.m < 0.1 ? 3 : 2) + ' kg';
+    return '<button class="chip" type="button" data-add="' + c.k + '" aria-pressed="false" style="border-left-color:' + GCOL[g] + '"><span class="q">' + c.q + ' adet</span>' + esc(c.name) + '<small>' + d + '</small></button>';
+  }).join('') + '</div>').join('');
+}
+function renderList() {
+  $('itemList').innerHTML = S.parts.length ? S.parts.map((p) => '<li><button type="button" data-pick="' + p.id + '"' + (p.id === UI.sel ? ' aria-current="true"' : '') + '><span>' + esc(p.label) + '</span><span>' + fmt(p.m, p.m < 0.1 ? 3 : 2) + ' kg</span></button></li>').join('') : '<li class="note">Henüz parça yok.</li>';
+}
+const R1 = (v) => Math.round(v * 10) / 10;
+function numF(label, f, v, step, min, max) { return '<label>' + label + '<input type="number" data-f="' + f + '" value="' + (Math.round(v * 1000) / 1000) + '" step="' + step + '"' + (min !== undefined ? ' min="' + min + '"' : '') + (max !== undefined ? ' max="' + max + '"' : '') + ' inputmode="decimal"></label>'; }
+function renderPanel() {
+  const p = byId(UI.sel), el = $('selPanel');
+  if (!p) { el.innerHTML = '<p class="note">Sahnede ya da "Yerleştirilenler" listesinde bir parçaya tıkla. Yeni parça için soldaki paletten seç.</p>'; return; }
+  const c = CBY[p.k] || {};
+  let h = '<div class="form">';
+  h += '<label class="wide">Etiket<input type="text" data-f="label" value="' + esc(p.label) + '" maxlength="40"></label>';
+  h += numF('Genişlik x (mm)', 'w', p.w, 1, 1) + numF('Uzunluk y (mm)', 'l', p.l, 1, 1) + numF('Yükseklik z (mm)', 'h', p.h, 1, 1);
+  h += numF('Kütle (kg)', 'm', p.m, 0.01, 0) + '<label>Renk<input type="color" data-f="col" value="' + esc(p.col) + '"></label><label>Biçim<select data-f="shape"><option value="box"' + (p.shape === 'box' ? ' selected' : '') + '>Kutu</option><option value="cyl"' + (p.shape === 'cyl' ? ' selected' : '') + '>Silindir (dik)</option><option value="cylY"' + (p.shape === 'cylY' ? ' selected' : '') + '>Silindir (ileri)</option></select></label>';
+  h += numF('x (mm, sağ +)', 'x', p.x, 10) + numF('y (mm, ön +)', 'y', p.y, 10) + numF('z (mm, yukarı +)', 'z', p.z, 10);
+  h += numF('Dönüş z (°)', 'rz', p.rz, 15) + numF('Eğim x (°)', 'rx', p.rx, 5) + numF('Yatış y (°)', 'ry', p.ry, 5);
+  if (p.sen && p.sen.t === 'lidar') h += numF('Menzil (m)', 's.range', p.sen.range, 0.5, 0.5) + numF('Işın sayısı', 's.rays', p.sen.rays, 30, 8, NR) + '<label class="chk2"><input type="checkbox" data-f="s.show"' + (p.sen.show !== false ? ' checked' : '') + '> Taramayı göster</label>';
+  if (p.sen && p.sen.t === 'cam') h += numF('Yatay görüş (°)', 's.hfov', p.sen.hfov, 1, 10, 170) + numF('Dikey görüş (°)', 's.vfov', p.sen.vfov, 1, 10, 170) + numF('Koni boyu (m)', 's.range', p.sen.range, 0.5, 0.2);
+  if (p.sen && p.sen.t === 'us') h += numF('Koni açısı (°)', 's.fov', p.sen.fov, 1, 5, 170) + numF('En az (m)', 's.min', p.sen.min, 0.05, 0) + numF('En çok (m)', 's.range', p.sen.range, 0.1, 0.2);
+  h += '<p class="ro wide">Bağlı: ' + esc(ancName(p)) + '</p>';
+  h += '</div><div class="btnrow" aria-label="Döndür">' +
+    ['x', 'y', 'z'].map((a) => '<button class="tb" type="button" data-rot="' + a + '" data-v="-90">' + a.toUpperCase() + ' -90°</button><button class="tb" type="button" data-rot="' + a + '" data-v="90">' + a.toUpperCase() + ' +90°</button>').join('') +
+    '</div><div class="btnrow"><button class="tb" type="button" data-act="dup">Çoğalt</button><button class="tb" type="button" data-act="free">Bağı çöz</button><button class="tb dng" type="button" data-act="del">Sil</button></div>';
+  if (c.hint) h += '<p class="note">' + esc(c.hint) + '.</p>';
+  h += '<p class="note">Ölçü ve kütle yaklaşık. Katalog: ' + esc(c.name || '-') + ', BOM adedi ' + (c.q || '-') + '.</p>';
+  el.innerHTML = h;
+}
+function syncPanel() {
+  const p = byId(UI.sel); if (!p) return;
+  ['x', 'y', 'z', 'rx', 'ry', 'rz'].forEach((f) => { const e = document.querySelector('#selPanel [data-f="' + f + '"]'); if (e && e !== document.activeElement) e.value = R1(p[f]); });
+  const ro = document.querySelector('#selPanel .ro'); if (ro) ro.textContent = 'Bağlı: ' + ancName(p);
+}
+const BASEF = [
+  ['wheelD', 'Teker çapı', 'sel'], ['wheelW', 'Teker eni'], ['track', 'İz genişliği'],
+  ['bodyL', 'Gövde uzunluğu'], ['bodyH', 'Gövde yüksekliği'], ['deckF', 'Güverte ön çıkıntı'],
+  ['cw', 'Kutu genişliği'], ['cl', 'Kutu uzunluğu'], ['ch', 'Kutu yüksekliği'],
+  ['clear', 'Yerden yükseklik'], ['deckH', 'Güverte üstü', 'virt'], ['tl', 'Kol uzunluğu'],
+  ['tw', 'Kol genişliği'], ['casterD', 'Caster Ø'], ['casterW', 'Caster eni'],
+  ['casterOff', 'Caster ofseti'], ['mHb', 'Hoverboard (kg)'], ['mBox', 'Kutu+güverte (kg)'], ['mTail', 'Kol+caster (kg)']
+];
+function renderBase() {
+  const b = S.base;
+  $('baseForm').innerHTML = BASEF.map((f) => {
+    if (f[2] === 'sel') {
+      const opts = [[165, '6,5" (Ø 165)'], [216, '8,5" (Ø 216)'], [254, '10" (Ø 254)']];
+      if (!opts.some((o) => o[0] === b.wheelD)) opts.push([b.wheelD, 'Ø ' + b.wheelD]);
+      return '<label class="wide">' + f[1] + '<select data-b="wheelD">' + opts.map((o) => '<option value="' + o[0] + '"' + (o[0] === b.wheelD ? ' selected' : '') + '>' + o[1] + '</option>').join('') + '</select></label>';
+    }
+    const v = f[0] === 'deckH' ? GB.deckZ1 : b[f[0]], kg = f[0][0] === 'm';
+    return '<label>' + f[1] + (kg ? '' : ' (mm)') + '<input type="number" data-b="' + f[0] + '" value="' + R1(v) + '" step="' + (kg ? 0.1 : 5) + '" min="0" inputmode="decimal"></label>';
+  }).join('');
+  baseNote();
+}
+function baseNote() {
+  const g = GB, b = S.base;
+  $('baseNote').textContent = 'Güverte üstü ' + fmt(g.deckZ1, 0) + ' mm, hoverboard gövdesi altı ' + fmt(g.bodyZ0, 0) + ' mm, caster temas noktası y = ' + fmt(g.contactY, 0) + ' mm (pivot ' + fmt(g.pivotY, 0) + '). Taban değişince parçalar bağlı oldukları yüzeyle birlikte taşınır. Hoverboard kütlesi paketi ve ana kartı içeriyorsa ayrıca eklenen batarya iki kez sayılır, ölçüp düzeltin.';
+  const dh = document.querySelector('#baseForm [data-b="deckH"]'); if (dh && dh !== document.activeElement) dh.value = R1(g.deckZ1);
+  const ch = document.querySelector('#baseForm [data-b="ch"]'); if (ch && ch !== document.activeElement) ch.value = R1(b.ch);
+}
+
+/* ================= geçmiş ve kayıt ================= */
+const hist = []; let hi = -1, histTimer = 0;
+function snapshot() { return { app: 'robotour-sim3d', version: 1, base: S.base, parts: S.parts, nid: S.nid }; }
+function commit() {
+  clearTimeout(histTimer);
+  const s = JSON.stringify(snapshot());
+  if (hist[hi] === s) { save(); return; }
+  hist.splice(hi + 1); hist.push(s); if (hist.length > 60) hist.shift(); hi = hist.length - 1;
+  save(); undoState();
+}
+function commitSoon() { clearTimeout(histTimer); histTimer = setTimeout(commit, 450); }
+function undoState() { $('bUndo').disabled = hi <= 0; $('bRedo').disabled = hi >= hist.length - 1; }
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify({ model: snapshot(), ui: { snap: UI.snap, deck: UI.deck, show: UI.show, follow: UI.follow, turnR: UI.turnR, vmax: UI.vmax, acc: UI.acc, mu: UI.mu } })); } catch (e) { /* kota ya da gizli mod */ }
+}
+function sanitizePart(r) {
+  if (!r || typeof r !== 'object') return null;
+  const c = CBY[r.k] || CBY.box, p = mkPart(c.k);
+  p.id = Number.isInteger(r.id) && r.id > 0 ? r.id : p.id;
+  p.label = typeof r.label === 'string' ? r.label.slice(0, 40) : c.name;
+  p.shape = ['box', 'cyl', 'cylY'].includes(r.shape) ? r.shape : p.shape;
+  ['w', 'l', 'h'].forEach((f) => { p[f] = Math.max(1, n(r[f], p[f])); });
+  p.m = Math.max(0, n(r.m, p.m));
+  p.col = /^#[0-9a-f]{6}$/i.test(r.col) ? r.col : p.col;
+  ['x', 'y', 'z', 'rx', 'ry', 'rz'].forEach((f) => { p[f] = n(r[f], 0); });
+  if (p.sen && r.sen && typeof r.sen === 'object') Object.keys(p.sen).forEach((k) => { if (k === 't') return; if (k === 'show') p.sen.show = r.sen.show !== false; else p.sen[k] = n(r.sen[k], p.sen[k]); });
+  const a = r.anc;
+  if (a && typeof a.ref === 'string' && /^(b:[a-zA-Z]+|p:\d+)$/.test(a.ref) && [0, 1, 2].includes(a.ax) && (a.sg === 1 || a.sg === -1))
+    p.anc = { ref: a.ref, ax: a.ax, sg: a.sg, gap: n(a.gap, 0), off: Array.isArray(a.off) ? [0, 1, 2].map((i) => n(a.off[i], 0)) : [0, 0, 0] };
+  return p;
+}
+function loadModel(o) {
+  if (!o || typeof o !== 'object' || !Array.isArray(o.parts)) return false;
+  const base = { ...DEF_BASE };
+  Object.keys(DEF_BASE).forEach((k) => { if (o.base && isFinite(parseFloat(o.base[k])) && parseFloat(o.base[k]) >= 0) base[k] = parseFloat(o.base[k]); });
+  S.base = base; S.parts = []; S.nid = 1;
+  const seen = new Set();
+  for (const r of o.parts) { const p = sanitizePart(r); if (!p) continue; if (seen.has(p.id)) p.id = 100000 + S.parts.length; seen.add(p.id); S.parts.push(p); }
+  S.nid = Math.max(n(o.nid, 1), ...S.parts.map((p) => p.id + 1), 1);
+  for (const p of S.parts) if (p.anc && p.anc.ref.startsWith('p:') && !byId(+p.anc.ref.slice(2))) p.anc = null;
+  return true;
+}
+const MAP2D = { lidar: 'lidar', cam: 'cam', gnss: 'gnss', imu: 'imu', us: 'us', nuc: 'box', jet: 'jet', bat: 'bat', barrel: 'barrel', can: 'can', estop: 'estop', cont: 'cont', dcdc: 'pololu', lamp: 'lamp', hub: 'hub', hbmb: 'hbmb', box: 'box' };
+function from2D(o) {
+  const b = o.base || {}, parts = [];
+  const base = { ...DEF_BASE };
+  [['wheelD', 'wheelD'], ['wheelW', 'wheelW'], ['track', 'track'], ['bodyL', 'bodyL'], ['cw', 'cw'], ['cl', 'cl'], ['tw', 'tw'], ['tl', 'tl'], ['casterD', 'casterL'], ['casterW', 'casterW'], ['mHb', 'mHb']].forEach(([k3, k2]) => { if (isFinite(parseFloat(b[k2]))) base[k3] = parseFloat(b[k2]); });
+  if (isFinite(parseFloat(b.mCh))) { base.mBox = Math.round(parseFloat(b.mCh) * 0.75 * 100) / 100; base.mTail = Math.round(parseFloat(b.mCh) * 0.25 * 100) / 100; }
+  let id = 1;
+  (o.items || []).forEach((it) => {
+    if (!it || typeof it !== 'object') return;
+    const k = MAP2D[it.k] || 'box', c = CBY[k];
+    parts.push({ id: id++, k, label: typeof it.label === 'string' ? it.label : c.name, shape: c.shape || 'box', w: n(it.w, c.w), l: c.shape === 'cyl' ? n(it.w, c.l) : n(it.l, c.l), h: c.h, m: n(it.m, c.m), col: c.col, x: n(it.x, 0), y: n(it.y, 0), z: 0, rx: 0, ry: 0, rz: -n(it.rot, 0), sen: c.sen ? { ...c.sen } : null, anc: { ref: 'b:deck', ax: 2, sg: 1, gap: 0, off: [0, 0, 0] } });
+  });
+  return { base, parts, nid: id };
+}
+
+/* ================= etkileşim ================= */
+const pointer = new THREE.Vector2();
+const placing = { k: null, part: null, obj: null };
+let drag = null, downAt = null;
+function setPointer(e) { const r = renderer.domElement.getBoundingClientRect(); pointer.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1); }
+function surfaceHit(excludeIds) {
+  ray.setFromCamera(pointer, camera);
+  const t = baseSurfMeshes.filter((m) => m.visible);
+  partsG.children.forEach((o) => { if (o.userData.pid > 0 && (!excludeIds || !excludeIds.has(o.userData.pid))) t.push(o.userData.body); });
+  const hit = ray.intersectObjects(t, false)[0];
+  const inv = new THREE.Matrix4().copy(robot.matrixWorld).invert();
+  if (hit) {
+    const nrm = hit.face.normal.clone().transformDirection(hit.object.matrixWorld).transformDirection(inv);
+    const pt = hit.point.clone().applyMatrix4(inv);
+    const ab = [Math.abs(nrm.x), Math.abs(nrm.y), Math.abs(nrm.z)];
+    const ax = ab[2] >= ab[0] && ab[2] >= ab[1] ? 2 : ab[0] >= ab[1] ? 0 : 1;
+    return { ref: hit.object.userData.ref, ax, sg: nrm.getComponent(ax) >= 0 ? 1 : -1, pt };
+  }
+  // yedek: güverte yüksekliğinde yatay düzlem
+  const pl = new THREE.Plane(new THREE.Vector3(0, 0, 1), -GB.deckZ1), pt = new THREE.Vector3();
+  if (ray.ray.intersectPlane(pl, pt)) return { ref: 'b:deck', ax: 2, sg: 1, pt: pt.applyMatrix4(inv) };
+  return null;
+}
+function seat(p, h) {
+  const sn = (v) => (UI.snap ? Math.round(v / 10) * 10 : Math.round(v));
+  const anc = { ref: h.ref, ax: h.ax, sg: h.sg, gap: 0, off: [0, 0, 0] };
+  for (let i = 0; i < 3; i++) if (i !== h.ax) setP(p, i, sn(h.pt.getComponent(i)));
+  if (h.ref.startsWith('p:')) { const q = byId(+h.ref.slice(2)); if (q) anc.off = [0, 1, 2].map((i) => (i === h.ax ? 0 : getP(p, i) - getP(q, i))); }
+  p.anc = anc; applyAnchor(p);
+}
+function startPlacing(k) {
+  cancelPlacing();
+  if (UI.drive) setDrive(false);
+  const p = mkPart(k); S.nid--; // kimlik bırakılınca verilir
+  p.id = -1;
+  placing.k = k; placing.part = p; placing.obj = buildPart(p, true); placing.obj.visible = false; partsG.add(placing.obj);
+  placing.obj.traverse((c) => { if (c.isMesh) c.userData.robot = false; });
+  document.querySelectorAll('#palette [data-add]').forEach((b) => b.setAttribute('aria-pressed', String(b.getAttribute('data-add') === k)));
+  hint('"' + p.label + '" için robotta bir yüzeye tıkla ya da dokun. Esc iptal eder.');
+}
+function cancelPlacing() {
+  if (placing.obj) { partsG.remove(placing.obj); disposeTree(placing.obj); }
+  placing.k = placing.part = placing.obj = null;
+  document.querySelectorAll('#palette [aria-pressed=true]').forEach((b) => b.setAttribute('aria-pressed', 'false'));
+  hint(''); markDirty();
+}
+function dropPlacing() {
+  const p = placing.part; if (!p) return;
+  p.id = S.nid++;
+  const k = placing.k;
+  cancelPlacing();
+  S.parts.push(p); UI.sel = p.id;
+  afterChange({ rebuild: true, hist: 'now' });
+  renderPanel();
+  if (matchMedia('(max-width: 900px)').matches) showTab('sel', false);
+  hint('"' + p.label + '" yerleştirildi. Aynı parçadan bir tane daha için paletten yine seç.', 2200);
+  return k;
+}
+let hintTimer = 0;
+function hint(t, ms) { const h = $('hint'); clearTimeout(hintTimer); if (!t) { h.hidden = true; return; } h.textContent = t; h.hidden = false; if (ms) hintTimer = setTimeout(() => { h.hidden = true; }, ms); }
+function pickPart() {
+  ray.setFromCamera(pointer, camera);
+  const hit = ray.intersectObjects(partsG.children.filter((o) => o.userData.pid > 0).map((o) => o.userData.body), false)[0];
+  return hit ? byId(hit.object.userData.pid) : null;
+}
+function select(id) {
+  UI.sel = id; renderPanel(); renderList(); attachGizmo(); updateSelBox(); markDirty();
+}
+
+vp.addEventListener('pointerdown', (e) => {
+  if (e.target !== renderer.domElement) return;
+  setPointer(e);
+  downAt = { x: e.clientX, y: e.clientY, t: performance.now(), id: e.pointerId };
+  tcDragged = false;
+  if (placing.part || UI.drive || e.button !== 0) return;
+  if (UI.gizmo !== 'off' && UI.sel !== null) return; // gizmo açıkken sürükleme gizmoyla yapılır
+  const p = pickPart();
+  if (p) {
+    controls.enabled = false;
+    if (UI.sel !== p.id) select(p.id);
+    drag = { id: p.id, ex: descendants(p), moved: false, pid: e.pointerId };
+  }
+}, true);
+renderer.domElement.addEventListener('pointermove', (e) => {
+  setPointer(e);
+  if (placing.part && e.pointerType === 'mouse') {
+    const h = surfaceHit(null);
+    if (h) { seat(placing.part, h); placeObj(placing.obj, placing.part); placing.obj.visible = true; markDirty(); }
+  }
+});
+window.addEventListener('pointermove', (e) => {
+  if (!drag || e.pointerId !== drag.pid) return;
+  if (!drag.moved && downAt && Math.hypot(e.clientX - downAt.x, e.clientY - downAt.y) < 4) return;
+  drag.moved = true;
+  setPointer(e);
+  const p = byId(drag.id), h = surfaceHit(drag.ex);
+  if (!p || !h) return;
+  seat(p, h); applyAnchors(); syncPartObjs(drag.ex); refreshSim(); syncPanel(); sensorsDirty = true;
+});
+window.addEventListener('pointerup', (e) => {
+  const wasClick = downAt && e.pointerId === downAt.id && Math.hypot(e.clientX - downAt.x, e.clientY - downAt.y) < 6 && performance.now() - downAt.t < 800;
+  if (drag && e.pointerId === drag.pid) {
+    const moved = drag.moved; drag = null; controls.enabled = true;
+    if (moved) { afterChange({ hist: 'now' }); renderPanel(); }
+    downAt = null; return;
+  }
+  if (!wasClick || e.target !== renderer.domElement) { downAt = null; return; }
+  downAt = null;
+  setPointer(e);
+  if (placing.part) {
+    const h = surfaceHit(null);
+    if (h) { seat(placing.part, h); dropPlacing(); }
+    return;
+  }
+  if (tcDragged) { tcDragged = false; return; }
+  const p = pickPart();
+  if (p) { if (UI.sel !== p.id) select(p.id); }
+  else if (UI.sel !== null && !UI.drive) select(null);
+});
+window.addEventListener('pointercancel', () => { if (drag) { drag = null; controls.enabled = true; } downAt = null; });
+
+function afterChange(o = {}) {
+  if (o.base) { buildBase(); applyAnchors(); rebuildParts(); }
+  else if (o.rebuild) { applyAnchors(); rebuildParts(); }
+  else { applyAnchors(); syncPartObjs(); }
+  poseRobot();
+  sensorsDirty = true;
+  refreshSim(); renderList();
+  if (o.hist === 'now') commit(); else if (o.hist !== false) commitSoon();
+}
+function rotSel(axis, deg) {
+  const p = byId(UI.sel); if (!p) return;
+  const q = new THREE.Quaternion().setFromEuler(new THREE.Euler(p.rx * D2R, p.ry * D2R, p.rz * D2R, 'ZXY'));
+  const v = new THREE.Vector3(axis === 'x' ? 1 : 0, axis === 'y' ? 1 : 0, axis === 'z' ? 1 : 0);
+  q.premultiply(new THREE.Quaternion().setFromAxisAngle(v, deg * D2R));
+  const e = new THREE.Euler().setFromQuaternion(q, 'ZXY');
+  const r = (a) => { let d = Math.round(a / D2R * 100) / 100; if (Math.abs(d) < 0.01) d = 0; if (d === -180) d = 180; return d; };
+  p.rx = r(e.x); p.ry = r(e.y); p.rz = r(e.z);
+  afterChange({ rebuild: true, hist: 'now' }); renderPanel();
+}
+function delSel() {
+  const p = byId(UI.sel); if (!p) return;
+  for (const q of S.parts) if (parentId(q) === p.id) q.anc = null;
+  S.parts = S.parts.filter((x) => x !== p); UI.sel = null;
+  afterChange({ rebuild: true, hist: 'now' }); renderPanel();
+}
+function dupSel() {
+  const p = byId(UI.sel); if (!p) return;
+  const c = JSON.parse(JSON.stringify(p)); c.id = S.nid++; c.label = p.label;
+  if (c.anc && c.anc.ref.startsWith('p:')) c.anc = null;
+  const sx = halfExt(p, 0) * 2 + 10;
+  c.x = p.x + sx; if (c.anc) rebind(c);
+  S.parts.push(c); UI.sel = c.id;
+  afterChange({ rebuild: true, hist: 'now' }); renderPanel();
+}
+
+$('palette').addEventListener('click', (e) => { const b = e.target.closest('[data-add]'); if (!b) return; if (placing.k === b.getAttribute('data-add')) cancelPlacing(); else startPlacing(b.getAttribute('data-add')); });
+$('itemList').addEventListener('click', (e) => { const b = e.target.closest('[data-pick]'); if (b) { select(+b.getAttribute('data-pick')); if (matchMedia('(max-width: 900px)').matches) showTab('sel', false); } });
+$('selPanel').addEventListener('click', (e) => {
+  const r = e.target.closest('[data-rot]'); if (r) { rotSel(r.getAttribute('data-rot'), +r.getAttribute('data-v')); return; }
+  const b = e.target.closest('[data-act]'); if (!b) return;
+  const a = b.getAttribute('data-act');
+  if (a === 'dup') dupSel(); else if (a === 'del') delSel();
+  else if (a === 'free') { const p = byId(UI.sel); if (p) { p.anc = null; afterChange({ hist: 'now' }); syncPanel(); } }
+});
+$('selPanel').addEventListener('input', (e) => {
+  const f = e.target.getAttribute('data-f'), p = byId(UI.sel); if (!f || !p) return;
+  let rebuild = false, rebinding = false;
+  if (f === 'label') { p.label = e.target.value.slice(0, 40); renderList(); refreshSim(); commitSoon(); return; }
+  if (f === 'col') { p.col = e.target.value; const o = partObj.get(p.id); if (o) o.userData.body.material.color.set(p.col); markDirty(); commitSoon(); return; }
+  if (f === 'shape') { p.shape = e.target.value; rebuild = true; }
+  else if (f === 's.show') { p.sen.show = e.target.checked; rebuild = true; }
+  else {
+    const v = parseFloat(e.target.value); if (!isFinite(v)) return;
+    if (f.startsWith('s.')) { p.sen[f.slice(2)] = Math.max(0, v); rebuild = true; }
+    else if (['w', 'l', 'h'].includes(f)) { p[f] = Math.max(1, v); rebuild = true; }
+    else if (f === 'm') p.m = Math.max(0, v);
+    else if (['x', 'y', 'z'].includes(f)) { p[f] = v; rebinding = true; }
+    else if (['rx', 'ry', 'rz'].includes(f)) { p[f] = v; rebuild = true; }
+  }
+  if (rebinding) rebind(p);
+  afterChange({ rebuild });
+  syncPanel();
+});
+$('baseForm').addEventListener('input', (e) => {
+  const f = e.target.getAttribute('data-b'); if (!f) return;
+  const v = parseFloat(e.target.value); if (!isFinite(v) || v < 0) return;
+  if (f === 'deckH') S.base.ch = Math.max(20, v - 6 - S.base.clear);
+  else S.base[f] = f === 'wheelD' || f === 'track' || f === 'casterD' ? Math.max(20, v) : v;
+  afterChange({ base: true });
+  baseNote();
+});
+
+/* ---- araç çubuğu ---- */
+function setView(kind) {
+  const e = extents(), c = new THREE.Vector3((e.x0 + e.x1) / 2, (e.y0 + e.y1) / 2, e.z1 * 0.45).applyMatrix4(robot.matrixWorld);
+  const r = Math.hypot(e.x1 - e.x0, e.y1 - e.y0, e.z1) / 2;
+  const fov = Math.min(camera.fov, 2 * Math.atan(Math.tan(camera.fov / 2 * D2R) * camera.aspect) / D2R);
+  const dist = r / Math.sin(fov / 2 * D2R) * (kind === 'persp' ? 1.0 : 0.95);
+  const yaw = UI.drive ? D.psi : 0, rot = (x, y) => [x * Math.cos(yaw) - y * Math.sin(yaw), x * Math.sin(yaw) + y * Math.cos(yaw)];
+  let d;
+  if (kind === 'ust') d = [...rot(0, -0.02), 1];
+  else if (kind === 'yan') d = [...rot(1, 0), 0.12];
+  else if (kind === 'on') d = [...rot(0, 1), 0.12];
+  else d = [...rot(0.75, 0.85), 0.62];
+  const v = new THREE.Vector3(...d).normalize().multiplyScalar(dist);
+  controls.target.copy(c); camera.position.copy(c).add(v); controls.update(); markDirty();
+}
+function fitView() {
+  const e = extents(), c = new THREE.Vector3((e.x0 + e.x1) / 2, (e.y0 + e.y1) / 2, e.z1 / 2).applyMatrix4(robot.matrixWorld);
+  const r = Math.hypot(e.x1 - e.x0, e.y1 - e.y0, e.z1) / 2;
+  const fov = Math.min(camera.fov, 2 * Math.atan(Math.tan(camera.fov / 2 * D2R) * camera.aspect) / D2R);
+  const dist = r / Math.sin(fov / 2 * D2R) * 1.05;
+  const dir = camera.position.clone().sub(controls.target).normalize();
+  controls.target.copy(c); camera.position.copy(c).add(dir.multiplyScalar(dist)); controls.update(); markDirty();
+}
+document.querySelectorAll('[data-view]').forEach((b) => b.addEventListener('click', () => setView(b.getAttribute('data-view'))));
+$('bFit').addEventListener('click', fitView);
+function setDrive(on) {
+  UI.drive = on;
+  $('bDrive').setAttribute('aria-pressed', String(on)); $('bDrive').textContent = on ? 'Sürüşü bitir' : 'Sür';
+  $('bHome').disabled = !on; $('joy').hidden = !on; $('hud').hidden = !on;
+  if (on) { cancelPlacing(); D.v = D.w = D.a = 0; D.blocked = D.hit = ''; hint('W A S D ya da oklarla sür, Boşluk sert fren. Dokunmatikte sürüş kolunu kullan.', 3500); }
+  else { D.X = D.Y = D.psi = D.v = D.w = D.a = 0; D.keys.clear(); D.auto = null; if (casterG) casterG.rotation.z = 0; sun.position.set(-1800, -1400, 4200); sun.target.position.set(0, 0, 0); sun.target.updateMatrixWorld(); }
+  poseRobot(); attachGizmo(); updateSelBox(); sensorsDirty = true; refreshSim();
+  if (!on) setView('persp');
+}
+$('bDrive').addEventListener('click', () => setDrive(!UI.drive));
+$('bHome').addEventListener('click', () => { const prev = D.mid.clone(); D.X = D.Y = D.psi = D.v = D.w = D.a = 0; poseRobot(); if (UI.follow) { const d = D.mid.clone().sub(prev); camera.position.add(d); controls.target.add(d); } refreshSim(); });
+$('cFollow').addEventListener('change', (e) => { UI.follow = e.target.checked; save(); });
+function setGizmo(m, force) {
+  UI.gizmo = force ? m : UI.gizmo === m ? 'off' : m;
+  $('bGizT').setAttribute('aria-pressed', String(UI.gizmo === 'move')); $('bGizR').setAttribute('aria-pressed', String(UI.gizmo === 'rot'));
+  attachGizmo(); markDirty();
+  if (UI.gizmo !== 'off' && UI.sel === null && !force) hint('Önce bir parça seç.', 1800);
+}
+$('bGizT').addEventListener('click', () => setGizmo('move'));
+$('bGizR').addEventListener('click', () => setGizmo('rot'));
+function undo() { if (hi <= 0) return; hi--; restore(hist[hi]); }
+function redo() { if (hi >= hist.length - 1) return; hi++; restore(hist[hi]); }
+function restore(s) { cancelPlacing(); loadModel(JSON.parse(s)); buildBase(); applyAnchors(); rebuildParts(); renderBase(); renderPanel(); poseRobot(); sensorsDirty = true; refreshSim(); renderList(); save(); undoState(); }
+$('bUndo').addEventListener('click', undo);
+$('bRedo').addEventListener('click', redo);
+$('cSnap').addEventListener('change', (e) => { UI.snap = e.target.checked; attachGizmo(); save(); });
+$('cDeck').addEventListener('change', (e) => { UI.deck = e.target.checked; const d = baseSurfMeshes.find((m) => m.name === 'deck'); if (d) d.visible = UI.deck; sensorsDirty = true; markDirty(); save(); });
+[['sCom', 'com'], ['sLidar', 'lidar'], ['sCam', 'cam'], ['sUs', 'us'], ['sPip', 'pip']].forEach(([id, k]) => $(id).addEventListener('change', (e) => {
+  UI.show[k] = e.target.checked;
+  partsG.traverse((c) => { if (c.name === 'frustum') c.visible = UI.show.cam; if (c.name === 'cone') c.visible = UI.show.us; });
+  comGroup.visible = UI.show.com; sensorsDirty = true; refreshSim(); save();
+}));
+[['iTurnR', 'turnR', 0.2, 100], ['iVmax', 'vmax', 0.1, 2.5], ['iAcc', 'acc', 0.1, 20], ['iMu', 'mu', 0.1, 1.5]].forEach(([id, k, a, b]) => $(id).addEventListener('input', (e) => { const v = parseFloat(e.target.value); if (!isFinite(v)) return; UI[k] = clamp(v, a, b); refreshSim(); save(); }));
+function download(blob, name) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 3000); }
+$('bExport').addEventListener('click', () => download(new Blob([JSON.stringify({ ...snapshot(), drive: { vmax: UI.vmax, acc: UI.acc, mu: UI.mu, turnR: UI.turnR } }, null, 2)], { type: 'application/json' }), 'robot-3d-yerlesim.json'));
+$('bImport').addEventListener('click', () => $('file').click());
+$('file').addEventListener('change', (e) => {
+  const f = e.target.files[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = () => {
+    try {
+      let o = JSON.parse(r.result);
+      if (o && o.app === 'robotour-sandbox') o = from2D(o);
+      if (!loadModel(o)) throw new Error('biçim');
+      UI.sel = null; buildBase(); applyAnchors(); rebuildParts(); renderBase(); renderPanel(); afterChange({ hist: 'now' }); fitView();
+    } catch (x) { alert('Bu dosya geçerli bir yerleşim JSON dosyası değil (3D ya da 2D sandbox dosyası beklenir).'); }
+  };
+  r.readAsText(f); e.target.value = '';
+});
+$('bPng').addEventListener('click', () => {
+  const vis = selBox.visible, tv = tcHelper.visible; selBox.visible = false; tcHelper.visible = false;
+  renderFrame();
+  const url = renderer.domElement.toDataURL('image/png');
+  selBox.visible = vis; tcHelper.visible = tv; markDirty();
+  fetch(url).then((r) => r.blob()).then((b) => download(b, 'robot-3d.png'));
+});
+$('bReset').addEventListener('click', () => {
+  if (!confirm('Tüm parçalar ve taban ayarları varsayılan yerleşime döner (Geri al ile dönebilirsin). Devam edilsin mi?')) return;
+  if (UI.drive) setDrive(false);
+  cancelPlacing(); UI.sel = null; defaults(); buildBase(); applyAnchors(); rebuildParts(); renderBase(); renderPanel(); afterChange({ hist: 'now' }); setView('persp');
+});
+$('bKeys').addEventListener('click', () => { const p = $('keysPop'), open = p.hidden; p.hidden = !open; $('bKeys').setAttribute('aria-expanded', String(open)); });
+function showTab(k, focus) {
+  document.querySelectorAll('.tabs [data-tab]').forEach((b) => b.setAttribute('aria-selected', String(b.getAttribute('data-tab') === k)));
+  document.querySelectorAll('.pane').forEach((p) => p.classList.toggle('on', p.getAttribute('data-pane') === k));
+  if (focus) { const b = document.querySelector('.tabs [data-tab="' + k + '"]'); if (b) b.focus(); }
+}
+document.querySelector('.tabs').addEventListener('click', (e) => { const b = e.target.closest('[data-tab]'); if (b) showTab(b.getAttribute('data-tab'), false); });
+
+/* ---- klavye ---- */
+const DRIVE_KEYS = new Set(['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' ']);
+document.addEventListener('keydown', (e) => {
+  const tg = e.target, typing = tg && (tg.tagName === 'INPUT' || tg.tagName === 'SELECT' || tg.tagName === 'TEXTAREA');
+  if (typing) return;
+  const k = e.key.toLowerCase();
+  if ((e.ctrlKey || e.metaKey) && k === 'z' && !e.shiftKey) { e.preventDefault(); undo(); return; }
+  if ((e.ctrlKey || e.metaKey) && (k === 'y' || (k === 'z' && e.shiftKey))) { e.preventDefault(); redo(); return; }
+  if ((e.ctrlKey || e.metaKey) && k === 'd') { e.preventDefault(); dupSel(); return; }
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (UI.drive && DRIVE_KEYS.has(k)) { e.preventDefault(); D.keys.add(k); return; }
+  if (k === 'escape') { if (placing.part) cancelPlacing(); else if (!$('keysPop').hidden) { $('keysPop').hidden = true; $('bKeys').setAttribute('aria-expanded', 'false'); } else select(null); return; }
+  if ((k === 'delete' || k === 'backspace') && UI.sel !== null) { e.preventDefault(); delSel(); return; }
+  if (k === 't') setGizmo('move'); else if (k === 'e') setGizmo('rot'); else if (k === 'q') setGizmo('off', true);
+  else if (k === '1') setView('ust'); else if (k === '2') setView('yan'); else if (k === '3') setView('on'); else if (k === '4') setView('persp'); else if (k === 'f') fitView();
+});
+document.addEventListener('keyup', (e) => { D.keys.delete(e.key.toLowerCase()); });
+window.addEventListener('blur', () => D.keys.clear());
+
+/* ---- sürüş kolu ---- */
+{
+  const joy = $('joy'), knob = joy.querySelector('i'); let jid = null;
+  const upd = (e) => { const r = joy.getBoundingClientRect(), R = r.width / 2; let dx = (e.clientX - r.left - R) / R, dy = (e.clientY - r.top - R) / R; const l = Math.hypot(dx, dy); if (l > 1) { dx /= l; dy /= l; } D.jx = dx; D.jy = -dy; knob.style.transform = 'translate(' + dx * R * 0.6 + 'px,' + dy * R * 0.6 + 'px)'; };
+  joy.addEventListener('pointerdown', (e) => { jid = e.pointerId; joy.setPointerCapture(jid); upd(e); e.preventDefault(); });
+  joy.addEventListener('pointermove', (e) => { if (e.pointerId === jid) upd(e); });
+  const end = (e) => { if (e.pointerId !== jid) return; jid = null; D.jx = D.jy = 0; knob.style.transform = ''; };
+  joy.addEventListener('pointerup', end); joy.addEventListener('pointercancel', end);
+}
+
+/* ================= çizim döngüsü ================= */
+let dirty = true, sensorsDirty = true, lastScan = -1e9, last = 0;
+function markDirty() { dirty = true; }
+controls.addEventListener('change', markDirty);
+function pipCamera() {
+  if (!UI.show.pip) return null;
+  const sel = byId(UI.sel);
+  const p = sel && sel.sen && sel.sen.t === 'cam' ? sel : S.parts.find((q) => q.sen && q.sen.t === 'cam');
+  if (!p) return null;
+  const o = partObj.get(p.id); return o ? o.getObjectByName('pipcam') : null;
+}
+function renderFrame() {
+  const W = vp.clientWidth, H = vp.clientHeight;
+  renderer.shadowMap.needsUpdate = true;
+  renderer.setScissorTest(false); renderer.setViewport(0, 0, W, H);
+  renderer.render(scene, camera);
+  const pc = pipCamera(), lab = $('pipLab');
+  if (pc) {
+    const pw = Math.round(Math.min(340, W * 0.42)), ph = Math.round(pw / pc.aspect);
+    pc.updateMatrixWorld(true);
+    const tv = tcHelper.visible, sv = selBox.visible; tcHelper.visible = false; selBox.visible = false;
+    renderer.setScissorTest(true); renderer.setScissor(W - pw - 10, 10, pw, ph); renderer.setViewport(W - pw - 10, 10, pw, ph);
+    renderer.render(scene, pc);
+    renderer.setScissorTest(false); renderer.setViewport(0, 0, W, H);
+    tcHelper.visible = tv; selBox.visible = sv;
+    lab.hidden = false; lab.style.bottom = (10 + ph) + 'px';
+  } else lab.hidden = true;
+}
+function resize() {
+  const W = vp.clientWidth, H = vp.clientHeight; if (!W || !H) return;
+  renderer.setSize(W, H, false); camera.aspect = W / H; camera.updateProjectionMatrix(); markDirty();
+}
+new ResizeObserver(resize).observe(vp);
+function loop(t) {
+  requestAnimationFrame(loop);
+  const dt = Math.min(0.05, Math.max(0, (t - last) / 1000)); last = t;
+  controls.update();
+  if (UI.drive) { stepDrive(dt); refreshSim(); }
+  if ((sensorsDirty || UI.drive) && t - lastScan >= 100) { scanSensors(); lastScan = t; sensorsDirty = false; refreshSim(); }
+  if (dirty) { dirty = false; renderFrame(); }
+}
+
+/* ================= başlat ================= */
+const HASH = new URLSearchParams(location.hash.slice(1));
+let loaded = false;
+if (!HASH.has('temiz')) {
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (raw) {
+      const o = JSON.parse(raw);
+      loaded = loadModel(o.model);
+      if (loaded && o.ui) { ['snap', 'deck', 'follow'].forEach((k) => { if (typeof o.ui[k] === 'boolean') UI[k] = o.ui[k]; }); if (o.ui.show) Object.keys(UI.show).forEach((k) => { if (typeof o.ui.show[k] === 'boolean') UI.show[k] = o.ui.show[k]; }); ['turnR', 'vmax', 'acc', 'mu'].forEach((k) => { if (isFinite(o.ui[k])) UI[k] = o.ui[k]; }); }
+    }
+  } catch (e) { loaded = false; }
+}
+if (!loaded) defaults();
+$('cSnap').checked = UI.snap; $('cDeck').checked = UI.deck; $('cFollow').checked = UI.follow;
+$('sCom').checked = UI.show.com; $('sLidar').checked = UI.show.lidar; $('sCam').checked = UI.show.cam; $('sUs').checked = UI.show.us; $('sPip').checked = UI.show.pip;
+$('iTurnR').value = UI.turnR; $('iVmax').value = UI.vmax; $('iAcc').value = UI.acc; $('iMu').value = UI.mu;
+buildBase(); applyAnchors(); rebuildParts();
+renderPalette(); renderBase(); renderPanel(); renderList();
+resize();
+poseRobot(); scanSensors(); refreshSim();
+commit();
+setView(HASH.get('gorunum') || 'persp');
+// test ve paylaşım için adres bayrakları: #sur&poz=x,y,açı&oto=gaz,dönüş&gorunum=ust&sec=3
+if (HASH.has('teker') && isFinite(+HASH.get('teker'))) { S.base.wheelD = clamp(+HASH.get('teker'), 100, 400); afterChange({ base: true, hist: 'now' }); renderBase(); }
+if (HASH.has('sec')) select(+HASH.get('sec'));
+if (HASH.has('sur')) {
+  setDrive(true);
+  const pz = (HASH.get('poz') || '').split(',').map(Number);
+  if (pz.length >= 2 && pz.every(isFinite)) { D.X = pz[0]; D.Y = pz[1]; D.psi = (pz[2] || 0) * D2R; }
+  const au = (HASH.get('oto') || '').split(',').map(Number);
+  if (au.length === 2 && au.every(isFinite)) D.auto = au;
+  poseRobot(); setView(HASH.get('gorunum') || 'persp');
+  // adim=N: N adet 1/60 s adımı hemen çalıştırır (test için, rAF beklemeden)
+  const steps = clamp(Math.round(n(HASH.get('adim'), 0)), 0, 3600);
+  for (let i = 0; i < steps; i++) stepDrive(1 / 60);
+  if (steps && HASH.has('fren')) { D.keys.add(' '); for (let i = 0; i < 6; i++) stepDrive(1 / 60); D.auto = null; }
+  scanSensors(); sensorsDirty = true; refreshSim();
+}
+// oztest: etkileşim kodunu sırayla çalıştırıp sonucu body[data-test] içine yazar (yalnızca test için)
+if (HASH.has('oztest')) {
+  const R = {}, cnt = () => S.parts.length, find = (lbl) => S.parts.find((p) => p.label === lbl);
+  try {
+    const n0 = cnt(); controls.update(); scene.updateMatrixWorld(true);
+    startPlacing('can'); pointer.set(0, 0.1);
+    const h = surfaceHit(null); R.hit = h && { ref: h.ref, ax: h.ax, sg: h.sg };
+    seat(placing.part, h); dropPlacing();
+    const c = byId(UI.sel); R.drop = { n: cnt() - n0, ref: c.anc && c.anc.ref, z: c.z };
+    rotSel('x', 90); R.rot = { rx: c.rx, z: +c.z.toFixed(1), seated: Math.abs(c.z - halfExt(c, 2) - surfVal(c.anc)) < 0.01 };
+    dupSel(); R.dup = cnt() - n0;
+    delSel(); R.del = cnt() - n0;
+    undo(); R.undo1 = cnt() - n0; undo(); R.undo2 = cnt() - n0; redo(); R.redo = cnt() - n0;
+    const g = find('Radiolink M8N GNSS'), br = find('5 L fıçı (dolu)'), j = find('Jetson Orin Nano Super'), gz = g.z, bz = br.z, jz = j.z;
+    S.base.ch += 50; afterChange({ base: true, hist: 'now' });
+    const g2 = find('Radiolink M8N GNSS'), b2 = find('5 L fıçı (dolu)'), j2 = find('Jetson Orin Nano Super');
+    R.base = { gnssDz: +(g2.z - gz).toFixed(1), barrelDz: +(b2.z - bz).toFixed(1), jetsonDz: +(j2.z - jz).toFixed(1) };
+    const mast = find('GNSS direği'), gx = g2.x; mast.x += 100; rebind(mast); afterChange({ hist: 'now' });
+    R.follow = +(find('Radiolink M8N GNSS').x - gx).toFixed(1);
+    R.ok = R.drop.n === 1 && R.rot.seated && R.dup === 2 && R.del === 1 && R.undo1 === 2 && R.undo2 === 1 && R.redo === 2 && R.base.gnssDz === 50 && R.base.barrelDz === 50 && R.base.jetsonDz === 0 && R.follow === 100;
+  } catch (err) { R.error = String(err && err.stack || err); }
+  document.body.dataset.test = JSON.stringify(R);
+}
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
