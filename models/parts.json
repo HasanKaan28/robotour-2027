@@ -25,7 +25,7 @@
    ],
    "source": "https://www.scooterworks.com/products/universal-parts-10x2-125-inner-tube-bent-valve-stem-136-149 (ETRTO 54-152); https://www.walmart.com/ip/5383942516 (OD 250 / ID 150 / 55); https://www.instructables.com/Mounting-Hoverboard-Wheels-Securely-and-Easily-Ont (shaft ground to ~12.5 mm)",
    "glb": "models/hbWheel.glb",
-   "details": "Feeds DEF_BASE wheelD and wheelW (the wheel has no CAT id). Axis along x. w = tyre section width, l = h = outer diameter. TYRE: 10 x 2.125 pneumatic with inner tube (Schrader valve). ETRTO 54-152 means 54 mm section on a 152 mm bead seat. One tyre+tube listing gives OD 250 / ID 150 / thickness 55 mm. Use OD 250 (inflated 250-255; the page uses 254) and section 54-55 mm, rounded crown. Tread: street block or knobby off-road pattern, black rubber. RIM / MOTOR SHELL: the outer-rotor BLDC hub motor is the rim, about Ø152-160 at the bead seat, cast aluminium (grey or black paint). Flat outboard face cover with about 5-6 screws. Inboard face has the stator side and a bearing boss. Shell width at the rim is about 55-65 mm (estimate). AXLE: single-sided cantilever shaft leaves the inboard face only. It has machined flats and is clamped in the half-body aluminium frame. The motor cable (3 phase + 5 Hall wires) exits through the hollow shaft. One Instructables author ground the shaft down to about 12.5 mm and says shafts and cores are the same across 6.5/8/10\" boards. So the stock diameter is above 12.5 mm, but it was not sourced. Model the exposed stub as about Ø14-16 x 40-50 mm (estimate). MASS: no source found for this exact wheel. The 4.5 kg and 6 kg listings are different motors (24 V scooter hub; 10x4.00-6 tyre). 4.0 kg is an estimate, range 3.5-4.5 kg, from the 13.5 kg whole 10\" board minus pack, boards and shell. Weigh it on arrival. Mirror the model for the left/right side; no logos on the cover."
+   "details": "Feeds DEF_BASE wheelD and wheelW (the wheel has no CAT id). Axis along x. w = tyre section width, l = h = outer diameter. TYRE: 10 x 2.125 pneumatic with inner tube (Schrader valve). ETRTO 54-152 means 54 mm section on a 152 mm bead seat. One tyre+tube listing gives OD 250 / ID 150 / thickness 55 mm. Use OD 250 (inflated 250-255) and section 54-55 mm, rounded crown. Tread: street block or knobby off-road pattern, black rubber. RIM / MOTOR SHELL: the outer-rotor BLDC hub motor is the rim, about Ø152-160 at the bead seat, cast aluminium (grey or black paint). Flat outboard face cover with about 5-6 screws. Inboard face has the stator side and a bearing boss. Shell width at the rim is about 55-65 mm (estimate). AXLE: single-sided cantilever shaft leaves the inboard face only. It has machined flats and is clamped in the half-body aluminium frame. The motor cable (3 phase + 5 Hall wires) exits through the hollow shaft. One Instructables author ground the shaft down to about 12.5 mm and says shafts and cores are the same across 6.5/8/10\" boards. So the stock diameter is above 12.5 mm, but it was not sourced. Model the exposed stub as about Ø14-16 x 40-50 mm (estimate). MASS: no source found for this exact wheel. The 4.5 kg and 6 kg listings are different motors (24 V scooter hub; 10x4.00-6 tyre). 4.0 kg is an estimate, range 3.5-4.5 kg, from the 13.5 kg whole 10\" board minus pack, boards and shell. Weigh it on arrival. Mirror the model for the left/right side; no logos on the cover."
   },
   {
    "id": "hbBody",
@@ -43,7 +43,7 @@
    ],
    "source": "https://www.manualslib.de/manual/436623/Unit-U-Runner-Dual-Runner-G1.html?page=19",
    "glb": "models/hbBody.glb",
-   "details": "Feeds DEF_BASE track, bodyL, bodyH and mHb. The 660 x 270 x 270 envelope is the WHOLE board including both wheels and fenders. Length 660 runs across the robot, so it is w (x). Manufacturer manual: size 660*270*270 mm, weight 13.5 kg, 10\" wheels, 36 V 4.4 Ah, 330 W, max load 100 kg. The 13.5 kg INCLUDES the battery pack, the mainboard and both wheels. If 'bat' is also placed as a CAT part, mHb is about 12.5 kg (to avoid double counting). With 2 x about 4 kg wheels, the body alone is about 5.5 kg (estimate). BODY BETWEEN WHEELS (estimates, measure): inner shell length about 520 mm (660 - 2 x (55 tyre + about 15 fender gap)). Shell depth (y) at the centre about 180-200 mm; the 270 depth is the fender/wheel envelope. Shell height about 100 mm, centred on the axle (the page models it the same way: bodyZ0 = r - bodyH/2). Shell bottom is then about 127 - 50 = 77 mm above ground. Comparison: a 6.5\" board review measured 625 x 220 x 180 and 25 mm clearance. Raising the axle by (254-165)/2 = 45 mm gives about 70 mm for 10\", matching the page's 70. One unverified retail listing claims 690 x 290 x 280, 30 mm clearance and 150 mm platform height. TRACK (wheel centre to centre): about 580 +/- 20 (estimate); the page uses 560. VISIBLE FEATURES: two mirrored half-shells joined by a central pivot tube (slight waist at the centre). Each half has a cast-aluminium inner frame and an ABS/PC upper shell. Each upper shell carries a ribbed black rubber foot pad (about 150 x 110 mm, estimate) over IR/pressure foot sensors. Fenders arch over each wheel up to the 270 mm top. There is a translucent LED strip along the front and rear faces, plus 2 small round headlamps on the front face. Also: a status/battery LED panel at the centre top, a power button and a charge port on one side, and a plastic bottom cover with screws. The battery sits in one half; the mainboard (single board) sits in the other or at the centre. Plain colours only, no logos."
+   "details": "Feeds DEF_BASE track, bodyL, bodyH and mHb. The 660 x 270 x 270 envelope is the WHOLE board including both wheels and fenders. Length 660 runs across the robot, so it is w (x). Manufacturer manual: size 660*270*270 mm, weight 13.5 kg, 10\" wheels, 36 V 4.4 Ah, 330 W, max load 100 kg. The 13.5 kg INCLUDES the battery pack, the mainboard and both wheels. If 'bat' is also placed as a CAT part, mHb is about 12.5 kg (to avoid double counting). With 2 x about 4 kg wheels, the body alone is about 5.5 kg (estimate). BODY BETWEEN WHEELS (estimates, measure): inner shell length about 520 mm (660 - 2 x (55 tyre + about 15 fender gap)). Shell depth (y) at the centre about 180-200 mm; the 270 depth is the fender/wheel envelope. Shell height about 100 mm, centred on the axle. Shell bottom is then about 127 - 50 = 77 mm above ground. Comparison: a 6.5\" board review measured 625 x 220 x 180 and 25 mm clearance. Raising the axle by (254-165)/2 = 45 mm gives about 70 mm for 10\". One unverified retail listing claims 690 x 290 x 280, 30 mm clearance and 150 mm platform height. TRACK (wheel centre to centre): about 580 +/- 20 (estimate). VISIBLE FEATURES: two mirrored half-shells joined by a central pivot tube (slight waist at the centre). Each half has a cast-aluminium inner frame and an ABS/PC upper shell. Each upper shell carries a ribbed black rubber foot pad (about 150 x 110 mm, estimate) over IR/pressure foot sensors. Fenders arch over each wheel up to the 270 mm top. There is a translucent LED strip along the front and rear faces, plus 2 small round headlamps on the front face. Also: a status/battery LED panel at the centre top, a power button and a charge port on one side, and a plastic bottom cover with screws. The battery sits in one half; the mainboard (single board) sits in the other or at the centre. Plain colours only, no logos."
   },
   {
    "id": "caster",
@@ -118,7 +118,7 @@
    ],
    "source": "https://github.com/robotika/robotour/blob/ROBOTOUR2026RC1/rules/pravidla.md ; https://github.com/robotika/robotour/pull/12/changes ; https://gastro-brennecke.de/en/5-liter-party-keg-empty-barrel",
    "glb": "models/barrel.glb",
-   "details": "RULES (robotour ROBOTOUR2026RC1, pravidla.md and rules.md): the payload is a '5l pivní soudek' / '5l beer keg' or a 500 ml can (1/10th category). The referee must load and unload it without tools. The robot must not be smaller than a 5 l keg, even when unloaded. The rules give NO keg dimensions or model. DIMENSIONS (typical tinplate party keg, estimate): one German retailer lists an empty 5 l party keg at about Ø16.5 x 24.8 cm. A Dutch listing gives H 24.4 cm, depth 17.7 cm and empty mass 0.55 kg. Chinese tinplate keg makers list 155 x 250 mm. The tinplate range is about Ø155-177 x 244-250. Stainless homebrew mini-kegs (175 x 280) and Beertender kegs (17 x 28 cm) are different products. FULL MASS: 5 l beer about 5.05 kg + 0.55 kg empty = about 5.6 kg. VISIBLE: straight tinplate cylinder with rolled, recessed rims (chimes) at top and bottom, 2-3 shallow rolled beads around the body, and a printed or plain silver/gold surface. On top: a rubber bung (about Ø30) at the centre. Integrated-tap versions also have a small tap at the bottom front edge. The manufacturer page (Envases Öhringen 'PartyKEG classic') gives no dimensions. The page currently has 190 x 250 x 5.5 kg."
+   "details": "RULES (robotour ROBOTOUR2026RC1, pravidla.md and rules.md): the payload is a '5l pivní soudek' / '5l beer keg' or a 500 ml can (1/10th category). The referee must load and unload it without tools. The robot must not be smaller than a 5 l keg, even when unloaded. The rules give NO keg dimensions or model. DIMENSIONS (typical tinplate party keg, estimate): one German retailer lists an empty 5 l party keg at about Ø16.5 x 24.8 cm. A Dutch listing gives H 24.4 cm, depth 17.7 cm and empty mass 0.55 kg. Chinese tinplate keg makers list 155 x 250 mm. The tinplate range is about Ø155-177 x 244-250. Stainless homebrew mini-kegs (175 x 280) and Beertender kegs (17 x 28 cm) are different products. FULL MASS: 5 l beer about 5.05 kg + 0.55 kg empty = about 5.6 kg. VISIBLE: straight tinplate cylinder with rolled, recessed rims (chimes) at top and bottom, 2-3 shallow rolled beads around the body, and a printed or plain silver/gold surface. On top: a rubber bung (about Ø30) at the centre. Integrated-tap versions also have a small tap at the bottom front edge. The manufacturer page (Envases Öhringen 'PartyKEG classic') gives no dimensions."
   },
   {
    "id": "can",
@@ -136,7 +136,7 @@
    ],
    "source": "https://crowncork.com/beverage-packaging/products/beverage-cans/169oz-500ml-standard",
    "glb": "models/can.glb",
-   "details": "Crown product page: 500 ml standard, Ø66 mm (211), height 168 mm. Crown Bevcan sheet (via search summary): max body OD 66.30 mm, finished height 168.00 +/- 0.30 mm, stand (bottom ring) Ø48.0 mm. The end (lid) size is 202, so the neck tapers to a lid of about Ø52-54 mm, with the double seam about 2-3 mm proud (estimate). Bottom is a domed base on a Ø48 stand ring. Full mass: 500 ml of drink at about 1.0 kg/l plus about 15-17 g aluminium can = about 0.52 kg (estimate). The page has 0.55. Plain printed or silver body, ring-pull tab on the lid, no logos. Rules: this is the 1/10th-category payload (max 31 points per round vs 51 for the keg)."
+   "details": "Crown product page: 500 ml standard, Ø66 mm (211), height 168 mm. Crown Bevcan sheet (via search summary): max body OD 66.30 mm, finished height 168.00 +/- 0.30 mm, stand (bottom ring) Ø48.0 mm. The end (lid) size is 202, so the neck tapers to a lid of about Ø52-54 mm, with the double seam about 2-3 mm proud (estimate). Bottom is a domed base on a Ø48 stand ring. Full mass: 500 ml of drink at about 1.0 kg/l plus about 15-17 g aluminium can = about 0.52 kg (estimate). Plain printed or silver body, ring-pull tab on the lid, no logos. Rules: this is the 1/10th-category payload (max 31 points per round vs 51 for the keg)."
   },
   {
    "id": "jet",
@@ -155,7 +155,7 @@
    ],
    "source": "https://cdn-reichelt.de/documents/datenblatt/A300/JETSON-ORIN-DATASHEET-NANO-DEVELOPER-KIT-3575392-R24.pdf (NVIDIA datasheet 3575392 DEC24; kütle: https://forums.developer.nvidia.com/t/jetson-orin-devkit-weight/242644)",
    "glb": "models/jet.glb",
-   "details": "Datasheet: 'Mechanical 103mm x 90.5mm x 34.77mm (Height includes feet, carrier board, module, and thermal solution)'. Bu, simdeki h 62 / m 0.25 değerinin yerine geçer. Eski Orin Nano kit bloğundaki 100x79x21 mm değeri Super datasheet'iyle çelişiyor, eski kabul edildi. Kütle 0.174 kg datasheet değil: NVIDIA forumunda personel cevabı ('0.174kg is weight of Orin nano devkit'). Görünür parçalar: (1) Siyah plastik taban/ayaklar, 103x90.5 zarf. (2) Yeşil taşıyıcı PCB, yaklaşık 100x79 mm (eski bloktaki footprint, tahmin). (3) G/Ç kenarı uzun kenarda: 4x USB-A 3.2 (2x2 yığın), RJ45 GbE, DisplayPort, USB-C, DC jak. (4) Diğer uzun kenarda 40 pinli header. (5) Kartın üstünde modül, 69.6x45 mm 260 pin SO-DIMM. (6) Modülün üstünde siyah alüminyum kanatlı soğutucu ve ortasında eksenel fan, yaklaşık modül boyunda (soğutucu ölçüsü tahmin). (7) Altta 2x M.2 Key M (SSD buraya), M.2 Key E (Wi-Fi kartı). Montaj: yerleşimde G/Ç kenarı -y (arkaya) bakar, 103 mm x eksenine."
+   "details": "Datasheet: 'Mechanical 103mm x 90.5mm x 34.77mm (Height includes feet, carrier board, module, and thermal solution)'. Eski Orin Nano kit bloğundaki 100x79x21 mm değeri Super datasheet'iyle çelişiyor, eski kabul edildi. Kütle 0.174 kg datasheet değil: NVIDIA forumunda personel cevabı ('0.174kg is weight of Orin nano devkit'). Görünür parçalar: (1) Siyah plastik taban/ayaklar, 103x90.5 zarf. (2) Yeşil taşıyıcı PCB, yaklaşık 100x79 mm (eski bloktaki footprint, tahmin). (3) G/Ç kenarı uzun kenarda: 4x USB-A 3.2 (2x2 yığın), RJ45 GbE, DisplayPort, USB-C, DC jak. (4) Diğer uzun kenarda 40 pinli header. (5) Kartın üstünde modül, 69.6x45 mm 260 pin SO-DIMM. (6) Modülün üstünde siyah alüminyum kanatlı soğutucu ve ortasında eksenel fan, yaklaşık modül boyunda (soğutucu ölçüsü tahmin). (7) Altta 2x M.2 Key M (SSD buraya), M.2 Key E (Wi-Fi kartı). Montaj: yerleşimde G/Ç kenarı -y (arkaya) bakar, 103 mm x eksenine."
   },
   {
    "id": "ssd",
@@ -173,7 +173,7 @@
    ],
    "source": "https://www.kingston.com/datasheets/SNV3S_us.pdf",
    "glb": "models/ssd.glb",
-   "details": "Datasheet: 22 x 80 x 2.3 mm, 7 g (tüm kapasiteler), tek taraflı. Görünüm: koyu lacivert/siyah PCB, üstte etiket, bir ucta altın M.2 Key-M kenar konnektörü, diğer ucta yarım daire vida çentiği. Jetson'un altındaki M.2 yuvasına takılır; ayrı yerleştirilirse kütlesi Jetson'un altında sayılmalı. Simdeki h 3 -> 2.3."
+   "details": "Datasheet: 22 x 80 x 2.3 mm, 7 g (tüm kapasiteler), tek taraflı. Görünüm: koyu lacivert/siyah PCB, üstte etiket, bir ucta altın M.2 Key-M kenar konnektörü, diğer ucta yarım daire vida çentiği. Jetson'un altındaki M.2 yuvasına takılır; ayrı yerleştirilirse kütlesi Jetson'un altında sayılmalı."
   },
   {
    "id": "nano",
@@ -209,7 +209,7 @@
    ],
    "source": "https://www.adafruit.com/product/4754",
    "glb": "models/imu.glb",
-   "details": "Adafruit ürün sayfası: 25.6 x 22.7 x 4.6 mm, 2.5 g. Simde 26x18 kayıtlı, l değerini 22.7 yap. Görünüm: siyah Adafruit PCB, ortada küçük LGA BNO085 çipi, iki kısa kenarda birer beyaz 4 pinli JST-SH (STEMMA QT), bir uzun kenarda 0.1 inç header delik sırası. Köşe montaj delikleri sayfada belirtilmemiş, doğrulanmadı. 2 adet (biri yedek), kauçuk takozlu montaj."
+   "details": "Adafruit ürün sayfası: 25.6 x 22.7 x 4.6 mm, 2.5 g. Görünüm: siyah Adafruit PCB, ortada küçük LGA BNO085 çipi, iki kısa kenarda birer beyaz 4 pinli JST-SH (STEMMA QT), bir uzun kenarda 0.1 inç header delik sırası. Köşe montaj delikleri sayfada belirtilmemiş, doğrulanmadı. 2 adet (biri yedek), kauçuk takozlu montaj."
   },
   {
    "id": "cp2102",
@@ -245,7 +245,7 @@
    ],
    "source": "https://dcs.dk/en/p/gembird-hub-7-porte-usb-1000909224",
    "glb": "models/hub.glb",
-   "details": "Tahmin. BOM'daki gri 'ACM' modelin ölçüsü hiçbir yerde bulunamadı. Sayılar en yakın kardeş modelden alındı: UHB-U3P1U2P6P-01 (aynı 1+6 port dizilimi, siyah, port anahtarlı), 172x46x22 mm, 100 g (Gembird spec sheet / DCS). Gri ACM modeli alüminyum ve daha kısa olabilir; teslimde ölçülmeli. Simdeki 110x40x22 değeri de kaynaksız. Görünüm: uzun ince dikdörtgen gövde, üst yüzde tek sırada 7 USB-A port (biri mavi dilli USB 3), anahtarlı modelde her portun yanında LED'li küçük basma anahtar, bir uçtan çıkan kısa sabit kablo."
+   "details": "Tahmin. BOM'daki gri 'ACM' modelin ölçüsü hiçbir yerde bulunamadı. Sayılar en yakın kardeş modelden alındı: UHB-U3P1U2P6P-01 (aynı 1+6 port dizilimi, siyah, port anahtarlı), 172x46x22 mm, 100 g (Gembird spec sheet / DCS). Gri ACM modeli alüminyum ve daha kısa olabilir; teslimde ölçülmeli. Görünüm: uzun ince dikdörtgen gövde, üst yüzde tek sırada 7 USB-A port (biri mavi dilli USB 3), anahtarlı modelde her portun yanında LED'li küçük basma anahtar, bir uçtan çıkan kısa sabit kablo."
   },
   {
    "id": "relay",
@@ -281,7 +281,7 @@
    ],
    "source": "https://github.com/EFeru/hoverboard-firmware-hack-FOC",
    "glb": "models/hbmb.glb",
-   "details": "Tahmin, kaynak yok: hiçbir kaynakta mm ölçüsü bulunamadı. Kartlar üreticiye göre değişir; tipik aralık 150-170 x 65-80 mm. Yüksekliği elektrolitik kondansatörler belirler. Görünüm: yeşil PCB, bir uzun kenarda 12 TO-220 MOSFET dizisi ve altında alüminyum ısı şeridi, 2-3 büyük elektrolitik kondansatör (yaklaşık 10x20 mm), ortada LQFP64 MCU, uçlarda 2x3 motor faz kablosu (sarı/yeşil/mavi), 2x5 pinli hall konnektörü, iki adet 4 pinli yan kart (UART) konnektörü, kalın kırmızı/siyah akü girişi. Hoverboard gövdesinin içindedir. Kütlesi büyük olasılıkla mHb'ye (10 kg) dahil; ayrı sayılırsa çift sayılır. Gerçek kart alınınca ölçülmeli."
+   "details": "Tahmin, kaynak yok: hiçbir kaynakta mm ölçüsü bulunamadı. Kartlar üreticiye göre değişir; tipik aralık 150-170 x 65-80 mm. Yüksekliği elektrolitik kondansatörler belirler. Görünüm: yeşil PCB, bir uzun kenarda 12 TO-220 MOSFET dizisi ve altında alüminyum ısı şeridi, 2-3 büyük elektrolitik kondansatör (yaklaşık 10x20 mm), ortada LQFP64 MCU, uçlarda 2x3 motor faz kablosu (sarı/yeşil/mavi), 2x5 pinli hall konnektörü, iki adet 4 pinli yan kart (UART) konnektörü, kalın kırmızı/siyah akü girişi. Hoverboard gövdesinin içindedir. Kütlesi büyük olasılıkla mHb'ye dahil; ayrı sayılırsa çift sayılır. Gerçek kart alınınca ölçülmeli."
   },
   {
    "id": "pololu",
@@ -299,7 +299,7 @@
    ],
    "source": "https://www.pololu.com/product/4095/specs",
    "glb": "models/pololu.glb",
-   "details": "Pololu spec: 1 x 1 x 0.375 inç = 25.4 x 25.4 x 9.5 mm, 7.0 g (header'sız). Simdeki 25x30x10 değerini düzelt. Görünüm: yeşil Pololu PCB, üstte büyük kare siyah ekranlı bobin (yüksekliği belirleyen parça) ve SMD kondansatörler. Bir kenarda 2 sıra 0.1 inç delik: PG, EN, VIN, VRP, VOUT, GND (VIN/VRP/VOUT/GND çift). 3 adet M2 montaj deliği (0.086 inç). Beyaz boş etiket kutusu, PCB kodu reg24d."
+   "details": "Pololu spec: 1 x 1 x 0.375 inç = 25.4 x 25.4 x 9.5 mm, 7.0 g (header'sız). Görünüm: yeşil Pololu PCB, üstte büyük kare siyah ekranlı bobin (yüksekliği belirleyen parça) ve SMD kondansatörler. Bir kenarda 2 sıra 0.1 inç delik: PG, EN, VIN, VRP, VOUT, GND (VIN/VRP/VOUT/GND çift). 3 adet M2 montaj deliği (0.086 inç). Beyaz boş etiket kutusu, PCB kodu reg24d."
   },
   {
    "id": "pololu24",
@@ -335,7 +335,7 @@
    ],
    "source": "https://envistiamall.com/blogs/learn/lm2596-dc-dc-step-down-buck-converter-user-guide",
    "glb": "models/lm24.glb",
-   "details": "Satıcı verisi (Newegg ve rehber): 43 x 21 x 14 mm. Başka satıcı: 43 x 20 x 12. Kütle 10-13 g. lm12 aynı değerleri kullanır. Görünüm: mavi PCB, TO-263 LM2596HVS çip, büyük toroid veya ekranlı bobin (yaklaşık 12x12), 2 elektrolitik kondansatör (yükseklik 12-14 mm, en yüksek parça), mavi çok turlu trimpot (3296W, yaklaşık 10x9.5x5) ve pirinç ayar vidası, Schottky diyot. Kısa uçlarda IN+/IN- ve OUT+/OUT- lehim pedleri, 4 köşede yaklaşık 3 mm delik. Simdeki w43 l21: uzun kenar istenen eksene döndürülebilir."
+   "details": "Satıcı verisi (Newegg ve rehber): 43 x 21 x 14 mm. Başka satıcı: 43 x 20 x 12. Kütle 10-13 g. lm12 aynı değerleri kullanır. Görünüm: mavi PCB, TO-263 LM2596HVS çip, büyük toroid veya ekranlı bobin (yaklaşık 12x12), 2 elektrolitik kondansatör (yükseklik 12-14 mm, en yüksek parça), mavi çok turlu trimpot (3296W, yaklaşık 10x9.5x5) ve pirinç ayar vidası, Schottky diyot. Kısa uçlarda IN+/IN- ve OUT+/OUT- lehim pedleri, 4 köşede yaklaşık 3 mm delik."
   },
   {
    "id": "lm12",
@@ -353,7 +353,7 @@
    ],
    "source": "https://envistiamall.com/blogs/learn/lm2596-dc-dc-step-down-buck-converter-user-guide",
    "glb": "models/lm12.glb",
-   "details": "lm24 ile aynı modül ve aynı ölçü (çıkış 12 V ayarlı). Satıcı verisi (Newegg ve rehber): 43 x 21 x 14 mm. Başka satıcı: 43 x 20 x 12. Kütle 10-13 g. lm12 aynı değerleri kullanır. Görünüm: mavi PCB, TO-263 LM2596HVS çip, büyük toroid veya ekranlı bobin (yaklaşık 12x12), 2 elektrolitik kondansatör (yükseklik 12-14 mm, en yüksek parça), mavi çok turlu trimpot (3296W, yaklaşık 10x9.5x5) ve pirinç ayar vidası, Schottky diyot. Kısa uçlarda IN+/IN- ve OUT+/OUT- lehim pedleri, 4 köşede yaklaşık 3 mm delik. Simdeki w43 l21: uzun kenar istenen eksene döndürülebilir."
+   "details": "lm24 ile aynı modül ve aynı ölçü (çıkış 12 V ayarlı). Satıcı verisi (Newegg ve rehber): 43 x 21 x 14 mm. Başka satıcı: 43 x 20 x 12. Kütle 10-13 g. lm12 aynı değerleri kullanır. Görünüm: mavi PCB, TO-263 LM2596HVS çip, büyük toroid veya ekranlı bobin (yaklaşık 12x12), 2 elektrolitik kondansatör (yükseklik 12-14 mm, en yüksek parça), mavi çok turlu trimpot (3296W, yaklaşık 10x9.5x5) ve pirinç ayar vidası, Schottky diyot. Kısa uçlarda IN+/IN- ve OUT+/OUT- lehim pedleri, 4 köşede yaklaşık 3 mm delik."
   },
   {
    "id": "cont",
@@ -425,7 +425,7 @@
    "src": [],
    "source": "none (engineering estimate)",
    "glb": "models/cable.glb",
-   "details": "Tahmin, kaynak yok. Kaba toplam: 36 V ana hat 12 AWG yaklaşık 2 m ≈ 70 g; 14 AWG dağıtım yaklaşık 3 m ≈ 70 g; 6 kısa USB kablosu ≈ 150 g; sinyal telleri yaklaşık 5 m ≈ 30 g; klemens/yüksük/kelepçe ≈ 100 g. Toplam yaklaşık 0.42-0.45 kg. XT60 ve CP2102 ayrı parça olarak eklenirse bu kütleden düşülmeli. Simdeki cable 0.6 kg ve ipucu metni XT60, sigorta ve CP2102'yi de sayıyor. Görsel: 120x80x40 yer tutucu yerine şaseye dağıtılmış birkaç kablo demeti (siyah örgü kılıf, kırmızı/siyah güç çifti) daha gerçekçi olur."
+   "details": "Tahmin, kaynak yok. Kaba toplam: 36 V ana hat 12 AWG yaklaşık 2 m ≈ 70 g; 14 AWG dağıtım yaklaşık 3 m ≈ 70 g; 6 kısa USB kablosu ≈ 150 g; sinyal telleri yaklaşık 5 m ≈ 30 g; klemens/yüksük/kelepçe ≈ 100 g. Toplam yaklaşık 0.42-0.45 kg. XT60 ve CP2102 ayrı parça olarak eklenirse bu kütleden düşülmeli. Görsel: 120x80x40 yer tutucu yerine şaseye dağıtılmış birkaç kablo demeti (siyah örgü kılıf, kırmızı/siyah güç çifti) daha gerçekçi olur."
   },
   {
    "id": "lidar",
@@ -520,7 +520,7 @@
   {
    "id": "us_board",
    "name": "JSN-SR04T kartı",
-   "model": "JSN-SR04T driver PCB (NEW id; not in the current catalogue)",
+   "model": "JSN-SR04T driver PCB",
    "w": 41,
    "l": 28,
    "h": 12,
@@ -556,7 +556,7 @@
   {
    "id": "estopbox",
    "name": "Acil stop kutusu (XALK01)",
-   "model": "Schneider XALK01 empty enclosure + XA2ES542 (NEW id; enclosure is NOT in the BOM)",
+   "model": "Schneider XALK01 empty enclosure + XA2ES542 (enclosure is NOT in the BOM)",
    "w": 68,
    "l": 68,
    "h": 84.5,
@@ -605,7 +605,7 @@
    ],
    "source": "https://asset.conrad.com/media10/add/160267/c1/-/en/002575690DS00/podatkovna-tablica-2575690-tru-components-tc-10302760-piezo-zujalica-razvoj-buke-105-db-napon-12-v-sirenski-zvuk-1-st.pdf",
    "glb": "models/siren.glb",
-   "details": "Measurements are from the representative model's datasheet drawing: body 56.5 x 61.8 front face (rounded square), 84.5 long along the horn axis, flared sound outlet with a grille of round holes around the centre. The black steel U-bracket at mid-length gives 71 mm overall width; bracket axis at 42 from the rear. Black ABS. Leads 220 mm. Mass 96.6 g. Horn axis along +y (outward). The olx listing gives only 12 V and 105 dB, with no size or model. Measure the actual unit. The current sim value (Ø70 x 55 vertical cylinder, cream) does not match this type."
+   "details": "Measurements are from the representative model's datasheet drawing: body 56.5 x 61.8 front face (rounded square), 84.5 long along the horn axis, flared sound outlet with a grille of round holes around the centre. The black steel U-bracket at mid-length gives 71 mm overall width; bracket axis at 42 from the rear. Black ABS. Leads 220 mm. Mass 96.6 g. Horn axis along +y (outward). The olx listing gives only 12 V and 105 dB, with no size or model. Measure the actual unit."
   },
   {
    "id": "lamp",
@@ -623,7 +623,7 @@
    ],
    "source": "https://olx.ba/artikal/auto-kamp-sistemska-signalna-lampa-12v-65728513",
    "glb": "models/lamp.glb",
-   "details": "The listing gives no dimensions, mass, shape or model. Its text mentions a side bulb, a side neon tube, two signal bulbs (yellow and red), and power from 12 V car plug, adapter or 6 batteries. The numbers here are the page's existing placeholder, not researched values. Measure and weigh the unit. If the team buys a proper beacon instead: EMAS IT120R024 (red LED, 12-24 V AC/DC per Rapid; the EMAS IT PDF says 24 V only) has lens Ø120, base Ø150, height 130, IP67, no published mass. The 'Z' suffix variants add a buzzer."
+   "details": "The listing gives no dimensions, mass, shape or model. Its text mentions a side bulb, a side neon tube, two signal bulbs (yellow and red), and power from 12 V car plug, adapter or 6 batteries. The numbers here are a placeholder, not researched values. Measure and weigh the unit. If the team buys a proper beacon instead: EMAS IT120R024 (red LED, 12-24 V AC/DC per Rapid; the EMAS IT PDF says 24 V only) has lens Ø120, base Ø150, height 130, IP67, no published mass. The 'Z' suffix variants add a buzzer."
   },
   {
    "id": "mast",
@@ -641,7 +641,7 @@
    ],
    "source": "https://olx.ba/artikal/gps-modul-radiolink-ts100-m8n-za-dron-rc-avion-79669205",
    "glb": "models/mast.glb",
-   "details": "Mass is computed: Ø20 x 1.5 wall = 87.2 mm², aluminium 2.70 g/cm³, so 0.235 kg/m. With a 2 mm wall: 0.305 kg/m. With a 1 mm wall: 0.161 kg/m. Sim instances at 0.235 kg/m: lidar mast 150 mm = 0.035 kg, lamp mast 300 mm = 0.071, 400 mm = 0.094, GNSS mast 600 mm = 0.141. The current sim values (0.06 / 0.12 / 0.15 / 0.2 kg) imply about 0.33-0.40 kg/m, which means a wall of about 2.5-3 mm. End caps and a top plate/clamp are extra (not included). Brushed/anodised aluminium."
+   "details": "Mass is computed: Ø20 x 1.5 wall = 87.2 mm², aluminium 2.70 g/cm³, so 0.235 kg/m. With a 2 mm wall: 0.305 kg/m. With a 1 mm wall: 0.161 kg/m. Sim instances at 0.235 kg/m: lidar mast 150 mm = 0.035 kg, lamp mast 300 mm = 0.071, 400 mm = 0.094, GNSS mast 600 mm = 0.141. End caps and a top plate/clamp are extra (not included). Brushed/anodised aluminium."
   }
  ]
 }
