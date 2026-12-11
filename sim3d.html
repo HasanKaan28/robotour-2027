@@ -52,7 +52,18 @@
 .chips .warn { background: var(--warn-wash); border-color: var(--honey); }
 .chips .bad { background: #f6dcd7; border-color: #a63a2c; color: #7d2216; font-weight: 600; }
 .chips .ok { background: var(--sage-wash); border-color: var(--sage); }
-.hint { position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); background: var(--ink); color: #fff; font-size: .8rem; padding: 6px 12px; border-radius: 999px; pointer-events: none; max-width: 90%; text-align: center; }
+.hint { position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); background: var(--ink); color: #fff; font-size: .8rem; padding: 6px 12px; border-radius: 999px; pointer-events: none; max-width: 90%; text-align: center; z-index: 3; }
+.hint.top { bottom: auto; top: var(--hint-top, 48px); border-radius: 12px; }
+.loadst { position: absolute; left: 10px; bottom: 10px; font-size: .74rem; padding: 3px 9px; border-radius: 999px; background: rgba(255, 253, 247, .92); border: 1px solid var(--line); color: var(--ink-soft); pointer-events: none; }
+.conf { display: inline-block; font-size: .68rem; font-weight: 700; padding: 1px 7px; border-radius: 999px; border: 1px solid; vertical-align: 1px; }
+.conf-datasheet { background: var(--sage-wash); border-color: var(--sage); color: var(--sage-ink); }
+.conf-distributor { background: var(--blue-wash); border-color: var(--blue); color: var(--blue); }
+.conf-estimate { background: var(--warn-wash); border-color: var(--honey); color: #7a5200; }
+.srcbox { margin-top: 8px; font-size: .76rem; line-height: 1.45; color: var(--ink-soft); }
+.srcbox a { word-break: break-all; }
+.srcbox details { margin-top: 4px; }
+.srcbox summary { cursor: pointer; color: var(--ink); font-weight: 600; }
+.chip .cdot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 5px; vertical-align: 1px; }
 .piplab { position: absolute; right: 10px; font-size: .72rem; font-weight: 600; color: #fff; background: rgba(29, 42, 58, .82); padding: 2px 8px; border-radius: 6px 6px 0 0; pointer-events: none; }
 .hud { position: absolute; left: 10px; bottom: 10px; background: rgba(255, 253, 247, .94); border: 1px solid var(--line); border-radius: 10px; padding: 6px 10px; font-family: var(--font-mono); font-size: .76rem; line-height: 1.5; pointer-events: none; box-shadow: var(--shadow); }
 .joy { position: absolute; left: 14px; bottom: 120px; width: 116px; height: 116px; border-radius: 50%; background: rgba(31, 78, 140, .12); border: 2px solid rgba(31, 78, 140, .45); touch-action: none; }
@@ -122,6 +133,11 @@ details.base[open] summary { margin-bottom: 6px; }
   .palette { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
   .joy { bottom: 110px; }
 }
+@media (max-width: 600px) {
+  .hud { font-size: .66rem; line-height: 1.38; padding: 4px 7px; max-width: calc(58% - 24px); }
+  .joy { width: 96px; height: 96px; }
+  .joy i { width: 40px; height: 40px; margin: -20px 0 0 -20px; }
+}
 </style>
 <script type="importmap">
 {
@@ -131,6 +147,8 @@ details.base[open] summary { margin-bottom: 6px; }
   }
 }
 </script>
+<!-- models/parts.json kopyası: sayfa dosyadan (file://) açılınca fetch çalışmaz, o zaman bu kullanılır. Üretici: parts.json ile aynı betik. -->
+<script type="application/json" id="partsData">{"app":"robotour-parts","version":1,"units":{"len":"mm","mass":"kg"},"axes":"w = x (sağ), l = y (ileri, robotun önü), h = z (yukarı). GLB: metre, glTF Y-up; sayfada rotation.x = +90°, ölçek 1000.","parts":[{"id":"hbWheel","name":"Hoverboard tahrik tekeri 10\" (havalı lastik + göbek motoru), sol/sağ ayna","model":"Genel 10\" hoverboard göbek motoru, lastik 10 x 2.125 (ETRTO 54-152), iç lastikli","w":55,"l":250,"h":250,"m":4,"shape":"compound (cylinder, axis along x)","conf":"estimate (tyre size from distributor search summaries, pages not opened; motor shell, axle and mass are estimates)","level":"estimate","src":["https://www.scooterworks.com/products/universal-parts-10x2-125-inner-tube-bent-valve-stem-136-149","https://www.walmart.com/ip/5383942516","https://www.instructables.com/Mounting-Hoverboard-Wheels-Securely-and-Easily-Ont"],"source":"https://www.scooterworks.com/products/universal-parts-10x2-125-inner-tube-bent-valve-stem-136-149 (ETRTO 54-152); https://www.walmart.com/ip/5383942516 (OD 250 / ID 150 / 55); https://www.instructables.com/Mounting-Hoverboard-Wheels-Securely-and-Easily-Ont (shaft ground to ~12.5 mm)","glb":"models/hbWheel.glb","details":"Feeds DEF_BASE wheelD and wheelW (the wheel has no CAT id). Axis along x. w = tyre section width, l = h = outer diameter. TYRE: 10 x 2.125 pneumatic with inner tube (Schrader valve). ETRTO 54-152 means 54 mm section on a 152 mm bead seat. One tyre+tube listing gives OD 250 / ID 150 / thickness 55 mm. Use OD 250 (inflated 250-255; the page uses 254) and section 54-55 mm, rounded crown. Tread: street block or knobby off-road pattern, black rubber. RIM / MOTOR SHELL: the outer-rotor BLDC hub motor is the rim, about Ø152-160 at the bead seat, cast aluminium (grey or black paint). Flat outboard face cover with about 5-6 screws. Inboard face has the stator side and a bearing boss. Shell width at the rim is about 55-65 mm (estimate). AXLE: single-sided cantilever shaft leaves the inboard face only. It has machined flats and is clamped in the half-body aluminium frame. The motor cable (3 phase + 5 Hall wires) exits through the hollow shaft. One Instructables author ground the shaft down to about 12.5 mm and says shafts and cores are the same across 6.5/8/10\" boards. So the stock diameter is above 12.5 mm, but it was not sourced. Model the exposed stub as about Ø14-16 x 40-50 mm (estimate). MASS: no source found for this exact wheel. The 4.5 kg and 6 kg listings are different motors (24 V scooter hub; 10x4.00-6 tyre). 4.0 kg is an estimate, range 3.5-4.5 kg, from the 13.5 kg whole 10\" board minus pack, boards and shell. Weigh it on arrival. Mirror the model for the left/right side; no logos on the cover."},{"id":"hbBody","name":"Hoverboard gövdesi (iki yarım kabuk, ayak pedleri, LED şerit)","model":"Genel 10\" iki tekerli hoverboard (referans: Unit U-Runner Dual Runner G1 kılavuzu)","w":660,"l":270,"h":270,"m":13.5,"shape":"compound","conf":"datasheet for overall 660x270x270 mm and 13.5 kg (manufacturer manual); estimate for inner body, shell height, clearance, track","level":"datasheet","src":["https://www.manualslib.de/manual/436623/Unit-U-Runner-Dual-Runner-G1.html?page=19"],"source":"https://www.manualslib.de/manual/436623/Unit-U-Runner-Dual-Runner-G1.html?page=19","glb":"models/hbBody.glb","details":"Feeds DEF_BASE track, bodyL, bodyH and mHb. The 660 x 270 x 270 envelope is the WHOLE board including both wheels and fenders. Length 660 runs across the robot, so it is w (x). Manufacturer manual: size 660*270*270 mm, weight 13.5 kg, 10\" wheels, 36 V 4.4 Ah, 330 W, max load 100 kg. The 13.5 kg INCLUDES the battery pack, the mainboard and both wheels. If 'bat' is also placed as a CAT part, mHb is about 12.5 kg (to avoid double counting). With 2 x about 4 kg wheels, the body alone is about 5.5 kg (estimate). BODY BETWEEN WHEELS (estimates, measure): inner shell length about 520 mm (660 - 2 x (55 tyre + about 15 fender gap)). Shell depth (y) at the centre about 180-200 mm; the 270 depth is the fender/wheel envelope. Shell height about 100 mm, centred on the axle (the page models it the same way: bodyZ0 = r - bodyH/2). Shell bottom is then about 127 - 50 = 77 mm above ground. Comparison: a 6.5\" board review measured 625 x 220 x 180 and 25 mm clearance. Raising the axle by (254-165)/2 = 45 mm gives about 70 mm for 10\", matching the page's 70. One unverified retail listing claims 690 x 290 x 280, 30 mm clearance and 150 mm platform height. TRACK (wheel centre to centre): about 580 +/- 20 (estimate); the page uses 560. VISIBLE FEATURES: two mirrored half-shells joined by a central pivot tube (slight waist at the centre). Each half has a cast-aluminium inner frame and an ABS/PC upper shell. Each upper shell carries a ribbed black rubber foot pad (about 150 x 110 mm, estimate) over IR/pressure foot sensors. Fenders arch over each wheel up to the 270 mm top. There is a translucent LED strip along the front and rear faces, plus 2 small round headlamps on the front face. Also: a status/battery LED panel at the centre top, a power button and a charge port on one side, and a plastic bottom cover with screws. The battery sits in one half; the mainboard (single board) sits in the other or at the centre. Plain colours only, no logos."},{"id":"caster","name":"Arka döner teker 200 mm (\"200/50/100\")","model":"olx.ba ilanı 'Točak/kotač okretni 200/50/100' (25 KM, yeni); ölçü vekili: Blickle LE-VE 200R","w":110,"l":224,"h":235,"m":3.1,"shape":"compound","conf":"datasheet of a proxy model (Blickle LE-VE 200R); the olx part itself has no specs, so '100' is unresolved","level":"datasheet","src":["https://www.blickle.com.au/product/LE-VE-200R-277749","https://olx.ba/artikal/tocakkotac-okretni-20050100-54107588"],"source":"https://www.blickle.com.au/product/LE-VE-200R-277749 ; https://olx.ba/artikal/tocakkotac-okretni-20050100-54107588","glb":"models/caster.glb","details":"Feeds DEF_BASE casterD, casterW and casterOff, the casterTop formula and mTail (no CAT id). The olx listing has NO specs: only the title, 'new' and the price. 200 = wheel Ø and 50 = wheel width are near-certain. The meaning of '100' cannot be checked from the page; ask the seller. Candidate readings: rated load in kg, hub length, or a plate dimension. The dimensions below come from a DATASHEET OF A PROXY MODEL (Blickle LE-VE 200R, a pressed-steel rubber-wheel swivel castor of the same class), not of the olx part: wheel Ø200 x 50 wide; overall height H = 235 mm; top plate 140 x 110 mm; bolt-hole spacing 105 x 75-80 mm; holes Ø11; swivel offset F = 54 mm; mass 3.1 kg; load 205 kg at 4 km/h (515 kg static); roller bearing. Rim: pressed steel, zinc-plated, blue-passivated. Tyre: solid black rubber, 80 Shore A. Other 200x50 swivel castors range H 235-245 mm with plates 135x110 or 140x110. Envelope as mounted and trailing: w = 110 (plate short side across x). l = 224 = 70 (half plate ahead of the pivot) + 54 offset + 100 wheel radius. Swivel sweep radius is about 156 mm. VISIBLE: flat top plate with 4 slotted holes, a kingpin swivel race (double ball ring under the plate), and a U-shaped pressed-steel fork (about 3-4 mm sheet). The fork carries an axle bolt with a nut, and the wheel has a spoked or disc steel rim. Pneumatic 200 mm swivels were not found on olx (see BOM)."},{"id":"bat","name":"36 V batarya paketi","model":"Hoverboard paketi 36 V 4.4 Ah, 10S2P 18650","w":85,"l":133,"h":60,"m":0.97,"shape":"box","conf":"distributor (figures from search-result summaries; product pages returned HTTP 429 and were not opened)","level":"distributor","src":["https://batteryworldonline.com/products/replacement-battery-for-balance-scooter-board-36v-4-4ah-10s2p"],"source":"https://batteryworldonline.com/products/replacement-battery-for-balance-scooter-board-36v-4-4ah-10s2p","glb":"models/bat.glb","details":"Several replacement-pack listings give about 133 x 60 x 85 mm (variants 135x85x60, 135x95x60, 133x85x58) and a net mass of about 970 g (one listing says 1 kg). Cells: 20 x 18650 (Ø18.3 x 65 mm, 2200 mAh each) in 10S2P. Two cell lengths, 2 x 65 = 130 mm, run along the 133 mm axis. LG cells are NOT confirmed: listings say 'Chinese/LG/Samsung' or Samsung. VISIBLE: rectangular block in PVC shrink-wrap (usually blue or black), with a printed label (plain, no logo). Two short leads leave one end: discharge (thick red/black, XT60-style or 2-pin hoverboard plug) and charge (thin, 3-pin). Balance/BMS board is under the wrap at one end. Orientation on the robot is free. l = 133 is set along y as a default."},{"id":"spare","name":"Yedek 36 V paket","model":"olx.ba 'Hoverboard baterija 36V 5.2Ah' (BOM satır 3)","w":85,"l":133,"h":60,"m":1,"shape":"box","conf":"estimate (listing has no dimensions; envelope inferred from 10S2P 4.4 Ah packs)","level":"estimate","src":["https://olx.ba/artikal/hoverboard-baterija-hoverbord-howerboard-36v-52ah-skuter-77681535"],"source":"https://olx.ba/artikal/hoverboard-baterija-hoverbord-howerboard-36v-52ah-skuter-77681535","glb":"models/spare.glb","details":"The olx listing gives only 36 V 5.2 Ah: no cells, size, mass or connector. 5.2 Ah = 10S2P with 2600 mAh 18650 cells, so it has the same 20-cell envelope as the 4.4 Ah pack (133 x 85 x 60). Cells of 2600 mAh are slightly heavier, so mass is about 1.0 kg (estimate). Same visual as 'bat' (shrink-wrapped block, discharge and charge leads). Ask the seller for the plug type and for size and weight."},{"id":"barrel","name":"5 L fıçı (dolu)","model":"5 l bira parti fıçısı (teneke, Huber/Envases 'PartyKEG' tipi)","w":165,"l":165,"h":248,"m":5.6,"shape":"cylinder (vertical)","conf":"estimate (rules confirm 5 l keg but no size; dimensions from retailer search summaries, retailer pages returned 410/403)","level":"estimate","src":["https://github.com/robotika/robotour/blob/ROBOTOUR2026RC1/rules/pravidla.md","https://github.com/robotika/robotour/pull/12/changes","https://gastro-brennecke.de/en/5-liter-party-keg-empty-barrel"],"source":"https://github.com/robotika/robotour/blob/ROBOTOUR2026RC1/rules/pravidla.md ; https://github.com/robotika/robotour/pull/12/changes ; https://gastro-brennecke.de/en/5-liter-party-keg-empty-barrel","glb":"models/barrel.glb","details":"RULES (robotour ROBOTOUR2026RC1, pravidla.md and rules.md): the payload is a '5l pivní soudek' / '5l beer keg' or a 500 ml can (1/10th category). The referee must load and unload it without tools. The robot must not be smaller than a 5 l keg, even when unloaded. The rules give NO keg dimensions or model. DIMENSIONS (typical tinplate party keg, estimate): one German retailer lists an empty 5 l party keg at about Ø16.5 x 24.8 cm. A Dutch listing gives H 24.4 cm, depth 17.7 cm and empty mass 0.55 kg. Chinese tinplate keg makers list 155 x 250 mm. The tinplate range is about Ø155-177 x 244-250. Stainless homebrew mini-kegs (175 x 280) and Beertender kegs (17 x 28 cm) are different products. FULL MASS: 5 l beer about 5.05 kg + 0.55 kg empty = about 5.6 kg. VISIBLE: straight tinplate cylinder with rolled, recessed rims (chimes) at top and bottom, 2-3 shallow rolled beads around the body, and a printed or plain silver/gold surface. On top: a rubber bung (about Ø30) at the centre. Integrated-tap versions also have a small tap at the bottom front edge. The manufacturer page (Envases Öhringen 'PartyKEG classic') gives no dimensions. The page currently has 190 x 250 x 5.5 kg."},{"id":"can","name":"500 ml teneke (dolu)","model":"Standart 500 ml içecek kutusu 211/202 (66 x 168)","w":66,"l":66,"h":168,"m":0.52,"shape":"cylinder (vertical)","conf":"distributor/manufacturer (Crown product page via search summary); mass estimate","level":"distributor","src":["https://crowncork.com/beverage-packaging/products/beverage-cans/169oz-500ml-standard"],"source":"https://crowncork.com/beverage-packaging/products/beverage-cans/169oz-500ml-standard","glb":"models/can.glb","details":"Crown product page: 500 ml standard, Ø66 mm (211), height 168 mm. Crown Bevcan sheet (via search summary): max body OD 66.30 mm, finished height 168.00 +/- 0.30 mm, stand (bottom ring) Ø48.0 mm. The end (lid) size is 202, so the neck tapers to a lid of about Ø52-54 mm, with the double seam about 2-3 mm proud (estimate). Bottom is a domed base on a Ø48 stand ring. Full mass: 500 ml of drink at about 1.0 kg/l plus about 15-17 g aluminium can = about 0.52 kg (estimate). The page has 0.55. Plain printed or silver body, ring-pull tab on the lid, no logos. Rules: this is the 1/10th-category payload (max 31 points per round vs 51 for the keg)."},{"id":"jet","name":"Jetson Orin Nano Super (geliştirme kiti)","model":"NVIDIA Jetson Orin Nano Super Developer Kit (P3766: Orin Nano 8GB modülü + P3768 referans taşıyıcı kart + soğutucu/fan), AB SKU 945-13766-0005-000","w":103,"l":90.5,"h":34.77,"m":0.174,"shape":"compound","conf":"datasheet (dimensions); forum NVIDIA staff (mass)","level":"datasheet","src":["https://cdn-reichelt.de/documents/datenblatt/A300/JETSON-ORIN-DATASHEET-NANO-DEVELOPER-KIT-3575392-R24.pdf","https://forums.developer.nvidia.com/t/jetson-orin-devkit-weight/242644"],"source":"https://cdn-reichelt.de/documents/datenblatt/A300/JETSON-ORIN-DATASHEET-NANO-DEVELOPER-KIT-3575392-R24.pdf (NVIDIA datasheet 3575392 DEC24; kütle: https://forums.developer.nvidia.com/t/jetson-orin-devkit-weight/242644)","glb":"models/jet.glb","details":"Datasheet: 'Mechanical 103mm x 90.5mm x 34.77mm (Height includes feet, carrier board, module, and thermal solution)'. Bu, simdeki h 62 / m 0.25 değerinin yerine geçer. Eski Orin Nano kit bloğundaki 100x79x21 mm değeri Super datasheet'iyle çelişiyor, eski kabul edildi. Kütle 0.174 kg datasheet değil: NVIDIA forumunda personel cevabı ('0.174kg is weight of Orin nano devkit'). Görünür parçalar: (1) Siyah plastik taban/ayaklar, 103x90.5 zarf. (2) Yeşil taşıyıcı PCB, yaklaşık 100x79 mm (eski bloktaki footprint, tahmin). (3) G/Ç kenarı uzun kenarda: 4x USB-A 3.2 (2x2 yığın), RJ45 GbE, DisplayPort, USB-C, DC jak. (4) Diğer uzun kenarda 40 pinli header. (5) Kartın üstünde modül, 69.6x45 mm 260 pin SO-DIMM. (6) Modülün üstünde siyah alüminyum kanatlı soğutucu ve ortasında eksenel fan, yaklaşık modül boyunda (soğutucu ölçüsü tahmin). (7) Altta 2x M.2 Key M (SSD buraya), M.2 Key E (Wi-Fi kartı). Montaj: yerleşimde G/Ç kenarı -y (arkaya) bakar, 103 mm x eksenine."},{"id":"ssd","name":"Kingston NV3 500 GB NVMe SSD","model":"Kingston SNV3S/500G, M.2 2280","w":22,"l":80,"h":2.3,"m":0.007,"shape":"box","conf":"datasheet","level":"datasheet","src":["https://www.kingston.com/datasheets/SNV3S_us.pdf"],"source":"https://www.kingston.com/datasheets/SNV3S_us.pdf","glb":"models/ssd.glb","details":"Datasheet: 22 x 80 x 2.3 mm, 7 g (tüm kapasiteler), tek taraflı. Görünüm: koyu lacivert/siyah PCB, üstte etiket, bir ucta altın M.2 Key-M kenar konnektörü, diğer ucta yarım daire vida çentiği. Jetson'un altındaki M.2 yuvasına takılır; ayrı yerleştirilirse kütlesi Jetson'un altında sayılmalı. Simdeki h 3 -> 2.3."},{"id":"nano","name":"Arduino Nano V3","model":"Arduino Nano V3 (ATmega328P, mini-USB; electronic.ba klonu)","w":18,"l":45,"h":14,"m":0.007,"shape":"box","conf":"datasheet (w, l, mass); estimate (h)","level":"datasheet","src":["https://docs.arduino.cc/hardware/nano/"],"source":"https://docs.arduino.cc/hardware/nano/","glb":"models/nano.glb","details":"18x45 mm ve 7 g Arduino resmi sayfasından (PCB rehberi 17.76x43.16 mm). Yükseklik kaynaksız, tahmin: PCB 1.6 + üstte mini-USB yaklaşık 4 + altta lehimli erkek header yaklaşık 8.5 (2.5 plastik + 6 pin) ≈ 14 mm. Pinsiz kart yaklaşık 6-8 mm. Görünüm: mavi PCB, kısa uçta mini-USB B, ortada kare QFP ATmega328P, reset butonu, 4 SMD LED, iki uzun kenarda 15'er pin (2.54 mm). Klonda CH340 olabilir, ağırlık 7-8 g."},{"id":"imu","name":"BNO085 jiroskop (Adafruit 4754)","model":"Adafruit 4754 BNO085 9-DOF","w":25.6,"l":22.7,"h":4.6,"m":0.0025,"shape":"box","conf":"datasheet","level":"datasheet","src":["https://www.adafruit.com/product/4754"],"source":"https://www.adafruit.com/product/4754","glb":"models/imu.glb","details":"Adafruit ürün sayfası: 25.6 x 22.7 x 4.6 mm, 2.5 g. Simde 26x18 kayıtlı, l değerini 22.7 yap. Görünüm: siyah Adafruit PCB, ortada küçük LGA BNO085 çipi, iki kısa kenarda birer beyaz 4 pinli JST-SH (STEMMA QT), bir uzun kenarda 0.1 inç header delik sırası. Köşe montaj delikleri sayfada belirtilmemiş, doğrulanmadı. 2 adet (biri yedek), kauçuk takozlu montaj."},{"id":"cp2102","name":"USB-UART CP2102 modülü","model":"Jenerik CP2102 USB 2.0-TTL, USB-A erkek, 6 pin (olx.ba 59889499)","w":16,"l":42,"h":6,"m":0.004,"shape":"box","conf":"distributor / estimate (mass)","level":"distributor","src":["https://protosupplies.com/product/cp2102-usb-to-ttl-serial-interface-adapter/"],"source":"https://protosupplies.com/product/cp2102-usb-to-ttl-serial-interface-adapter/","glb":"models/cp2102.glb","details":"Satıcı ölçüleri birbirini tutmuyor. Protosupplies: PCB 21x14, USB-A ile 41x14 mm. Robu: 42x16x6. Robojax: PCB 26.5x15.6. 42x16x6 seçildi. Kütle kaynaksız (yaklaşık 3-5 g). Görünüm: küçük PCB, bir ucta metal USB-A erkek fiş (12 x 4.5 mm), ortada 5x5 QFN CP2102, diğer ucta 6 pin 90 derece header (3V3, TX, RX, GND, 5V, DTR/RST), kırmızı güç LED'i ve mavi TX/RX LED'leri, bazen şeffaf makaron. 2 adet (hoverboard kartı, GPS). Hub'a doğrudan takılır, uzunluk ekseni hub'dan dışarı."},{"id":"hub","name":"Gembird 7 portlu USB hub","model":"BOM: Gembird 'UHB-ACM-U3P…' gri, 1x USB 3.2 + 6x USB 2.0 (olx.ba 81989387; tam model kodu bulunamadı). Vekil: Gembird UHB-U3P1U2P6P-01","w":172,"l":46,"h":22,"m":0.1,"shape":"box","conf":"estimate (proxy model distributor data)","level":"estimate","src":["https://dcs.dk/en/p/gembird-hub-7-porte-usb-1000909224"],"source":"https://dcs.dk/en/p/gembird-hub-7-porte-usb-1000909224","glb":"models/hub.glb","details":"Tahmin. BOM'daki gri 'ACM' modelin ölçüsü hiçbir yerde bulunamadı. Sayılar en yakın kardeş modelden alındı: UHB-U3P1U2P6P-01 (aynı 1+6 port dizilimi, siyah, port anahtarlı), 172x46x22 mm, 100 g (Gembird spec sheet / DCS). Gri ACM modeli alüminyum ve daha kısa olabilir; teslimde ölçülmeli. Simdeki 110x40x22 değeri de kaynaksız. Görünüm: uzun ince dikdörtgen gövde, üst yüzde tek sırada 7 USB-A port (biri mavi dilli USB 3), anahtarlı modelde her portun yanında LED'li küçük basma anahtar, bir uçtan çıkan kısa sabit kablo."},{"id":"relay","name":"Röle modülü OKY3011 (tek kanal)","model":"Okystar OKY3011, 1 kanal 5 V röle modülü (Songle tipi SRD-05VDC röle); BOM'da 2 adet","w":47,"l":29,"h":18,"m":0.015,"shape":"box","conf":"estimate","level":"estimate","src":["https://www.oomipood.ee/en/product/oky3012_2_kanaliga_releemoodul_5v_12v"],"source":"https://www.oomipood.ee/en/product/oky3012_2_kanaliga_releemoodul_5v_12v","glb":"models/relay.glb","details":"Tahmin. Aynı parça numarası için farklı ölçüler var. X-ON katalog OKY3011: 47x29x18 mm (seçildi). Jenerik 1 kanal 5 V modül: 50x26x18.5 mm, delikler 3.1 mm, aralık 44.5x20.5. OKY3011-3: 54x18x16. Kütle kaynaksız, yaklaşık 12-18 g. Görünüm: mavi veya siyah PCB, üstte mavi küp röle (yaklaşık 19x15.5x15.3), bir ucta mavi 3'lü vidalı klemens (NO/COM/NC, 5.08 mm), diğer ucta 3 pin header (VCC/GND/IN), kırmızı güç ve yeşil durum LED'i. Brief '2 kanallı' diyor, BOM ise 2 tek kanal sayıyor (siren + ışık). Tek kart istenirse OKY3012: 50x41x18.5 mm, 31 g (Oomipood)."},{"id":"hbmb","name":"Hoverboard ana kartı","model":"Tek kart hoverboard ana kartı, STM32F103RCT6 / GD32F103RCT6 (EFeru FOC uyumlu)","w":160,"l":70,"h":25,"m":0.12,"shape":"box","conf":"estimate","level":"estimate","src":["https://github.com/EFeru/hoverboard-firmware-hack-FOC"],"source":"https://github.com/EFeru/hoverboard-firmware-hack-FOC","glb":"models/hbmb.glb","details":"Tahmin, kaynak yok: hiçbir kaynakta mm ölçüsü bulunamadı. Kartlar üreticiye göre değişir; tipik aralık 150-170 x 65-80 mm. Yüksekliği elektrolitik kondansatörler belirler. Görünüm: yeşil PCB, bir uzun kenarda 12 TO-220 MOSFET dizisi ve altında alüminyum ısı şeridi, 2-3 büyük elektrolitik kondansatör (yaklaşık 10x20 mm), ortada LQFP64 MCU, uçlarda 2x3 motor faz kablosu (sarı/yeşil/mavi), 2x5 pinli hall konnektörü, iki adet 4 pinli yan kart (UART) konnektörü, kalın kırmızı/siyah akü girişi. Hoverboard gövdesinin içindedir. Kütlesi büyük olasılıkla mHb'ye (10 kg) dahil; ayrı sayılırsa çift sayılır. Gerçek kart alınınca ölçülmeli."},{"id":"pololu","name":"Pololu D36V50F12 12 V regülatör","model":"Pololu #4095 D36V50F12 (12 V, 4.5 A, giriş 13.3-50 V)","w":25.4,"l":25.4,"h":9.5,"m":0.007,"shape":"box","conf":"datasheet","level":"datasheet","src":["https://www.pololu.com/product/4095/specs"],"source":"https://www.pololu.com/product/4095/specs","glb":"models/pololu.glb","details":"Pololu spec: 1 x 1 x 0.375 inç = 25.4 x 25.4 x 9.5 mm, 7.0 g (header'sız). Simdeki 25x30x10 değerini düzelt. Görünüm: yeşil Pololu PCB, üstte büyük kare siyah ekranlı bobin (yüksekliği belirleyen parça) ve SMD kondansatörler. Bir kenarda 2 sıra 0.1 inç delik: PG, EN, VIN, VRP, VOUT, GND (VIN/VRP/VOUT/GND çift). 3 adet M2 montaj deliği (0.086 inç). Beyaz boş etiket kutusu, PCB kodu reg24d."},{"id":"pololu24","name":"Pololu D42V55F24 24 V regülatör (alternatif, BOM'da yok)","model":"Pololu #5579 D42V55F24 (24 V, 4 A, giriş 24-60 V)","w":25.4,"l":25.4,"h":10.9,"m":0.0065,"shape":"box","conf":"datasheet","level":"datasheet","src":["https://www.pololu.com/product/5579/specs"],"source":"https://www.pololu.com/product/5579/specs","glb":"models/pololu24.glb","details":"Pololu spec: 1.0 x 1.0 x 0.43 inç ≈ 25.4 x 25.4 x 10.9 mm, 6.5 g. Brief 'D42V55' diyor ama bu model 5.5 A değil, 4 A. Görünüm D36V50 ile aynı aile: yeşil PCB, ekranlı bobin, kenarda 0.1 inç delikler. PCB kodu reg34a. 36 V paketten 24 V almak için minimum giriş 24 V sınırda (dropout). BOM'da yok, kontaktör bobini LM2596HVS 24 V ile besleniyor."},{"id":"lm24","name":"LM2596HVS 24 V (ve lm12: 12 V) buck modülü","model":"Jenerik LM2596HVS-ADJ ayarlı buck modülü (giriş 4.5-53 V, 3 A), electronic.ba; 2 adet: lm24 ve lm12 aynı ölçü","w":21,"l":43,"h":14,"m":0.012,"shape":"box","conf":"distributor","level":"distributor","src":["https://envistiamall.com/blogs/learn/lm2596-dc-dc-step-down-buck-converter-user-guide"],"source":"https://envistiamall.com/blogs/learn/lm2596-dc-dc-step-down-buck-converter-user-guide","glb":"models/lm24.glb","details":"Satıcı verisi (Newegg ve rehber): 43 x 21 x 14 mm. Başka satıcı: 43 x 20 x 12. Kütle 10-13 g. lm12 aynı değerleri kullanır. Görünüm: mavi PCB, TO-263 LM2596HVS çip, büyük toroid veya ekranlı bobin (yaklaşık 12x12), 2 elektrolitik kondansatör (yükseklik 12-14 mm, en yüksek parça), mavi çok turlu trimpot (3296W, yaklaşık 10x9.5x5) ve pirinç ayar vidası, Schottky diyot. Kısa uçlarda IN+/IN- ve OUT+/OUT- lehim pedleri, 4 köşede yaklaşık 3 mm delik. Simdeki w43 l21: uzun kenar istenen eksene döndürülebilir."},{"id":"lm12","name":"LM2596HVS 12 V buck modülü","model":"Jenerik LM2596HVS-ADJ ayarlı buck modülü (giriş 4.5-53 V, 3 A), electronic.ba; 2 adet: lm24 ve lm12 aynı ölçü","w":21,"l":43,"h":14,"m":0.012,"shape":"box","conf":"distributor","level":"distributor","src":["https://envistiamall.com/blogs/learn/lm2596-dc-dc-step-down-buck-converter-user-guide"],"source":"https://envistiamall.com/blogs/learn/lm2596-dc-dc-step-down-buck-converter-user-guide","glb":"models/lm12.glb","details":"lm24 ile aynı modül ve aynı ölçü (çıkış 12 V ayarlı). Satıcı verisi (Newegg ve rehber): 43 x 21 x 14 mm. Başka satıcı: 43 x 20 x 12. Kütle 10-13 g. lm12 aynı değerleri kullanır. Görünüm: mavi PCB, TO-263 LM2596HVS çip, büyük toroid veya ekranlı bobin (yaklaşık 12x12), 2 elektrolitik kondansatör (yükseklik 12-14 mm, en yüksek parça), mavi çok turlu trimpot (3296W, yaklaşık 10x9.5x5) ve pirinç ayar vidası, Schottky diyot. Kısa uçlarda IN+/IN- ve OUT+/OUT- lehim pedleri, 4 köşede yaklaşık 3 mm delik. Simdeki w43 l21: uzun kenar istenen eksene döndürülebilir."},{"id":"cont","name":"Kontaktör 24 V DC bobin, 12 A (Siemens 3RT2017-1BB41)","model":"Siemens SIRIUS 3RT2017-1BB41, S00, 3 kutup + 1NO yardımcı, 24 V DC bobin, AC-3 12 A / 5.5 kW (BOM #14 olx ilanı bu parçayı adıyla veriyor)","w":45,"l":58,"h":73,"m":0.294,"shape":"box","conf":"distributor","level":"distributor","src":["https://olx.ba/artikal/sklopnik-kontaktor-dc-24v-55kw-12a400v-1no-3p-s00-76173534","https://uk.rs-online.com/web/p/contactors/7061181","https://ie.farnell.com/siemens/3rt2017-1bb41/contactor-3pst-no-24v-panel-dinrail/dp/2828905"],"source":"https://olx.ba/artikal/sklopnik-kontaktor-dc-24v-55kw-12a400v-1no-3p-s00-76173534 (model); boyut: https://uk.rs-online.com/web/p/contactors/7061181; kütle: https://ie.farnell.com/siemens/3rt2017-1bb41/contactor-3pst-no-24v-panel-dinrail/dp/2828905","glb":"models/cont.glb","details":"Siemens datasheet arama özetinden: yükseklik 58 (RS: 57.5), genişlik 45, derinlik 73 mm. PDF'in kendisi açılamadı. Kütle 0.294 kg Farnell/Onninen verisi, paket ağırlığı olabilir. Eksen eşlemesi, yere yatay DIN rayı varsayımıyla: w = genişlik 45 (ray boyunca, x), l = yükseklik 58 (raya dik, y), h = derinlik 73 (rayın üstünden yukarı, z). Dikey duvara monte edilirse l ile h yer değiştirir. Görünüm: gri/bej termoplastik gövde, üst/alt yüzde 3+3 güç vidası ve A1/A2 bobin vidaları, önde küçük mekanik durum göstergesi ve 13/14 NO yardımcı kontak işaretleri, arkada 35 mm DIN tırnağı. Brief'teki Schneider LC1D09BD BOM'daki parça değil: alternatif olarak 45 genişlik x 77 yükseklik x 95 derinlik mm, 0.48 kg (Farnell/RS)."},{"id":"mcb","name":"DC sigorta-şalter (MCB) 2P C20","model":"Jenerik DC MCB 2P C20, 500 V DC, DIN (olx.ba ilanında marka/model yok; TOB1Z-63 / DZ47-63Z sınıfı)","w":36,"l":82,"h":70,"m":0.2,"shape":"box","conf":"estimate","level":"estimate","src":["https://olx.ba/artikal/dc-automatski-osigurac-prekidaci-10a-16a-20a-40a-63a-77124370"],"source":"https://olx.ba/artikal/dc-automatski-osigurac-prekidaci-10a-16a-20a-40a-63a-77124370 (BOM ilanı, ölçü vermez)","glb":"models/mcb.glb","details":"Tahmin, sınıf verisi. 2 DIN modülü = 2 x 18 = 36 mm genişlik (standart). Benzer GDDC5-63 2P 20A 500V: 36 genişlik, 82 yükseklik, yaklaşık 70 derinlik. TOMZN TOB1Z-63 2P: 0.200 kg. Eaton PL7-C20/2-DC: 35.4 x 72 x 80 mm, 0.24 kg. Eksen eşlemesi, yere yatay DIN rayı varsayımıyla: w 36 (ray boyunca), l 82 (cihaz yüksekliği), h 70 (derinlik; kol ucuyla yaklaşık 75-80). Görünüm: beyaz gövde, önde çıkıntılı ön yüz ve ortak siyah/mavi iki kutuplu kol, üst/altta kare vidalı klemensler, + ve - kutup işaretleri (DC MCB kutupludur), 'C20' ve 'DC' baskısı. Marka logosu kullanılmaz."},{"id":"xt60","name":"XT60H konnektör çifti (erkek + dişi, takılı)","model":"Amass XT60H-M + XT60H-F (kılıflı)","w":16.4,"l":36,"h":9.2,"m":0.013,"shape":"box","conf":"datasheet (male body); distributor (female, mass); estimate (mated length)","level":"datasheet","src":["https://cdn.eicom.ru/media/PDF/XT60H-M.pdf"],"source":"https://cdn.eicom.ru/media/PDF/XT60H-M.pdf","glb":"models/xt60.glb","details":"XT60H-M Amass çizimi: 16.4 genişlik x 9.2 yükseklik x 23.8 mm boy (kılıf dahil; gövde 20.5), 500 V DC, 30 A sürekli. XT60H-F satıcı: yaklaşık 21.0 x 15.7 x 8.1 mm. Takılı çift boyu (yaklaşık 36 mm) ölçülmedi, tahmin. Kütle satıcı verisi: erkek 6 g, dişi 5-7.7 g, çift yaklaşık 13 g (kablo hariç). Görünüm: sarı PA gövde, yamuk (pahlı) kesit, gömülü altın pirinç pimler, siyah lehim kılıfı ve '+/-' kabartması. BOM'da 2 adet."},{"id":"cable","name":"Kablo ve küçük parçalar","model":"Genel kablo demeti (12-14 AWG güç, 22-24 AWG sinyal, USB kabloları, yüksük, kelepçe, klemens, Jetson 5.5x2.5 besleme kablosu)","w":120,"l":80,"h":40,"m":0.45,"shape":"box","conf":"estimate","level":"estimate","src":[],"source":"none (engineering estimate)","glb":"models/cable.glb","details":"Tahmin, kaynak yok. Kaba toplam: 36 V ana hat 12 AWG yaklaşık 2 m ≈ 70 g; 14 AWG dağıtım yaklaşık 3 m ≈ 70 g; 6 kısa USB kablosu ≈ 150 g; sinyal telleri yaklaşık 5 m ≈ 30 g; klemens/yüksük/kelepçe ≈ 100 g. Toplam yaklaşık 0.42-0.45 kg. XT60 ve CP2102 ayrı parça olarak eklenirse bu kütleden düşülmeli. Simdeki cable 0.6 kg ve ipucu metni XT60, sigorta ve CP2102'yi de sayıyor. Görsel: 120x80x40 yer tutucu yerine şaseye dağıtılmış birkaç kablo demeti (siyah örgü kılıf, kırmızı/siyah güç çifti) daha gerçekçi olur."},{"id":"lidar","name":"RPLidar C1","model":"Slamtec RPLIDAR C1","w":55.6,"l":55.6,"h":41.3,"m":0.11,"shape":"compound (square base + round rotating head)","conf":"datasheet (head Ø estimate scaled from drawing)","level":"datasheet","src":["https://files.waveshare.com/wiki/RPLIDAR-C1/SLAMTEC_rplidar_datasheet_C1_v1.0_en.pdf"],"source":"https://files.waveshare.com/wiki/RPLIDAR-C1/SLAMTEC_rplidar_datasheet_C1_v1.0_en.pdf","glb":"models/lidar.glb","details":"Datasheet Fig 4-1 (mm, tolerance ±0.2). Base: 55.6 x 55.6 square with rounded corners, height 23.1. Head (optical enclosure): height 18.2, top edge chamfered. The head diameter is not dimensioned; scaled from the drawing it is about Ø50-51 (estimate). Optical window: the whole cylindrical side band of the head, from z 23.1 up to about z 39 (below the chamfer). Scan/laser plane is 29.8 mm above the base bottom. Bottom has 4x M2.5 holes, max depth 4, on a 43 x 43 square. The cable (XH2.54-5P, UART) leaves the base at the middle of the rear face. The scan 0° direction (+x in the sensor frame) points to the triangle mark on the head top, opposite the cable. Mount with cable toward -y so 0° faces robot +y. Weight 110 g from the datasheet Miscellaneous table (Fig 2-9). Colour: matte black/dark grey body (from photos, not in datasheet). Omit the embossed brand lettering on the base and head."},{"id":"cam","name":"Logitech C922 kamera","model":"Logitech C922 Pro Stream","w":95,"l":71,"h":44,"m":0.162,"shape":"compound (capsule body + hinged clip)","conf":"datasheet (body 95x24x29, 162 g); distributor snippet (with-clip 95x71x44)","level":"datasheet","src":["https://support.logi.com/hc/en-us/articles/17368770389655-C922-Pro-Stream-Webcam-Technical-Specifications"],"source":"https://support.logi.com/hc/en-us/articles/17368770389655-C922-Pro-Stream-Webcam-Technical-Specifications","glb":"models/cam.glb","details":"Body only, from the Logitech support spec page: 95 wide x 24 deep x 29 tall. FOV: 78° diagonal, 70.42° horizontal, 43.3° vertical (matches sim hfov 70 / vfov 43). Cable 1.5 m. The envelope with the fixed mounting clip is 95 x 71 deep x 44 tall. That figure comes from Logitech shop and B&H search snippets; I could not open those pages to confirm it. 162 g includes the clip and cable, so any body/clip split is an estimate. Body: rounded-end capsule with a glossy black front, centred glass lens, and two microphone grilles near the ends. The hinged clip folds under/behind the body and has a 1/4\"-20 tripod thread underneath. Lens looks along +y. Omit the logo."},{"id":"gnss","name":"Radiolink M8N GNSS","model":"Radiolink TS100 (Mini) M8N, UBX-M8030, QMC5883L compass","w":32,"l":30,"h":12,"m":0.02,"shape":"box","conf":"distributor","level":"distributor","src":["https://www.racer.lt/item/radiolink-ts100-mini-pix-m8n-gps-flight-control-vibration-damping-by-software-atitude-hold-for-rc-mini-racing-drone-quad-11806.html"],"source":"https://www.racer.lt/item/radiolink-ts100-mini-pix-m8n-gps-flight-control-vibration-damping-by-software-atitude-hold-for-rc-mini-racing-drone-quad-11806.html","glb":"models/gnss.glb","details":"This is a small rectangular module, not a Ø60 puck. Retailers (racer.lt, hobbyrc, flyingtech) give 32x30x12 mm and 20 g with wires; flyrobo gives 31x31x12. Radiolink's own spec page lists no mechanical data. Which side is 32 and which is 30 is not known. It has a 2.5 dBi ceramic patch antenna on top and a 6-wire cable (RX, TX, VCC, GND, SCL, SDA). There is probably a forward arrow on the case (needed for the compass; not verified). Case colour was not found in any text source, so leave it unstated or measure the unit. Patch side faces +z."},{"id":"gplate","name":"GNSS zemin plakası","model":"Ø100 aluminium disc (shop-made, not a purchased part)","w":100,"l":100,"h":2,"m":0.042,"shape":"cylinder","conf":"estimate (computed from assumed material and thickness)","level":"estimate","src":["https://olx.ba/artikal/gps-modul-radiolink-ts100-m8n-za-dron-rc-avion-79669205"],"source":"https://olx.ba/artikal/gps-modul-radiolink-ts100-m8n-za-dron-rc-avion-79669205","glb":"models/gplate.glb","details":"Design choice, not a bought item. The BOM only says 'metal kalkan ve zemin plakası'. Mass is computed: Ø100 x 2 mm aluminium (2.70 g/cm³) = 15.7 cm³ = 42 g. At 1.5 mm it is 32 g; Ø100 x 2 mm steel is about 123 g. Brushed aluminium finish, with the GNSS module centred on top."},{"id":"us","name":"JSN-SR04T sonar","model":"JSN-SR04T waterproof transducer head (version not known)","w":25,"l":19,"h":25,"m":0.03,"shape":"cylinder along +y (cylY)","conf":"distributor (dimensions); estimate (mass)","level":"distributor","src":["https://protosupplies.com/product/jsn-sr04t-v3-0-waterproof-ultrasonic-range-finder/"],"source":"https://protosupplies.com/product/jsn-sr04t-v3-0-waterproof-ultrasonic-range-finder/","glb":"models/us.glb","details":"Protosupplies (V3.0): transducer body Ø21.5 x 19 long, front outer ring Ø25, panel mounting hole 23. A tutorial gives a 23.5 x 20 sensor and an 18 mm hole. components101 gives Ø25 x 35 (probably including the rear boot). Model as a black cylinder Ø21.5 x 19 with a Ø25 x ~2 front flange (flange thickness estimated), a dark front membrane face, and a rear cable boot. The 2.5 m cable runs to the board. Axis along +y (looking forward). Beam < 50° per components101; the sim uses 75°. Mass is an estimate: listings give 10 g, 46 g and 75 g gross, none verified. 30 g is assumed for the head plus 2.5 m cable. Weigh the unit."},{"id":"us_board","name":"JSN-SR04T kartı","model":"JSN-SR04T driver PCB (NEW id; not in the current catalogue)","w":41,"l":28,"h":12,"m":0.008,"shape":"box","conf":"distributor (dimensions); estimate (mass, height)","level":"distributor","src":["https://protosupplies.com/product/jsn-sr04t-v3-0-waterproof-ultrasonic-range-finder/"],"source":"https://protosupplies.com/product/jsn-sr04t-v3-0-waterproof-ultrasonic-range-finder/","glb":"models/us_board.glb","details":"PCB 41 x 28 (one source says 41 x 28.5; V2.0 listing says 42 x 29 x 12). Height is 12 mm per the V2 listing, but Protosupplies V3.0 says 20 mm including connectors; the BOM version is unknown. Four M3 corner holes. The board is not waterproof and must sit inside the dry box. Model a green/blue PCB with a 4-pin header and a cable connector (colour unverified). Qty 3, one per head. Mass is an estimate (no published value)."},{"id":"estop","name":"Acil stop (40 mm)","model":"Schneider XA2ES542 (Easy Harmony XA2, red Ø40 mushroom, turn to release, 1NC)","w":42,"l":40,"h":74.2,"m":0.058,"shape":"compound (mushroom + collar + rectangular contact body)","conf":"datasheet (cap/collar sub-dims scaled from drawing)","level":"datasheet","src":["https://docs.rs-online.com/e88d/A700000014718530.pdf"],"source":"https://docs.rs-online.com/e88d/A700000014718530.pdf","glb":"models/estop.glb","details":"Datasheet (Product datasheet p7 and spec table): Width 42 / Height 30 / Depth 74.2 mm, net weight 0.058 kg. Axis along +z. Panel plane split: 31.5 above the panel front, 42.7 behind it (panel 1-6 mm thick). Do not place the whole 74.2 mm on top of a surface. Above the panel: red mushroom cap Ø40, about 8.5 thick (scaled), on a black collar about Ø30 x 12 (scaled) and a bezel nut ring. Behind the panel: grey/black plastic body 30 x 42 with screw terminals. Mounting hole Ø22.5 (22.3 min); minimum spacing 40 x 40. Red cap, black body, no yellow ring on this part."},{"id":"estopbox","name":"Acil stop kutusu (XALK01)","model":"Schneider XALK01 empty enclosure + XA2ES542 (NEW id; enclosure is NOT in the BOM)","w":68,"l":68,"h":84.5,"m":0.194,"shape":"compound (box + mushroom on top)","conf":"datasheet (derived sum)","level":"datasheet","src":["https://assets.cef.co.uk/downloads/pdg/schneider_xalk01_datasheet/schneider_xalk01_datasheet.pdf"],"source":"https://assets.cef.co.uk/downloads/pdg/schneider_xalk01_datasheet/schneider_xalk01_datasheet.pdf","glb":"models/estopbox.glb","details":"XALK01 datasheet: box 68 x 68 face, 53 deep. Yellow lid with one Ø22 cut-out, light grey base. Base has 2x Ø4.3 holes 54 mm apart and 1 cable knock-out (14 mm max). IP66/67/69K. Net weight 0.136 kg. The height is derived: 53 (box) + 31.5 (XA2ES542 above panel) = 84.5. Mass is derived: 0.136 + 0.058 = 0.194. The XALK01 datasheet rows (91.5 / 115) are for XB5 heads, so they were not used. The XALK datasheet also lists the box for XB5 units; XA2 fit is likely but not verified. The mushroom sits on top along +z."},{"id":"btn","name":"Yeşil yükleme düğmesi","model":"Schneider XA2EA31 (Easy Harmony XA2, green flush push button, 1NO, Ø22)","w":30,"l":42,"h":54.7,"m":0.032,"shape":"compound (round bezel + rectangular body)","conf":"datasheet (bezel Ø estimate)","level":"datasheet","src":["https://promelectrica.ru/insertfiles/pdf/xa2ea31_.pdf"],"source":"https://promelectrica.ru/insertfiles/pdf/xa2ea31_.pdf","glb":"models/btn.glb","details":"Datasheet: Width 30 / Height 42 / Depth 54.7 mm, product weight 0.032 kg. Axis along +z. Panel plane split: 12 above the panel front, 42.7 behind it (panel 1-6 mm). Front: round black bezel with a green flush cap. The bezel Ø is not dimensioned; scaled from the drawing it is about Ø28 (estimate). Behind: body 30 x 42 with screw terminals. Mounting hole Ø22.5; minimum spacing 40 x 30."},{"id":"siren","name":"Siren 12 V 105 dB","model":"BOM olx item is unidentified; representative 105 dB 12 V piezo siren TRU Components TC-10302760 (Conrad 2575690)","w":71,"l":84.5,"h":61.8,"m":0.097,"shape":"compound (flared horn body + U bracket)","conf":"estimate (stand-in datasheet; BOM unit unidentified)","level":"estimate","src":["https://asset.conrad.com/media10/add/160267/c1/-/en/002575690DS00/podatkovna-tablica-2575690-tru-components-tc-10302760-piezo-zujalica-razvoj-buke-105-db-napon-12-v-sirenski-zvuk-1-st.pdf"],"source":"https://asset.conrad.com/media10/add/160267/c1/-/en/002575690DS00/podatkovna-tablica-2575690-tru-components-tc-10302760-piezo-zujalica-razvoj-buke-105-db-napon-12-v-sirenski-zvuk-1-st.pdf","glb":"models/siren.glb","details":"Measurements are from the representative model's datasheet drawing: body 56.5 x 61.8 front face (rounded square), 84.5 long along the horn axis, flared sound outlet with a grille of round holes around the centre. The black steel U-bracket at mid-length gives 71 mm overall width; bracket axis at 42 from the rear. Black ABS. Leads 220 mm. Mass 96.6 g. Horn axis along +y (outward). The olx listing gives only 12 V and 105 dB, with no size or model. Measure the actual unit. The current sim value (Ø70 x 55 vertical cylinder, cream) does not match this type."},{"id":"lamp","name":"Sinyal lambası 12 V","model":"BOM item: used car/camping lamp (olx 65728513), not a beacon and not EMAS","w":90,"l":90,"h":85,"m":0.2,"shape":"unknown (portable lantern)","conf":"estimate (no data; placeholder)","level":"estimate","src":["https://olx.ba/artikal/auto-kamp-sistemska-signalna-lampa-12v-65728513"],"source":"https://olx.ba/artikal/auto-kamp-sistemska-signalna-lampa-12v-65728513","glb":"models/lamp.glb","details":"The listing gives no dimensions, mass, shape or model. Its text mentions a side bulb, a side neon tube, two signal bulbs (yellow and red), and power from 12 V car plug, adapter or 6 batteries. The numbers here are the page's existing placeholder, not researched values. Measure and weigh the unit. If the team buys a proper beacon instead: EMAS IT120R024 (red LED, 12-24 V AC/DC per Rapid; the EMAS IT PDF says 24 V only) has lens Ø120, base Ø150, height 130, IP67, no published mass. The 'Z' suffix variants add a buzzer."},{"id":"mast","name":"Direk (alüminyum)","model":"Ø20 x 1.5 mm aluminium round tube (assumed; not in the BOM)","w":20,"l":20,"h":400,"m":0.094,"shape":"cylinder (hollow tube)","conf":"estimate (computed; wall thickness assumed)","level":"estimate","src":["https://olx.ba/artikal/gps-modul-radiolink-ts100-m8n-za-dron-rc-avion-79669205"],"source":"https://olx.ba/artikal/gps-modul-radiolink-ts100-m8n-za-dron-rc-avion-79669205","glb":"models/mast.glb","details":"Mass is computed: Ø20 x 1.5 wall = 87.2 mm², aluminium 2.70 g/cm³, so 0.235 kg/m. With a 2 mm wall: 0.305 kg/m. With a 1 mm wall: 0.161 kg/m. Sim instances at 0.235 kg/m: lidar mast 150 mm = 0.035 kg, lamp mast 300 mm = 0.071, 400 mm = 0.094, GNSS mast 600 mm = 0.141. The current sim values (0.06 / 0.12 / 0.15 / 0.2 kg) imply about 0.33-0.40 kg/m, which means a wall of about 2.5-3 mm. End caps and a top plate/clamp are extra (not included). Brushed/anodised aluminium."}]}</script>
 </head>
 <body>
 <a class="skip" href="#icerik">İçeriğe geç</a>
@@ -149,7 +167,7 @@ details.base[open] summary { margin-bottom: 6px; }
 
 <main id="icerik" class="s3">
   <h1>3D robot yerleşimi ve simülasyon</h1>
-  <p class="lead"><b>Ölçüler ve kütleler yaklaşık; ölçünce düzeltin. Simülasyon basit statik/kinematik hesaptır, gerçek test yerine geçmez.</b> Seçilen tasarım (A): önde iki hoverboard tekeri, arkada 200 mm döner teker. Soldan parça seç, robotta bir yüzeye tıkla ya da dokun. Parçayı sürükleyerek taşı, sağda her ölçüyü değiştir. Sonuçlar her değişiklikte yeniden hesaplanır, yerleşim bu tarayıcıda otomatik saklanır.</p>
+  <p class="lead"><b>Parça ölçüleri ve kütleleri datasheet'lerden, yoksa satıcı verisinden alındı; kalanı tahmin. Her parçanın güven düzeyi ve kaynak bağlantısı "Seçili parça" panelinde. Tahmin olanları parça gelince ölçüp düzeltin. Simülasyon basit statik/kinematik hesaptır, gerçek test yerine geçmez.</b> Parçalar gerçek ölçüde 3D modellerdir (models/ klasörü, Blender). Şase kutusu, güverte, kol ve direkler takımın tasarımıdır, ölçüleri "Taban" panelinden değişir. Seçilen tasarım (A): önde iki hoverboard tekeri, arkada 200 mm döner teker. Soldan parça seç, robotta bir yüzeye tıkla ya da dokun. Parçayı sürükleyerek taşı, sağda her ölçüyü değiştir. Sonuçlar her değişiklikte yeniden hesaplanır, yerleşim bu tarayıcıda otomatik saklanır.</p>
 
   <div class="s3-grid">
     <aside class="col col-left pane on" data-pane="pal" id="pane-pal" aria-label="Parça paleti">
@@ -200,6 +218,7 @@ details.base[open] summary { margin-bottom: 6px; }
         <div class="fallback" id="fallback">3D sahne yükleniyor. Three.js kütüphanesi internetten (jsdelivr) gelir.</div>
         <div class="chips" id="chips" aria-hidden="true"></div>
         <div class="piplab" id="pipLab" hidden>Kamera görüntüsü</div>
+        <div class="loadst" id="loadSt" hidden></div>
         <div class="hud" id="hud" hidden aria-live="off"></div>
         <div class="joy" id="joy" hidden aria-label="Sürüş kolu: yukarı ileri, yanlar dönüş"><b>Sürüş kolu</b><i></i></div>
         <div class="hint" id="hint" hidden></div>
@@ -273,6 +292,7 @@ details.base[open] summary { margin-bottom: 6px; }
           <summary>Taban ayarları</summary>
           <div class="form" id="baseForm"></div>
           <p class="note" id="baseNote"></p>
+          <div class="srcbox" id="baseSrc"></div>
         </details>
       </div>
     </aside>
@@ -290,12 +310,14 @@ window.setTimeout(function () {
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { TransformControls } from 'three/addons/controls/TransformControls.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
 window.__sim3dOK = true;
 THREE.Object3D.DEFAULT_UP.set(0, 0, 1);
 
 const $ = (id) => document.getElementById(id);
-const KEY = 'robotour-sim3d-v1';
+const KEY = 'robotour-sim3d-v2', KEY_V1 = 'robotour-sim3d-v1';
 const HASH = new URLSearchParams(location.hash.slice(1));
 // test bayraklarıyla açılan sayfa kayıtlı yerleşimi ezmez
 const TEST = ['temiz', 'oztest', 'teker', 'adim', 'fren', 'poz', 'oto'].some((k) => HASH.has(k));
@@ -307,41 +329,72 @@ const OVERLAY = 1;
 /* ================= katalog ================= */
 const GROUPS = [['comp', 'Bilgisayar ve elektronik'], ['sens', 'Sensörler'], ['pow', 'Güç'], ['safe', 'Güvenlik'], ['load', 'Yük'], ['gen', 'Diğer']];
 const GCOL = { comp: '#8a5f0b', sens: '#1f4e8c', pow: '#3f5e42', safe: '#a63a2c', load: '#6b4b2a', gen: '#46546a' };
-// w: x (sağ), l: y (ileri), h: z (yukarı), mm; m: kg. shape: box | cyl (dik eksen) | cylY (ileri eksen)
+// w: x (sağ), l: y (ileri), h: z (yukarı), mm; m: kg. shape: box | cyl (dik eksen) | cylY (ileri eksen); shape yalnızca 3D model yoksa kullanılır.
+// Ölçü ve kütleler açılışta models/parts.json'dan (yoksa sayfa içi kopyadan) gelir; buradaki sayılar son yedek.
+// sink: panele gömülen parçalarda yüzeyin altında kalan boy (mm); q: BOM adedi (0 = BOM'da yok).
 const CAT = [
-  { k: 'jet', g: 'comp', name: 'Jetson Orin Nano Super', w: 103, l: 91, h: 62, m: 0.25, col: '#5d6b3a', q: 1 },
-  { k: 'ssd', g: 'comp', name: 'Kingston NV3 SSD', w: 22, l: 80, h: 3, m: 0.01, col: '#26303d', q: 1 },
-  { k: 'nano', g: 'comp', name: 'Arduino Nano V3', w: 18, l: 45, h: 8, m: 0.01, col: '#2a6fb0', q: 1 },
-  { k: 'hub', g: 'comp', name: 'USB hub (7 port)', w: 110, l: 40, h: 22, m: 0.1, col: '#8d939b', q: 1 },
-  { k: 'relay', g: 'comp', name: 'Röle modülü OKY3011', w: 50, l: 26, h: 19, m: 0.02, col: '#2f68b8', q: 2 },
-  { k: 'hbmb', g: 'comp', name: 'Hoverboard ana kartı', w: 100, l: 60, h: 20, m: 0.1, col: '#3d6b45', q: 1, hint: 'Normalde hoverboard gövdesinde, kütlesi hoverboard kütlesine dahil olabilir' },
-  { k: 'lidar', g: 'sens', name: 'RPLidar C1', shape: 'cyl', w: 56, l: 56, h: 41, m: 0.11, col: '#2b2f36', q: 1, sen: { t: 'lidar', range: 12, rays: 360, show: true } },
-  { k: 'cam', g: 'sens', name: 'Logitech C922 kamera', w: 95, l: 30, h: 30, m: 0.16, col: '#1d2a3a', q: 1, sen: { t: 'cam', hfov: 70, vfov: 43, range: 3, show: true } },
-  { k: 'gnss', g: 'sens', name: 'Radiolink M8N GNSS', shape: 'cyl', w: 60, l: 60, h: 17, m: 0.05, col: '#e8e4d8', q: 1, sen: { t: 'gnss' } },
-  { k: 'gplate', g: 'sens', name: 'GNSS zemin plakası', shape: 'cyl', w: 100, l: 100, h: 2, m: 0.04, col: '#a7adb5', q: 1 },
-  { k: 'imu', g: 'sens', name: 'BNO085 jiroskop', w: 26, l: 18, h: 5, m: 0.003, col: '#2b4f8a', q: 2 },
-  { k: 'us', g: 'sens', name: 'JSN-SR04T sonar', shape: 'cylY', w: 22, l: 25, h: 22, m: 0.03, col: '#4b5563', q: 3, sen: { t: 'us', fov: 75, min: 0.2, range: 4.5, show: true } },
-  { k: 'bat', g: 'pow', name: '36 V batarya paketi', w: 230, l: 90, h: 70, m: 2.0, col: '#3f5e42', q: 1, hint: 'Hoverboard kütlesi bu paketi zaten içeriyorsa hoverboard kütlesini düşürün' },
-  { k: 'spare', g: 'pow', name: 'Yedek 36 V paket', w: 230, l: 90, h: 70, m: 2.0, col: '#55775a', q: 1, hint: 'Turlar arasında değişim için; robotta taşınmıyorsa yerleştirmeyin' },
-  { k: 'pololu', g: 'pow', name: 'Pololu D36V50F12 12 V', w: 25, l: 30, h: 10, m: 0.02, col: '#2e6b3a', q: 1 },
-  { k: 'lm24', g: 'pow', name: 'LM2596HVS 24 V', w: 43, l: 21, h: 14, m: 0.015, col: '#2f5f9e', q: 1 },
-  { k: 'lm12', g: 'pow', name: 'LM2596HVS 12 V', w: 43, l: 21, h: 14, m: 0.015, col: '#2f5f9e', q: 1 },
-  { k: 'cont', g: 'pow', name: 'Kontaktör 24 V, 12 A', w: 45, l: 75, h: 80, m: 0.35, col: '#d8d3c4', q: 1 },
-  { k: 'mcb', g: 'pow', name: 'DC sigorta-şalter (MCB)', w: 36, l: 75, h: 80, m: 0.25, col: '#eeeae0', q: 1 },
-  { k: 'estop', g: 'safe', name: 'Acil stop (40 mm)', shape: 'cyl', w: 40, l: 40, h: 60, m: 0.1, col: '#c62f22', q: 1 },
-  { k: 'btn', g: 'safe', name: 'Yeşil yükleme düğmesi', shape: 'cyl', w: 30, l: 30, h: 45, m: 0.04, col: '#2e8b3a', q: 1 },
-  { k: 'siren', g: 'safe', name: 'Siren 12 V 105 dB', shape: 'cyl', w: 70, l: 70, h: 55, m: 0.12, col: '#e6e1d3', q: 1 },
+  { k: 'jet', g: 'comp', name: 'Jetson Orin Nano Super', w: 103, l: 90.5, h: 34.77, m: 0.174, col: '#5d6b3a', q: 1 },
+  { k: 'ssd', g: 'comp', name: 'Kingston NV3 SSD', w: 22, l: 80, h: 2.3, m: 0.007, col: '#26303d', q: 1, hint: 'Gerçekte Jetson kartının altındaki M.2 yuvasına takılır' },
+  { k: 'nano', g: 'comp', name: 'Arduino Nano V3', w: 18, l: 45, h: 14, m: 0.007, col: '#2a6fb0', q: 1 },
+  { k: 'hub', g: 'comp', name: 'USB hub (7 port)', w: 172, l: 46, h: 22, m: 0.1, col: '#8d939b', q: 1 },
+  { k: 'cp2102', g: 'comp', name: 'USB-UART CP2102', w: 16, l: 42, h: 6, m: 0.004, col: '#2a2f36', q: 2 },
+  { k: 'relay', g: 'comp', name: 'Röle modülü OKY3011', w: 47, l: 29, h: 18, m: 0.015, col: '#2f68b8', q: 2 },
+  { k: 'hbmb', g: 'comp', name: 'Hoverboard ana kartı', w: 160, l: 70, h: 25, m: 0.12, col: '#3d6b45', q: 1, hint: 'Normalde hoverboard gövdesinde, kütlesi hoverboard kütlesine dahil; ayrıca koyarsan iki kez sayılır' },
+  { k: 'lidar', g: 'sens', name: 'RPLidar C1', shape: 'cyl', w: 55.6, l: 55.6, h: 41.3, m: 0.11, col: '#2b2f36', q: 1, sen: { t: 'lidar', range: 12, rays: 360, show: true } },
+  { k: 'cam', g: 'sens', name: 'Logitech C922 kamera', w: 95, l: 71, h: 44, m: 0.162, col: '#1d2a3a', q: 1, sen: { t: 'cam', hfov: 70, vfov: 43, range: 3, show: true } },
+  { k: 'gnss', g: 'sens', name: 'Radiolink M8N GNSS', w: 32, l: 30, h: 12, m: 0.02, col: '#e8e4d8', q: 1, sen: { t: 'gnss' } },
+  { k: 'gplate', g: 'sens', name: 'GNSS zemin plakası', shape: 'cyl', w: 100, l: 100, h: 2, m: 0.042, col: '#a7adb5', q: 1 },
+  { k: 'imu', g: 'sens', name: 'BNO085 jiroskop', w: 25.6, l: 22.7, h: 4.6, m: 0.0025, col: '#2b4f8a', q: 2 },
+  { k: 'us', g: 'sens', name: 'JSN-SR04T sonar', shape: 'cylY', w: 25, l: 19, h: 25, m: 0.03, col: '#4b5563', q: 3, sen: { t: 'us', fov: 75, min: 0.2, range: 4.5, show: true } },
+  { k: 'us_board', g: 'sens', name: 'JSN-SR04T kartı', w: 41, l: 28, h: 12, m: 0.008, col: '#2e6b3a', q: 3, hint: 'Su geçirmez değil, kuru kutunun içinde durmalı' },
+  { k: 'bat', g: 'pow', name: '36 V batarya paketi', w: 85, l: 133, h: 60, m: 0.97, col: '#3f5e42', q: 1, hint: 'Hoverboard kütlesi (13,5 kg) bu paketi içerir; paket burada ayrı sayıldığı için taban kütlesi 12,5 kg' },
+  { k: 'spare', g: 'pow', name: 'Yedek 36 V paket', w: 85, l: 133, h: 60, m: 1, col: '#55775a', q: 1, hint: 'Turlar arasında değişim için; robotta taşınmıyorsa yerleştirmeyin' },
+  { k: 'pololu', g: 'pow', name: 'Pololu D36V50F12 12 V', w: 25.4, l: 25.4, h: 9.5, m: 0.007, col: '#2e6b3a', q: 1 },
+  { k: 'pololu24', g: 'pow', name: 'Pololu D42V55F24 24 V', w: 25.4, l: 25.4, h: 10.9, m: 0.0065, col: '#2e6b3a', q: 0, hint: 'Alternatif, BOM\'da yok' },
+  { k: 'lm24', g: 'pow', name: 'LM2596HVS 24 V', w: 21, l: 43, h: 14, m: 0.012, col: '#2f5f9e', q: 1 },
+  { k: 'lm12', g: 'pow', name: 'LM2596HVS 12 V', w: 21, l: 43, h: 14, m: 0.012, col: '#2f5f9e', q: 1 },
+  { k: 'cont', g: 'pow', name: 'Kontaktör 24 V, 12 A', w: 45, l: 58, h: 73, m: 0.294, col: '#d8d3c4', q: 1 },
+  { k: 'mcb', g: 'pow', name: 'DC sigorta-şalter (MCB)', w: 36, l: 82, h: 70, m: 0.2, col: '#eeeae0', q: 1 },
+  { k: 'xt60', g: 'pow', name: 'XT60H konnektör çifti', w: 16.4, l: 36, h: 9.2, m: 0.013, col: '#e0b81c', q: 2 },
+  { k: 'estop', g: 'safe', name: 'Acil stop (40 mm)', shape: 'cyl', w: 42, l: 40, h: 74.2, m: 0.058, col: '#c62f22', q: 1, sink: 42.8 },
+  { k: 'estopbox', g: 'safe', name: 'Acil stop kutusu (XALK01)', w: 68, l: 68, h: 84.5, m: 0.194, col: '#e8c23a', q: 0, hint: 'Kutu BOM\'da yok; panele gömmek yerine yüzeye vidalanan seçenek' },
+  { k: 'btn', g: 'safe', name: 'Yeşil yükleme düğmesi', shape: 'cyl', w: 30, l: 42, h: 54.7, m: 0.032, col: '#2e8b3a', q: 1, sink: 42.8 },
+  { k: 'siren', g: 'safe', name: 'Siren 12 V 105 dB', w: 71, l: 84.5, h: 61.8, m: 0.097, col: '#2a2d33', q: 1 },
   { k: 'lamp', g: 'safe', name: 'Sinyal lambası 12 V', shape: 'cyl', w: 90, l: 90, h: 85, m: 0.2, col: '#e8a317', q: 1 },
-  { k: 'barrel', g: 'load', name: '5 L fıçı (dolu)', shape: 'cyl', w: 190, l: 190, h: 250, m: 5.5, col: '#b9bcbf', q: 1 },
-  { k: 'cradle', g: 'load', name: 'Fıçı beşiği', w: 240, l: 240, h: 40, m: 0.6, col: '#8b6a43', q: 1 },
-  { k: 'can', g: 'load', name: '500 ml teneke (dolu)', shape: 'cyl', w: 66, l: 66, h: 168, m: 0.55, col: '#c9d2da', q: 1 },
-  { k: 'mast', g: 'gen', name: 'Direk (alüminyum)', shape: 'cyl', w: 20, l: 20, h: 400, m: 0.15, col: '#9aa3ad', q: 1 },
-  { k: 'cable', g: 'gen', name: 'Kablo ve küçük parçalar', w: 120, l: 80, h: 40, m: 0.6, col: '#6b6f78', q: 1, hint: 'XT60, sigortalar, CP2102, kablolar tek parça sayıldı' },
-  { k: 'box', g: 'gen', name: 'Genel kutu', w: 100, l: 100, h: 60, m: 0.1, col: '#cfc8b4', q: 1 }
+  { k: 'barrel', g: 'load', name: '5 L fıçı (dolu)', shape: 'cyl', w: 165, l: 165, h: 248, m: 5.6, col: '#b9bcbf', q: 1 },
+  { k: 'cradle', g: 'load', name: 'Fıçı beşiği', w: 240, l: 240, h: 40, m: 0.6, col: '#8b6a43', q: 1, mat: 'hdpe', hint: 'Takımın tasarımı (HDPE plaka, ortası fıçı için oyuk); ölçüsü serbest' },
+  { k: 'can', g: 'load', name: '500 ml teneke (dolu)', shape: 'cyl', w: 66.3, l: 66.3, h: 168, m: 0.52, col: '#c9d2da', q: 1 },
+  { k: 'mast', g: 'gen', name: 'Direk (alüminyum)', shape: 'cyl', w: 20, l: 20, h: 400, m: 0.094, col: '#9aa3ad', q: 1, kgm: 0.235 },
+  { k: 'cable', g: 'gen', name: 'Kablo ve küçük parçalar', w: 120, l: 80, h: 40, m: 0.45, col: '#6b6f78', q: 1, hint: 'Kablolar, yüksük, kelepçe, klemens; XT60 ve CP2102 ayrı parça' },
+  { k: 'box', g: 'gen', name: 'Genel kutu', w: 100, l: 100, h: 60, m: 0.1, col: '#cfc8b4', q: 1, mat: 'abs' }
 ];
 const CBY = {}; CAT.forEach((c) => { CBY[c.k] = c; });
+// eski (v1) katalog ölçüleri: kayıtlı yerleşimde değiştirilmemiş ölçüleri yenisine taşımak için
+const OLD_DIMS = { jet: [103, 91, 62, 0.25], ssd: [22, 80, 3, 0.01], nano: [18, 45, 8, 0.01], hub: [110, 40, 22, 0.1], relay: [50, 26, 19, 0.02], hbmb: [100, 60, 20, 0.1], lidar: [56, 56, 41, 0.11], cam: [95, 30, 30, 0.16], gnss: [60, 60, 17, 0.05], gplate: [100, 100, 2, 0.04], imu: [26, 18, 5, 0.003], us: [22, 25, 22, 0.03], bat: [230, 90, 70, 2], spare: [230, 90, 70, 2], pololu: [25, 30, 10, 0.02], lm24: [43, 21, 14, 0.015], lm12: [43, 21, 14, 0.015], cont: [45, 75, 80, 0.35], mcb: [36, 75, 80, 0.25], estop: [40, 40, 60, 0.1], btn: [30, 30, 45, 0.04], siren: [70, 70, 55, 0.12], lamp: [90, 90, 85, 0.2], barrel: [190, 190, 250, 5.5], can: [66, 66, 168, 0.55], cable: [120, 80, 40, 0.6] };
+const OLD_BASE = { wheelD: 254, wheelW: 75, track: 560, bodyL: 180, bodyH: 100, cw: 400, cl: 450, ch: 180, clear: 70, deckF: 60, tw: 60, tl: 200, casterD: 200, casterW: 50, casterOff: 40, mHb: 10, mBox: 3, mTail: 1 };
 
-const DEF_BASE = { wheelD: 254, wheelW: 75, track: 560, bodyL: 180, bodyH: 100, cw: 400, cl: 450, ch: 180, clear: 70, deckF: 60, tw: 60, tl: 200, casterD: 200, casterW: 50, casterOff: 40, mHb: 10, mBox: 3, mTail: 1 };
+// teker 10" (Ø 250, lastik 55), iz 600 (gövde kalıbı 660 zarfına göre), gövde kabuğu 190 x 100,
+// caster vekil datasheet'i (Blickle LE-VE 200R): Ø200 x 50, H 235, ofset 54, 3,1 kg.
+// mHb 12,5 = 13,5 kg kart - ayrı yerleştirilen 0,97 kg paket. mTail = 3,1 caster + 0,4 kol.
+// clear: şase alt profilinin yerden yüksekliği; ch: taban plakası altından güverte altına.
+const DEF_BASE = { wheelD: 250, wheelW: 55, track: 600, bodyL: 190, bodyH: 100, cw: 400, cl: 450, ch: 160, clear: 70, deckF: 60, tw: 120, tl: 200, casterD: 200, casterW: 50, casterOff: 54, mHb: 12.5, mBox: 3, mTail: 3.5 };
+const FRAME = 20; // şase profili 20 x 20 mm
+
+/* ================= parça verisi (models/parts.json) ================= */
+async function loadPartsJson() {
+  let inline = null;
+  try { inline = JSON.parse($('partsData').textContent); } catch (e) { inline = null; }
+  try {
+    const r = await fetch('models/parts.json', { cache: 'no-cache' });
+    if (r.ok) { const j = await r.json(); if (j && Array.isArray(j.parts)) return { doc: j, from: 'models/parts.json' }; }
+  } catch (e) { /* file:// ya da çevrimdışı: sayfa içi kopya */ }
+  return { doc: inline && Array.isArray(inline.parts) ? inline : { parts: [] }, from: 'sayfa içi kopya' };
+}
+const PJ = await loadPartsJson();
+const PD = {}; PJ.doc.parts.forEach((d) => { if (d && d.id) PD[d.id] = d; });
+CAT.forEach((c) => { const d = PD[c.k]; if (!d) return; c.w = d.w; c.l = d.l; c.h = d.h; c.m = d.m; c.d = d; });
+const LEVEL_TR = { datasheet: 'Datasheet', distributor: 'Satıcı verisi', estimate: 'Tahmin' };
+const LEVEL_COL = { datasheet: '#3f5e42', distributor: '#1f4e8c', estimate: '#e0a526' };
 
 /* ================= durum ================= */
 const S = { base: { ...DEF_BASE }, parts: [], nid: 1 };
@@ -351,6 +404,7 @@ let BASE_BB = {};     // yüzey kutuları (robot çerçevesi, mm)
 
 function n(v, d) { v = parseFloat(v); return isFinite(v) ? v : d; }
 function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+function fmtN(v) { return String(Math.round(v * 100) / 100).replace('.', ','); }
 function fmt(v, d = 0) { if (!isFinite(v)) return '-'; const s = (Math.round(v * 10 ** d) / 10 ** d).toFixed(d); return (s === '-0' ? '0' : s).replace('.', ','); }
 function esc(s) { return String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
 function byId(id) { for (const p of S.parts) if (p.id === id) return p; return null; }
@@ -367,13 +421,14 @@ function mkPart(k) {
 function computeBase() {
   const b = S.base, r = b.wheelD / 2;
   const g = { r };
-  g.bodyW = Math.max(60, b.track - b.wheelW - 15);
+  g.bodyW = Math.max(60, b.track - b.wheelW - 25);
   g.bodyZ0 = Math.max(10, r - b.bodyH / 2); g.bodyZ1 = g.bodyZ0 + b.bodyH;
   g.boxTop = -b.bodyL / 2; g.boxBot = g.boxTop - b.cl;
-  g.boxZ0 = b.clear; g.boxZ1 = b.clear + b.ch; g.deckZ1 = g.boxZ1 + 6;
+  g.frameZ0 = b.clear; g.boxZ0 = b.clear + FRAME; g.boxZ1 = g.boxZ0 + b.ch; g.deckZ1 = g.boxZ1 + 6;
   g.deckY1 = b.bodyL / 2 + b.deckF; g.deckY0 = g.boxBot;
   g.tailY0 = g.boxBot - b.tl; g.tailY1 = g.boxBot;
-  g.casterTop = b.casterD + 45;
+  // caster vekil modeli: Ø200 tekerde toplam yükseklik 235 (tablaya kadar)
+  g.casterTop = b.casterD * 235 / 200;
   g.pivotY = g.tailY0; g.contactY = g.pivotY - b.casterOff;
   const cw = b.cw / 2, t = 6;
   BASE_BB = {
@@ -384,7 +439,7 @@ function computeBase() {
     wallL: { min: [-cw, g.boxBot, g.boxZ0], max: [-cw + t, g.boxTop, g.boxZ1] },
     wallR: { min: [cw - t, g.boxBot, g.boxZ0], max: [cw, g.boxTop, g.boxZ1] },
     hb: { min: [-g.bodyW / 2, -b.bodyL / 2, g.bodyZ0], max: [g.bodyW / 2, b.bodyL / 2, g.bodyZ1] },
-    tail: { min: [-b.tw / 2, g.tailY0, g.casterTop], max: [b.tw / 2, g.tailY1, g.casterTop + 30] }
+    tail: { min: [-b.tw / 2, g.tailY0 - 75, g.casterTop], max: [b.tw / 2, g.tailY1, g.casterTop + 6 + FRAME] }
   };
   GB = g;
 }
@@ -444,41 +499,51 @@ function ancName(p) {
 /* ================= varsayılan yerleşim ================= */
 function defaults() {
   S.base = { ...DEF_BASE }; S.parts = []; S.nid = 1; computeBase();
-  const put = (k, ref, ax, sg, pos, extra) => { const p = mkPart(k); Object.assign(p, pos || {}, extra || {}); p.anc = { ref, ax, sg, gap: 0, off: [0, 0, 0] }; S.parts.push(p); return p; };
+  const put = (k, ref, ax, sg, pos, extra) => { const p = mkPart(k); Object.assign(p, pos || {}, extra || {}); p.anc = { ref, ax, sg, gap: 0, off: [0, 0, 0] }; if (CBY[k].sink && ax === 2 && sg === 1 && ref.startsWith('b:')) p.anc.gap = -CBY[k].sink; S.parts.push(p); return p; };
   const deck = (k, x, y, extra) => put(k, 'b:deck', 2, 1, { x, y }, extra);
   const floor = (k, x, y, extra) => put(k, 'b:floor', 2, 1, { x, y }, extra);
   const on = (k, par, extra) => put(k, 'p:' + par.id, 2, 1, {}, extra);
-  const m1 = deck('mast', 0, 110, { h: 150, m: 0.06, label: 'Lidar direği' });
+  const mastM = (h) => Math.round(CBY.mast.kgm * h) / 1000;
+  // güverte üstü (önden arkaya)
+  const m1 = deck('mast', 0, 60, { h: 150, m: mastM(150), label: 'Lidar direği' });
   on('lidar', m1);
-  deck('cam', 0, 135, { rx: -15, label: 'Kamera (C922)' });
-  const m2 = deck('mast', 0, 0, { h: 600, m: 0.2, label: 'GNSS direği' });
+  deck('cam', 0, 115, { rx: -15, label: 'Kamera (C922)' });
+  const m2 = deck('mast', 0, -60, { h: 600, m: mastM(600), label: 'GNSS direği' });
   const gp = on('gplate', m2);
   on('gnss', gp);
   put('us', 'b:hb', 1, 1, { x: -150, z: GB.r }, { rz: 30, label: 'Sonar sol' });
   put('us', 'b:hb', 1, 1, { x: 0, z: GB.r }, { label: 'Sonar orta' });
   put('us', 'b:hb', 1, 1, { x: 150, z: GB.r }, { rz: -30, label: 'Sonar sağ' });
-  floor('bat', 0, -150);
-  const cr = deck('cradle', 0, -210);
+  const cr = deck('cradle', 0, -230);
   on('barrel', cr);
-  floor('jet', -90, -290);
-  floor('ssd', -170, -400);
-  floor('pololu', 60, -250);
-  floor('lm24', 115, -250);
-  floor('lm12', 115, -285);
-  floor('imu', 150, -150, { label: 'BNO085 (1)' });
-  floor('imu', 150, -180, { label: 'BNO085 (2, yedek)' });
-  floor('cont', 155, -380);
-  floor('mcb', 90, -380);
-  floor('cable', -60, -400);
-  floor('nano', 40, -470);
-  floor('hub', -80, -485);
-  floor('relay', 120, -470, { label: 'Röle (siren)' });
-  floor('relay', 120, -505, { label: 'Röle (lamba)' });
   deck('estop', 0, -500);
   deck('btn', 60, -500);
   deck('siren', 130, -470);
-  const m3 = deck('mast', -130, -480, { h: 300, m: 0.12, label: 'Lamba direği' });
+  const m3 = deck('mast', -130, -480, { h: 300, m: mastM(300), label: 'Lamba direği' });
   on('lamp', m3);
+  // kutu tabanı (iç ölçü x ±194, y -101 … -539)
+  floor('bat', -60, -180);
+  floor('xt60', 10, -130, { label: 'XT60 (batarya)' });
+  floor('xt60', 35, -130, { label: 'XT60 (dağıtım)' });
+  floor('us_board', -160, -130, { label: 'Sonar kartı sol' });
+  floor('us_board', -160, -165, { label: 'Sonar kartı orta' });
+  floor('us_board', -160, -200, { label: 'Sonar kartı sağ' });
+  floor('jet', -120, -300, { rz: 180 });
+  floor('ssd', -170, -405, { label: 'Kingston NV3 SSD (Jetson altında)' });
+  floor('pololu', 60, -250);
+  floor('lm24', 100, -250);
+  floor('lm12', 130, -250);
+  floor('imu', 150, -150, { label: 'BNO085 (1)' });
+  floor('imu', 150, -185, { label: 'BNO085 (2, yedek)' });
+  floor('cont', 160, -380);
+  floor('mcb', 100, -380);
+  floor('cable', -50, -400);
+  floor('cp2102', -150, -440, { label: 'CP2102 (hoverboard)' });
+  floor('cp2102', -125, -440, { label: 'CP2102 (GNSS)' });
+  floor('nano', 40, -480);
+  floor('hub', -90, -490);
+  floor('relay', 130, -470, { label: 'Röle (siren)' });
+  floor('relay', 130, -505, { label: 'Röle (lamba)' });
   applyAnchors();
 }
 
@@ -528,7 +593,7 @@ function statics(ge) {
 }
 function extents() {
   const b = S.base, g = GB;
-  let x0 = -(b.track / 2 + b.wheelW / 2), x1 = -x0, y0 = g.contactY - b.casterD / 2, y1 = Math.max(g.r, g.deckY1), z1 = Math.max(b.wheelD, g.deckZ1, g.casterTop + 30);
+  let x0 = -Math.max(b.track / 2 + b.wheelW / 2, b.track * 0.55), x1 = -x0, y0 = Math.min(g.contactY - b.casterD / 2, g.tailY0 - 75), y1 = Math.max(g.r, g.deckY1, 135 * b.bodyL / 190), z1 = Math.max(b.wheelD, g.r + 145 * b.bodyH / 100, g.deckZ1, g.casterTop + 30);
   x0 = Math.min(x0, -b.cw / 2); x1 = Math.max(x1, b.cw / 2);
   for (const p of S.parts) {
     const hx = halfExt(p, 0), hy = halfExt(p, 1), hz = halfExt(p, 2);
@@ -551,14 +616,34 @@ renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFShadowMap;
 renderer.shadowMap.autoUpdate = false;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.0;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+const MAX_ANISO = Math.min(8, renderer.capabilities.getMaxAnisotropy());
 renderer.domElement.setAttribute('aria-label', 'Robotun 3D modeli');
 renderer.domElement.setAttribute('role', 'img');
 renderer.domElement.tabIndex = 0;
 vp.prepend(renderer.domElement);
 
 const scene = new THREE.Scene();
-scene.background = new THREE.Color('#f1ede2');
-scene.fog = new THREE.Fog('#f1ede2', 18000, 42000);
+{
+  // gökyüzü: ekran uzayında dikey degrade (ufukta sisle aynı renk)
+  const cv = document.createElement('canvas'); cv.width = 4; cv.height = 256;
+  const c = cv.getContext('2d'), gr = c.createLinearGradient(0, 0, 0, 256);
+  gr.addColorStop(0, '#9fc0dd'); gr.addColorStop(0.55, '#d6e3ec'); gr.addColorStop(1, '#e9ece6');
+  c.fillStyle = gr; c.fillRect(0, 0, 4, 256);
+  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace;
+  scene.background = t;
+}
+scene.fog = new THREE.Fog('#dfe6e6', 16000, 46000);
+// PBR ortam ışığı: RoomEnvironment (Y yukarı) sahnenin Z yukarısına döndürülür
+{
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+  scene.environmentRotation.set(Math.PI / 2, 0, 0);
+  scene.environmentIntensity = 0.55;
+  pmrem.dispose();
+}
 const camera = new THREE.PerspectiveCamera(40, 1, 10, 120000);
 camera.layers.enable(OVERLAY);
 camera.position.set(1500, 1500, 1100);
@@ -570,29 +655,166 @@ controls.minDistance = 150; controls.maxDistance = 40000;
 controls.maxPolarAngle = Math.PI * 0.497;
 controls.update();
 
-scene.add(new THREE.HemisphereLight('#fffaf0', '#a89e82', 1.5));
-const sun = new THREE.DirectionalLight('#ffffff', 2.4);
+scene.add(new THREE.HemisphereLight('#dbe7f3', '#6f6a55', 0.9));
+const sun = new THREE.DirectionalLight('#fff4e2', 2.7);
 sun.position.set(-1800, -1400, 4200);
 sun.castShadow = true;
 sun.shadow.mapSize.set(2048, 2048);
 Object.assign(sun.shadow.camera, { left: -2200, right: 2200, top: 2200, bottom: -2200, near: 100, far: 12000 });
-sun.shadow.bias = -0.0004; sun.shadow.normalBias = 1.5;
+sun.shadow.bias = -0.0004; sun.shadow.normalBias = 1.5; sun.shadow.radius = 3;
 scene.add(sun, sun.target);
 
-function setOverlay(o) { o.traverse((c) => c.layers.set(OVERLAY)); return o; }
+// kaplama katmanı (KM, üçgen, ışınlar, yazılar): ton eşlemesiz, gölgesiz
+function setOverlay(o) { o.traverse((c) => { c.layers.set(OVERLAY); if (c.material) (Array.isArray(c.material) ? c.material : [c.material]).forEach((m) => { m.toneMapped = false; }); }); return o; }
 function mat(col, extra) { return new THREE.MeshStandardMaterial({ color: col, roughness: 0.75, metalness: 0.05, ...extra }); }
+
+/* ---- paylaşılan kaynaklar (dispose edilmez) ---- */
+const KEEP = new WeakSet();
+const keep = (x) => { KEEP.add(x); return x; };
+const noRay = () => {};
+
+/* ---- yordamsal dokular (canvas; dışarıdan resim indirilmez) ---- */
+function rng(seed) { let s = seed >>> 0; return () => { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; return s / 4294967296; }; }
+function vnoise(N, cells, seed) {
+  const r = rng(seed), g = new Float32Array(cells * cells); for (let i = 0; i < g.length; i++) g[i] = r();
+  const out = new Float32Array(N * N), at = (a, b) => g[(b % cells) * cells + (a % cells)];
+  for (let y = 0; y < N; y++) {
+    const fy = y / N * cells, y0 = Math.floor(fy), ty = fy - y0, sy = ty * ty * (3 - 2 * ty);
+    for (let x = 0; x < N; x++) {
+      const fx = x / N * cells, x0 = Math.floor(fx), tx = fx - x0, sx = tx * tx * (3 - 2 * tx);
+      const a = at(x0, y0) + (at(x0 + 1, y0) - at(x0, y0)) * sx, b = at(x0, y0 + 1) + (at(x0 + 1, y0 + 1) - at(x0, y0 + 1)) * sx;
+      out[y * N + x] = a + (b - a) * sy;
+    }
+  }
+  return out;
+}
+function fbm(N, base, oct, seed) {
+  const out = new Float32Array(N * N); let amp = 1, tot = 0;
+  for (let o = 0; o < oct; o++) { const f = vnoise(N, base << o, seed + o * 101); for (let i = 0; i < out.length; i++) out[i] += f[i] * amp; tot += amp; amp *= 0.5; }
+  for (let i = 0; i < out.length; i++) out[i] /= tot;
+  return out;
+}
+function canvasOf(N) { const cv = document.createElement('canvas'); cv.width = cv.height = N; return cv; }
+function texOf(cv, srgb) {
+  const t = new THREE.CanvasTexture(cv); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = MAX_ANISO;
+  if (srgb) t.colorSpace = THREE.SRGBColorSpace;
+  return keep(t);
+}
+// yükseklik alanından (döşenebilir) normal haritası
+function normalTex(N, H, k) {
+  const cv = canvasOf(N), c = cv.getContext('2d'), im = c.createImageData(N, N), d = im.data;
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    const h = (a, b) => H[((b + N) % N) * N + ((a + N) % N)];
+    const dx = (h(x + 1, y) - h(x - 1, y)) * k, dy = (h(x, y + 1) - h(x, y - 1)) * k;
+    const l = Math.hypot(dx, dy, 1), i = (y * N + x) * 4;
+    d[i] = (-dx / l * 0.5 + 0.5) * 255; d[i + 1] = (dy / l * 0.5 + 0.5) * 255; d[i + 2] = (1 / l * 0.5 + 0.5) * 255; d[i + 3] = 255;
+  }
+  c.putImageData(im, 0, 0); return texOf(cv, false);
+}
+function paint(N, H, colFn) {
+  const cv = canvasOf(N), c = cv.getContext('2d'), im = c.createImageData(N, N), d = im.data;
+  for (let i = 0; i < N * N; i++) { const [r, g, b] = colFn(H[i], i); d[i * 4] = r; d[i * 4 + 1] = g; d[i * 4 + 2] = b; d[i * 4 + 3] = 255; }
+  c.putImageData(im, 0, 0); return cv;
+}
+// canvas'tan parlaklık alanı (çizimle üretilen dokuların normal haritası için)
+function lumOf(cv) { const N = cv.width, d = cv.getContext('2d').getImageData(0, 0, N, N).data, H = new Float32Array(N * N); for (let i = 0; i < N * N; i++) H[i] = (d[i * 4] * 0.3 + d[i * 4 + 1] * 0.55 + d[i * 4 + 2] * 0.15) / 255; return H; }
+const TX = {};
+{
+  const N = 512;
+  // asfalt: koyu bağlayıcı + açık agrega taneleri
+  const a1 = fbm(N, 8, 5, 11), sp = vnoise(N, 256, 7), r = rng(5);
+  const H = a1.map((v, i) => v * 0.6 + (sp[i] > 0.82 ? (sp[i] - 0.82) * 3 : 0));
+  TX.asphalt = { map: texOf(paint(N, H, (v, i) => { const g = 52 + v * 48 + (sp[i] > 0.86 ? 40 : 0) + r() * 10; return [g, g * 0.99, g * 0.96]; }), true), normal: normalTex(N, H, 9) };
+  // beton: açık gri, ince gözenek ve leke
+  const c1 = fbm(N, 4, 6, 23), pores = vnoise(N, 200, 3);
+  const Hc = c1.map((v, i) => v * 0.5 - (pores[i] < 0.035 ? 0.18 : 0));
+  TX.concrete = { map: texOf(paint(N, Hc, (v, i) => { const g = 150 + v * 60 - (pores[i] < 0.035 ? 22 : 0); return [g, g * 0.98, g * 0.94]; }), true), normal: normalTex(N, Hc, 5) };
+  // çakıl: üst üste taşlar
+  {
+    const cv = canvasOf(N), c = cv.getContext('2d'), rr = rng(77);
+    c.fillStyle = '#6d665b'; c.fillRect(0, 0, N, N);
+    for (let i = 0; i < 2600; i++) {
+      const x = rr() * N, y = rr() * N, s = 4 + rr() * 9, tone = 90 + rr() * 110, warm = rr() * 22;
+      for (const ox of [-N, 0, N]) for (const oy of [-N, 0, N]) {
+        if (x + ox < -20 || x + ox > N + 20 || y + oy < -20 || y + oy > N + 20) continue;
+        const g = c.createRadialGradient(x + ox - s * 0.3, y + oy - s * 0.3, s * 0.1, x + ox, y + oy, s);
+        g.addColorStop(0, 'rgb(' + (tone + 40 + warm) + ',' + (tone + 36) + ',' + (tone + 28) + ')'); g.addColorStop(1, 'rgb(' + (tone * 0.55 + warm) + ',' + tone * 0.52 + ',' + tone * 0.48 + ')');
+        c.fillStyle = g; c.beginPath(); c.ellipse(x + ox, y + oy, s, s * (0.6 + rr() * 0.3), rr() * 3.14, 0, 6.283); c.fill();
+      }
+    }
+    TX.gravel = { map: texOf(cv, true), normal: normalTex(N, lumOf(cv), 6) };
+  }
+  // çim: yeşil zemin + kısa yaprak çizgileri
+  {
+    const base = fbm(N, 6, 4, 31), cv = paint(N, base, (v) => [58 + v * 40, 92 + v * 60, 38 + v * 22]), c = cv.getContext('2d'), rr = rng(91);
+    c.lineWidth = 1.3;
+    for (let i = 0; i < 9000; i++) {
+      const x = rr() * N, y = rr() * N, l = 5 + rr() * 9, a = -1.57 + (rr() - 0.5) * 1.2, t = rr();
+      c.strokeStyle = 'rgba(' + (60 + t * 70 | 0) + ',' + (110 + t * 80 | 0) + ',' + (35 + t * 30 | 0) + ',0.75)';
+      for (const ox of [-N, 0, N]) { c.beginPath(); c.moveTo(x + ox, y); c.lineTo(x + ox + Math.cos(a) * l, y + Math.sin(a) * l); c.stroke(); }
+    }
+    TX.grass = { map: texOf(cv, true), normal: normalTex(N, lumOf(cv), 4) };
+  }
+  // huş kontrplak: yıllık halkalar x yönünde
+  {
+    const M = 512, w = fbm(M, 4, 4, 41), ring = vnoise(M, 64, 43);
+    const H = new Float32Array(M * M);
+    for (let y = 0; y < M; y++) for (let x = 0; x < M; x++) { const i = y * M + x; H[i] = 0.5 + 0.5 * Math.sin((y / M * 38 + w[i] * 6 + ring[i] * 0.6) * Math.PI); }
+    TX.ply = { map: texOf(paint(M, H, (v) => [206 - v * 30, 178 - v * 30, 132 - v * 26]), true), normal: normalTex(M, H, 1.2) };
+  }
+  // fırçalanmış alüminyum (x yönünde çizgiler)
+  {
+    const M = 256, H = new Float32Array(M * M), rr = rng(55), row = new Float32Array(M).map(() => rr());
+    for (let y = 0; y < M; y++) for (let x = 0; x < M; x++) H[y * M + x] = row[y] * 0.7 + rr() * 0.3;
+    TX.brushed = { map: texOf(paint(M, H, (v) => { const g = 175 + v * 45; return [g, g + 2, g + 6]; }), true), rough: texOf(paint(M, H, (v) => { const g = 90 + v * 70; return [g, g, g]; }), false) };
+  }
+  // HDPE plaka: mat, hafif dalgalı
+  {
+    const M = 256, H = fbm(M, 8, 4, 61);
+    TX.hdpe = { normal: normalTex(M, H, 2.5) };
+  }
+}
+// UV'leri dünya ölçüsüne göre ölçekle (tile mm başına bir tekrar)
+function tileUV(geo, su, sv) { const uv = geo.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * su, uv.getY(i) * sv); uv.needsUpdate = true; return geo; }
+
+/* ---- paylaşılan malzemeler ---- */
+const MAT = {
+  asphalt: mat('#ffffff', { map: TX.asphalt.map, normalMap: TX.asphalt.normal, roughness: 0.92 }),
+  concrete: mat('#ffffff', { map: TX.concrete.map, normalMap: TX.concrete.normal, roughness: 0.88 }),
+  gravel: mat('#ffffff', { map: TX.gravel.map, normalMap: TX.gravel.normal, roughness: 0.95 }),
+  grass: mat('#ffffff', { map: TX.grass.map, normalMap: TX.grass.normal, roughness: 0.97 }),
+  ply: mat('#ffffff', { map: TX.ply.map, normalMap: TX.ply.normal, roughness: 0.72 }),
+  plyGlass: mat('#ffffff', { map: TX.ply.map, roughness: 0.72, transparent: true, opacity: 0.42, depthWrite: false }),
+  alu: new THREE.MeshStandardMaterial({ color: '#c8ccd2', metalness: 0.92, roughness: 0.36, map: TX.brushed.map, roughnessMap: TX.brushed.rough }),
+  aluDark: new THREE.MeshStandardMaterial({ color: '#30343a', metalness: 0.55, roughness: 0.45 }),
+  sheet: mat('#3d4552', { roughness: 0.55, metalness: 0.35 }),
+  poly: new THREE.MeshPhysicalMaterial({ color: '#d7e4ec', roughness: 0.08, metalness: 0, transparent: true, opacity: 0.22, depthWrite: false, side: THREE.DoubleSide }),
+  hdpe: mat('#2c2f33', { roughness: 0.8, normalMap: TX.hdpe.normal }),
+  hdpeWhite: mat('#e9e6dc', { roughness: 0.7, normalMap: TX.hdpe.normal }),
+  abs: mat('#cfc8b4', { roughness: 0.6 }),
+  rubber: mat('#1c1d20', { roughness: 0.92 }),
+  wood: mat('#a17a4d', { map: TX.ply.map, roughness: 0.8 }),
+  paint: mat('#3f4652', { roughness: 0.5, metalness: 0.4 }),
+  skin: mat('#d9b48f', { roughness: 0.7 }),
+  cloth: mat('#46546a', { roughness: 0.9 }),
+  hidden: new THREE.MeshBasicMaterial({ visible: false })
+};
+Object.values(MAT).forEach(keep);
 
 /* ---- zemin, ızgara, parkur ---- */
 const world = new THREE.Group(); scene.add(world);
-const ground = new THREE.Mesh(new THREE.PlaneGeometry(60000, 60000), mat('#e4dfd0', { roughness: 0.95 }));
-ground.receiveShadow = true; ground.name = 'ground'; world.add(ground);
+function decal(material, x0, x1, y0, y1, z, tile) {
+  const geo = tileUV(new THREE.PlaneGeometry(x1 - x0, y1 - y0), (x1 - x0) / tile, (y1 - y0) / tile);
+  const m = new THREE.Mesh(geo, material); m.position.set((x0 + x1) / 2, (y0 + y1) / 2, z); m.receiveShadow = true; world.add(m); return m;
+}
+const ground = decal(MAT.grass, -30000, 30000, -30000, 30000, 0, 2400); ground.name = 'ground';
 function grid(size, div, col, op, z) {
   const gh = new THREE.GridHelper(size, div, col, col);
   gh.rotation.x = Math.PI / 2; gh.position.z = z;
   gh.material.transparent = true; gh.material.opacity = op; gh.material.depthWrite = false;
   return setOverlay(gh);
 }
-world.add(grid(6000, 60, '#b9b095', 0.45, 0.6), grid(30000, 30, '#8f8564', 0.55, 1.2));
+world.add(grid(6000, 60, '#ffffff', 0.16, 4.5), grid(30000, 30, '#fffbe8', 0.3, 5));
 
 const RAMP = { x0: -3800, x1: -1800, y0: 3000, y1: 5000, y2: 6500, y3: 8500, tan: Math.tan(10 * D2R) };
 RAMP.h = (RAMP.y1 - RAMP.y0) * RAMP.tan;
@@ -616,27 +838,35 @@ const OBST = [];      // çarpışma ayak izleri
   const geo = new THREE.ExtrudeGeometry(shape, { depth: RAMP.x1 - RAMP.x0, bevelEnabled: false });
   geo.applyMatrix4(new THREE.Matrix4().makeBasis(new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, 0, 1), new THREE.Vector3(1, 0, 0)));
   geo.translate(RAMP.x0, 0, 0);
-  const ramp = new THREE.Mesh(geo, mat('#c9c2b0')); ramp.castShadow = ramp.receiveShadow = true; world.add(ramp); solids.push(ramp);
-  const curb = new THREE.Mesh(new THREE.BoxGeometry(CURB.x1 - CURB.x0, CURB.y1 - CURB.y0, CURB.h), mat('#bdb4a0'));
+  tileUV(geo, 1 / 1200, 1 / 1200);
+  const ramp = new THREE.Mesh(geo, MAT.concrete); ramp.castShadow = ramp.receiveShadow = true; world.add(ramp); solids.push(ramp);
+  const cgeo = new THREE.BoxGeometry(CURB.x1 - CURB.x0, CURB.y1 - CURB.y0, CURB.h);
+  tileUV(cgeo, 2, 2);
+  const curb = new THREE.Mesh(cgeo, MAT.concrete);
   curb.position.set((CURB.x0 + CURB.x1) / 2, (CURB.y0 + CURB.y1) / 2, CURB.h / 2); curb.castShadow = curb.receiveShadow = true; world.add(curb); solids.push(curb);
-  const grass = mat('#a9c49a', { roughness: 1 });
-  for (const gx of [PATH.x0 - 400, PATH.x1 + 400]) {
-    const s = new THREE.Mesh(new THREE.PlaneGeometry(800, PATH.y1 - PATH.y0), grass);
-    s.position.set(gx, (PATH.y0 + PATH.y1) / 2, 2); s.receiveShadow = true; world.add(s);
+  // zemin bölgeleri: başlangıç betonu, asfalt saha, çakıl, dar asfalt yol (iki yanı çim)
+  decal(MAT.concrete, -2000, 1400, -2600, 2600, 1.5, 1500);
+  decal(MAT.asphalt, -4400, 1400, 2600, 9400, 1.5, 2000);
+  decal(MAT.gravel, -1300, 1300, 6400, 9200, 3, 900);
+  decal(MAT.asphalt, PATH.x0, PATH.x1, PATH.y0, PATH.y1, 1.5, 2000);
+  // beton plaka derzleri
+  {
+    const pts = [];
+    for (let x = -2000; x <= 1400; x += 1700) pts.push(x, -2600, 2.4, x, 2600, 2.4);
+    for (let y = -2600; y <= 2600; y += 1300) pts.push(-2000, y, 2.4, 1400, y, 2.4);
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
+    world.add(new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: '#6f6b63', transparent: true, opacity: 0.55 })));
   }
-  const pathM = new THREE.Mesh(new THREE.PlaneGeometry(PATH.x1 - PATH.x0, PATH.y1 - PATH.y0), mat('#cfc6b0', { roughness: 1 }));
-  pathM.position.set((PATH.x0 + PATH.x1) / 2, (PATH.y0 + PATH.y1) / 2, 1.5); pathM.receiveShadow = true; world.add(pathM);
-  const personMat = mat('#46546a'), headMat = mat('#d9b48f');
   const person = (x, y) => {
     const g = new THREE.Group();
-    const body = new THREE.Mesh(new THREE.CylinderGeometry(200, 200, 1450, 20).rotateX(Math.PI / 2), personMat); body.position.z = 725;
-    const head = new THREE.Mesh(new THREE.SphereGeometry(110, 16, 12), headMat); head.position.z = 1580;
+    const body = new THREE.Mesh(new THREE.CylinderGeometry(200, 200, 1450, 20).rotateX(Math.PI / 2), MAT.cloth); body.position.z = 725;
+    const head = new THREE.Mesh(new THREE.SphereGeometry(110, 16, 12), MAT.skin); head.position.z = 1580;
     g.add(body, head); g.position.set(x, y, 0);
     g.traverse((c) => { if (c.isMesh) { c.castShadow = c.receiveShadow = true; solids.push(c); } });
     world.add(g); OBST.push({ t: 'cyl', x, y, r: 200, name: 'yaya' });
   };
   person(2200, 4500); person(2850, 6800); person(0, 7600); person(-2800, 10200);
-  const bench = new THREE.Group(), wood = mat('#8b6a43'), metal = mat('#5b616b');
+  const bench = new THREE.Group(), wood = MAT.wood, metal = MAT.paint;
   const bx = 3000, by = 9000, bl = 1500, bw = 450;
   const seat = new THREE.Mesh(new THREE.BoxGeometry(bw, bl, 50), wood); seat.position.set(0, 0, 425);
   const back = new THREE.Mesh(new THREE.BoxGeometry(40, bl, 350), wood); back.position.set(bw / 2 - 20, 0, 650);
@@ -662,8 +892,9 @@ function groundLabel(text, size, x, y) {
   const sp = label(text, size), tex = sp.material.map, w = sp.scale.x;
   sp.material.dispose();
   const m = new THREE.Mesh(new THREE.PlaneGeometry(w, size), new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false }));
-  m.position.set(x, y, 4); world.add(setOverlay(m));
+  m.position.set(x, y, 6); world.add(setOverlay(m));
 }
+groundLabel('çakıl', 240, 0, 9200 + 300);
 groundLabel('10° rampa', 240, (RAMP.x0 + RAMP.x1) / 2, RAMP.y0 - 350);
 groundLabel('5 cm bordür', 240, 0, CURB.y0 - 350);
 groundLabel('1,5 m dar yol', 240, (PATH.x0 + PATH.x1) / 2, PATH.y0 - 350);
@@ -674,86 +905,230 @@ const baseG = new THREE.Group(); robot.add(baseG);
 const partsG = new THREE.Group(); robot.add(partsG);
 const overG = setOverlay(new THREE.Group()); robot.add(overG);
 let baseSurfMeshes = [];
-let casterG = null;
+let casterG = null, casterSwivel = null, casterWheel = null;
+const wheelObjs = [];
 const UNIT = {
-  box: new THREE.BoxGeometry(1, 1, 1),
-  cyl: new THREE.CylinderGeometry(0.5, 0.5, 1, 28).rotateX(Math.PI / 2),
-  cylY: new THREE.CylinderGeometry(0.5, 0.5, 1, 28)
+  box: keep(new THREE.BoxGeometry(1, 1, 1)),
+  cyl: keep(new THREE.CylinderGeometry(0.5, 0.5, 1, 28).rotateX(Math.PI / 2)),
+  cylY: keep(new THREE.CylinderGeometry(0.5, 0.5, 1, 28)),
+  cylX: keep(new THREE.CylinderGeometry(0.5, 0.5, 1, 28).rotateZ(Math.PI / 2))
 };
-const EDGE = { box: new THREE.EdgesGeometry(UNIT.box), cyl: new THREE.EdgesGeometry(UNIT.cyl, 30), cylY: new THREE.EdgesGeometry(UNIT.cylY, 30) };
-const edgeMat = new THREE.LineBasicMaterial({ color: '#1d2a3a', transparent: true, opacity: 0.35 });
+const EDGE = { box: keep(new THREE.EdgesGeometry(UNIT.box)), cyl: keep(new THREE.EdgesGeometry(UNIT.cyl, 30)), cylY: keep(new THREE.EdgesGeometry(UNIT.cylY, 30)) };
+const edgeMat = keep(new THREE.LineBasicMaterial({ color: '#1d2a3a', transparent: true, opacity: 0.35 }));
+// 20 x 20 alüminyum T-kanal profil kesiti (birim boy, istenen eksende ölçeklenir)
+const EXTR = (() => {
+  const P = [[-10, -10], [-3, -10], [-3, -5], [3, -5], [3, -10], [10, -10], [10, -3], [5, -3], [5, 3], [10, 3], [10, 10], [3, 10], [3, 5], [-3, 5], [-3, 10], [-10, 10], [-10, 3], [-5, 3], [-5, -3], [-10, -3]];
+  const s = new THREE.Shape(); s.moveTo(P[0][0], P[0][1]); P.slice(1).forEach((p) => s.lineTo(p[0], p[1])); s.closePath();
+  const hole = new THREE.Path(); hole.absarc(0, 0, 2.1, 0, Math.PI * 2, true); s.holes.push(hole);
+  const g = new THREE.ExtrudeGeometry(s, { depth: 1, bevelEnabled: false, curveSegments: 8 }); g.translate(0, 0, -0.5);
+  return { z: keep(g), x: keep(g.clone().rotateY(Math.PI / 2)), y: keep(g.clone().rotateX(Math.PI / 2)) };
+})();
+MAT.extr = keep(new THREE.MeshStandardMaterial({ color: '#c3c8ce', metalness: 0.9, roughness: 0.38 }));
+MAT.plate = keep(new THREE.MeshStandardMaterial({ color: '#d0d4d9', metalness: 0.88, roughness: 0.32, map: TX.brushed.map, roughnessMap: TX.brushed.rough }));
 
-function disposeTree(o) { o.traverse((c) => { if (c.geometry && !Object.values(UNIT).includes(c.geometry) && !Object.values(EDGE).includes(c.geometry)) c.geometry.dispose(); if (c.material && c.material !== edgeMat) { const ms = Array.isArray(c.material) ? c.material : [c.material]; ms.forEach((m) => { if (m.map) m.map.dispose(); m.dispose(); }); } }); }
-function bbMesh(bb, col, name, opts) {
+function disposeTree(o) {
+  o.traverse((c) => {
+    if (c.geometry && !KEEP.has(c.geometry)) c.geometry.dispose();
+    if (c.material) (Array.isArray(c.material) ? c.material : [c.material]).forEach((m) => { if (KEEP.has(m)) return; if (m.map && !KEEP.has(m.map)) m.map.dispose(); m.dispose(); });
+  });
+}
+
+/* ---- 3D modeller (GLB, Blender): metre + glTF Y-yukarı -> mm + Z-yukarı ---- */
+const gltf = new GLTFLoader();
+const GLB = {};
+let glbTotal = 0, glbDone = 0;
+const isSkipped = (o, re) => { for (let c = o; c; c = c.parent) if (re.test(c.name)) return true; return false; };
+function boxOf(obj, skipRe) {
+  obj.updateMatrixWorld(true);
+  const b = new THREE.Box3(), t = new THREE.Box3();
+  obj.traverse((c) => {
+    if (!c.isMesh || c.material === MAT.hidden || (skipRe && isSkipped(c, skipRe))) return;
+    if (!c.geometry.boundingBox) c.geometry.computeBoundingBox();
+    t.copy(c.geometry.boundingBox).applyMatrix4(c.matrixWorld); b.union(t);
+  });
+  return b;
+}
+function prepGlb(id, root0) {
+  const wrap = new THREE.Group(); wrap.name = id + '_frame'; wrap.rotation.x = Math.PI / 2; wrap.scale.setScalar(1000); wrap.add(root0);
+  const root = new THREE.Group(); root.name = id + '_glb'; root.add(wrap);
+  root.traverse((c) => {
+    c.userData.shared = true;
+    if (!c.isMesh) return;
+    keep(c.geometry); c.receiveShadow = true;
+    (Array.isArray(c.material) ? c.material : [c.material]).forEach((m) => { keep(m); Object.values(m).forEach((v) => { if (v && v.isTexture) { keep(v); v.anisotropy = MAX_ANISO; } }); });
+  });
+  const box = boxOf(root, /axle_stub/);
+  const size = box.getSize(new THREE.Vector3());
+  // küçük parçalar gölge atmaz (gölge haritası maliyeti)
+  root.traverse((c) => { if (c.isMesh) c.castShadow = Math.max(size.x, size.y, size.z) > 30; });
+  return { root, box, size, ctr: box.getCenter(new THREE.Vector3()) };
+}
+function loadGlb(id, url) {
+  GLB[id] = { status: 'load', url };
+  return fetch(url)
+    .then((r) => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.arrayBuffer(); })
+    .then((buf) => gltf.parseAsync(buf, ''))
+    .then((g) => { GLB[id] = { status: 'glb', url, ...prepGlb(id, g.scene) }; })
+    .catch((e) => { GLB[id] = { status: 'fallback', url, err: String((e && e.message) || e) }; })
+    .finally(() => { glbDone++; loadStatus(); });
+}
+function instGlb(id) {
+  const G = GLB[id]; if (!G || G.status !== 'glb') return null;
+  const o = G.root.clone(true);
+  o.traverse((c) => { if (c.isMesh) c.raycast = noRay; });
+  return o;
+}
+function loadStatus() {
+  const el = $('loadSt'); if (!el) return;
+  if (glbDone >= glbTotal) { el.hidden = true; return; }
+  el.hidden = false; el.textContent = '3D modeller yükleniyor: ' + glbDone + ' / ' + glbTotal;
+}
+
+function bbMesh(bb, material, name) {
   const s = [0, 1, 2].map((i) => bb.max[i] - bb.min[i]);
-  const m = new THREE.Mesh(new THREE.BoxGeometry(s[0], s[1], s[2]), mat(col, opts));
+  const m = new THREE.Mesh(new THREE.BoxGeometry(s[0], s[1], s[2]), material);
   m.position.set((bb.min[0] + bb.max[0]) / 2, (bb.min[1] + bb.max[1]) / 2, (bb.min[2] + bb.max[2]) / 2);
-  m.castShadow = m.receiveShadow = true;
+  m.castShadow = material !== MAT.hidden && !material.transparent; m.receiveShadow = true;
   if (name) { m.userData.ref = 'b:' + name; m.name = name; baseSurfMeshes.push(m); }
   m.userData.robot = true;
   return m;
 }
+// profil parçası: eksen 'x' | 'y' | 'z', merkez ve boy (mm)
+function member(axis, x, y, z, len) {
+  const m = new THREE.Mesh(EXTR[axis], MAT.extr);
+  m.scale[axis] = Math.max(1, len); m.position.set(x, y, z);
+  m.castShadow = m.receiveShadow = true; m.userData.robot = true;
+  return m;
+}
+// tahrik tekeri: modeldeki sağ teker; sol için x aynalanır. Merkez orijinde.
+function makeWheel(b, side) {
+  const g = new THREE.Group(); g.name = side < 0 ? 'wheelL' : 'wheelR';
+  const r = b.wheelD / 2, inst = instGlb('hbWheel'), nom = PD.hbWheel || { w: 55, l: 250 };
+  if (inst) { inst.scale.set(side * b.wheelW / nom.w, b.wheelD / nom.l, b.wheelD / nom.l); g.add(inst); }
+  else {
+    const t = new THREE.Mesh(new THREE.CylinderGeometry(r, r, b.wheelW, 40).rotateZ(Math.PI / 2), MAT.rubber); t.castShadow = true;
+    const h = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.62, r * 0.62, b.wheelW - 4, 32).rotateZ(Math.PI / 2), MAT.alu); h.castShadow = true;
+    g.add(t, h);
+  }
+  // sensör ışınları için basit vekil (görünmez)
+  const px = new THREE.Mesh(UNIT.cylX, MAT.hidden); px.scale.set(b.wheelW, b.wheelD, b.wheelD); px.userData.robot = true; g.add(px);
+  return g;
+}
+// hoverboard gövdesi (tekersiz): orijin kabuk altı ortası, aks z = 50; çamurluklar iz 600 için
+function makeBody(b) {
+  const inst = instGlb('hbBody'); if (!inst) return null;
+  const sz = b.bodyH / 100;
+  inst.scale.set(b.track / 600, b.bodyL / 190, sz); inst.position.set(0, 0, b.wheelD / 2 - 50 * sz);
+  return inst;
+}
+// caster: orijin tabla üst yüzü, her şey altında; döner düğüm 'caster_swivel', teker düğümü 'caster_wheel'
+function makeCaster(b, g) {
+  const grp = new THREE.Group(); grp.position.set(0, g.pivotY, 0);
+  let swivel = null, wheel = null;
+  const inst = instGlb('caster');
+  if (inst) {
+    const s = b.casterD / 200;
+    inst.scale.set(b.casterW / 50, s, s); inst.position.z = g.casterTop;
+    swivel = inst.getObjectByName('caster_swivel'); wheel = inst.getObjectByName('caster_wheel');
+    if (wheel) wheel.position.z = b.casterOff / (1000 * s);
+    grp.add(inst);
+  } else {
+    const cr = b.casterD / 2;
+    const cw = new THREE.Mesh(new THREE.CylinderGeometry(cr, cr, b.casterW, 32).rotateZ(Math.PI / 2), MAT.rubber);
+    cw.position.set(0, -b.casterOff, cr); cw.castShadow = true;
+    for (const sx of [-1, 1]) {
+      const len = g.casterTop - 15 - cr;
+      const f = new THREE.Mesh(new THREE.BoxGeometry(6, 40, Math.max(10, len)), MAT.paint);
+      f.position.set(sx * (b.casterW / 2 + 8), -b.casterOff / 2, cr + len / 2); f.castShadow = true;
+      grp.add(f);
+    }
+    const plate = new THREE.Mesh(new THREE.BoxGeometry(b.casterW + 30, 90, 15), MAT.paint);
+    plate.position.set(0, 0, g.casterTop - 7.5); plate.castShadow = true;
+    grp.add(cw, plate);
+  }
+  const px = new THREE.Mesh(UNIT.cylX, MAT.hidden); px.scale.set(b.casterW, b.casterD, b.casterD); px.position.set(0, -b.casterOff, b.casterD / 2); px.userData.robot = true;
+  grp.add(px);
+  return { grp, swivel, wheel };
+}
+function setCasterYaw(a) { if (casterSwivel) casterSwivel.rotation.y = a; else if (casterG) casterG.rotation.z = a; }
 function buildBase() {
   computeBase();
   baseG.children.slice().forEach((c) => { baseG.remove(c); disposeTree(c); });
-  baseSurfMeshes = [];
+  baseSurfMeshes = []; wheelObjs.length = 0;
   const b = S.base, g = GB;
-  const glass = UI.glass ? { transparent: true, opacity: 0.38, depthWrite: false } : {};
-  const deck = bbMesh(BASE_BB.deck, '#d6c9a4', 'deck', { roughness: 0.85, ...glass });
+  // güverte: 6 mm huş kontrplak; kutu duvarları: şeffaf polikarbonat ya da toz boyalı sac; taban: HDPE
+  const deck = bbMesh(BASE_BB.deck, UI.glass ? MAT.plyGlass : MAT.ply, 'deck');
   deck.visible = UI.deck;
   baseG.add(deck);
-  ['floor', 'wallF', 'wallB', 'wallL', 'wallR'].forEach((k) => baseG.add(bbMesh(BASE_BB[k], k === 'floor' ? '#bfb79f' : '#d9d2bf', k, k === 'floor' ? undefined : glass)));
-  baseG.add(bbMesh(BASE_BB.hb, '#3a4352', 'hb', { roughness: 0.6 }));
-  baseG.add(bbMesh(BASE_BB.tail, '#7d7660', 'tail'));
-  // güverteyi hoverboard gövdesine bağlayan ayaklar
+  baseG.add(bbMesh(BASE_BB.floor, MAT.hdpe, 'floor'));
+  ['wallF', 'wallB', 'wallL', 'wallR'].forEach((k) => baseG.add(bbMesh(BASE_BB[k], UI.glass ? MAT.poly : MAT.sheet, k)));
+  // hoverboard gövdesi: model varsa görünmez yüzey vekili + model
+  const body = makeBody(b);
+  baseG.add(bbMesh(BASE_BB.hb, body ? MAT.hidden : MAT.paint, 'hb'));
+  if (body) baseG.add(body);
+  // şase: 20x20 profil iskelet
+  const cw2 = b.cw / 2, ix = cw2 - 16, yF = g.boxTop - 16, yB = g.boxBot + 16, zT = g.boxZ1 - 10, zB = g.frameZ0 + 10;
+  for (const sx of [-1, 1]) for (const y of [yF, yB]) baseG.add(member('z', sx * ix, y, (g.boxZ0 + g.boxZ1 - FRAME) / 2, b.ch - FRAME));
+  for (const y of [yF, yB]) baseG.add(member('x', 0, y, zT, b.cw - 12));
+  for (const sx of [-1, 1]) baseG.add(member('y', sx * ix, (g.boxTop + g.boxBot) / 2, zT, b.cl - 12));
+  for (const y of [g.boxTop - 10, g.boxBot + 10, g.boxTop - b.cl / 3, g.boxTop - b.cl * 2 / 3]) baseG.add(member('x', 0, y, zB, b.cw));
+  for (const sx of [-1, 1]) baseG.add(member('y', sx * (cw2 - 10), (g.boxTop + g.boxBot) / 2, zB, b.cl - 40));
+  // güverte ön taşıyıcıları: gövde üstünden güverteye dikmeler + kutuya bağlanan kirişler
+  const legH = g.boxZ1 - g.bodyZ1;
+  if (legH > 2) for (const sx of [-1, 1]) baseG.add(member('z', sx * 120, 0, g.bodyZ1 + legH / 2, legH));
+  baseG.add(member('x', 0, 0, zT, 260));
+  for (const sx of [-1, 1]) baseG.add(member('y', sx * 120, (g.boxTop - 16) / 2, zT, Math.abs(g.boxTop - 16) - 20));
+  // kol: tabla (6 mm alüminyum) + iki profil, kutunun arkasına bağlanır
+  baseG.add(bbMesh(BASE_BB.tail, MAT.hidden, 'tail'));
+  const tY0 = g.tailY0 - 75, tY1 = g.tailY0 + 75;
+  const plate = bbMesh({ min: [-b.tw / 2, tY0, g.casterTop], max: [b.tw / 2, tY1, g.casterTop + 6] }, MAT.plate);
+  baseG.add(plate);
+  for (const sx of [-1, 1]) baseG.add(member('y', sx * (b.tw / 2 - 10), (tY0 + g.tailY1) / 2, g.casterTop + 16, g.tailY1 - tY0));
+  // tekerler (sağ modeli, sol aynalı)
   for (const sx of [-1, 1]) {
-    const z0 = g.bodyZ1, z1 = g.boxZ1;
-    if (z1 - z0 > 2) baseG.add(bbMesh({ min: [sx * 120 - 15, -15, z0], max: [sx * 120 + 15, 15, z1] }, '#7d7660'));
-  }
-  // tekerler
-  const tyre = mat('#2b2f36', { roughness: 0.9 }), hub = mat('#9aa3ad', { metalness: 0.3, roughness: 0.5 });
-  for (const sx of [-1, 1]) {
-    const w = new THREE.Mesh(new THREE.CylinderGeometry(g.r, g.r, b.wheelW, 40).rotateZ(Math.PI / 2), tyre);
-    w.position.set(sx * b.track / 2, 0, g.r); w.castShadow = w.receiveShadow = true; w.userData.robot = true;
-    const h = new THREE.Mesh(new THREE.CylinderGeometry(g.r * 0.62, g.r * 0.62, b.wheelW + 6, 32).rotateZ(Math.PI / 2), hub);
-    h.position.copy(w.position); h.castShadow = true; h.userData.robot = true;
-    baseG.add(w, h);
+    const w = makeWheel(b, sx); w.position.set(sx * b.track / 2, 0, g.r);
+    baseG.add(w); wheelObjs.push(w);
   }
   // caster (pivot etrafında döner)
-  casterG = new THREE.Group(); casterG.position.set(0, g.pivotY, 0);
-  const cr = b.casterD / 2;
-  const cw = new THREE.Mesh(new THREE.CylinderGeometry(cr, cr, b.casterW, 32).rotateZ(Math.PI / 2), tyre);
-  cw.position.set(0, -b.casterOff, cr); cw.castShadow = true; cw.userData.robot = true;
-  const forkM = mat('#46546a', { metalness: 0.3 });
-  for (const sx of [-1, 1]) {
-    const len = g.casterTop - 15 - cr;
-    const f = new THREE.Mesh(new THREE.BoxGeometry(6, 40, Math.max(10, len)), forkM);
-    f.position.set(sx * (b.casterW / 2 + 8), -b.casterOff / 2, cr + len / 2); f.castShadow = true; f.userData.robot = true;
-    casterG.add(f);
-  }
-  const plate = new THREE.Mesh(new THREE.BoxGeometry(b.casterW + 30, 90, 15), forkM);
-  plate.position.set(0, 0, g.casterTop - 7.5); plate.castShadow = true; plate.userData.robot = true;
-  casterG.add(cw, plate);
+  const C = makeCaster(b, g); casterG = C.grp; casterSwivel = C.swivel; casterWheel = C.wheel;
   baseG.add(casterG);
   // ÖN işareti
   const arrow = new THREE.Shape(); arrow.moveTo(-90, 0); arrow.lineTo(0, 150); arrow.lineTo(90, 0); arrow.lineTo(30, 0); arrow.lineTo(30, -60); arrow.lineTo(-30, -60); arrow.lineTo(-30, 0); arrow.lineTo(-90, 0);
   const am = new THREE.Mesh(new THREE.ShapeGeometry(arrow), new THREE.MeshBasicMaterial({ color: '#1f4e8c', transparent: true, opacity: 0.85, depthWrite: false }));
-  am.position.set(0, Math.max(g.r, g.deckY1) + 120, 3);
-  const al = label('ÖN', 110, '#1f4e8c'); al.position.set(0, Math.max(g.r, g.deckY1) + 380, 60);
+  am.position.set(0, Math.max(g.r, g.deckY1) + 160, 7);
+  const al = label('ÖN', 110, '#1f4e8c'); al.position.set(0, Math.max(g.r, g.deckY1) + 420, 60);
   baseG.add(setOverlay(am), al);
 }
 
 /* ---- parçalar ---- */
 const partObj = new Map();
+// parçanın 3D modeli: kutusunun merkezine oturtulur, w/l/h katalog ölçüsüne oranla ölçeklenir (varsayılanda 1)
+function partVisual(p) {
+  const c = CBY[p.k], G = GLB[p.k];
+  if (!c || !c.d || !G || G.status !== 'glb') return null;
+  const inst = instGlb(p.k); if (!inst) return null;
+  inst.position.set(-G.ctr.x, -G.ctr.y, -G.ctr.z);
+  const v = new THREE.Group(); v.name = 'glb'; v.add(inst);
+  v.scale.set(p.w / c.w, p.l / c.l, p.h / c.h);
+  return v;
+}
+// model yokken: malzemeli basit biçim
+function fallbackMat(p, ghost) {
+  const c = CBY[p.k] || {};
+  if (ghost) return mat(p.col, { transparent: true, opacity: 0.55 });
+  if (c.mat && MAT[c.mat] && p.col === c.col) return MAT[c.mat];
+  return mat(p.col, { roughness: 0.55, metalness: 0.1 });
+}
 function buildPart(p, ghost) {
   const grp = new THREE.Group(); grp.rotation.order = 'ZXY';
-  const m = mat(p.col, ghost ? { transparent: true, opacity: 0.55 } : undefined);
-  const body = new THREE.Mesh(UNIT[p.shape] || UNIT.box, m);
-  body.scale.set(p.w, p.l, p.h); body.castShadow = !ghost; body.receiveShadow = true;
+  const vis = partVisual(p);
+  const body = new THREE.Mesh(UNIT[p.shape] || UNIT.box, vis ? MAT.hidden : fallbackMat(p, ghost));
+  body.scale.set(p.w, p.l, p.h); body.castShadow = !ghost && !vis; body.receiveShadow = true;
   body.userData = { pid: p.id, ref: 'p:' + p.id, robot: true };
-  const ed = new THREE.LineSegments(EDGE[p.shape] || EDGE.box, edgeMat); ed.scale.copy(body.scale); ed.raycast = () => {};
-  grp.add(body, ed);
-  grp.userData = { pid: p.id, body };
+  grp.add(body);
+  if (vis) grp.add(vis);
+  else { const ed = new THREE.LineSegments(EDGE[p.shape] || EDGE.box, edgeMat); ed.scale.copy(body.scale); ed.raycast = noRay; grp.add(ed); }
+  grp.userData = { pid: p.id, body, glb: !!vis };
   if (p.sen && !ghost) addSensorVis(p, grp);
   placeObj(grp, p);
   return grp;
@@ -762,16 +1137,17 @@ function placeObj(o, p) { o.position.set(p.x, p.y, p.z); o.rotation.set(p.rx * D
 function addSensorVis(p, grp) {
   const s = p.sen;
   if (s.t === 'cam') {
-    const R = s.range * 1000, tx = Math.tan(s.hfov / 2 * D2R) * R, tz = Math.tan(s.vfov / 2 * D2R) * R, o = p.l / 2;
-    const v = [[-tx, R, -tz], [tx, R, -tz], [tx, R, tz], [-tx, R, tz]];
+    // mercek: C922 modelinde ön yüzde, kutu merkezinin 7,5 mm üstünde (h 44 için)
+    const R = s.range * 1000, tx = Math.tan(s.hfov / 2 * D2R) * R, tz = Math.tan(s.vfov / 2 * D2R) * R, o = p.l / 2, oz = p.h * 0.17;
+    const v = [[-tx, R, -tz + oz], [tx, R, -tz + oz], [tx, R, tz + oz], [-tx, R, tz + oz]];
     const pts = [];
-    v.forEach((c) => pts.push(0, o, 0, c[0], c[1] + o, c[2]));
+    v.forEach((c) => pts.push(0, o, oz, c[0], c[1] + o, c[2]));
     for (let i = 0; i < 4; i++) { const a = v[i], b = v[(i + 1) % 4]; pts.push(a[0], a[1] + o, a[2], b[0], b[1] + o, b[2]); }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
     const fr = new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: '#1f4e8c', transparent: true, opacity: 0.8 }));
     fr.name = 'frustum'; fr.visible = UI.show.cam; grp.add(setOverlay(fr));
     const pc = new THREE.PerspectiveCamera(s.vfov, Math.tan(s.hfov / 2 * D2R) / Math.tan(s.vfov / 2 * D2R), 20, 40000);
-    pc.rotation.x = Math.PI / 2; pc.position.set(0, o, 0); pc.name = 'pipcam'; grp.add(pc);
+    pc.rotation.x = Math.PI / 2; pc.position.set(0, o + 1, oz); pc.name = 'pipcam'; grp.add(pc);
   } else if (s.t === 'us') {
     const R = s.range * 1000, rr = Math.tan(s.fov / 2 * D2R) * R;
     const cg = new THREE.ConeGeometry(rr, R, 28, 1, true); cg.translate(0, -R / 2, 0); cg.rotateZ(Math.PI);
@@ -886,7 +1262,8 @@ function scanSensors() {
   if (lid && UI.show.lidar && lid.sen.show !== false) {
     const o = partObj.get(lid.id);
     const targets = robotMeshes(lid.id).concat(solids, [ground]);
-    const org = new THREE.Vector3(0, 0, lid.h * 0.25).applyMatrix4(o.matrixWorld);
+    // tarama düzlemi tabandan 29,8 mm yukarıda (C1 datasheet), kutu merkezine göre +0,22 h
+    const org = new THREE.Vector3(0, 0, lid.h * (29.8 / 41.3 - 0.5)).applyMatrix4(o.matrixWorld);
     const q = new THREE.Quaternion(); o.getWorldQuaternion(q);
     const nRays = clamp(Math.round(lid.sen.rays || 360), 8, NR), far = (lid.sen.range || 12) * 1000;
     ray.far = far; ray.near = 50;
@@ -1008,7 +1385,13 @@ function poseRobot() {
   D.ge = { x: g0.x + D.v * D.w / GACC, y: g0.y - D.a / GACC, z: g0.z };
   // caster yönü: pivot noktasındaki hızın tersine
   const vx = -D.w * GB.pivotY / 1000, vy = D.v; // pivot noktasının hızı, m/s
-  if (casterG && Math.hypot(vx, vy) > 0.02) casterG.rotation.z = Math.atan2(-vx, vy);
+  if (casterG && Math.hypot(vx, vy) > 0.02) setCasterYaw(Math.atan2(-vx, vy));
+}
+// tekerleri yuvarlanma hızıyla döndür (görsel)
+function spinWheels(dt) {
+  const t = S.base.track / 2000, r = S.base.wheelD / 2000;
+  wheelObjs.forEach((w, i) => { const v = D.v + (i === 0 ? -1 : 1) * D.w * t; w.rotation.x -= v / r * dt; });
+  if (casterWheel) { const vx = -D.w * GB.pivotY / 1000, vp = Math.hypot(vx, D.v) * Math.sign(D.v || 1); casterWheel.rotation.x -= vp / (S.base.casterD / 2000) * dt; }
 }
 function stepDrive(dt) {
   let thr = 0, turn = 0; const k = D.keys;
@@ -1037,6 +1420,7 @@ function stepDrive(dt) {
     if (!collides(D.X, D.Y, psi2)) { D.psi = psi2; D.w = w; } else D.w = 0;
   } else { D.blocked = ''; D.hit = ''; D.X = X2; D.Y = Y2; D.psi = psi2; D.v = v; D.w = w; D.a = a; }
   const prev = D.mid.clone();
+  spinWheels(dt);
   poseRobot();
   if (UI.follow) { const d = D.mid.clone().sub(prev); camera.position.add(d); controls.target.add(d); }
   sun.position.set(D.mid.x - 1800, D.mid.y - 1400, D.mid.z + 4200); sun.target.position.copy(D.mid); sun.target.updateMatrixWorld();
@@ -1105,11 +1489,14 @@ function refreshSim(force) {
     SENS.us.filter((u) => u.d < Infinity).forEach((u) => warn.push(['warn', u.label + ': engel ' + fmt(u.d / 1000, 2) + ' m']));
     if (D.blocked) warn.push(['bad', 'Takılır: ' + D.blocked]);
     if (D.hit) warn.push(['bad', 'Çarpma: ' + D.hit]);
-    $('hud').innerHTML = 'Hız ' + fmt(D.v, 2) + ' m/s, dönüş ' + fmt(D.w / D2R, 0) + ' °/s<br>Eğim ' + fmt(D.pitch, 1) + '°, yatış ' + fmt(D.roll, 1) + '°<br>Yanal ' + fmt(latA, 2) + ' g / sınır ' + fmt(latLim, 2) + ' g<br>İleri ivme ' + fmt(D.a / GACC, 2) + ' g<br>Yük S/S/C ' + fmt(st.L, 1) + ' / ' + fmt(st.R, 1) + ' / ' + fmt(st.C, 1) + ' kg';
+    $('hud').innerHTML = narrowVp()
+      ? 'Hız ' + fmt(D.v, 2) + ' m/s · ' + fmt(D.w / D2R, 0) + '°/s<br>Eğim ' + fmt(D.pitch, 1) + '° · yatış ' + fmt(D.roll, 1) + '°<br>Yanal ' + fmt(latA, 2) + ' / ' + fmt(latLim, 2) + ' g<br>İvme ' + fmt(D.a / GACC, 2) + ' g<br>Yük ' + fmt(st.L, 1) + '/' + fmt(st.R, 1) + '/' + fmt(st.C, 1) + ' kg'
+      : 'Hız ' + fmt(D.v, 2) + ' m/s, dönüş ' + fmt(D.w / D2R, 0) + ' °/s<br>Eğim ' + fmt(D.pitch, 1) + '°, yatış ' + fmt(D.roll, 1) + '°<br>Yanal ' + fmt(latA, 2) + ' g / sınır ' + fmt(latLim, 2) + ' g<br>İleri ivme ' + fmt(D.a / GACC, 2) + ' g<br>Yük S/S/C ' + fmt(st.L, 1) + ' / ' + fmt(st.R, 1) + ' / ' + fmt(st.C, 1) + ' kg';
   }
   warn.sort((a, b) => (a[0] === 'bad' ? 0 : 1) - (b[0] === 'bad' ? 0 : 1));
   $('warnList').innerHTML = warn.length ? warn.map((w) => '<p class="' + w[0] + '">' + esc(w[1]) + '</p>').join('') : '<p class="ok">Uyarı yok.</p>';
-  $('chips').innerHTML = (warn.length ? warn.slice(0, 4) :[['ok', 'Denge uygun']]).map((w) => '<span class="' + w[0] + '">' + esc(w[1]) + '</span>').join('');
+  $('chips').innerHTML = (warn.length ? warn.slice(0, narrowVp() && UI.drive ? 2 : 4) : [['ok', 'Denge uygun']]).map((w) => '<span class="' + w[0] + '">' + esc(w[1]) + '</span>').join('');
+  if (UI.drive) layoutOverlays();
   document.body.dataset.sim = JSON.stringify({ M: +M.toFixed(3), G: [+st.G.x.toFixed(1), +st.G.y.toFixed(1), +st.G.z.toFixed(1)], L: +st.L.toFixed(2), R: +st.R.toFixed(2), C: +st.C.toFixed(2), drive: +st.driveShare.toFixed(3), tip: [tp.F, tp.B, tp.L, tp.R].map((v) => +v.toFixed(1)), latG: +latG.toFixed(3), brakeG: +brakeG.toFixed(3), contactY: GB.contactY, track: S.base.track, stored: loaded, lidar: [SENS.lidarHits, SENS.lidarSelf, SENS.lidarN], warn: warn.map((w) => w[1]) });
   markDirty();
 }
@@ -1117,8 +1504,10 @@ function refreshSim(force) {
 /* ================= panel: palet, liste, seçili, taban ================= */
 function renderPalette() {
   $('palette').innerHTML = GROUPS.map(([g, title]) => '<h3>' + title + '</h3><div class="palette">' + CAT.filter((c) => c.g === g).map((c) => {
-    const d = (c.shape === 'cyl' ? 'Ø ' + c.w + ' x ' + c.h : c.w + ' x ' + c.l + ' x ' + c.h) + ' mm, ' + fmt(c.m, c.m < 0.1 ? 3 : 2) + ' kg';
-    return '<button class="chip" type="button" data-add="' + c.k + '" aria-pressed="false" style="border-left-color:' + GCOL[g] + '"><span class="q">' + c.q + ' adet</span>' + esc(c.name) + '<small>' + d + '</small></button>';
+    const d = (c.shape === 'cyl' && c.w === c.l ? 'Ø ' + fmtN(c.w) + ' x ' + fmtN(c.h) : fmtN(c.w) + ' x ' + fmtN(c.l) + ' x ' + fmtN(c.h)) + ' mm, ' + fmt(c.m, c.m < 0.1 ? 3 : 2) + ' kg';
+    const lv = c.d ? c.d.level : null;
+    const dot = lv ? '<span class="cdot" style="background:' + LEVEL_COL[lv] + '" title="' + LEVEL_TR[lv] + '"></span>' : '';
+    return '<button class="chip" type="button" data-add="' + c.k + '" aria-pressed="false" style="border-left-color:' + GCOL[g] + '"><span class="q">' + (c.q ? c.q + ' adet' : 'BOM\'da yok') + '</span>' + esc(c.name) + '<small>' + dot + d + (lv ? ', ' + LEVEL_TR[lv].toLowerCase() : ', takım tasarımı') + '</small></button>';
   }).join('') + '</div>').join('');
 }
 function renderList() {
@@ -1133,7 +1522,7 @@ function renderPanel() {
   let h = '<div class="form">';
   h += '<label class="wide">Etiket<input type="text" data-f="label" value="' + esc(p.label) + '" maxlength="40"></label>';
   h += numF('Genişlik x (mm)', 'w', p.w, 1, 1) + numF('Uzunluk y (mm)', 'l', p.l, 1, 1) + numF('Yükseklik z (mm)', 'h', p.h, 1, 1);
-  h += numF('Kütle (kg)', 'm', p.m, 0.01, 0) + '<label>Renk<input type="color" data-f="col" value="' + esc(p.col) + '"></label><label>Biçim<select data-f="shape"><option value="box"' + (p.shape === 'box' ? ' selected' : '') + '>Kutu</option><option value="cyl"' + (p.shape === 'cyl' ? ' selected' : '') + '>Silindir (dik)</option><option value="cylY"' + (p.shape === 'cylY' ? ' selected' : '') + '>Silindir (ileri)</option></select></label>';
+  h += numF('Kütle (kg)', 'm', p.m, 0.01, 0) + '<label>' + (GLB[p.k] && GLB[p.k].status === 'glb' ? 'Renk (model yoksa)' : 'Renk') + '<input type="color" data-f="col" value="' + esc(p.col) + '"></label><label>Biçim<select data-f="shape"><option value="box"' + (p.shape === 'box' ? ' selected' : '') + '>Kutu</option><option value="cyl"' + (p.shape === 'cyl' ? ' selected' : '') + '>Silindir (dik)</option><option value="cylY"' + (p.shape === 'cylY' ? ' selected' : '') + '>Silindir (ileri)</option></select></label>';
   h += numF('x (mm, sağ +)', 'x', p.x, 10) + numF('y (mm, ön +)', 'y', p.y, 10) + numF('z (mm, yukarı +)', 'z', p.z, 10);
   h += numF('Dönüş z (°)', 'rz', p.rz, 15) + numF('Eğim x (°)', 'rx', p.rx, 5) + numF('Yatış y (°)', 'ry', p.ry, 5);
   if (p.sen && p.sen.t === 'lidar') h += numF('Menzil (m)', 's.range', p.sen.range, 0.5, 0.5) + numF('Işın sayısı', 's.rays', p.sen.rays, 30, 8, NR) + '<label class="chk2"><input type="checkbox" data-f="s.show"' + (p.sen.show !== false ? ' checked' : '') + '> Taramayı göster</label>';
@@ -1144,8 +1533,32 @@ function renderPanel() {
     ['x', 'y', 'z'].map((a) => '<button class="tb" type="button" data-rot="' + a + '" data-v="-90">' + a.toUpperCase() + ' -90°</button><button class="tb" type="button" data-rot="' + a + '" data-v="90">' + a.toUpperCase() + ' +90°</button>').join('') +
     '</div><div class="btnrow"><button class="tb" type="button" data-act="dup">Çoğalt</button><button class="tb" type="button" data-act="free">Bağı çöz</button><button class="tb dng" type="button" data-act="del">Sil</button></div>';
   if (c.hint) h += '<p class="note">' + esc(c.hint) + '.</p>';
-  h += '<p class="note">Ölçü ve kütle yaklaşık. Katalog: ' + esc(c.name || '-') + ', BOM adedi ' + (c.q || '-') + '.</p>';
+  h += srcBox(c, p);
   el.innerHTML = h;
+}
+function hostOf(u) { try { return new URL(u).hostname.replace(/^www\./, ''); } catch (e) { return u; } }
+function linksOf(d) { return d.src && d.src.length ? d.src.map((u) => '<a href="' + esc(u) + '" target="_blank" rel="noopener">' + esc(hostOf(u)) + '</a>').join(', ') : 'yok (mühendislik tahmini)'; }
+function srcBox(c, p) {
+  const d = c.d;
+  if (!d) return '<div class="srcbox"><span class="conf conf-estimate">Takım tasarımı</span> Satın alınan parça değil; ölçüsü serbest. Katalog: ' + esc(c.name || '-') + ', BOM adedi ' + (c.q || '-') + '.</div>';
+  const G = GLB[c.k], st = !G ? 'yok' : G.status === 'glb' ? 'Blender modeli (' + esc(G.url) + ')' : G.status === 'load' ? 'yükleniyor' : 'yüklenemedi, basit biçim gösteriliyor';
+  const same = p && p.w === c.w && p.l === c.l && p.h === c.h && p.m === c.m;
+  let h = '<div class="srcbox"><span class="conf conf-' + d.level + '">' + LEVEL_TR[d.level] + '</span> ' + esc(d.conf) + '.';
+  h += '<br><b>Model:</b> ' + esc(d.model) + '.';
+  h += '<br><b>Kaynak ölçü:</b> ' + fmtN(d.w) + ' x ' + fmtN(d.l) + ' x ' + fmtN(d.h) + ' mm, ' + String(d.m).replace('.', ',') + ' kg' + (p && !same ? ' (bu parçada değiştirildi)' : '') + '.';
+  h += '<br><b>Kaynak:</b> ' + linksOf(d) + '.';
+  h += '<br><b>3D:</b> ' + st + '. BOM adedi ' + (c.q || 'yok') + '.';
+  if (p && !same) h += '<div class="btnrow"><button class="tb" type="button" data-act="dsreset">Kaynak ölçüsüne dön</button></div>';
+  h += '<details><summary>Ayrıntı (araştırma notu)</summary><p>' + esc(d.details) + '</p></details></div>';
+  return h;
+}
+function baseSrc() {
+  const parts = [['hbWheel', 'Tahrik tekeri'], ['hbBody', 'Hoverboard gövdesi'], ['caster', 'Caster']];
+  $('baseSrc').innerHTML = parts.map(([id, t]) => {
+    const d = PD[id]; if (!d) return '';
+    const G = GLB[id];
+    return '<p style="margin:4px 0 0"><b>' + t + ':</b> <span class="conf conf-' + d.level + '">' + LEVEL_TR[d.level] + '</span> ' + fmtN(d.w) + ' x ' + fmtN(d.l) + ' x ' + fmtN(d.h) + ' mm, ' + fmtN(d.m) + ' kg. ' + linksOf(d) + '. 3D: ' + (G && G.status === 'glb' ? 'model' : 'basit biçim') + '.</p>';
+  }).join('') + '<details><summary>Ayrıntı</summary>' + parts.map(([id, t]) => PD[id] ? '<p><b>' + t + '.</b> ' + esc(PD[id].details) + '</p>' : '').join('') + '</details>';
 }
 function syncPanel() {
   const p = byId(UI.sel); if (!p) return;
@@ -1164,25 +1577,40 @@ function renderBase() {
   const b = S.base;
   $('baseForm').innerHTML = BASEF.map((f) => {
     if (f[2] === 'sel') {
-      const opts = [[165, '6,5" (Ø 165)'], [216, '8,5" (Ø 216)'], [254, '10" (Ø 254)']];
+      const opts = [[165, '6,5" (Ø 165)'], [216, '8,5" (Ø 216)'], [250, '10" (Ø 250)']];
       if (!opts.some((o) => o[0] === b.wheelD)) opts.push([b.wheelD, 'Ø ' + b.wheelD]);
       return '<label class="wide">' + f[1] + '<select data-b="wheelD">' + opts.map((o) => '<option value="' + o[0] + '"' + (o[0] === b.wheelD ? ' selected' : '') + '>' + o[1] + '</option>').join('') + '</select></label>';
     }
     const v = f[0] === 'deckH' ? GB.deckZ1 : b[f[0]], kg = f[0][0] === 'm';
     return '<label>' + f[1] + (kg ? '' : ' (mm)') + '<input type="number" data-b="' + f[0] + '" value="' + R1(v) + '" step="' + (kg ? 0.1 : 5) + '" min="0" inputmode="decimal"></label>';
   }).join('');
-  baseNote();
+  baseNote(); baseSrc();
 }
 function baseNote() {
   const g = GB, b = S.base;
-  $('baseNote').textContent = 'Güverte üstü ' + fmt(g.deckZ1, 0) + ' mm, hoverboard gövdesi altı ' + fmt(g.bodyZ0, 0) + ' mm, caster temas noktası y = ' + fmt(g.contactY, 0) + ' mm (pivot ' + fmt(g.pivotY, 0) + '). Taban değişince parçalar bağlı oldukları yüzeyle birlikte taşınır. Hoverboard kütlesi paketi ve ana kartı içeriyorsa ayrıca eklenen batarya iki kez sayılır, ölçüp düzeltin.';
+  $('baseNote').textContent = 'Güverte üstü ' + fmt(g.deckZ1, 0) + ' mm, hoverboard gövdesi altı ' + fmt(g.bodyZ0, 0) + ' mm, caster temas noktası y = ' + fmt(g.contactY, 0) + ' mm (pivot ' + fmt(g.pivotY, 0) + '). Taban değişince parçalar bağlı oldukları yüzeyle birlikte taşınır. Hoverboard kütlesi (kılavuz: 13,5 kg) paketi, ana kartı ve iki tekeri içerir; paket ayrı parça olarak konduğu için varsayılan 12,5 kg. Kol+caster: 3,1 kg caster (vekil datasheet) + 0,4 kg kol. Şase kutusu, güverte, kol ve direkler takımın tasarımıdır.';
   const dh = document.querySelector('#baseForm [data-b="deckH"]'); if (dh && dh !== document.activeElement) dh.value = R1(g.deckZ1);
   const ch = document.querySelector('#baseForm [data-b="ch"]'); if (ch && ch !== document.activeElement) ch.value = R1(b.ch);
 }
 
 /* ================= geçmiş ve kayıt ================= */
 const hist = []; let hi = -1, histTimer = 0;
-function snapshot() { return { app: 'robotour-sim3d', version: 1, base: S.base, parts: S.parts, nid: S.nid }; }
+function snapshot() { return { app: 'robotour-sim3d', version: 2, base: S.base, parts: S.parts, nid: S.nid }; }
+// v1 (eski katalog ölçüleri) -> v2: kullanıcının değiştirmediği ölçü ve taban değerleri yeni kaynak değerlerine taşınır
+function migrateV1(o) {
+  if (!o || typeof o !== 'object') return o;
+  const eq = (a, b) => Math.abs(n(a, NaN) - b) < 1e-6;
+  if (o.base) Object.keys(OLD_BASE).forEach((k) => { if (eq(o.base[k], OLD_BASE[k])) o.base[k] = DEF_BASE[k]; });
+  (o.parts || []).forEach((r) => {
+    if (!r || typeof r !== 'object') return;
+    const c = CBY[r.k], od = OLD_DIMS[r.k];
+    if (c && od && eq(r.w, od[0]) && eq(r.l, od[1]) && eq(r.h, od[2])) { r.w = c.w; r.l = c.l; r.h = c.h; r.shape = c.shape || 'box'; if (eq(r.m, od[3])) r.m = c.m; }
+    if (r.k === 'mast' && eq(r.w, 20) && eq(r.l, 20) && [[150, 0.06], [300, 0.12], [400, 0.15], [600, 0.2]].some(([hh, mm]) => eq(r.h, hh) && eq(r.m, mm))) r.m = Math.round(CBY.mast.kgm * r.h) / 1000;
+    if (r.k === 'estop' || r.k === 'btn') { if (r.anc && r.anc.ref && r.anc.ref.startsWith('b:') && r.anc.ax === 2 && r.anc.sg === 1 && !n(r.anc.gap, 0)) r.anc.gap = -CBY[r.k].sink; }
+  });
+  o.version = 2;
+  return o;
+}
 function commit() {
   clearTimeout(histTimer);
   const s = JSON.stringify(snapshot());
@@ -1263,7 +1691,9 @@ function surfaceHit(excludeIds) {
 }
 function seat(p, h) {
   const sn = (v) => (UI.snap ? Math.round(v / 10) * 10 : Math.round(v));
-  const anc = { ref: h.ref, ax: h.ax, sg: h.sg, gap: 0, off: [0, 0, 0] };
+  // panele gömülen parçalar (acil stop, düğme) yalnız ön yüzleri yüzeyin üstünde kalacak şekilde oturur
+  const sink = (CBY[p.k] || {}).sink || 0;
+  const anc = { ref: h.ref, ax: h.ax, sg: h.sg, gap: sink && h.ax === 2 && h.sg === 1 && h.ref.startsWith('b:') && !p.rx && !p.ry ? -sink : 0, off: [0, 0, 0] };
   for (let i = 0; i < 3; i++) if (i !== h.ax) setP(p, i, sn(h.pt.getComponent(i)));
   if (h.ref.startsWith('p:')) { const q = byId(+h.ref.slice(2)); if (q) anc.off = [0, 1, 2].map((i) => (i === h.ax ? 0 : getP(p, i) - getP(q, i))); }
   p.anc = anc; applyAnchor(p);
@@ -1297,7 +1727,15 @@ function dropPlacing() {
   return k;
 }
 let hintTimer = 0;
-function hint(t, ms) { const h = $('hint'); clearTimeout(hintTimer); if (!t) { h.hidden = true; return; } h.textContent = t; h.hidden = false; if (ms) hintTimer = setTimeout(() => { h.hidden = true; }, ms); }
+function hint(t, ms) { const h = $('hint'); clearTimeout(hintTimer); if (!t) { h.hidden = true; return; } h.textContent = t; h.hidden = false; layoutOverlays(); if (ms) hintTimer = setTimeout(() => { h.hidden = true; }, ms); }
+// sahne üstü yazılar üst üste binmesin: sürüşte ipucu üstte (uyarı çiplerinin altında), sürüş kolu HUD'un üstünde
+function narrowVp() { return vp.clientWidth < 600; }
+function layoutOverlays() {
+  const h = $('hint'), chips = $('chips'), hud = $('hud'), joy = $('joy');
+  h.classList.toggle('top', UI.drive);
+  if (UI.drive) h.style.setProperty('--hint-top', Math.round(chips.offsetTop + chips.offsetHeight + 8) + 'px');
+  if (!hud.hidden) joy.style.bottom = Math.round(10 + hud.offsetHeight + 34) + 'px';
+}
 function pickPart() {
   ray.setFromCamera(pointer, camera);
   const hit = ray.intersectObjects(partsG.children.filter((o) => o.userData.pid > 0).map((o) => o.userData.body), false)[0];
@@ -1402,18 +1840,19 @@ $('selPanel').addEventListener('click', (e) => {
   const a = b.getAttribute('data-act');
   if (a === 'dup') dupSel(); else if (a === 'del') delSel();
   else if (a === 'free') { const p = byId(UI.sel); if (p) { p.anc = null; afterChange({ hist: 'now' }); syncPanel(); } }
+  else if (a === 'dsreset') { const p = byId(UI.sel), c = p && CBY[p.k]; if (c) { p.w = c.w; p.l = c.l; p.h = c.h; p.m = c.m; afterChange({ rebuild: true, hist: 'now' }); renderPanel(); } }
 });
 $('selPanel').addEventListener('input', (e) => {
   const f = e.target.getAttribute('data-f'), p = byId(UI.sel); if (!f || !p) return;
   let rebuild = false, rebinding = false;
   if (f === 'label') { p.label = e.target.value.slice(0, 40); renderList(); refreshSim(); commitSoon(); return; }
-  if (f === 'col') { p.col = e.target.value; const o = partObj.get(p.id); if (o) o.userData.body.material.color.set(p.col); markDirty(); commitSoon(); return; }
+  if (f === 'col') { p.col = e.target.value; const o = partObj.get(p.id); if (o && !o.userData.glb) afterChange({ rebuild: true }); else commitSoon(); return; }
   if (f === 'shape') { p.shape = e.target.value; rebuild = true; }
   else if (f === 's.show') { p.sen.show = e.target.checked; rebuild = true; }
   else {
     const v = parseFloat(e.target.value); if (!isFinite(v)) return;
     if (f.startsWith('s.')) { p.sen[f.slice(2)] = Math.max(0, v); rebuild = true; }
-    else if (['w', 'l', 'h'].includes(f)) { p[f] = Math.max(1, v); rebuild = true; }
+    else if (['w', 'l', 'h'].includes(f)) { p[f] = Math.max(1, v); rebuild = true; const c = CBY[p.k]; if (f === 'h' && c && c.kgm) { p.m = Math.round(c.kgm * p.h) / 1000; const me = document.querySelector('#selPanel [data-f="m"]'); if (me) me.value = p.m; } }
     else if (f === 'm') p.m = Math.max(0, v);
     else if (['x', 'y', 'z'].includes(f)) { p[f] = v; rebinding = true; }
     else if (['rx', 'ry', 'rz'].includes(f)) { p[f] = v; rebuild = true; }
@@ -1425,7 +1864,7 @@ $('selPanel').addEventListener('input', (e) => {
 $('baseForm').addEventListener('input', (e) => {
   const f = e.target.getAttribute('data-b'); if (!f) return;
   const v = parseFloat(e.target.value); if (!isFinite(v) || v < 0) return;
-  if (f === 'deckH') S.base.ch = Math.max(20, v - 6 - S.base.clear);
+  if (f === 'deckH') S.base.ch = Math.max(20, v - 6 - S.base.clear - FRAME);
   else S.base[f] = f === 'wheelD' || f === 'track' || f === 'casterD' ? Math.max(20, v) : v;
   afterChange({ base: true });
   baseNote();
@@ -1460,9 +1899,9 @@ function setDrive(on) {
   UI.drive = on;
   $('bDrive').setAttribute('aria-pressed', String(on)); $('bDrive').textContent = on ? 'Sürüşü bitir' : 'Sür';
   $('bHome').disabled = !on; $('joy').hidden = !on; $('hud').hidden = !on;
-  if (on) { cancelPlacing(); if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); renderer.domElement.focus({ preventScroll: true }); D.v = D.w = D.a = 0; D.blocked = D.hit = ''; hint('W A S D ya da oklarla sür, Boşluk sert fren. Dokunmatikte sürüş kolunu kullan.', 3500); }
-  else { D.X = D.Y = D.psi = D.v = D.w = D.a = 0; D.keys.clear(); D.auto = null; if (casterG) casterG.rotation.z = 0; sun.position.set(-1800, -1400, 4200); sun.target.position.set(0, 0, 0); sun.target.updateMatrixWorld(); }
-  poseRobot(); attachGizmo(); updateSelBox(); sensorsDirty = true; refreshSim();
+  if (on) { cancelPlacing(); if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); renderer.domElement.focus({ preventScroll: true }); D.v = D.w = D.a = 0; D.blocked = D.hit = ''; hint(matchMedia('(pointer: coarse)').matches ? 'Sürüş kolunu sürükle: yukarı ileri, yanlar dönüş.' : 'W A S D ya da oklarla sür, Boşluk sert fren. Dokunmatikte sürüş kolunu kullan.', 3500); }
+  else { D.X = D.Y = D.psi = D.v = D.w = D.a = 0; D.keys.clear(); D.auto = null; setCasterYaw(0); sun.position.set(-1800, -1400, 4200); sun.target.position.set(0, 0, 0); sun.target.updateMatrixWorld(); }
+  poseRobot(); attachGizmo(); updateSelBox(); sensorsDirty = true; refreshSim(true); layoutOverlays();
   if (!on) setView('persp');
 }
 $('bDrive').addEventListener('click', () => setDrive(!UI.drive));
@@ -1478,7 +1917,18 @@ $('bGizT').addEventListener('click', () => setGizmo('move'));
 $('bGizR').addEventListener('click', () => setGizmo('rot'));
 function undo() { if (hi <= 0) return; hi--; restore(hist[hi]); }
 function redo() { if (hi >= hist.length - 1) return; hi++; restore(hist[hi]); }
-function restore(s) { cancelPlacing(); loadModel(JSON.parse(s)); buildBase(); applyAnchors(); rebuildParts(); renderBase(); renderPanel(); poseRobot(); sensorsDirty = true; refreshSim(); renderList(); save(); undoState(); }
+// geri al / yinele sonrası seçim: geri gelen (silinmişti) parça seçilir; yoksa seçili parça korunur; o da yoksa değişen parça
+function restore(s) {
+  const prev = new Map(S.parts.map((p) => [p.id, JSON.stringify(p)]));
+  cancelPlacing(); loadModel(JSON.parse(s));
+  const added = S.parts.filter((p) => !prev.has(p.id));
+  let sel = null;
+  if (added.length) sel = added[added.length - 1].id;
+  else if (byId(UI.sel)) sel = UI.sel;
+  else { const ch = S.parts.find((p) => prev.get(p.id) !== JSON.stringify(p)); if (ch) sel = ch.id; }
+  UI.sel = sel;
+  buildBase(); applyAnchors(); rebuildParts(); renderBase(); renderPanel(); poseRobot(); sensorsDirty = true; refreshSim(); renderList(); save(); undoState();
+}
 $('bUndo').addEventListener('click', undo);
 $('bRedo').addEventListener('click', redo);
 $('cSnap').addEventListener('change', (e) => { UI.snap = e.target.checked; attachGizmo(); save(); });
@@ -1499,7 +1949,7 @@ $('file').addEventListener('change', (e) => {
   r.onload = () => {
     try {
       let o = JSON.parse(r.result);
-      if (o && o.app === 'robotour-sandbox') o = from2D(o);
+      if (o && o.app === 'robotour-sandbox') o = from2D(o); else if (o && o.version === 1) migrateV1(o);
       if (!loadModel(o)) throw new Error('biçim');
       UI.sel = null; buildBase(); applyAnchors(); rebuildParts(); renderBase(); renderPanel(); afterChange({ hist: 'now' }); fitView();
     } catch (x) { alert('Bu dosya geçerli bir yerleşim JSON dosyası değil (3D ya da 2D sandbox dosyası beklenir).'); }
@@ -1609,9 +2059,11 @@ function loop(t) {
 let loaded = false;
 if (!HASH.has('temiz')) {
   try {
-    const raw = localStorage.getItem(KEY);
+    let raw = localStorage.getItem(KEY), v1 = false;
+    if (!raw) { raw = localStorage.getItem(KEY_V1); v1 = !!raw; }
     if (raw) {
       const o = JSON.parse(raw);
+      if (v1 && o) migrateV1(o.model);
       loaded = loadModel(o.model);
       if (loaded && o.ui) { ['snap', 'deck', 'glass', 'follow'].forEach((k) => { if (typeof o.ui[k] === 'boolean') UI[k] = o.ui[k]; }); if (o.ui.show) Object.keys(UI.show).forEach((k) => { if (typeof o.ui.show[k] === 'boolean') UI.show[k] = o.ui.show[k]; }); ['turnR', 'vmax', 'acc', 'mu'].forEach((k) => { if (isFinite(o.ui[k])) UI[k] = o.ui[k]; }); }
     }
@@ -1627,9 +2079,21 @@ resize();
 poseRobot(); scanSensors(); refreshSim();
 commit();
 setView(HASH.get('gorunum') || 'persp');
+requestAnimationFrame(loop);
+
+// 3D modeller: önce basit biçimler görünür, modeller gelince sahne bir kez yeniden kurulur
+const GLB_IDS = Object.values(PD).filter((d) => d.glb).map((d) => d.id);
+glbTotal = GLB_IDS.length; loadStatus();
+await Promise.race([Promise.allSettled(GLB_IDS.map((id) => loadGlb(id, PD[id].glb))), new Promise((r) => setTimeout(r, 25000))]);
+GLB_IDS.forEach((id) => { if (!GLB[id] || GLB[id].status === 'load') GLB[id] = { status: 'fallback', url: PD[id].glb, err: 'zaman aşımı' }; });
+glbDone = glbTotal; loadStatus();
+if (!placing.part && !drag) { buildBase(); applyAnchors(); rebuildParts(); poseRobot(); renderBase(); renderPanel(); sensorsDirty = true; refreshSim(true); markDirty(); }
+else setTimeout(() => { cancelPlacing(); buildBase(); applyAnchors(); rebuildParts(); poseRobot(); renderBase(); renderPanel(); sensorsDirty = true; refreshSim(true); }, 0);
+
 // test ve paylaşım için adres bayrakları: #sur&poz=x,y,açı&oto=gaz,dönüş&gorunum=ust&sec=3
 if (HASH.has('teker') && isFinite(+HASH.get('teker'))) { S.base.wheelD = clamp(+HASH.get('teker'), 100, 400); afterChange({ base: true, hist: 'now' }); renderBase(); }
 if (HASH.has('sec')) select(+HASH.get('sec'));
+if (HASH.has('gorunum')) setView(HASH.get('gorunum'));
 if (HASH.has('sur')) {
   setDrive(true);
   const pz = (HASH.get('poz') || '').split(',').map(Number);
@@ -1641,21 +2105,63 @@ if (HASH.has('sur')) {
   const steps = clamp(Math.round(n(HASH.get('adim'), 0)), 0, 3600);
   for (let i = 0; i < steps; i++) stepDrive(1 / 60);
   if (steps && HASH.has('fren')) { D.keys.add(' '); for (let i = 0; i < 6; i++) stepDrive(1 / 60); D.auto = null; }
-  scanSensors(); sensorsDirty = true; refreshSim();
+  scanSensors(); sensorsDirty = true; refreshSim(true); layoutOverlays();
+  // paylaşılan sürüş bağlantısında sahne görünür olsun (telefonda sayfa başı uzun)
+  if (matchMedia('(max-width: 900px)').matches) vp.scrollIntoView({ block: 'end' });
 }
 // oztest: etkileşim kodunu sırayla çalıştırıp sonucu body[data-test] içine yazar (yalnızca test için)
 if (HASH.has('oztest')) {
   const R = {}, cnt = () => S.parts.length, find = (lbl) => S.parts.find((p) => p.label === lbl);
+  const r1 = (v) => Math.round(v * 100) / 100;
   try {
+    // modeller: her parça ya GLB ya da yedek biçimle çizilebilmeli
+    const nid0 = S.nid, vis = {}, fb = [];
+    for (const id of Object.keys(PD)) {
+      const c = CBY[id];
+      if (c) { const p = mkPart(id), o = buildPart(p); vis[id] = o.userData.glb ? 'glb' : (o.userData.body ? 'yedek' : 'yok'); disposeTree(o); }
+      else vis[id] = GLB[id] && GLB[id].status === 'glb' ? 'glb' : 'yedek (taban)';
+      if (vis[id] !== 'glb') fb.push(id);
+    }
+    S.nid = nid0;
+    R.models = { from: PJ.from, total: Object.keys(PD).length, glb: Object.values(vis).filter((v) => v === 'glb').length, fallback: fb, missing: Object.keys(vis).filter((k) => vis[k] === 'yok') };
+    // varsayılan parça: dünya kutusu = parts.json ölçüsü (±1 mm)
+    const bb = [], bad = [];
+    for (const c of CAT) {
+      if (!c.d) continue;
+      const p = mkPart(c.k), o = buildPart(p); o.updateMatrixWorld(true);
+      const v = o.getObjectByName('glb'), b = v ? boxOf(v) : boxOf(o.userData.body);
+      const s = b.getSize(new THREE.Vector3()), ctr = b.getCenter(new THREE.Vector3());
+      const d = Math.max(Math.abs(s.x - c.d.w), Math.abs(s.y - c.d.l), Math.abs(s.z - c.d.h), Math.abs(ctr.x), Math.abs(ctr.y), Math.abs(ctr.z));
+      bb.push([c.k, r1(s.x), r1(s.y), r1(s.z), r1(d)]); if (d > 1) bad.push(c.k);
+      disposeTree(o);
+    }
+    S.nid = nid0;
+    // taban: teker (aks çıkıntısı hariç), gövde + iki teker (kılavuz zarfı 660 x 270 x 270), caster
+    const B = { ...DEF_BASE }, sv = { ...S.base }; S.base = B; computeBase();
+    const wR = makeWheel(B, 1), wL = makeWheel(B, -1); wR.position.set(B.track / 2, 0, B.wheelD / 2); wL.position.set(-B.track / 2, 0, B.wheelD / 2);
+    const asm = new THREE.Group(), body = makeBody(B); if (body) asm.add(body); asm.add(wR, wL);
+    const sizeOf = (o) => { const s = boxOf(o, /axle_stub/).getSize(new THREE.Vector3()); return [r1(s.x), r1(s.y), r1(s.z)]; };
+    const wheelOnly = new THREE.Group(); wheelOnly.add(makeWheel(B, 1));
+    const cst = makeCaster(B, GB).grp; cst.position.set(0, 0, 0);
+    const baseBB = { hbWheel: [sizeOf(wheelOnly), [PD.hbWheel.w, PD.hbWheel.l, PD.hbWheel.h]], hbBody: [sizeOf(asm), [PD.hbBody.w, PD.hbBody.l, PD.hbBody.h]], caster: [sizeOf(cst), [PD.caster.w, PD.caster.l, PD.caster.h]] };
+    const skipped = [];
+    Object.entries(baseBB).forEach(([k, [s, t]]) => { const d = Math.max(...s.map((v, i) => Math.abs(v - t[i]))); bb.push([k, ...s, r1(d)]); if (!GLB[k] || GLB[k].status !== 'glb') skipped.push(k); else if (d > 1) bad.push(k); });
+    [asm, wheelOnly, cst].forEach(disposeTree);
+    S.base = sv; computeBase();
+    R.bbox = { checked: bb.length, bad, skipped, rows: bb };
+    // görünmez vekil kutularla seçim: fıçının merkezine tıklanınca fıçı seçilmeli
+    { const bp = find('5 L fıçı (dolu)'), o = partObj.get(bp.id), w = new THREE.Vector3(); o.getWorldPosition(w); w.project(camera); pointer.set(w.x, w.y); const pk = pickPart(); R.pick = pk ? pk.label : null; }
+    // etkileşim
     const n0 = cnt(); controls.update(); scene.updateMatrixWorld(true);
     startPlacing('can'); pointer.set(0, 0.1);
     const h = surfaceHit(null); R.hit = h && { ref: h.ref, ax: h.ax, sg: h.sg };
     seat(placing.part, h); dropPlacing();
     const c = byId(UI.sel); R.drop = { n: cnt() - n0, ref: c.anc && c.anc.ref, z: c.z };
     rotSel('x', 90); R.rot = { rx: c.rx, z: +c.z.toFixed(1), seated: Math.abs(c.z - halfExt(c, 2) - surfVal(c.anc)) < 0.01 };
-    dupSel(); R.dup = cnt() - n0;
-    delSel(); R.del = cnt() - n0;
-    undo(); R.undo1 = cnt() - n0; undo(); R.undo2 = cnt() - n0; redo(); R.redo = cnt() - n0;
+    dupSel(); R.dup = cnt() - n0; const dupId = UI.sel;
+    delSel(); R.del = cnt() - n0; R.delSel = UI.sel;
+    undo(); R.undo1 = cnt() - n0; R.undoSel = UI.sel === dupId && $('selPanel').querySelector('[data-f="label"]') !== null;
+    undo(); R.undo2 = cnt() - n0; redo(); R.redo = cnt() - n0; R.redoSel = UI.sel === dupId;
     const g = find('Radiolink M8N GNSS'), br = find('5 L fıçı (dolu)'), j = find('Jetson Orin Nano Super'), gz = g.z, bz = br.z, jz = j.z;
     S.base.ch += 50; afterChange({ base: true, hist: 'now' });
     const g2 = find('Radiolink M8N GNSS'), b2 = find('5 L fıçı (dolu)'), j2 = find('Jetson Orin Nano Super');
@@ -1664,6 +2170,15 @@ if (HASH.has('oztest')) {
     R.follow = +(find('Radiolink M8N GNSS').x - gx).toFixed(1);
     const t0 = performance.now();
     setDrive(true); D.auto = [1, 0.6];
+    // sürüş açılınca yazılar üst üste binmemeli (ipucu, HUD, sürüş kolu, kamera etiketi, uyarı çipleri)
+    renderFrame(); layoutOverlays();
+    const rects = ['chips', 'hint', 'hud', 'joy', 'pipLab'].map((id) => { const e = $(id); if (e.hidden || !e.offsetWidth) return null; const r = e.getBoundingClientRect(); return [id, r]; }).filter(Boolean);
+    const ov = [];
+    for (let a = 0; a < rects.length; a++) for (let b = a + 1; b < rects.length; b++) {
+      const A = rects[a][1], Bq = rects[b][1], w = Math.min(A.right, Bq.right) - Math.max(A.left, Bq.left), hh = Math.min(A.bottom, Bq.bottom) - Math.max(A.top, Bq.top);
+      if (w > 0.5 && hh > 0.5) ov.push(rects[a][0] + '/' + rects[b][0]);
+    }
+    R.layout = { vpW: vp.clientWidth, shown: rects.map((r) => r[0]), overlaps: ov }; renderer.info.autoReset = false; renderer.info.reset(); renderFrame(); renderer.info.autoReset = true; R.render = { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures };
     for (let i = 0; i < 200; i++) { stepDrive(1 / 60); refreshSim(); }
     const t1 = performance.now();
     for (let i = 0; i < 10; i++) scanSensors();
@@ -1673,11 +2188,14 @@ if (HASH.has('oztest')) {
     const m2d = from2D({ app: 'robotour-sandbox', base: { wheelD: 216, track: 560, mCh: 4 }, items: [{ k: 'lidar', x: 0, y: 120, rot: 0, w: 56, m: 0.11 }, { k: 'nuc', x: 0, y: -300, rot: 90, w: 117, l: 112, m: 0.6 }] });
     loadModel(m2d); buildBase(); applyAnchors(); rebuildParts();
     R.import2d = { n: S.parts.length, wheelD: S.base.wheelD, onDeck: S.parts.every((p) => Math.abs(p.z - halfExt(p, 2) - GB.deckZ1) < 0.01), rz: S.parts[1].rz };
-    R.ok = R.import2d.n === 2 && R.import2d.onDeck && R.drop.n === 1 && R.rot.seated && R.dup === 2 && R.del === 1 && R.undo1 === 2 && R.undo2 === 1 && R.redo === 2 && R.base.gnssDz === 50 && R.base.barrelDz === 50 && R.base.jetsonDz === 0 && R.follow === 100;
+    const v1 = migrateV1({ version: 1, base: { ...OLD_BASE }, parts: [{ k: 'bat', w: 230, l: 90, h: 70, m: 2 }, { k: 'bat', w: 200, l: 90, h: 70, m: 2 }] });
+    R.migrate = v1.base.wheelD === DEF_BASE.wheelD && v1.parts[0].w === CBY.bat.w && v1.parts[1].w === 200;
+    R.ok = R.import2d.n === 2 && R.import2d.onDeck && R.drop.n === 1 && R.rot.seated && R.dup === 2 && R.del === 1 && R.undo1 === 2 && R.undo2 === 1 && R.redo === 2 && R.base.gnssDz === 50 && R.base.barrelDz === 50 && R.base.jetsonDz === 0 && R.follow === 100 &&
+      R.undoSel && R.redoSel && R.pick === '5 L fıçı (dolu)' && R.models.missing.length === 0 && R.bbox.bad.length === 0 && R.layout.overlaps.length === 0 && R.migrate;
   } catch (err) { R.error = String(err && err.stack || err); }
   document.body.dataset.test = JSON.stringify(R);
+  if (window.parent !== window) window.parent.postMessage({ oztest: R }, '*');
 }
-requestAnimationFrame(loop);
 </script>
 </body>
 </html>
