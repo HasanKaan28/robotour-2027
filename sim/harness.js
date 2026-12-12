@@ -31,6 +31,11 @@ import { createPowerModel, EST } from './harness/power-model.js';
 import { createWiring3D, CLASSES } from './harness/cables.js';
 import { buildCatalogPanel, catalogTotals, fmtKM } from './harness/catalog-panel.js';
 
+// surface kinds (course surfaceAt) in Turkish for the drive-resistance line
+const SURF_TR = {
+  sett: 'küp taş (parke)', asphalt: 'asfalt', paving_stones: 'beton kilit taşı', compacted: 'sıkıştırılmış mıcır', fine_gravel: 'ince çakıl',
+  gravel: 'çakıl', dirt: 'toprak', ground: 'orman toprağı', grass: 'çim', concrete: 'beton', paved: 'kaplamalı', metal: 'metal', wood: 'ahşap', steps: 'merdiven'
+};
 const CSS = `
 .m-harness-tip { position: absolute; z-index: 6; max-width: min(300px, calc(100% - 20px)); background: rgba(255, 253, 247, .97); border: 1px solid var(--line); border-radius: 10px; padding: 7px 10px; font-size: .74rem; line-height: 1.4; box-shadow: var(--shadow); pointer-events: none; }
 .m-harness-tip.pin { pointer-events: auto; }
@@ -95,6 +100,25 @@ export async function init(ctx) {
     if (r === 'yasli' || r === 'aged') M.setR('aged');
   }
   const run = { soc0: M ? M.st.soc : null, pack0: M ? M.st.pack : null, estopPresses: 0, lastBrown: 0, lastBoardOffs: 0, lastBms: 0, ticks: 0, ownEstop: false, pendingPowerOn: false };
+  // the user's start choice (flag #soc/#paket or the Elektrik panel); resetRun() starts every race run from it
+  const user = { soc: M ? M.st.soc : 1, pack: M ? M.st.pack : null };
+  /**
+   * Full electrical reset before a race run (CONTRACT 4.2 v1.2): BMS, board latch, Jetson boot, pack swap, e-stop
+   * loop, counters and the Wh meter, so the same seed gives the same run whatever ran before. o.soc / o.pack: the
+   * scenario's values; null = the user's choice. Returns { pack, soc }.
+   */
+  function resetRun(o) {
+    if (!M) return null;
+    o = o || {};
+    const pack = o.pack || user.pack, soc = o.soc !== null && o.soc !== undefined && isFinite(+o.soc) ? clamp(+o.soc, 0, 1) : user.soc;
+    M.reset(pack, soc);
+    Object.assign(run, { soc0: M.st.soc, pack0: M.st.pack, estopPresses: 0, lastBrown: 0, lastBoardOffs: 0, lastBms: 0, ownEstop: false, pendingPowerOn: false });
+    robot.setSpeedCap(M.st.vcap);
+    if (typeof robot.setPowerCut === 'function') robot.setPowerCut(false);
+    if (robot.state().estop) robot.setEstop(false);
+    updatePanel(true);
+    return { pack: M.st.pack, soc: +M.st.soc.toFixed(3) };
+  }
 
   function saved(k) { const s = ctx.store.get('harness-v1', null); return s && s[k] != null ? s[k] : null; }
   function save(patch) { const s = ctx.store.get('harness-v1', {}) || {}; ctx.store.set('harness-v1', { ...s, ...patch }); }
@@ -122,14 +146,14 @@ export async function init(ctx) {
     if (!M) return;
     const s = robot.state(), P = robot.pose(), sf = ctx.world.surfaceAt(P.x, P.y), stt = robot.statics(), lim = robot.limits();
     inp.v = s.v; inp.w = s.w; inp.a = s.a; inp.pitch = s.pitch || 0;
-    inp.crr = sf && isFinite(sf.crr) ? sf.crr : defaultCrr; crrSrc = sf && isFinite(sf.crr) ? 'zemin: ' + (sf.kind || '?') : 'varsayılan (asfalt, power.json)';
+    inp.crr = sf && isFinite(sf.crr) ? sf.crr : defaultCrr; crrSrc = sf && isFinite(sf.crr) ? 'zemin: ' + (SURF_TR[sf.kind] || sf.kind || '?') : 'varsayılan (asfalt, power.json)';
     inp.mass = stt && isFinite(stt.M) ? stt.M : fallbackMass; inp.track = lim.track_m || 0.6;
     inp.still = Math.abs(s.v) < EST.board_still_mps && Math.abs(s.w) < 0.05;
     // someone else (race remote stop, referee) cut the motor power: the e-stop loop is open
     inp.coreEstop = s.estop && !run.ownEstop;
     M.params.auxMode = ctx.mods.autonomy ? 'event' : 'avg';
     M.step(ev.dt, inp);
-    if (run.pendingPowerOn && M.st.contactor) { M.powerButton(); run.pendingPowerOn = false; }
+    if (run.pendingPowerOn && M.st.contactor) { if (M.powerButton()) run.pendingPowerOn = false; }
     // mushroom pressed in this module -> contactor open -> core e-stop (motors coast)
     if (M.st.mushroom && !s.estop) { run.ownEstop = true; robot.setEstop(true); }
     else if (!M.st.mushroom && run.ownEstop) { run.ownEstop = false; if (s.estop) robot.setEstop(false); }
@@ -221,8 +245,8 @@ export async function init(ctx) {
     updatePanel(true);
   });
   $('mHarnessSwap').addEventListener('click', () => { if (!M) return; const id = M.swapPack(); $('mHarnessPack').value = id; ui.hint('Paket değişti (' + id + '): Jetson yeniden açılıyor (≈ ' + EST.jetson_boot_s + ' s, tahmin).', 5000); updatePanel(true); });
-  $('mHarnessPack').addEventListener('change', (e) => { if (M && M.setPack(e.target.value)) save({ pack: e.target.value }); updatePanel(true); });
-  $('mHarnessSoc').addEventListener('change', (e) => { if (M) M.setSoc(clamp(parseFloat(e.target.value) / 100, 0, 1)); updatePanel(true); });
+  $('mHarnessPack').addEventListener('change', (e) => { if (M && M.setPack(e.target.value)) { save({ pack: e.target.value }); user.pack = M.st.pack; } updatePanel(true); });
+  $('mHarnessSoc').addEventListener('change', (e) => { if (M) { M.setSoc(clamp(parseFloat(e.target.value) / 100, 0, 1)); user.soc = M.st.soc; } updatePanel(true); });
   $('mHarnessR').addEventListener('change', (e) => { if (M) { M.setR(e.target.value); save({ r: e.target.value }); } updatePanel(true); });
   $('mHarnessCab').addEventListener('change', (e) => setVisible(e.target.checked));
   if (M) { $('mHarnessPack').value = M.st.pack; $('mHarnessR').value = M.params.rKey; }
@@ -257,7 +281,7 @@ export async function init(ctx) {
       stat('Akım / güç', fmt(s.iPack, 2) + ' A / ' + fmt(s.pTot, 0) + ' W') +
       stat('Otel / sürüş', fmt(s.pHotel, 1) + ' / ' + fmt(s.pDrive, 1) + ' W') +
       stat('Kullanılan', fmt(s.wh, 1) + ' Wh') +
-      stat('Kalan (BAT_DEAD\'e)', '≈ ' + fmt(M.whRemaining(), 0) + ' Wh') +
+      stat('Kalan (kart kapanma gerilimine)', '≈ ' + fmt(M.whRemaining(), 0) + ' Wh') +
       stat('Süre tahmini', hm(rt) + (design ? ' · ≈ ' + fmt(M.whRemaining() / design, 1) + ' tasarım turu' : ''), isFinite(rt) && rt < 1 ? 'warn' : '', true) +
       stat('Hız sınırı', isFinite(s.vcap) ? fmt(s.vcap, 1) + ' m/s' : 'yok', isFinite(s.vcap) ? (s.vcap <= 0 ? 'bad' : 'warn') : 'ok') +
       stat('Acil stop döngüsü', stopTxt, s.mushroom || s.extStop ? 'bad' : 'ok') +
@@ -272,7 +296,7 @@ export async function init(ctx) {
       row('Pololu 12 V (Jetson)', r.iPololuOut, C.pololu.i_out_max_a, fmt(r.iPololuIn, 2) + ' A') +
       row('LM2596 24 V (bobin)', r.iLm24Out, C.lm24.i_out_max_a, fmt(r.iLm24In, 2) + ' A' + (s.vBus > 0 && s.vBus < C.lm24.vin_range[0] ? ' <b class="m-harness-bad">giriş < ' + C.lm24.vin_range[0] + ' V</b>' : '')) +
       row('LM2596 12 V (siren, lamba)', r.iLm12Out, C.lm12.i_out_max_a, fmt(r.iLm12In, 2) + ' A') +
-      row('USB 5 V (tek Jetson portu)', r.iUsb, RAT_NAME.usb ? RAT_NAME.usb.rating : 0.9, fmt(r.p5, 1) + ' W') +
+      row('USB 5 V, hub portu (lidar ve kamera ayrı portlarda)', r.iUsb, RAT_NAME.usb ? RAT_NAME.usb.rating : 0.9, fmt(r.p5hub || 0, 1) + ' W (USB toplam ' + fmt(r.p5, 1) + ' W)') +
       row('Motor kolu (kontaktör sonrası)', s.iMot, null, 'faz ' + fmt(s.iPhase, 1) + ' A');
     $('mHarnessProt').innerHTML = M.RATINGS.map((rr) => {
       const now = uiPeak[rr.id] != null ? uiPeak[rr.id] : s.margins[rr.id], pk = s.marginPeak[rr.id];
@@ -353,7 +377,7 @@ export async function init(ctx) {
     if (/^pololu\./.test(t)) return r.iPololuIn; if (/^pololu\./.test(f)) return r.iPololuOut;
     if (/^lm24\./.test(t)) return r.iLm24In; if (/^lm24\./.test(f)) return r.iLm24Out;
     if (/^lm12\./.test(t)) return r.iLm12In;
-    if (/^jet\.usb/.test(t)) return r.iUsb;
+    if (/^jet\.usb/.test(t)) return /^hub\./.test(f) ? r.iUsb : null;   // U04/U05: own ports, not modelled live
     return null;
   }
   function cableHtml(id, full) {
@@ -467,10 +491,12 @@ export async function init(ctx) {
     power,
     setPack: (id) => { const ok = M ? M.setPack(id) : false; updatePanel(true); return ok; },
     setSoc: (soc) => { if (M) M.setSoc(soc); updatePanel(true); },
+    /** Full electrical reset to the user's start choice (or o.soc / o.pack); race calls it before every run. */
+    resetRun: (o) => resetRun(o),
     swapPack: (id) => { const r = M ? M.swapPack(id) : null; updatePanel(true); return r; },
     powerButton: () => { const r = M ? M.powerButton() : false; updatePanel(true); return r; },
     estop: { press: () => { if (M && !M.st.mushroom) toggleEstop(); }, release: () => { if (M && M.st.mushroom) toggleEstop(); }, get pressed() { return !!(M && M.st.mushroom); } },
-    cables: { get visible() { return visible; }, setVisible, list: () => (H3 ? H3.cables.map((k) => ({ id: k.id, cls: k.cls, visible: k.visible, function_tr: k.c.function_tr, awg: k.c.awg, length_mm: k.c.length_mm, d_mm: k.dia.d })) : []), select: (id) => selectCable(id), route: (id) => { const k = H3 && H3.info(id); return k ? { id: k.id, visible: k.visible, why: k.why || null, ends: k.anchors ? k.anchors.map((a) => a.slice()) : null, points: k.pts ? k.pts.length : 0 } : null; }, rebuild: () => (H3 ? H3.rebuild() : null), anchor: (cid) => (H3 ? H3.anchor(cid, true) : null) },
+    cables: { get visible() { return visible; }, setVisible, list: () => (H3 ? H3.cables.map((k) => ({ id: k.id, cls: k.cls, visible: k.visible, function_tr: k.c.function_tr, awg: k.c.awg, length_mm: k.c.length_mm, d_mm: k.dia.d })) : []), select: (id) => selectCable(id), points: (id) => { const k = H3 && H3.info(id); return k && k.pts ? k.pts.map((q) => q.slice()) : null; }, route: (id) => { const k = H3 && H3.info(id); return k ? { id: k.id, visible: k.visible, why: k.why || null, ends: k.anchors ? k.anchors.map((a) => a.slice()) : null, points: k.pts ? k.pts.length : 0 } : null; }, rebuild: () => (H3 ? H3.rebuild() : null), anchor: (cid) => (H3 ? H3.anchor(cid, true) : null) },
     catalog: CATD, wiring: W, powerData: PWR,
     model: M,
     report
@@ -510,10 +536,39 @@ export async function selfTest(ctx) {
   const rep = H.report();
   R.anchors = rep.anchors; R.cables_drawn = rep.cables_drawn; R.cable_count = rep.cable_count; R.render = rep.render; R.extra_glb = rep.extra_glb;
   R.catalog_totals_match_site = catalogTotals(H.catalog).ok;
-  R.ok = worst < 0.02 && usableOk && Math.abs(R.hotel_w - R.hotel_w_data) < 0.2 && estopOk &&
+  // 5. no drawn cable (built polyline, after sag and smoothing) runs through a 20x20 chassis profile:
+  // analytic boxes from the profile meshes' bounding boxes, no raycast (CONTRACT 2). Default layout only.
+  R.cable_profile_hits = cableProfileHits(ctx);
+  const profOk = !rep.anchors.base_default || R.cable_profile_hits.length === 0;
+  R.ok = worst < 0.02 && usableOk && Math.abs(R.hotel_w - R.hotel_w_data) < 0.2 && estopOk && profOk &&
     (!rep.anchors.checked || rep.anchors.max_err_mm < 1.5) && R.cables_drawn === R.cable_count - rep.unmatched_instances.length && R.catalog_totals_match_site &&
     rep.render.calls <= 40 && rep.render.tris <= 60000;
   return R;
+}
+
+// Cables whose drawn centreline lies inside a chassis profile (ExtrudeGeometry members of robot.baseGroup) for
+// more than 2 mm. Boxes are the members' bounding boxes in the robot frame; points are the built tube polylines.
+function cableProfileHits(ctx) {
+  const THREE = ctx.THREE, rg = ctx.robot.group, H = ctx.mods.harness, out = [];
+  if (!rg || !ctx.robot.baseGroup || !H || !H.cables) return out;
+  rg.updateWorldMatrix(true, true);
+  const inv = new THREE.Matrix4().copy(rg.matrixWorld).invert(), boxes = [];
+  ctx.robot.baseGroup.traverse((o) => {
+    if (!o.isMesh || !o.geometry || o.geometry.type !== 'ExtrudeGeometry') return;
+    if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
+    boxes.push(o.geometry.boundingBox.clone().applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv, o.matrixWorld)));
+  });
+  const p = new THREE.Vector3();
+  for (const c of H.cables.list()) {
+    const P = H.cables.points ? H.cables.points(c.id) : null; if (!P) continue;
+    let len = 0;
+    for (let i = 1; i < P.length; i++) {
+      p.set((P[i][0] + P[i - 1][0]) / 2, (P[i][1] + P[i - 1][1]) / 2, (P[i][2] + P[i - 1][2]) / 2);
+      if (boxes.some((b) => b.containsPoint(p))) len += Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1], P[i][2] - P[i - 1][2]);
+    }
+    if (len > 2) out.push({ id: c.id, mm: Math.round(len) });
+  }
+  return out;
 }
 
 // ---------- helpers ----------

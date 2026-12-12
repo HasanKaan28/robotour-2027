@@ -14,8 +14,13 @@
 //   return_service...  +10 / +10     entering the service area after >= 1 completed delivery (once)
 //   repeat_delivery... +20 / +10     second load + second unload completed (all or nothing)
 // Penalties (-5, ending the attempt): off_path, obstacle_contact, estop_used, left_competition_polygon.
-// Attempt ends without penalty: voluntary stop with indication, time up, traffic block, team removal.
-// Restarting after an ended attempt is not modelled (ambiguity default "no").
+// Attempt ends without penalty: voluntary stop with indication, time up, traffic block, team removal,
+// 3rd false traffic-block accusation by our team.
+// Team intervention (rules2026 assistance.carry_back_from_semi_autonomous / self_return_and_resume, rule/high):
+// a robot with a problem in the service area or the semi-autonomous strip is carried back / fixed by the team
+// and the attempt continues (intervention()). Carrying it into the service area never earns the return points.
+// Return points (+10) only when the robot itself enters the service area after the task is done (phase
+// after_delivery or returning), not mid-repeat. Restarting after an ended attempt is not modelled.
 
 /** Phase ids of one attempt, in rule order. */
 export const PHASES = ['service', 'to_load', 'at_load', 'to_unload', 'at_unload', 'after_delivery',
@@ -79,6 +84,16 @@ export function createReferee(rules, cfg = {}) {
     return p;
   }
   const live = () => S.started && !S.ended;
+  // +10 return: the robot is in the service area after the delivery task is done (after_delivery: no repeat
+  // decided yet; returning: no repeat or repeat finished). Called on the S entry edge and when the phase flips
+  // while the robot is already inside (unloading point inside the 35 m circle).
+  function returnCheck(t, out) {
+    if (!S.inside.S || S.deliveries < 1 || !S.everAutonomous) return;
+    if (S.phase !== 'after_delivery' && S.phase !== 'returning') return;
+    const p = award(t, 'return_service_after_delivery');
+    const e = emit(t, 'return_service', { points: p, deliveries: S.deliveries }); if (out) out.push(e);
+    ref.endAttempt(t, 'completed');
+  }
 
   const ref = {
     category: cat, tables: T, state: S,
@@ -100,16 +115,25 @@ export function createReferee(rules, cfg = {}) {
         else out.push(emit(t, 'enter_autonomous', { points: 0, again: true }));
       }
       for (const k of ['L', 'U']) if (z[k] && !was[k]) out.push(emit(t, 'zone_enter', { zone: k }));
-      if (z.S && !was.S) {
-        out.push(emit(t, 'zone_enter', { zone: 'S' }));
-        if (S.deliveries >= 1 && S.everAutonomous) {
-          const p = award(t, 'return_service_after_delivery');
-          out.push(emit(t, 'return_service', { points: p, deliveries: S.deliveries }));
-          ref.endAttempt(t, 'completed');
-        }
-      }
       S.inside = { S: !!z.S, SEMI: !!z.SEMI, L: !!z.L, U: !!z.U };
+      if (z.S && !was.S) {
+        // mid-repeat (keg on board, to_load2/to_unload2) the robot may pass through or return to the service area
+        // and continue (rules: return any time); the return points need the task done
+        out.push(emit(t, 'zone_enter', { zone: 'S', phase: S.phase }));
+        returnCheck(t, out);
+      }
       return out;
+    },
+    /**
+     * Team intervention (no penalty, attempt continues): the robot is carried back from the semi-autonomous strip
+     * or fixed in the service area, then placed at the start. Zone membership is set without zone events, so a
+     * carried robot never earns the return points. data: { why, zone, n, carried, dist_m, hold_s, ... }
+     */
+    intervention(t, data) {
+      if (!live()) return;
+      emit(t, 'team_intervention', { phase: S.phase, ...(data || {}) });
+      S.interventions = (S.interventions || 0) + 1;
+      S.inside = { S: true, SEMI: true, L: false, U: false };
     },
     /**
      * The robot's arrival indication (lamp/siren) for zone 'L' | 'U' | 'S'.
@@ -150,7 +174,7 @@ export function createReferee(rules, cfg = {}) {
       S.payload = false; S.deliveries++;
       if (S.deliveries === 1) award(t, 'unloaded');
       emit(t, 'unload_done', { n: S.deliveries });
-      if (S.deliveries >= 2) { award(t, 'repeat_delivery_complete'); S.phase = 'returning'; }
+      if (S.deliveries >= 2) { award(t, 'repeat_delivery_complete'); S.phase = 'returning'; returnCheck(t); }
       else S.phase = 'after_delivery';
       return true;
     },
@@ -158,10 +182,14 @@ export function createReferee(rules, cfg = {}) {
     decision(t, repeat) {
       if (!live()) return;
       emit(t, 'repeat_decision', { repeat: !!repeat });
-      if (S.phase === 'after_delivery') { S.repeat = !!repeat; S.phase = repeat ? 'to_load2' : 'returning'; }
+      if (S.phase === 'after_delivery') { S.repeat = !!repeat; S.phase = repeat ? 'to_load2' : 'returning'; if (!repeat) returnCheck(t); }
     },
-    /** A rule violation or stop. id: rules2026 scoring.penalties id (or a termination id). */
-    penalty(t, id, data) {
+    /**
+     * A rule violation or stop. id: rules2026 scoring.penalties id (or a termination id).
+     * opt.continue: record the points but keep the attempt running (contact in the semi-autonomous strip, then
+     * carry-back: contact rule -5 + semi-strip rule "attempt does not end"; our reading, estimate).
+     */
+    penalty(t, id, data, opt) {
       if (!live()) return 0;
       const P = T.penalties.get(id) || { points: 0, ends: true };
       const pts = applyPen ? P.points : 0;
@@ -169,10 +197,10 @@ export function createReferee(rules, cfg = {}) {
       S.penPoints += pts;
       if (id === 'voluntary_stop_with_indication') emit(t, 'voluntary_stop', data);
       else { emit(t, 'penalty', { id, points: pts, ...(data || {}) }); if (id === 'estop_used') emit(t, 'estop', data); }
-      if (P.ends) ref.endAttempt(t, id);
+      if (P.ends && !(opt && opt.continue)) ref.endAttempt(t, id);
       return pts;
     },
-    /** End the attempt (no restart). reason: completed | time_up | stalled | traffic_block | stopped | <penalty id>. */
+    /** End the attempt (no restart). reason: completed | time_up | stalled | traffic_block | false_accusation_3rd | team_gave_up | stopped | <penalty id>. */
     endAttempt(t, reason, data) {
       if (!S.started || S.ended) return;
       if (S.deliveries === 1 && (S.phase === 'at_load2' || S.phase === 'to_unload2' || S.phase === 'at_unload2')) award(t, 'return_to_first_loading_only');

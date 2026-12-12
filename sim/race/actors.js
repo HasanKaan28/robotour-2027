@@ -495,6 +495,17 @@ export function createActors(ctx, opt) {
     }
     return null;
   }
+  /** Nearest rival robot within maxD (our team's traffic-block accusation). */
+  function nearestRival(maxD = 3000) {
+    let best = null, bd = maxD;
+    for (const b of robots) { if (!b.alive || b.mode === 'gone' || b.next === 'removed') continue; const d = Math.hypot(b.x - R.x, b.y - R.y); if (d < bd) { bd = d; best = b; } }
+    return best;
+  }
+  /** The referee stops a rival that did not clear the +-1 m box in time; its team carries it away (20 s). */
+  function removeRival(a, t) {
+    if (!a || a.mode === 'gone') return;
+    a.mode = 'wait'; a.until = t + 20; a.next = 'removed'; a.failed = true; a.v = 0; stats.rivalsPickedUp++;
+  }
   /** Rival robots currently blocked by us (for the traffic-block rule). */
   function blockedByUs(t) { return robots.filter((a) => a.blockedBy === 'us').map((a) => ({ team: a.team, since: a.blockedT, wait_s: t - a.blockedT, a })); }
 
@@ -571,7 +582,7 @@ export function createActors(ctx, opt) {
   }
 
   return {
-    source, tick, render, setRobot, dispose, snapshot, inspect, blockedByUs, usHeld, addStatic, addCrew, spawnRobots, clearance,
+    source, tick, render, setRobot, dispose, snapshot, inspect, blockedByUs, usHeld, nearestRival, removeRival, addStatic, addCrew, spawnRobots, clearance,
     get crew() { return crew; }, get agents() { return agents; }, get robots() { return robots; }, get statics() { return statics; },
     stats: () => ({ ...stats, alive: agents.length, robots: robots.filter((r) => r.mode !== 'gone').length, statics: statics.length }),
     kindName: (t) => (KIND[t] ? KIND[t].name : t)

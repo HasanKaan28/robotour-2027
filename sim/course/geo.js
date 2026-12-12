@@ -502,6 +502,17 @@ export function buildModel(data, opt) {
     return i < 0 || j < 0 || i >= cnx || j >= cny ? 'stromovka' : CANOPY[canopy[j * cnx + i]];
   };
   M.setCanopyOverride = (c) => { canopyOverride = CANOPY.includes(c) ? c : null; return canopyOverride; };
+  // GNSS error class (autonomy sensors). The raster above is tree cover (shade, HUD); its "avenue" covers almost
+  // the whole 2026 area (Stromovka is wooded everywhere), but the "stromovka" class is the one calibrated on
+  // robot runs in this park on these paths (realism gnss canopy_classes.stromovka, Istrobotics). So: plazas open,
+  // inside the competition polygon stromovka, outside it the tree-cover class (avenue/dense stay for extra tests).
+  M.gnssClassAt = (x, y) => {
+    if (canopyOverride) return canopyOverride;
+    const i = Math.floor((x - rx0) / CC), j = Math.floor((y - ry0) / CC);
+    const c = i < 0 || j < 0 || i >= cnx || j >= cny ? 1 : canopy[j * cnx + i];
+    if (c === 0) return 'open';
+    return M.insidePolygon(x, y) ? 'stromovka' : CANOPY[c];
+  };
 
   /* ---- barrier runs: fences, hedges and walls cut where they cross a drivable corridor ----
      OSM barriers end at gates, but the estimated path widths can overlap them; a real opening

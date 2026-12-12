@@ -10,9 +10,11 @@ Bu liste `catalog.json` (parça başına `hazirlik` satırları), `wiring.json` 
 - [ ] Acil stop döngüsü kuruldu ve denendi: LM2596 24 V OUT+ → mantar NC (1-2) → bobin A1, A2 → OUT−. Mantara basınca bobin düşer ve 36 V hoverboard kartından kesilir. Jetson açık kalır.
 - [ ] Kontaktörün 13-14 yardımcı kontağı Nano D11'e bağlandı. Yazılım acil stopun basılı olduğunu bu girişten okuyor.
 - [ ] Branş sigortaları takılı ve değerleri yazılı: Jetson kolu 5 A, bobin kolu 1 A, siren ve lamba kolu 2 A. Her değerden 2 yedek çantada.
+- [ ] Sigortalar ve yuvaları en az 58 V DC anmalı (etiket ve datasheet). Standart ATC/ATO bıçak sigortalar 32 V DC anmalıdır; 30-42 V barada açtığında arkı söndüremeyebilir. Örnek: 58 V DC MINI bıçak sigorta + yuvası ya da DC değerli MIDI/seramik sigorta (parça numarası doğrulanmadı).
 - [ ] Pololu girişine 33-100 µF / 63 V elektrolitik kondansatör lehimlendi (tahmin değer). Uzun giriş kablosunda oluşan gerilim sıçramasına karşıdır.
 - [ ] LM2596 çeviriciler yük bağlanmadan 24,0 V ve 12,0 V'a ayarlandı. Trimpotlar sabitlendi. Çıkışlar 30 V ve 42 V girişte ölçüldü.
-- [ ] USB güç bütçesi çözüldü. `power.json` tepe USB akımını ~1,76 A, tipik akımı ~0,7 A hesaplıyor (tahmin). Tek Jetson portunun standart sınırı 0,9 A. Lidar ve kamera doğrudan Jetson'un USB-A portlarına takıldı ya da hub harici 5 V ile beslendi.
+- [ ] USB: lidar (U04) ve kamera (U05) doğrudan Jetson'un USB-A portlarına (usb2, usb3) takıldı, hub'a değil (`wiring.json`). Hub portunda kalan yük tipik ~0,22 A, tepe ~0,46 A; lidar portu başlangıçta 0,8 A, kamera portu en çok 0,5 A (tahmin). Her port 0,9 A standart sınırının altında; Jetson'un toplam USB bütçesi ölçülür.
+- [ ] BNO085 riski (doğrulanmadı): Nano'nun (ATmega328P) 2 kB SRAM'i I²C SH-2 sürücüsüne sonar, düğme ve röle koduyla birlikte yetmeyebilir. Masa başında birlikte derlenip denenir; yetmezse BNO085 Jetson I²C'sine ya da UART-RVC modunda CP2102'ye bağlanır, ya da daha büyük bir MCU seçilir.
 - [ ] Lidar USB adaptörü kutudan çıktı ya da ayrıca alındı. Lidar USB kablosunun güç damarı 24 AWG ya da daha kalın. 28 AWG kabloda 0,8 A başlangıç akımında gerilim 4,8 V altına düşebilir.
 - [ ] Jetson DC jakının ölçüsü (5,5×2,5 mm varsayıldı) ve merkez + polaritesi multimetreyle doğrulandı.
 - [ ] Kablolar `wiring.json` güzergâhlarında, kelepçe noktalarında (`ties`) bağlandı. Kutu duvarı rakorları sıkıldı ve hortumla su testi yapıldı.
@@ -23,6 +25,7 @@ Bu liste `catalog.json` (parça başına `hazirlik` satırları), `wiring.json` 
 ## 2. Homologasyon (kural maddeleri)
 
 - [ ] Acil stop kırmızı, robota sabit, iç dairesi en az Ø2 cm. Homologasyonda denenir: basınca motor gücü kesilir.
+- [ ] Acil stop durma mesafesi ölçüldü: 1 m/s'de mantara basılınca robot kaç metrede duruyor (model asfaltta birkaç metre kayma öngörüyor, tahmin). Mantar basılıyken %5-10 eğimde robot kendiliğinden yuvarlanıyor mu bakıldı. Açık tasarım sorusu: acil stop yolunda fren yok; önce yazılımla frenleyip sonra gücü kesmek ya da faz kısa devresi gibi bir frenleme yolu düşünülür.
 - [ ] Acil stoptan sonra yeniden başlatma: mantar çevirerek bırakılır, kontaktör çeker, hoverboard kartı güç düğmesiyle açılır (EFeru güç mandalı). Bu sıra ekipçe ezberlendi.
 - [ ] Varış sinyali (siren ve lamba) 10 m'den duyuluyor ve görülüyor.
 - [ ] Yeşil "YÜKLEME TAMAM" düğmesi hakemin göreceği yerde ve etiketli. Nano girişinde 50 ms süzgeç denendi.

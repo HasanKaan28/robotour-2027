@@ -1642,7 +1642,7 @@
     0
    ],
    "glb": "models/fuseh.glb",
-   "note": "ATC/ATO 5 A (ten rengi).",
+   "note": "Sigorta 5 A, en az 58 V DC anmalı (doğrulanacak). Bara 30-42 V DC: standart ATC/ATO bıçak sigortalar 32 V DC anmalıdır, burada kullanılmaz. En az 58 V DC anmalı sigorta ve yuva seçilir (ör. 58 V DC MINI bıçak sigorta + yuvası ya da DC değerli MIDI/seramik sigorta); değer ve yuva datasheet ile doğrulanacak.",
    "glb_bbox_mm": {
     "min": [
      -7.5,
@@ -1677,7 +1677,7 @@
     0
    ],
    "glb": "models/fuseh.glb",
-   "note": "ATC/ATO 1 A (siyah).",
+   "note": "Sigorta 1 A, en az 58 V DC anmalı (doğrulanacak). Bara 30-42 V DC: standart ATC/ATO bıçak sigortalar 32 V DC anmalıdır, burada kullanılmaz. En az 58 V DC anmalı sigorta ve yuva seçilir (ör. 58 V DC MINI bıçak sigorta + yuvası ya da DC değerli MIDI/seramik sigorta); değer ve yuva datasheet ile doğrulanacak.",
    "glb_bbox_mm": {
     "min": [
      -7.5,
@@ -1712,7 +1712,7 @@
     0
    ],
    "glb": "models/fuseh.glb",
-   "note": "ATC/ATO 2 A (gri).",
+   "note": "Sigorta 2 A, en az 58 V DC anmalı (doğrulanacak). Bara 30-42 V DC: standart ATC/ATO bıçak sigortalar 32 V DC anmalıdır, burada kullanılmaz. En az 58 V DC anmalı sigorta ve yuva seçilir (ör. 58 V DC MINI bıçak sigorta + yuvası ya da DC değerli MIDI/seramik sigorta); değer ve yuva datasheet ile doğrulanacak.",
    "glb_bbox_mm": {
     "min": [
      -7.5,
@@ -1737,9 +1737,9 @@
    "placement": "fixed",
    "name_tr": "Kablo rakoru M16, kutu ön duvarı (sinyal: lidar, kamera, GNSS, sonar)",
    "origin_robot_mm": [
-    -170,
+    -150,
     -101,
-    226
+    205
    ],
    "rot_deg": [
     90,
@@ -1747,7 +1747,7 @@
     0
    ],
    "glb": "models/gland.glb",
-   "note": "Ön duvarın iç yüzü y = -101; kubbe kutunun içine bakar.",
+   "note": "Ön duvarın iç yüzü y = -101; kubbe kutunun içine bakar. Konum: köşe direğinden (x -174) 13 mm, üst profilden (z 230) 12 mm uzakta; eski konum (x -170, z 226) direğe ve üst profile giriyordu.",
    "glb_bbox_mm": {
     "min": [
      -11.0,
@@ -1761,9 +1761,9 @@
     ]
    },
    "centre_robot_mm": [
-    -170.0,
+    -150.0,
     -111.0,
-    226.0
+    205.0
    ]
   },
   {
@@ -1837,13 +1837,13 @@
    ]
   },
   {
-   "id": "gl_siren",
+   "id": "gl_lidar",
    "k": "gland",
    "placement": "fixed",
-   "name_tr": "Kablo rakoru M16, güverte (siren uçları)",
+   "name_tr": "Kablo rakoru M16, güverte (lidar kablosu, direğin önünde)",
    "origin_robot_mm": [
-    130,
-    -530,
+    0,
+    34,
     256
    ],
    "rot_deg": [
@@ -1852,7 +1852,7 @@
     0
    ],
    "glb": "models/gland.glb",
-   "note": "",
+   "note": "Lidar direğinin (y 50-70) önünde; kablo güverteyi rakordan geçer.",
    "glb_bbox_mm": {
     "min": [
      -11.0,
@@ -1866,8 +1866,43 @@
     ]
    },
    "centre_robot_mm": [
-    130.0,
-    -530.0,
+    0.0,
+    34.0,
+    266.0
+   ]
+  },
+  {
+   "id": "gl_siren",
+   "k": "gland",
+   "placement": "fixed",
+   "name_tr": "Kablo rakoru M16, güverte (siren uçları)",
+   "origin_robot_mm": [
+    82,
+    -462,
+    256
+   ],
+   "rot_deg": [
+    0,
+    0,
+    0
+   ],
+   "glb": "models/gland.glb",
+   "note": "Sirenin solunda (siren x 94,5-165,5), güç düğmesinin (y -479..-521) önünde; eski konum arka üst profilin üstündeydi.",
+   "glb_bbox_mm": {
+    "min": [
+     -11.0,
+     -12.7,
+     0.0
+    ],
+    "max": [
+     11.0,
+     12.7,
+     20.0
+    ]
+   },
+   "centre_robot_mm": [
+    82.0,
+    -462.0,
     266.0
    ]
   },
@@ -6725,9 +6760,9 @@
    "type": "M16 rakor, 4-8 mm kablo",
    "src": "glb_build",
    "robot": [
-    -170.0,
+    -150.0,
     -101.0,
-    226.0
+    205.0
    ],
    "dir_robot": [
     0.0,
@@ -6795,6 +6830,33 @@
    ]
   },
   {
+   "id": "gl_lidar.c",
+   "inst": "gl_lidar",
+   "name_tr": "Rakor ekseni (kablo geçişi)",
+   "local": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "type": "M16 rakor, 4-8 mm kablo",
+   "src": "glb_build",
+   "robot": [
+    0.0,
+    34.0,
+    256.0
+   ],
+   "dir_robot": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "dir_local": [
+    0,
+    0,
+    1
+   ]
+  },
+  {
    "id": "gl_siren.c",
    "inst": "gl_siren",
    "name_tr": "Rakor ekseni (kablo geçişi)",
@@ -6806,8 +6868,8 @@
    "type": "M16 rakor, 4-8 mm kablo",
    "src": "glb_build",
    "robot": [
-    130.0,
-    -530.0,
+    82.0,
+    -462.0,
     256.0
    ],
    "dir_robot": [
@@ -7526,7 +7588,7 @@
    "protection": {
     "device": "fuse_jet",
     "rating_a": 5,
-    "type": "ATC/ATO bıçak sigorta 5 A"
+    "type": "Bıçak sigorta 5 A, ≥58 V DC anmalı (ATC/ATO 32 V değil; doğrulanacak)"
    },
    "i_typ_a": 0.75,
    "i_peak_a": 1.6,
@@ -7733,7 +7795,7 @@
    "protection": {
     "device": "fuse_lm24",
     "rating_a": 1,
-    "type": "ATC/ATO 1 A"
+    "type": "Bıçak sigorta 1 A, ≥58 V DC anmalı (ATC/ATO 32 V değil; doğrulanacak)"
    },
    "i_typ_a": 0.15,
    "i_peak_a": 0.4,
@@ -7980,7 +8042,7 @@
    "protection": {
     "device": "fuse_lm12",
     "rating_a": 2,
-    "type": "ATC/ATO 2 A"
+    "type": "Bıçak sigorta 2 A, ≥58 V DC anmalı (ATC/ATO 32 V değil; doğrulanacak)"
    },
    "i_typ_a": 0.05,
    "i_peak_a": 0.6,
@@ -8216,19 +8278,39 @@
      115
     ],
     [
-     165,
-     -525,
-     200
+     120,
+     -463,
+     215
     ],
     [
-     130,
-     -530,
+     82,
+     -462,
+     240
+    ],
+    [
+     82,
+     -462,
      256
     ],
     [
-     130,
-     -522,
+     86,
+     -470,
      280
+    ],
+    [
+     88,
+     -490,
+     284
+    ],
+    [
+     90,
+     -518,
+     287
+    ],
+    [
+     115,
+     -518,
+     287
     ]
    ],
    "path": [
@@ -8243,19 +8325,39 @@
      115.0
     ],
     [
-     165.0,
-     -525.0,
-     200.0
+     120.0,
+     -463.0,
+     215.0
     ],
     [
-     130.0,
-     -530.0,
+     82.0,
+     -462.0,
+     240.0
+    ],
+    [
+     82.0,
+     -462.0,
      256.0
     ],
     [
-     130.0,
-     -522.0,
+     86.0,
+     -470.0,
      280.0
+    ],
+    [
+     88.0,
+     -490.0,
+     284.0
+    ],
+    [
+     90.0,
+     -518.0,
+     287.0
+    ],
+    [
+     115.0,
+     -518.0,
+     287.0
     ],
     [
      130.0,
@@ -8263,9 +8365,9 @@
      286.9
     ]
    ],
-   "route_len_mm": 225,
-   "length_mm": 250,
-   "r_loop_mohm": 16.6,
+   "route_len_mm": 304,
+   "length_mm": 340,
+   "r_loop_mohm": 22.6,
    "stock_len_mm": null,
    "ties": [],
    "bom_no": null,
@@ -8316,19 +8418,29 @@
      115
     ],
     [
-     160,
-     -530,
-     240.0
+     162,
+     -508,
+     210
+    ],
+    [
+     150,
+     -510,
+     238
     ],
     [
      -100,
-     -530,
-     240.0
+     -510,
+     240
+    ],
+    [
+     -130,
+     -490,
+     240
     ],
     [
      -130,
      -480,
-     240.0
+     250
     ],
     [
      -130,
@@ -8353,19 +8465,29 @@
      115.0
     ],
     [
-     160.0,
-     -530.0,
-     240.0
+     162.0,
+     -508.0,
+     210.0
+    ],
+    [
+     150.0,
+     -510.0,
+     238.0
     ],
     [
      -100.0,
-     -530.0,
+     -510.0,
+     240.0
+    ],
+    [
+     -130.0,
+     -490.0,
      240.0
     ],
     [
      -130.0,
      -480.0,
-     240.0
+     250.0
     ],
     [
      -130.0,
@@ -8383,38 +8505,30 @@
      556.0
     ]
    ],
-   "route_len_mm": 780,
-   "length_mm": 860,
-   "r_loop_mohm": 57.3,
+   "route_len_mm": 749,
+   "length_mm": 830,
+   "r_loop_mohm": 55.3,
    "stock_len_mm": null,
    "ties": [
     {
      "p": [
-      160.3,
-      -528.0,
-      231.6
-     ],
-     "zone": "kutu duvarı"
-    },
-    {
-     "p": [
-      40.0,
-      -530.0,
-      240.0
+      30.0,
+      -510.0,
+      239.0
      ],
      "zone": "güverte altı"
     },
     {
      "p": [
-      -80.0,
-      -530.0,
-      240.0
+      -90.0,
+      -510.0,
+      239.9
      ],
      "zone": "güverte altı"
     }
    ],
    "bom_no": null,
-   "notes": "Direk Ø20×1,5 borunun içinden geçer (iç çap 17 mm).",
+   "notes": "Arka üst profilin önünden (y -510) güverte altında gider, direk Ø20×1,5 borunun içinden geçer (iç çap 17 mm).",
    "collisions": []
   },
   {
@@ -8672,10 +8786,10 @@
    "protection": {
     "device": "usb_port",
     "rating_a": 0.9,
-    "type": "USB port akım sınırı (0.9 A, tahmin)"
+    "type": "USB port akım sınırı (0,9 A, tahmin)"
    },
-   "i_typ_a": 0.7,
-   "i_peak_a": 1.76,
+   "i_typ_a": 0.22,
+   "i_peak_a": 0.46,
    "colour_note": "siyah",
    "connectors": {
     "from": "hub sabit kablosu",
@@ -8741,7 +8855,7 @@
     }
    ],
    "bom_no": "23",
-   "notes": "Hub kendinden beslemeli değilse (doğrulanmadı) tüm USB yükü bu tek porttan çekilir: power.json usb_budget.",
+   "notes": "Hub üzerinde yalnız küçük yükler kalır (iki CP2102, Nano + IMU + 3 sonar + 2 röle bobini, GNSS, hub): tipik ~0,22 A, tepe ~0,46 A (power.json usb_budget, tahmin). Lidar ve kamera Jetson'un kendi USB-A portlarında. Hub kendinden beslemeli değilse (doğrulanmadı) bu yük tek porttan çekilir; 0,9 A sınırının altında.",
    "collisions": []
   },
   {
@@ -8765,7 +8879,7 @@
    "protection": {
     "device": "usb_port",
     "rating_a": 0.5,
-    "type": "USB port akım sınırı (0.5 A, tahmin)"
+    "type": "USB port akım sınırı (0,5 A, tahmin)"
    },
    "i_typ_a": 0.02,
    "i_peak_a": 0.05,
@@ -8871,7 +8985,7 @@
    "protection": {
     "device": "usb_port",
     "rating_a": 0.5,
-    "type": "USB port akım sınırı (0.5 A, tahmin)"
+    "type": "USB port akım sınırı (0,5 A, tahmin)"
    },
    "i_typ_a": 0.01,
    "i_peak_a": 0.02,
@@ -8887,17 +9001,22 @@
     [
      -150,
      -464,
-     104.0
+     104
     ],
     [
      -188,
      -464,
-     104.0
+     104
     ],
     [
      -188,
-     -110,
-     104.0
+     -140,
+     104
+    ],
+    [
+     -160,
+     -114,
+     106
     ],
     [
      10,
@@ -8943,8 +9062,13 @@
     ],
     [
      -188.0,
-     -110.0,
+     -140.0,
      104.0
+    ],
+    [
+     -160.0,
+     -114.0,
+     106.0
     ],
     [
      10.0,
@@ -8977,9 +9101,9 @@
      100.6
     ]
    ],
-   "route_len_mm": 889,
-   "length_mm": 980,
-   "r_loop_mohm": 165.0,
+   "route_len_mm": 869,
+   "length_mm": 960,
+   "r_loop_mohm": 161.7,
    "stock_len_mm": null,
    "ties": [
     {
@@ -9000,9 +9124,9 @@
     },
     {
      "p": [
-      -68.4,
-      -108.8,
-      113.7
+      -40.5,
+      -109.8,
+      115.8
      ],
      "zone": "kutu duvarı"
     }
@@ -9032,7 +9156,7 @@
    "protection": {
     "device": "usb_port",
     "rating_a": 0.5,
-    "type": "USB port akım sınırı (0.5 A, tahmin)"
+    "type": "USB port akım sınırı (0,5 A, tahmin)"
    },
    "i_typ_a": 0.02,
    "i_peak_a": 0.05,
@@ -9134,7 +9258,7 @@
    "protection": {
     "device": "usb_port",
     "rating_a": 0.5,
-    "type": "USB port akım sınırı (0.5 A, tahmin)"
+    "type": "USB port akım sınırı (0,5 A, tahmin)"
    },
    "i_typ_a": 0.05,
    "i_peak_a": 0.1,
@@ -9150,37 +9274,57 @@
     [
      -125,
      -464,
-     104.0
+     104
     ],
     [
      -188,
      -464,
-     104.0
+     104
     ],
     [
      -188,
-     -115,
-     104.0
+     -160,
+     104
     ],
     [
-     -185,
-     -112,
-     226
+     -165,
+     -140,
+     104
     ],
     [
-     -170,
-     -101,
-     226
+     -150,
+     -128,
+     112
     ],
     [
+     -150,
+     -125,
+     198
+    ],
+    [
+     -150,
+     -111,
+     205
+    ],
+    [
+     -150,
+     -88,
+     205
+    ],
+    [
+     -100,
+     -62,
+     212
+    ],
+    [
+     -40,
      -60,
-     -60,
-     240.0
+     220
     ],
     [
      0,
      -60,
-     240.0
+     226
     ],
     [
      0,
@@ -9216,28 +9360,48 @@
     ],
     [
      -188.0,
-     -115.0,
+     -160.0,
      104.0
     ],
     [
-     -185.0,
-     -112.0,
-     226.0
+     -165.0,
+     -140.0,
+     104.0
     ],
     [
-     -170.0,
-     -101.0,
-     226.0
+     -150.0,
+     -128.0,
+     112.0
     ],
     [
+     -150.0,
+     -125.0,
+     198.0
+    ],
+    [
+     -150.0,
+     -111.0,
+     205.0
+    ],
+    [
+     -150.0,
+     -88.0,
+     205.0
+    ],
+    [
+     -100.0,
+     -62.0,
+     212.0
+    ],
+    [
+     -40.0,
      -60.0,
-     -60.0,
-     240.0
+     220.0
     ],
     [
      0.0,
      -60.0,
-     240.0
+     226.0
     ],
     [
      0.0,
@@ -9260,9 +9424,9 @@
      862.0
     ]
    ],
-   "route_len_mm": 1367,
-   "length_mm": 1510,
-   "r_loop_mohm": 254.3,
+   "route_len_mm": 1351,
+   "length_mm": 1490,
+   "r_loop_mohm": 250.9,
    "stock_len_mm": null,
    "ties": [
     {
@@ -9280,14 +9444,6 @@
       104.0
      ],
      "zone": "kutu zemini"
-    },
-    {
-     "p": [
-      -185.1,
-      -112.1,
-      223.9
-     ],
-     "zone": "kutu duvarı"
     }
    ],
    "bom_no": null,
@@ -9333,7 +9489,7 @@
    "protection": {
     "device": "usb_port",
     "rating_a": 0.9,
-    "type": "USB port akım sınırı (0.9 A, tahmin)"
+    "type": "USB port akım sınırı (0,9 A, tahmin)"
    },
    "i_typ_a": 0.23,
    "i_peak_a": 0.8,
@@ -9342,32 +9498,44 @@
     "from": "XH2.54-5P (lidarın kendi kablosu)",
     "to": "XH2.54-5P (adaptör)"
    },
-   "glands": [],
+   "glands": [
+    "gl_lidar"
+   ],
    "route": [
     [
      0,
-     25,
-     405
+     27,
+     400
     ],
     [
-     8,
-     50,
-     360
+     0,
+     44,
+     385
     ],
     [
-     8,
-     50,
-     262
+     0,
+     44,
+     300
     ],
     [
-     8,
-     50,
+     0,
+     34,
+     280
+    ],
+    [
+     0,
+     34,
      256
     ],
     [
-     20,
-     45,
-     240.0
+     0,
+     34,
+     240
+    ],
+    [
+     25,
+     32,
+     242
     ]
    ],
    "path": [
@@ -9378,28 +9546,38 @@
     ],
     [
      0.0,
-     25.0,
-     405.0
+     27.0,
+     400.0
     ],
     [
-     8.0,
-     50.0,
-     360.0
+     0.0,
+     44.0,
+     385.0
     ],
     [
-     8.0,
-     50.0,
-     262.0
+     0.0,
+     44.0,
+     300.0
     ],
     [
-     8.0,
-     50.0,
+     0.0,
+     34.0,
+     280.0
+    ],
+    [
+     0.0,
+     34.0,
      256.0
     ],
     [
-     20.0,
-     45.0,
+     0.0,
+     34.0,
      240.0
+    ],
+    [
+     25.0,
+     32.0,
+     242.0
     ],
     [
      40.0,
@@ -9407,26 +9585,26 @@
      244.0
     ]
    ],
-   "route_len_mm": 212,
-   "length_mm": 240,
-   "r_loop_mohm": 64.3,
+   "route_len_mm": 223,
+   "length_mm": 250,
+   "r_loop_mohm": 67.0,
    "stock_len_mm": null,
    "ties": [],
    "bom_no": "27",
-   "notes": "Renkler datasheet Fig 2-6 (kırmızı VCC, sarı TX, yeşil RX, siyah GND). Direğin dışından kelepçeyle iner, direk dibindeki güverte deliğinden (grommet) geçer. 460800 baud TTL: kablo kısa tutulur.",
+   "notes": "Renkler datasheet Fig 2-6 (kırmızı VCC, sarı TX, yeşil RX, siyah GND). Direğin önünden kelepçeyle iner, direğin önündeki güverte rakorundan (gl_lidar) geçer. 460800 baud TTL: kablo kısa tutulur.",
    "collisions": []
   },
   {
    "id": "U04",
-   "function_tr": "Lidar USB adaptörü → hub port 2",
+   "function_tr": "Lidar USB adaptörü → Jetson USB-A (usb2, doğrudan; hub üzerinden değil)",
    "kind": "usb",
    "from": "lidar_usb.usb",
-   "to": "hub.p2",
+   "to": "jet.usb2",
    "conductors": [
     {
      "name": "USB",
      "from": "lidar_usb.usb",
-     "to": "hub.p2",
+     "to": "jet.usb2",
      "colour": "siyah"
     }
    ],
@@ -9437,14 +9615,14 @@
    "protection": {
     "device": "usb_port",
     "rating_a": 0.9,
-    "type": "USB port akım sınırı (0.9 A, tahmin)"
+    "type": "Jetson USB portu akım sınırı (0,9 A, tahmin)"
    },
    "i_typ_a": 0.23,
    "i_peak_a": 0.8,
    "colour_note": "siyah",
    "connectors": {
     "from": "adaptör USB soketi",
-    "to": "USB-A erkek"
+    "to": "USB-A erkek (Jetson portu)"
    },
    "glands": [
     "gl_front"
@@ -9452,38 +9630,73 @@
    "route": [
     [
      40,
-     60,
-     240.0
+     62,
+     240
+    ],
+    [
+     40,
+     62,
+     224
+    ],
+    [
+     20,
+     30,
+     214
     ],
     [
      -60,
-     -40,
-     240.0
+     -45,
+     208
     ],
     [
-     -170,
-     -95,
-     226
+     -110,
+     -72,
+     206
     ],
     [
-     -185,
-     -112,
-     226
+     -150,
+     -88,
+     205
+    ],
+    [
+     -150,
+     -111,
+     205
+    ],
+    [
+     -150,
+     -125,
+     198
+    ],
+    [
+     -150,
+     -128,
+     112
+    ],
+    [
+     -165,
+     -140,
+     104
     ],
     [
      -188,
-     -115,
-     104.0
+     -160,
+     104
     ],
     [
      -188,
-     -462,
-     104.0
+     -372,
+     104
     ],
     [
-     -129,
-     -462,
-     135
+     -109,
+     -372,
+     112
+    ],
+    [
+     -109,
+     -358,
+     118.4
     ]
    ],
    "path": [
@@ -9494,86 +9707,89 @@
     ],
     [
      40.0,
-     60.0,
+     62.0,
      240.0
+    ],
+    [
+     40.0,
+     62.0,
+     224.0
+    ],
+    [
+     20.0,
+     30.0,
+     214.0
     ],
     [
      -60.0,
-     -40.0,
-     240.0
+     -45.0,
+     208.0
     ],
     [
-     -170.0,
-     -95.0,
-     226.0
+     -110.0,
+     -72.0,
+     206.0
     ],
     [
-     -185.0,
-     -112.0,
-     226.0
+     -150.0,
+     -88.0,
+     205.0
     ],
     [
-     -188.0,
-     -115.0,
+     -150.0,
+     -111.0,
+     205.0
+    ],
+    [
+     -150.0,
+     -125.0,
+     198.0
+    ],
+    [
+     -150.0,
+     -128.0,
+     112.0
+    ],
+    [
+     -165.0,
+     -140.0,
      104.0
     ],
     [
      -188.0,
-     -462.0,
+     -160.0,
      104.0
     ],
     [
-     -129.0,
-     -462.0,
-     135.0
+     -188.0,
+     -372.0,
+     104.0
     ],
     [
-     -129.0,
-     -496.0,
-     117.6
+     -109.0,
+     -372.0,
+     112.0
+    ],
+    [
+     -109.0,
+     -358.0,
+     118.4
+    ],
+    [
+     -109.0,
+     -345.2,
+     118.4
     ]
    ],
-   "route_len_mm": 873,
-   "length_mm": 960,
-   "r_loop_mohm": 161.7,
+   "route_len_mm": 773,
+   "length_mm": 860,
+   "r_loop_mohm": 144.8,
    "stock_len_mm": null,
    "ties": [
     {
      "p": [
-      -44.9,
-      -24.9,
-      240.0
-     ],
-     "zone": "güverte altı"
-    },
-    {
-     "p": [
-      -166.6,
-      -93.3,
-      226.4
-     ],
-     "zone": "kutu duvarı"
-    },
-    {
-     "p": [
-      -187.9,
-      -114.9,
-      106.1
-     ],
-     "zone": "kutu zemini"
-    },
-    {
-     "p": [
       -188.0,
-      -235.0,
-      104.0
-     ],
-     "zone": "kutu zemini"
-    },
-    {
-     "p": [
-      -188.0,
-      -355.0,
+      -280.0,
       104.0
      ],
      "zone": "kutu zemini"
@@ -9585,15 +9801,15 @@
   },
   {
    "id": "U05",
-   "function_tr": "C922 kamera → hub port 1",
+   "function_tr": "C922 kamera → Jetson USB-A (usb3, doğrudan; hub üzerinden değil)",
    "kind": "usb",
    "from": "cam.usb",
-   "to": "hub.p1",
+   "to": "jet.usb3",
    "conductors": [
     {
      "name": "USB",
      "from": "cam.usb",
-     "to": "hub.p1",
+     "to": "jet.usb3",
      "colour": "siyah"
     }
    ],
@@ -9604,14 +9820,14 @@
    "protection": {
     "device": "usb_port",
     "rating_a": 0.5,
-    "type": "USB port akım sınırı (0.5 A, tahmin)"
+    "type": "Jetson USB portu akım sınırı (0,9 A, tahmin)"
    },
    "i_typ_a": 0.25,
    "i_peak_a": 0.5,
    "colour_note": "siyah",
    "connectors": {
     "from": "sabit kablo",
-    "to": "USB-A erkek"
+    "to": "USB-A erkek (Jetson portu)"
    },
    "glands": [
     "gl_cam",
@@ -9630,38 +9846,73 @@
     ],
     [
      40,
-     85,
-     240.0
+     88,
+     238
+    ],
+    [
+     30,
+     40,
+     222
+    ],
+    [
+     20,
+     0,
+     216
     ],
     [
      -60,
-     -40,
-     240.0
+     -48,
+     209
     ],
     [
-     -170,
-     -95,
-     226
-    ],
-    [
-     -185,
-     -112,
-     226
-    ],
-    [
-     -188,
-     -115,
-     104.0
-    ],
-    [
-     -188,
-     -462,
-     104.0
+     -110,
+     -72,
+     206
     ],
     [
      -150,
-     -462,
-     135
+     -88,
+     205
+    ],
+    [
+     -150,
+     -111,
+     205
+    ],
+    [
+     -150,
+     -125,
+     198
+    ],
+    [
+     -150,
+     -128,
+     112
+    ],
+    [
+     -165,
+     -140,
+     104
+    ],
+    [
+     -188,
+     -160,
+     104
+    ],
+    [
+     -188,
+     -380,
+     104
+    ],
+    [
+     -126,
+     -380,
+     106
+    ],
+    [
+     -126,
+     -358,
+     111
     ]
    ],
    "path": [
@@ -9682,86 +9933,89 @@
     ],
     [
      40.0,
-     85.0,
-     240.0
+     88.0,
+     238.0
+    ],
+    [
+     30.0,
+     40.0,
+     222.0
+    ],
+    [
+     20.0,
+     0.0,
+     216.0
     ],
     [
      -60.0,
-     -40.0,
-     240.0
+     -48.0,
+     209.0
     ],
     [
-     -170.0,
-     -95.0,
-     226.0
+     -110.0,
+     -72.0,
+     206.0
     ],
     [
-     -185.0,
-     -112.0,
-     226.0
+     -150.0,
+     -88.0,
+     205.0
     ],
     [
-     -188.0,
-     -115.0,
+     -150.0,
+     -111.0,
+     205.0
+    ],
+    [
+     -150.0,
+     -125.0,
+     198.0
+    ],
+    [
+     -150.0,
+     -128.0,
+     112.0
+    ],
+    [
+     -165.0,
+     -140.0,
      104.0
     ],
     [
      -188.0,
-     -462.0,
+     -160.0,
      104.0
     ],
     [
-     -150.0,
-     -462.0,
-     135.0
+     -188.0,
+     -380.0,
+     104.0
     ],
     [
-     -150.0,
-     -496.0,
-     117.6
+     -126.0,
+     -380.0,
+     106.0
+    ],
+    [
+     -126.0,
+     -358.0,
+     111.0
+    ],
+    [
+     -126.0,
+     -345.2,
+     111.0
     ]
    ],
-   "route_len_mm": 933,
-   "length_mm": 1030,
-   "r_loop_mohm": 438.8,
+   "route_len_mm": 850,
+   "length_mm": 940,
+   "r_loop_mohm": 400.4,
    "stock_len_mm": 1500,
    "ties": [
     {
      "p": [
-      -35.0,
-      -8.7,
-      240.0
-     ],
-     "zone": "güverte altı"
-    },
-    {
-     "p": [
-      -166.6,
-      -93.3,
-      226.4
-     ],
-     "zone": "kutu duvarı"
-    },
-    {
-     "p": [
-      -187.9,
-      -114.9,
-      106.1
-     ],
-     "zone": "kutu zemini"
-    },
-    {
-     "p": [
       -188.0,
-      -235.0,
-      104.0
-     ],
-     "zone": "kutu zemini"
-    },
-    {
-     "p": [
-      -188.0,
-      -355.0,
+      -280.0,
       104.0
      ],
      "zone": "kutu zemini"
@@ -9793,7 +10047,7 @@
    "protection": {
     "device": "usb_port",
     "rating_a": 0.5,
-    "type": "USB port akım sınırı (0.5 A, tahmin)"
+    "type": "USB port akım sınırı (0,5 A, tahmin)"
    },
    "i_typ_a": 0.15,
    "i_peak_a": 0.3,
@@ -9895,7 +10149,7 @@
    "protection": {
     "device": "usb_port",
     "rating_a": 0.5,
-    "type": "USB port akım sınırı (0.5 A, tahmin)"
+    "type": "USB port akım sınırı (0,5 A, tahmin)"
    },
    "i_typ_a": 0.015,
    "i_peak_a": 0.02,
@@ -9984,7 +10238,7 @@
     }
    ],
    "bom_no": null,
-   "notes": "Site diyagramı: BNO085 Nano'ya bağlı (görev metni \"IMU USB hub üzerinden\" diyor: Nano hub'a bağlı, çelişki not edildi). ~0,5 m I²C: 100 kHz ile başla. Alternatif: UART-RVC (100 Hz).",
+   "notes": "Site diyagramı: BNO085 Nano'ya bağlı (görev metni \"IMU USB hub üzerinden\" diyor: Nano hub'a bağlı, çelişki not edildi). ~0,5 m I²C: 100 kHz ile başla. Alternatif: UART-RVC (100 Hz). RİSK: Nano (ATmega328P, 2 kB SRAM) üzerinde BNO085 SH-2 sürücüsü bellek sınırında olabilir; Jetson I²C ya da UART-RVC seçeneği düşünülür (doğrulanmadı).",
    "collisions": []
   },
   {
@@ -10026,7 +10280,7 @@
    "protection": {
     "device": "usb_port",
     "rating_a": 0.5,
-    "type": "USB port akım sınırı (0.5 A, tahmin)"
+    "type": "USB port akım sınırı (0,5 A, tahmin)"
    },
    "i_typ_a": 0.01,
    "i_peak_a": 0.03,
@@ -10040,27 +10294,27 @@
     [
      40,
      -452,
-     104.0
+     104
     ],
     [
      -60,
      -452,
-     104.0
+     104
     ],
     [
      -188,
      -452,
-     104.0
+     104
     ],
     [
      -188,
-     -116,
-     104.0
+     -140,
+     104
     ],
     [
-     -160,
-     -112,
-     112
+     -165,
+     -126,
+     105
     ]
    ],
    "path": [
@@ -10086,13 +10340,13 @@
     ],
     [
      -188.0,
-     -116.0,
+     -140.0,
      104.0
     ],
     [
-     -160.0,
-     -112.0,
-     112.0
+     -165.0,
+     -126.0,
+     105.0
     ],
     [
      -163.8,
@@ -10100,9 +10354,9 @@
      106.5
     ]
    ],
-   "route_len_mm": 643,
-   "length_mm": 710,
-   "r_loop_mohm": 119.6,
+   "route_len_mm": 614,
+   "length_mm": 680,
+   "r_loop_mohm": 114.5,
    "stock_len_mm": null,
    "ties": [
     {
@@ -10173,7 +10427,7 @@
    "protection": {
     "device": "usb_port",
     "rating_a": 0.5,
-    "type": "USB port akım sınırı (0.5 A, tahmin)"
+    "type": "USB port akım sınırı (0,5 A, tahmin)"
    },
    "i_typ_a": 0.01,
    "i_peak_a": 0.03,
@@ -10320,7 +10574,7 @@
    "protection": {
     "device": "usb_port",
     "rating_a": 0.5,
-    "type": "USB port akım sınırı (0.5 A, tahmin)"
+    "type": "USB port akım sınırı (0,5 A, tahmin)"
    },
    "i_typ_a": 0.01,
    "i_peak_a": 0.03,
@@ -10463,39 +10717,54 @@
    ],
    "route": [
     [
-     -150,
-     90,
-     140
+     -146,
+     99,
+     136
     ],
     [
-     -90.0,
-     90,
+     -146,
+     99,
+     184
+    ],
+    [
+     -140,
+     82,
+     192
+    ],
+    [
+     -140,
+     20,
      200
     ],
     [
+     -145,
      -60,
-     60,
-     240.0
+     204
     ],
     [
-     -170,
-     -95,
-     226
+     -150,
+     -88,
+     205
     ],
     [
-     -185,
-     -112,
-     226
+     -150,
+     -111,
+     205
     ],
     [
-     -188,
-     -115,
-     104.0
-    ],
-    [
-     -188,
+     -150,
      -125,
-     104.0
+     198
+    ],
+    [
+     -150,
+     -128,
+     112
+    ],
+    [
+     -160,
+     -129,
+     104
     ]
    ],
    "path": [
@@ -10505,38 +10774,53 @@
      125.0
     ],
     [
-     -150.0,
-     90.0,
-     140.0
+     -146.0,
+     99.0,
+     136.0
     ],
     [
-     -90.0,
-     90.0,
+     -146.0,
+     99.0,
+     184.0
+    ],
+    [
+     -140.0,
+     82.0,
+     192.0
+    ],
+    [
+     -140.0,
+     20.0,
      200.0
     ],
     [
+     -145.0,
      -60.0,
-     60.0,
-     240.0
+     204.0
     ],
     [
-     -170.0,
-     -95.0,
-     226.0
+     -150.0,
+     -88.0,
+     205.0
     ],
     [
-     -185.0,
-     -112.0,
-     226.0
+     -150.0,
+     -111.0,
+     205.0
     ],
     [
-     -188.0,
-     -115.0,
-     104.0
-    ],
-    [
-     -188.0,
+     -150.0,
      -125.0,
+     198.0
+    ],
+    [
+     -150.0,
+     -128.0,
+     112.0
+    ],
+    [
+     -160.0,
+     -129.0,
      104.0
     ],
     [
@@ -10545,30 +10829,13 @@
      101.1
     ]
    ],
-   "route_len_mm": 521,
-   "length_mm": 580,
-   "r_loop_mohm": 155.4,
+   "route_len_mm": 404,
+   "length_mm": 450,
+   "r_loop_mohm": 120.6,
    "stock_len_mm": 2500,
-   "ties": [
-    {
-     "p": [
-      -129.3,
-      -37.6,
-      231.2
-     ],
-     "zone": "kutu duvarı"
-    },
-    {
-     "p": [
-      -187.9,
-      -114.9,
-      106.1
-     ],
-     "zone": "kutu zemini"
-    }
-   ],
+   "ties": [],
    "bom_no": "10",
-   "notes": "Başlık gövde ön yüzündeki delikte; kablo gövde yüzeyinden güverte altına çıkar. Artan ~1,7 m kutu içinde halka yapılıp bağlanır (kesilmez: koaksiyel).",
+   "notes": "Transdüser gövde ön yüzündeki delikte; kablo gövde kabuğuna girmez: ön yüzün dışından yukarı çıkar, gövde üstünden güverte altına geçer, ön duvar rakoruyla (gl_front) kutuya girer. Artan boy kutu içinde halka yapılıp bağlanır (kesilmez: koaksiyel).",
    "collisions": [],
    "excess_mm": 1920
   },
@@ -10608,38 +10875,58 @@
    "route": [
     [
      0,
-     90,
-     140
+     99,
+     132
     ],
     [
-     0.0,
-     90,
-     200
+     0,
+     99,
+     184
     ],
     [
-     -60,
-     60,
-     240.0
+     -20,
+     80,
+     194
+    ],
+    [
+     -70,
+     -30,
+     203
+    ],
+    [
+     -110,
+     -72,
+     206
+    ],
+    [
+     -150,
+     -88,
+     205
+    ],
+    [
+     -150,
+     -111,
+     205
+    ],
+    [
+     -150,
+     -125,
+     198
+    ],
+    [
+     -150,
+     -128,
+     112
+    ],
+    [
+     -162,
+     -150,
+     104
     ],
     [
      -170,
-     -95,
-     226
-    ],
-    [
-     -185,
-     -112,
-     226
-    ],
-    [
-     -188,
-     -115,
-     104.0
-    ],
-    [
-     -188,
-     -160,
-     104.0
+     -165,
+     102
     ]
    ],
    "path": [
@@ -10650,38 +10937,58 @@
     ],
     [
      0.0,
-     90.0,
-     140.0
+     99.0,
+     132.0
     ],
     [
      0.0,
-     90.0,
-     200.0
+     99.0,
+     184.0
     ],
     [
-     -60.0,
-     60.0,
-     240.0
+     -20.0,
+     80.0,
+     194.0
+    ],
+    [
+     -70.0,
+     -30.0,
+     203.0
+    ],
+    [
+     -110.0,
+     -72.0,
+     206.0
+    ],
+    [
+     -150.0,
+     -88.0,
+     205.0
+    ],
+    [
+     -150.0,
+     -111.0,
+     205.0
+    ],
+    [
+     -150.0,
+     -125.0,
+     198.0
+    ],
+    [
+     -150.0,
+     -128.0,
+     112.0
+    ],
+    [
+     -162.0,
+     -150.0,
+     104.0
     ],
     [
      -170.0,
-     -95.0,
-     226.0
-    ],
-    [
-     -185.0,
-     -112.0,
-     226.0
-    ],
-    [
-     -188.0,
-     -115.0,
-     104.0
-    ],
-    [
-     -188.0,
-     -160.0,
-     104.0
+     -165.0,
+     102.0
     ],
     [
      -175.6,
@@ -10689,30 +10996,13 @@
      101.1
     ]
    ],
-   "route_len_mm": 548,
-   "length_mm": 610,
-   "r_loop_mohm": 163.5,
+   "route_len_mm": 486,
+   "length_mm": 540,
+   "r_loop_mohm": 144.7,
    "stock_len_mm": 2500,
-   "ties": [
-    {
-     "p": [
-      -129.3,
-      -37.6,
-      231.2
-     ],
-     "zone": "kutu duvarı"
-    },
-    {
-     "p": [
-      -187.9,
-      -114.9,
-      106.1
-     ],
-     "zone": "kutu zemini"
-    }
-   ],
+   "ties": [],
    "bom_no": "10",
-   "notes": "Başlık gövde ön yüzündeki delikte; kablo gövde yüzeyinden güverte altına çıkar. Artan ~1,7 m kutu içinde halka yapılıp bağlanır (kesilmez: koaksiyel).",
+   "notes": "Transdüser gövde ön yüzündeki delikte; kablo gövde kabuğuna girmez: ön yüzün dışından yukarı çıkar, gövde üstünden güverte altına geçer, ön duvar rakoruyla (gl_front) kutuya girer. Artan boy kutu içinde halka yapılıp bağlanır (kesilmez: koaksiyel).",
    "collisions": [],
    "excess_mm": 1890
   },
@@ -10751,39 +11041,69 @@
    ],
    "route": [
     [
-     150,
-     90,
-     140
+     146,
+     99,
+     136
     ],
     [
-     90.0,
-     90,
+     146,
+     99,
+     184
+    ],
+    [
+     146,
+     30,
+     196
+    ],
+    [
+     146,
+     -20,
      200
     ],
     [
+     100,
+     -40,
+     203
+    ],
+    [
      -60,
-     60,
-     240.0
+     -55,
+     205
     ],
     [
-     -170,
-     -95,
-     226
+     -110,
+     -72,
+     206
     ],
     [
-     -185,
-     -112,
-     226
+     -150,
+     -88,
+     205
     ],
     [
-     -188,
-     -115,
-     104.0
+     -150,
+     -111,
+     205
     ],
     [
-     -188,
+     -150,
+     -125,
+     198
+    ],
+    [
+     -150,
+     -128,
+     112
+    ],
+    [
+     -165,
+     -140,
+     104
+    ],
+    [
+     -172,
      -195,
-     104.0
+     103
     ]
    ],
    "path": [
@@ -10793,39 +11113,69 @@
      125.0
     ],
     [
-     150.0,
-     90.0,
-     140.0
+     146.0,
+     99.0,
+     136.0
     ],
     [
-     90.0,
-     90.0,
+     146.0,
+     99.0,
+     184.0
+    ],
+    [
+     146.0,
+     30.0,
+     196.0
+    ],
+    [
+     146.0,
+     -20.0,
      200.0
     ],
     [
+     100.0,
+     -40.0,
+     203.0
+    ],
+    [
      -60.0,
-     60.0,
-     240.0
+     -55.0,
+     205.0
     ],
     [
-     -170.0,
-     -95.0,
-     226.0
+     -110.0,
+     -72.0,
+     206.0
     ],
     [
-     -185.0,
-     -112.0,
-     226.0
+     -150.0,
+     -88.0,
+     205.0
     ],
     [
-     -188.0,
-     -115.0,
+     -150.0,
+     -111.0,
+     205.0
+    ],
+    [
+     -150.0,
+     -125.0,
+     198.0
+    ],
+    [
+     -150.0,
+     -128.0,
+     112.0
+    ],
+    [
+     -165.0,
+     -140.0,
      104.0
     ],
     [
-     -188.0,
+     -172.0,
      -195.0,
-     104.0
+     103.0
     ],
     [
      -175.6,
@@ -10833,38 +11183,13 @@
      101.1
     ]
    ],
-   "route_len_mm": 691,
+   "route_len_mm": 694,
    "length_mm": 770,
    "r_loop_mohm": 206.4,
    "stock_len_mm": 2500,
-   "ties": [
-    {
-     "p": [
-      -23.8,
-      67.2,
-      230.4
-     ],
-     "zone": "kutu duvarı"
-    },
-    {
-     "p": [
-      -129.3,
-      -37.6,
-      231.2
-     ],
-     "zone": "kutu duvarı"
-    },
-    {
-     "p": [
-      -187.9,
-      -114.9,
-      106.1
-     ],
-     "zone": "kutu zemini"
-    }
-   ],
+   "ties": [],
    "bom_no": "10",
-   "notes": "Başlık gövde ön yüzündeki delikte; kablo gövde yüzeyinden güverte altına çıkar. Artan ~1,7 m kutu içinde halka yapılıp bağlanır (kesilmez: koaksiyel).",
+   "notes": "Transdüser gövde ön yüzündeki delikte; kablo gövde kabuğuna girmez: ön yüzün dışından yukarı çıkar, gövde üstünden güverte altına geçer, ön duvar rakoruyla (gl_front) kutuya girer. Artan boy kutu içinde halka yapılıp bağlanır (kesilmez: koaksiyel).",
    "collisions": [],
    "excess_mm": 1730
   },
@@ -10895,7 +11220,7 @@
    "protection": {
     "device": "usb_port",
     "rating_a": 0.5,
-    "type": "USB port akım sınırı (0.5 A, tahmin)"
+    "type": "USB port akım sınırı (0,5 A, tahmin)"
    },
    "i_typ_a": 0.0,
    "i_peak_a": 0.005,
@@ -10981,7 +11306,7 @@
    "protection": {
     "device": "usb_port",
     "rating_a": 0.5,
-    "type": "USB port akım sınırı (0.5 A, tahmin)"
+    "type": "USB port akım sınırı (0,5 A, tahmin)"
    },
    "i_typ_a": 0.0,
    "i_peak_a": 0.075,
@@ -11067,7 +11392,7 @@
    "protection": {
     "device": "usb_port",
     "rating_a": 0.5,
-    "type": "USB port akım sınırı (0.5 A, tahmin)"
+    "type": "USB port akım sınırı (0,5 A, tahmin)"
    },
    "i_typ_a": 0.0,
    "i_peak_a": 0.075,
@@ -11147,7 +11472,7 @@
    "protection": {
     "device": "usb_port",
     "rating_a": 0.5,
-    "type": "USB port akım sınırı (0.5 A, tahmin)"
+    "type": "USB port akım sınırı (0,5 A, tahmin)"
    },
    "i_typ_a": 0.0,
    "i_peak_a": 0.005,
@@ -11270,7 +11595,8 @@
    "protects": [
     "P07",
     "P08"
-   ]
+   ],
+   "note": "En az 58 V DC anmalı sigorta + yuva (standart ATC/ATO 32 V DC: 30-42 V barada kullanılmaz); datasheet ile doğrulanacak."
   },
   {
    "id": "fuse_lm24",
@@ -11279,7 +11605,8 @@
    "protects": [
     "P09",
     "P10"
-   ]
+   ],
+   "note": "En az 58 V DC anmalı sigorta + yuva (standart ATC/ATO 32 V DC: 30-42 V barada kullanılmaz); datasheet ile doğrulanacak."
   },
   {
    "id": "fuse_lm12",
@@ -11290,7 +11617,8 @@
     "P12",
     "P13",
     "P14"
-   ]
+   ],
+   "note": "En az 58 V DC anmalı sigorta + yuva (standart ATC/ATO 32 V DC: 30-42 V barada kullanılmaz); datasheet ile doğrulanacak."
   },
   {
    "id": "usb_port",
@@ -11315,7 +11643,7 @@
     "S13",
     "S14"
    ],
-   "note": "Elektronik sınır, doğrulanmadı."
+   "note": "Elektronik sınır, doğrulanmadı. Lidar (U04) ve kamera (U05) ayrı Jetson portlarında; hub portu yalnız küçük yükleri taşır."
   }
  ],
  "external": [
@@ -11358,7 +11686,7 @@
   "GLB yerel çerçevesi: x sağ, y ön, z yukarı, mm; layout parçalarında dünya = T(centre) · R_ZXY(rx,ry,rz) · S(size/CAT) · (yerel - GLB kutu merkezi). Fixed parçalarda dünya = origin + R · (scale ⊙ yerel).",
   "Hoverboard ana kartı (hbmb) defaults() içinde yok: gövdenin sol yarısında (-150, 0, 88) varsayıldı.",
   "Sonar kartı başlık sırası (5V, Trig, Echo, GND) ve Nano pin sırası Arduino Nano pin şemasından; model pinleri geneldir.",
-  "BNO085 (1) Nano'ya I²C ile bağlandı (site diyagramı). Görev metni \"IMU USB hub üzerinden\" diyor: Nano hub'a bağlı olduğu için IMU dolaylı olarak hub üzerinden; ikinci BNO085 yedek, bağlı değil.",
+  "BNO085 (1) Nano'ya I²C ile bağlandı (site diyagramı). Görev metni \"IMU USB hub üzerinden\" diyor: Nano hub'a bağlı olduğu için IMU dolaylı olarak hub üzerinden; ikinci BNO085 yedek, bağlı değil. RİSK (doğrulanmadı): BNO085 SH-2 protokolü I²C'de büyük paket arabelleği ister; ATmega328P'nin 2 kB SRAM'i sonar, düğme ve röle koduyla birlikte yetmeyebilir. Seçenekler: BNO085'i Jetson I²C'sine bağlamak, UART-RVC modunda CP2102 üzerinden okumak ya da daha büyük bir MCU (ör. RP2040).",
   "Sonar transdüserleri gövde ön yüzünde; 2,5 m stok koaksiyel kablolar kesilmez, kutu içinde halka yapılır.",
   "Kontaktör 36-42 V DC kesme değeri doğrulanmadı: üç ana kontak seri. Yalnızca + hattı anahtarlanır, 0 V sürekli.",
   "Jetson, 24 V bobin çevirici ve 12 V yardımcı çevirici kontaktörden ÖNCE baraya bağlı: acil stop yalnız motor gücünü keser (site kararı).",
@@ -11370,7 +11698,7 @@
   "Jetson sigortası (5 A) Pololu'nun 36 V giriş tarafındadır; 12 V çıkış tarafını Pololu'nun kendi akım sınırı korur.",
   "robot, dir_robot, path ve ties yalnızca sim3d.html defaults() yerleşimi için geçerlidir. Parçalar taşınırsa simülatör bunları local + yerleşim formülünden yeniden hesaplamalıdır.",
   "Lidar USB adaptörünün kutudan çıkıp çıkmadığı doğrulanmadı; güverte altında sanal parça (lidar_usb).",
-  "Hub'ın harici besleme girişi doğrulanmadı: tüm USB yükü tek Jetson portundan (power.json usb_budget).",
+  "Lidar (U04) ve kamera (U05) doğrudan Jetson USB-A portlarına (usb2, usb3) takılı; hub'da yalnız küçük yükler kalır (power.json usb_budget). Hub'ın harici besleme girişi doğrulanmadı.",
   "MCB ve kontaktör DIN rayına takılı varsayıldı; sim3d defaults() onları doğrudan tabana koyar (görsel fark 7,5 mm).",
   "GNSS kablosunun ucundaki konnektör doğrulanmadı; CP2102'ye ek kabloyla (lehim + makaron) bağlanır."
  ]

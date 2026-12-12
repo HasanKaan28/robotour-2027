@@ -1,8 +1,10 @@
-# sim3d module contract (v1.1)
+# sim3d module contract (v1.2)
 
 `sim3d.html` is the core. Four ES modules plug into it through one `ctx` object. Builders work only in their own files under `sim/` and **never edit `sim3d.html`**. If a hook is missing, ask the architect for a core change; do not patch around it.
 
 v1.1 (integration): hard-brake option on `setCmd`, `setPowerCut`, speed cap 0 = hold, payload kind, `ctx.rngFor`, page modes and `ui.addPanel` mode tags, `#oztest` covers the modules, `mod=` and `direnc=` flags, harness and pathQuery details written down (marked **v1.1** below).
+
+v1.2 (verification round 1): race team interventions (carry-back / restart, new `race:event` type `team_intervention`), `autonomy.resume()`, `harness.resetRun()`, `course.gnssClassAt()`, page seed in race reports, cleanup of race actors and drawings when leaving the course (marked **v1.2** below).
 
 | Module | File | Owns |
 | --- | --- | --- |
@@ -237,7 +239,7 @@ UI rules:
 | `autonomy:arrived` | `{ zone: 'L'|'U'|'S', t, est: {x, y} }`: the robot's arrival signal (lamp/siren) | autonomy |
 | `autonomy:decision` | `{ repeat: bool, t }` | autonomy |
 | `autonomy:stop` | `{ reason, t }` (voluntary stop with indication) | autonomy |
-| `race:event` | `{ t_s, type, data }`, types exactly as rules2026 `sim_interface`: `round_start, qr_loading_entered, enter_semi, enter_autonomous, zone_enter, arrival_signal, load_done, qr_unloading_entered, unload_done, repeat_decision, return_service, penalty, estop, voluntary_stop, attempt_end, round_end` | race |
+| `race:event` | `{ t_s, type, data }`, types as rules2026 `sim_interface`: `round_start, qr_loading_entered, enter_semi, enter_autonomous, zone_enter, arrival_signal, load_done, qr_unloading_entered, unload_done, repeat_decision, return_service, penalty, estop, voluntary_stop, attempt_end, round_end`; **v1.2** plus `team_intervention` `{ why, zone: 'S'\|'SEMI', n, carried, dist_m, hold_s, est }` (not in sim_interface: the rules allow it, the data file has no event for it) | race |
 
 Module-to-module events carry the module id as prefix. Do not emit core events yourself.
 
@@ -267,7 +269,8 @@ setWeather(id)                        // v1.1 (extension): 'gunesli'|'bulutlu'|'
 startPose(roundId) -> { x, y, yaw }   // Home, facing the first leg
 camera('harita'|'takip'|'hakem'|'serbest')   // the course owns camera.near/far and fog per frame while active (no core view hook needed)
 surfaceAt(x, y) -> { kind, osm_surface, mu, crr, onPath, verge }   // realism.json surfaces table + weather
-canopyAt(x, y) -> 'open'|'stromovka'|'avenue'|'dense'   // realism interface_for_sim.course_link fallbacks
+canopyAt(x, y) -> 'open'|'stromovka'|'avenue'|'dense'   // realism interface_for_sim.course_link fallbacks (tree cover)
+gnssClassAt(x, y) -> same classes        // v1.2: GNSS error class (stromovka inside the polygon, open on plazas)
 trafficKindAt(x, y) -> 'main_avenue'|'side_path'|'near_restaurant_or_planetarium'
 obstacles                             // ray.index of all static prims (also registered as source 'course')
 proposePoints(rng, n) -> [{ x, y, node }]   // extra-test loading/unloading candidates, status 'proposed'
@@ -278,11 +281,14 @@ report() -> { ok, ways, prims, drawCalls, … }
 
 ```js
 power() -> { soc, v_pack, v_bus, i_pack, p_w, wh_used, pack: id, vcap_mps, vcap_reason, jetson_ok, board_on, contactor, motor_power, est: true, … }
-setPack(id), setSoc(soc)              // e.g. '4.4Ah' | '5.2Ah' from power.json packs
+setPack(id), setSoc(soc)              // e.g. '4.4Ah' | '5.2Ah' from power.json packs; v1.2: setSoc also restarts the Wh/Ah meters
+resetRun({ soc?, pack? }) -> { pack, soc }   // v1.2: full electrical reset (BMS, board latch, Jetson boot, swap, e-stop loop, counters,
+                                      // Wh); soc/pack null = the user's choice (#soc/#paket flag or the Elektrik panel). Race calls it
+                                      // before the first round of every run (a day run keeps the pack between rounds)
 swapPack()                            // pack swap between rounds (reboots the Jetson in the model)
 powerButton()                         // v1.1: EFeru board power button (latched off after an e-stop; drive-off and round_start press it)
 estop: { press(), release(), pressed } // v1.1: virtual mushroom -> contactor -> robot.setEstop
-cables: { visible, setVisible(on), list(), select(id), route(id), anchor(connectorId) -> { pos, dir }, rebuild() }   // tube meshes in robot.group
+cables: { visible, setVisible(on), list(), select(id), route(id), points(id), anchor(connectorId) -> { pos, dir }, rebuild() }   // tube meshes in robot.group; v1.2 points(id): built polyline (robot frame)
 catalog                               // parsed catalog.json
 report() -> { ok, wh_used, soc_end, min_v, brownouts, cable_count, unmatched_instances, … }
 ```
@@ -296,6 +302,8 @@ start(opts)                           // opts: { round, seed, headless, flags, s
                                       // v1.1: sensor noise streams use opts.seed (ctx.rngFor), so race batch seeds change it too
 setFault(dev, on)                     // v1.1: 'gnss'|'imu'|'odom'|'lidar'|'camera'|'sonar' stops publishing (race 'Ek testler' faults)
 stop(reason)
+resume({ qrL, qrU, loaded, delivery, t_round })   // v1.2: restart after a team intervention: keeps goals, delivery, payload and the
+                                      // noise streams; estimator, heading alignment, route and give-up timers start again
 enterQR(qrString, kind: 'L'|'U')      // the team (L) / organiser (U) enters a QR; parsed with rules2026 qr.parser_regex
 loadDone(), unloadDone()              // referee pressed the green button / took the keg
 status() -> { mode: 'idle'|'run'|'wait_load'|'wait_unload'|'returning'|'stopped'|'fault', behaviour, goal, est: { x, y, yaw, cov_xx, cov_yy }, err_m }
@@ -317,6 +325,8 @@ log() -> [{ t_s, type, data }]        // the rules2026 event log
 scenarios: { presets: [], list(), save(s), load(id) }   // "Ek testler": presets + custom, ctx.store 'race-v1'
 report() -> { ok, round, score, published_style, stages: [], penalties: [], end_reason, events: [], timeline: { loading_s, unloading_s, return_s }, distance_m, … }
 ```
+
+**v1.2 decisions.** Team intervention (rules2026 assistance `carry_back_from_semi_autonomous`, `self_return_and_resume`, both rule/high): a stop, contact, off-path or stall in the service area or the semi-autonomous ring no longer ends the attempt; the team carries the robot to the start (1 m/s) and restarts it after `intervention_s` (estimate, default 60 s), at most `maxInterventions` (estimate, 5) times. Contact in the service area: no penalty (estimate of judge practice); contact in the semi ring: −5 and carry-back (our reading of both rules). Carrying never earns the return points; +10 needs phase `after_delivery` or `returning`. Off-path is judged outside the service area (semi ring included); polygon tolerance ≥ 2 m (polygon ±2 m); +0,5 m off-path tolerance where the width is a default estimate; borderline rulings are flagged as estimates. Our team can accuse a blocking rival (`race.accuse()`), 3rd false accusation ends our attempt. The main button always runs the standard round (`tam_tur_2026`). Leaving to Tasarım, drive off, or the test course removes `race-actors` and the zone drawings (finished runs too); autonomy hides its drawing. Reports carry `page_seed` (= `ctx.seed`, course scatter) next to the run seed. Autonomy's GNSS class comes from `course.gnssClassAt` (stromovka inside the competition polygon, open on plazas, tree-cover class outside); `course.canopyAt` stays the tree-cover raster for camera shade.
 
 **v1.1 decisions.** The referee keeps the rules-spec service area (35 m circle around Home, semi-autonomous ring 35–50 m, both estimates); `course.serviceArea` (derived from Istrobotics standing positions) is drawn as a visual hint and used by autonomy only for its own metrics. The keg/can category passes its kind to `setPayload`. Race calls `course.setWeather` with the round weather and logs `harness:fault`. A referee stop is released at round start; harness presses the board power button on round_start and on e-stop release.
 

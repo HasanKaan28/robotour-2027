@@ -321,6 +321,8 @@ export function createWiring3D(ctx, W, extra) {
   function tieMount(t) {
     const p = t.p;
     if (t.zone === 'güverte altı') return { pos: [p[0], p[1], G.boxZ1], rot: [Math.PI, 0, 0] };
+    // under a 20x20 top profile (bottom face at boxZ1 - 20): tie base on the profile's lower slot face
+    if (t.zone === 'profil altı') return { pos: [p[0], p[1], G.boxZ1 - 20], rot: [Math.PI, 0, 0] };
     if (t.zone === 'kutu duvarı') {
       const walls = [
         { d: Math.abs(p[0] - (-G.cw / 2 + 6)), pos: [-G.cw / 2 + 6, p[1], p[2]], rot: [0, Math.PI / 2, 0] },

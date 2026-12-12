@@ -185,13 +185,19 @@ export class SensorSuite {
   /** Local time of day in minutes (sun position). */
   timeMin() { return (this.W.timeMin0 || 600) + this.t / 60; }
 
-  /** Canopy class at the true position (course.canopyAt if present; stack.canopy overrides). */
+  /** GNSS canopy class at the true position (course.gnssClassAt, else canopyAt; stack.canopy overrides). */
   canopyAt(x, y) {
     const ov = this.C.canopy;
     if (ov && ov !== 'auto') return ov;
     const c = this.ctx.mods.course;
-    const v = c && typeof c.canopyAt === 'function' ? c.canopyAt(x, y) : null;
+    const v = c && typeof c.gnssClassAt === 'function' ? c.gnssClassAt(x, y) : c && typeof c.canopyAt === 'function' ? c.canopyAt(x, y) : null;
     return this.C.gnss.classes[v] ? v : this.C.gnss.defClass;
+  }
+  /** Tree cover for the camera shade model (course.canopyAt raster; the GNSS override does not change shade). */
+  shadeAt(x, y) {
+    const c = this.ctx.mods.course;
+    const v = c && typeof c.canopyAt === 'function' ? c.canopyAt(x, y) : null;
+    return v || this.canopyCls;
   }
 
   /** One 50 Hz tick. Fills this.out with the latest records and sets the *New flags. */
@@ -201,7 +207,7 @@ export class SensorSuite {
     const xm = P.x / 1000, ym = P.y / 1000, psi = P.yaw;
     const o = this.out; o.gnssNew = false; o.camNew = false; o.lidarNew = false; o.sonarNew = -1;
     // slow environment lookups (1–2 Hz)
-    if (this.t >= this.canT) { this.canopyCls = this.canopyAt(P.x, P.y); this.canT = this.t + 1; }
+    if (this.t >= this.canT) { this.canopyCls = this.canopyAt(P.x, P.y); this.shadeCls = this.shadeAt(P.x, P.y); this.canT = this.t + 1; }
     if (this.t >= this.surfT) { this.updateSurface(xm, ym); this.surfT = this.t + 0.5; }
     const F = this.fault;
     if (!F.imu) this.imuTick(dt, psi, st);
@@ -427,7 +433,7 @@ export class SensorSuite {
       verge = q.way.kind === 'pedestrian' ? 'paved' : 'grass';
       const base = C.base[surfKey + '|' + verge] ?? C.base.default ?? 0.75;
       // shadows: canopy mean × spatial pattern (5 m cells), hardness from weather
-      const mean = this.C.shadowMean[this.canopyCls] ?? 0.25;
+      const mean = this.C.shadowMean[this.shadeCls || this.canopyCls] ?? 0.25;
       const sh = Math.min(1, Math.max(0, mean + (valueNoise(xm, ym, 5, this.shadowSeed) - 0.5) * mean * 1.6));
       if (S.lastShadow !== null && Math.abs(sh - S.lastShadow) > 0.3) S.ae = C.aeRec;
       S.lastShadow = sh;

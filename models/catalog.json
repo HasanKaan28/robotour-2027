@@ -1272,7 +1272,7 @@
    "datasheet": [
     "https://www.adafruit.com/product/4754"
    ],
-   "hazirlik": "Kauçuk takozlu; manyetik kalibrasyon yarış alanında motorlar açıkken yapılır; yedek BNO085 aynı kodla denenmiş.",
+   "hazirlik": "Kauçuk takozlu; manyetik kalibrasyon yarış alanında motorlar açıkken yapılır; yedek BNO085 aynı kodla denenmiş. Nano (ATmega328P, 2 kB SRAM) ile I²C SH-2 sürücüsünü masa başında deneyin; bellek yetmezse Jetson I²C ya da UART-RVC (CP2102 üzerinden) kullanılır.",
    "note_site": "KDV hariç birim fiyat, 7.395 adet stokta. İkincisi yedek: Unidroids'in IMU'su yarıştan 14 gün önce bozuldu. olx.ba'da BNO085 ve BNO055 ilanı yok"
   },
   {
@@ -1500,7 +1500,7 @@
    "part_ids": [
     "fuseh"
    ],
-   "name_tr": "Hat içi bıçak sigorta yuvası (ATC/ATO) + sigortalar 5 A, 1 A, 2 A ve yedekleri",
+   "name_tr": "Hat içi sigorta yuvası + sigortalar 5 A, 1 A, 2 A ve yedekleri (en az 58 V DC anmalı)",
    "category": "Güvenlik",
    "qty": 3,
    "price_km": null,
@@ -1512,7 +1512,7 @@
    "level": "estimate",
    "specs": {
     "interface": null,
-    "voltage": null,
+    "voltage": "≥58 V DC (doğrulanacak)",
     "current_a": null,
     "power_w": null,
     "rate": null,
@@ -1521,11 +1521,11 @@
     "ip": null,
     "rating": "5 A (Jetson), 1 A (bobin), 2 A (siren/lamba)",
     "efficiency": null,
-    "note": null,
+    "note": "Standart ATC/ATO bıçak sigortalar 32 V DC anmalıdır; 30-42 V barada kullanılmaz. 58 V DC MINI bıçak sigorta + yuvası ya da DC değerli MIDI/seramik sigorta; datasheet ile doğrulanacak.",
     "other": {}
    },
    "datasheet": [],
-   "hazirlik": "Her değerden 2 yedek sigorta çantada.",
+   "hazirlik": "Sigorta ve yuvaların DC anma gerilimi en az 58 V (etikette ve datasheet'te bakılır). Her değerden 2 yedek sigorta çantada.",
    "note_site": null,
    "wiring": [
     "P07",

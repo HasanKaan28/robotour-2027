@@ -1705,14 +1705,14 @@
   "layout": "two front 10\" hub motors (EFeru FOC, speed mode over UART), 200 mm swivel caster at the rear",
   "wheel_radius_m": {
    "value": 0.125,
-   "min": 0.12,
+   "min": 0.08,
    "max": 0.13,
    "unit": "m",
-   "basis": "distributor",
+   "basis": "estimate",
    "src": [
     "S_PARTS"
    ],
-   "note": "parts.json hbWheel l=250 mm (tyre 10x2.125); pressure changes the rolling radius"
+   "note": "parts.json hbWheel l=250 mm (tyre 10x2.125); pressure changes the rolling radius. Estimate: the wheel is not chosen yet. The site BOM prefers an 8.5 inch hoverboard (r ~0.108 m), 6.5 inch is acceptable (r ~0.083 m); 10 inch gives 0.125 m. Range widened to 0.08-0.13 m"
   },
   "track_width_m": {
    "value": 0.53,
@@ -1939,7 +1939,7 @@
     "S_BEST"
    ],
    "example": "asphalt crr 0.012: decel ~0.12 m/s^2 -> from 1.2 m/s about 6 m to stop. Verify on the robot; if true, the e-stop needs a braking path (e.g. software stop first, or short the phases)",
-   "note": "derived from the site wiring (contactor cuts the motor board). Unverified physics of an unpowered FOC board; treat as an important test item"
+   "note": "derived from the site wiring (contactor cuts the motor board). Unverified physics of an unpowered FOC board; treat as an important test item. Open design question: the design has no brake on the e-stop path; test stop distance from 1 m/s and roll-away on a slope with the e-stop pressed (models/HAZIRLIK.md)"
   },
   "regen_braking_note": "EFeru braking is always regenerative; a BMS may trip on full charge downhill (analiz/05). Model: if battery SOC > 0.95 and decel > 1 m/s^2 for > 1 s, p_bms_trip = 0.1 (estimate)",
   "battery": {
@@ -3525,7 +3525,7 @@
   "course_link": {
    "file": "course2026.json (schema robotour-course/1, sibling deliverable). Ways carry: id, uid, kind, surface (OSM string or null), width_m, width_src, routable, pts (x east, y north, m). Areas carry kind in {building, grass, plaza, wood, water, playground}. No canopy, verge or traffic class exists there, so use these fallbacks:",
    "surface": "way.surface, else surfaces.surface_default (sett)",
-   "canopy_class": "stromovka by default; avenue if the way runs within 8 m of an area kind=wood or of >=3 tree points per 50 m; open on plazas (inside an area kind=plaza); dense only as an extra test. Real canopy is not in any data source (course2026.md: only 5 single trees mapped)",
+   "canopy_class": "stromovka by default; avenue if the way runs within 8 m of an area kind=wood or of >=3 tree points per 50 m; open on plazas (inside an area kind=plaza); dense only as an extra test. Real canopy is not in any data source (course2026.md: only 5 single trees mapped). GNSS error class (course.gnssClassAt): stromovka on every path inside the competition polygon, because that class is calibrated on robot runs on these same paths and the tree-cover rule above marks almost the whole area avenue; avenue/dense only outside the polygon or as extra tests. The tree-cover class still drives the camera shade model",
    "verge": "grass by default (course meta ground_default kind=grass); paved if the way lies inside an area kind=plaza or kind=pedestrian; leaf_litter if canopy_class is avenue or dense and the season is autumn (option)",
    "traffic_kind": "pedestrian or plaza -> near_restaurant_or_planetarium; footway with width_m >= 4 or surface asphalt -> main_avenue; others -> side_path",
    "width_m": "way.width_m (mostly default estimates in course2026.json)"

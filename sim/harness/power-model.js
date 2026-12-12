@@ -100,7 +100,7 @@ export function createPowerModel(P, W) {
     { id: 'pololu', name: 'Pololu 12 V çıkışı', rating: conv.pololu ? conv.pololu.i_out_max_a : 4.5, src: 'power.json' },
     { id: 'fuse_lm24', name: 'Sigorta 1 A (bobin kolu)', rating: prot.fuse_lm24 ? prot.fuse_lm24.rating_a : 1, src: 'wiring.json' },
     { id: 'fuse_lm12', name: 'Sigorta 2 A (siren/lamba)', rating: prot.fuse_lm12 ? prot.fuse_lm12.rating_a : 2, src: 'wiring.json' },
-    { id: 'usb', name: 'Jetson USB portu (tahmin 0,9 A)', rating: prot.usb_port ? prot.usb_port.rating_a : 0.9, src: 'wiring.json (tahmin)' }
+    { id: 'usb', name: 'Jetson USB portu, hub (tahmin 0,9 A)', rating: prot.usb_port ? prot.usb_port.rating_a : 0.9, src: 'wiring.json (tahmin)' }
   ];
 
   // Cumulative ∫ OCV_cell ds on a fine grid: energy between two SoC values without loss terms.
@@ -167,8 +167,8 @@ export function createPowerModel(P, W) {
     const busUp = st.bmsOn && st.swapT <= 0;
     const jetOn = busUp && st.jetPowered;
     const booting = st.jetBoot > 0;
-    // 5 V USB: every device on the hub, powered from the Jetson's 5 V
-    let p5 = 0;
+    // 5 V USB from the Jetson's 5 V: lidar and camera on their own ports (wiring U04/U05), the rest on the hub port
+    let p5 = 0, p5hub = 0;
     if (jetOn) {
       for (const l of P.loads) {
         if (l.rail !== 'v5_usb') continue;
@@ -179,6 +179,7 @@ export function createPowerModel(P, W) {
           p = on ? l.peak_w : l.idle_w;
         }
         p5 += p;
+        if (l.id !== 'lidar' && l.id !== 'cam') p5hub += p;
       }
     }
     const pJet = jetOn ? (booting ? L('jet', 'idle_w') : L('jet', 'typ_w')) : 0;
@@ -193,7 +194,7 @@ export function createPowerModel(P, W) {
       else pAux = L('siren', 'typ_w') + L('lamp', 'typ_w');
     }
     const pLm12In = busUp ? pAux / conv.lm12.eff + conv.lm12.p_quiescent_w : 0;
-    R.p5 = p5; R.pJet = pJet; R.p12j = p12j; R.pPololuIn = pPololuIn; R.pCoil = pCoil; R.pLm24In = pLm24In; R.pAux = pAux; R.pLm12In = pLm12In;
+    R.p5 = p5; R.p5hub = p5hub; R.pJet = pJet; R.p12j = p12j; R.pPololuIn = pPololuIn; R.pCoil = pCoil; R.pLm24In = pLm24In; R.pAux = pAux; R.pLm12In = pLm12In;
     R.busHotel = pPololuIn + pLm24In + pLm12In;
     R.coilOn = coilOn; R.jetOn = jetOn; R.busUp = busUp;
     return R;
@@ -237,9 +238,9 @@ export function createPowerModel(P, W) {
       bus36: st.vBus, mot36: st.contactor && h.busUp ? st.vBus - st.iMot * rMotSide : 0,
       v12_jet: h.jetOn ? 12 : 0, v24_coil: h.busUp ? (st.vBus >= (conv.lm24.vin_range || [26])[0] ? 24 : Math.max(0, st.vBus - 2)) : 0,
       v12_aux: h.busUp ? 12 : 0, v5_usb: h.jetOn ? 5 : 0,
-      p5: h.p5, p12j: h.p12j, pJet: h.pJet, pCoil: h.pCoil, pAux: h.pAux,
+      p5: h.p5, p5hub: h.p5hub, p12j: h.p12j, pJet: h.pJet, pCoil: h.pCoil, pAux: h.pAux,
       iPololuIn: h.pPololuIn / vb, iPololuOut: h.p12j / 12, iLm24In: h.pLm24In / vb, iLm24Out: h.pCoil / 24,
-      iLm12In: h.pLm12In / vb, iLm12Out: h.pAux / 12, iUsb: h.p5 / 5
+      iLm12In: h.pLm12In / vb, iLm12Out: h.pAux / 12, iUsb: h.p5hub / 5, iUsbAll: h.p5 / 5
     };
     const m = st.margins, rr = st.rails;
     const cur = { mcb: st.iPack, cont: st.iMot, idc: st.iMot, phase: st.iPhase, fuse_jet: rr.iPololuIn, pololu: rr.iPololuOut, fuse_lm24: rr.iLm24In, fuse_lm12: rr.iLm12In, usb: rr.iUsb };
@@ -341,7 +342,8 @@ export function createPowerModel(P, W) {
     // usable energy (Wh) from soc down to BAT_DEAD, rest-voltage integral × derated capacity
     whRemaining() { return st.soc <= socDead ? 0 : st.ahEff * cells * (cum(st.soc) - cum(socDead)); },
     whUsable(pack) { const pk = packById(pack) || packs[0]; return pk.capacity_ah * derate * cells * (cum(1) - cum(socDead)); },
-    setSoc(s) { st.soc = clamp(+s, 0, 1); settle(); updateCap(); },
+    // a new start charge also restarts the Wh/Ah meters (they count from the start state)
+    setSoc(s) { st.soc = clamp(+s, 0, 1); st.soc0 = st.soc; st.wh = 0; st.ahUsed = 0; settle(); updateCap(); },
     setPack(id) { const pk = packById(id); if (!pk) return false; st.pack = pk.id; st.ah = pk.capacity_ah; st.ahEff = pk.capacity_ah * derate; settle(); updateCap(); return true; },
     // Swap to the other pack, fully charged. The bus is dead for swap_off_s, so the Jetson reboots.
     swapPack(toId) {

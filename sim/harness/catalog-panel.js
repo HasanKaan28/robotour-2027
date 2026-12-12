@@ -5,6 +5,8 @@
 // escaped, attributes are double-quoted, and only https:// links become anchors.
 
 const LEVEL_TR = { datasheet: 'Datasheet', distributor: 'Satıcı verisi', estimate: 'Tahmin' };
+// catalog specs.other keys
+const OTHER_TR = { contacts: 'Kontaklar', size: 'Boyut', section: 'Kesit', connector: 'Konnektör', firmware: 'Yazılım', mass_kg: 'Kütle (kg)', capacity_ah: 'Kapasite (Ah)', config: 'Yapılandırma', output: 'Çıkış', capacity: 'Kapasite', io: 'Giriş/çıkış', polarity: 'Kutup', coil: 'Bobin', spl: 'Ses basıncı', power: 'Güç', load: 'Yük', content: 'İçerik', compute: 'İşlem gücü' };
 const SPEC_TR = { interface: 'Arayüz', voltage: 'Gerilim', current_a: 'Akım', power_w: 'Güç', rate: 'Hız/oran', range: 'Menzil', fov: 'Görüş', ip: 'Koruma', rating: 'Değer', efficiency: 'Verim', note: 'Not' };
 const CUR_TR = { idle: 'boşta', typ: 'tipik', peak: 'tepe', start: 'başlangıç', coil: 'bobin' };
 
@@ -52,7 +54,7 @@ export function buildCatalogPanel(ctx, body, CATD, hooks) {
       } else txt = String(v);
       out.push('<dt>' + esc(SPEC_TR[k]) + '</dt><dd>' + esc(txt) + '</dd>');
     }
-    for (const [k, v] of Object.entries(sp.other || {})) if (v != null && v !== '') out.push('<dt>' + esc(k) + '</dt><dd>' + esc(typeof v === 'object' ? JSON.stringify(v) : v) + '</dd>');
+    for (const [k, v] of Object.entries(sp.other || {})) if (v != null && v !== '') out.push('<dt>' + esc(OTHER_TR[k] || k) + '</dt><dd>' + esc(typeof v === 'object' ? JSON.stringify(v) : v) + '</dd>');
     return out.join('');
   };
 

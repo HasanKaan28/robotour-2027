@@ -15,13 +15,15 @@ export const STAGE_TR = {
 export const REASON_TR = {
   completed: ['Görev tamamlandı', 'Robot teslimattan sonra servis alanına döndü.'],
   time_up: ['Süre doldu', '60 dakikalık tur süresi bitti; kazanılan puanlar korunur.'],
-  stalled: ['Robot takıldı, takım aldı', 'Robot uzun süre 1 m bile ilerlemedi; takım robotu alandan çıkardı (kurallara göre müdahale yalnız servis alanında; puan cezası yok, deneme biter).'],
-  traffic_block: ['Trafiği engelledi', 'Başka bir robotun yolunu kapattı ve 60 saniyede ±1 m alanından çıkmadı; hakem robotu durdurup çıkardı.'],
-  off_path: ['Yoldan çıktı (-5)', 'Robot park yolunun dışına çıktı; hakem acil stop ile durdurdu.'],
+  stalled: ['Robot takıldı, takım aldı', 'Robot uzun süre 1 m bile ilerlemedi; takım robotu alandan çıkardı (süre sınırı tahmin: hakem uygulaması; kural metni yalnız servis alanında ve yarı otonom şeritte müdahaleye izin verir, orada robot başa taşınıp devam eder). Puan cezası yok, deneme biter.'],
+  traffic_block: ['Trafiği engelledi', 'Başka bir robotun yolunu kapattı ve suçlamadan sonra 60 saniyede ±1 m alanından çıkmadı; kural gereği durduruldu ve takım robotu çıkardı.'],
+  off_path: ['Yoldan çıktı (-5)', 'Robot park yolunun dışına çıktı; -5 puan, deneme biter ve takım robotu alır (kural). Yol sınırı haritadan tahmin edildiği için karar tahminidir.'],
   obstacle_contact: ['Engele temas (-5)', 'Robot bir engele dokundu (insan, kutu, bank, başka robot); deneme bitti.'],
   estop_used: ['Acil stop kullanıldı (-5)', 'Acil stop (ya da uzaktan durdurma) basıldı; deneme bitti.'],
   left_competition_polygon: ['Yarışma alanından çıktı (-5)', 'Robot yarışma çokgeninin dışına çıktı; acil stop ile durduruldu.'],
   voluntary_stop_with_indication: ['Robot kendini durdurdu', 'Robot durup bunu bildirdi (ceza yok, deneme biter).'],
+  false_accusation_3rd: ['Üçüncü yanlış suçlama', 'Takımımız üçüncü kez haksız trafik engeli bildirdi; kural gereği robotumuz durduruldu.'],
+  team_gave_up: ['Takım yeniden başlatamadı', 'Takım robotu başa taşıdı ama otonomi yeniden başlatılamadı; deneme bitti.'],
   stopped: ['Test durduruldu', 'Test kullanıcı tarafından durduruldu.'],
   drive_off: ['Sürüş bitirildi', 'Sürüş modu kapatıldı; test durdu.']
 };
@@ -30,7 +32,8 @@ const EV_TR = {
   qr_loading_entered: (d) => 'Takım yükleme QR kodunu girdi' + (d.wrong ? ' (YANLIŞ: boşaltma kodu girildi)' : ''),
   enter_semi: () => 'Yarı otonom şeride girdi',
   enter_autonomous: (d) => (d.again ? 'Yeniden otonom alanda' : 'Otonom alana girdi (+' + (d.points || 0) + ')'),
-  zone_enter: (d) => ({ L: 'Yükleme bölgesine girdi', U: 'Boşaltma bölgesine girdi', S: 'Servis alanına girdi' }[d.zone] || 'Bölgeye girdi'),
+  zone_enter: (d) => ({ L: 'Yükleme bölgesine girdi', U: 'Boşaltma bölgesine girdi', S: 'Servis alanına girdi' + (d.phase === 'to_load2' || d.phase === 'to_unload2' ? ' (tekrar teslimat sürüyor, dönüş puanı yok)' : '') }[d.zone] || 'Bölgeye girdi'),
+  team_intervention: (d) => 'Takım müdahalesi ' + (d.n || '') + ': robot ' + (d.zone === 'SEMI' ? 'yarı otonom şeritten taşındı' : 'servis alanında ele alındı') + ', ' + String(d.hold_s || 0).replace('.', ',') + ' s sonra yeniden başlar (süre tahmin, ceza yok)',
   arrival_signal: (d) => 'Varış sinyali (' + ({ L: 'yükleme', U: 'boşaltma', S: 'servis' }[d.zone] || d.zone) + ')' + (d.inside ? '' : ': bölge DIŞINDA, puan yok'),
   load_done: (d) => (d.n > 1 ? 'İkinci yük yerleştirildi' : 'Hakem yükü yerleştirdi'),
   qr_unloading_entered: () => 'Hakem boşaltma QR kodunu girdi ve "tamam" girişine bastı',
@@ -41,7 +44,7 @@ const EV_TR = {
   estop: () => 'ACİL STOP',
   voluntary_stop: () => 'Robot durup bildirdi',
   attempt_end: (d) => 'Deneme bitti: ' + ((REASON_TR[d.reason] || [d.reason])[0]),
-  round_end: (d) => 'Tur sonu: ' + d.score + ' puan (yayın usulü ' + d.published_style + ')'
+  round_end: (d) => 'Tur sonu: ' + d.score + ' puan (sonuç tablosundaki gibi, ceza düşülmeden ' + d.published_style + ')'
 };
 /** One judge-log line (plain text; escape before HTML). */
 export function eventText(e) { const f = EV_TR[e.type]; return f ? f(e.data || {}) : e.type; }
@@ -86,8 +89,10 @@ export function suggestions(r) {
   }
   if (why === 'off_path') add('Şerit takibini (C922 + yol maskesi) parke taşı, toprak ve asfaltta deneyin; yol genişlikleri haritada tahmin. GNSS + OSM rota uyumunu kayıtla kontrol edin.');
   if (why === 'off_path' && ex.steps) add('Basamaklar yalnız merdiven çıkabilen robota açık: rota planlayıcıdan highway=steps yollarını çıkarın.');
-  if (why === 'left_competition_polygon') add('Yarışma çokgenini haritaya işleyin ve sınırdan güvenlik payı bırakın; 2026 4. tur yükleme noktası sınıra 2,3 m idi.');
-  if (why === 'estop_used') add('Acil stop -5 puan ve denemeyi bitirir. Kontaktör açılınca robot kayarak durur (yaklaşık 6 m, tahmin): gerçek durma mesafesini ölçün.');
+  if (why === 'left_competition_polygon') add('Yarışma çokgenini haritaya işleyin ve sınırdan güvenlik payı bırakın; 2026 4. tur yükleme noktası sınıra yaklaşık 2 m idi (çizimden, ±2 m).');
+  if (why === 'estop_used') add('Acil stop -5 puan ve denemeyi bitirir. Kontaktör yalnız motor gücünü keser, fren yok: robot kayarak durur' + (ex.coast_m > 0 ? ' (bu koşuda ' + ex.coast_m.toFixed(1).replace('.', ',') + ' m' + (ex.coast_v0 > 0 ? ', ' + ex.coast_v0.toFixed(1).replace('.', ',') + ' m/s hızdan' : '') + ', tahmini kayma modeli)' : '') + '. Gerçek durma mesafesini ve eğimde kaymayı ölçün; fren açık tasarım sorusu (models/HAZIRLIK.md).');
+  if (r.penalties && r.penalties.some((p) => p.borderline || p.est)) add('Bu ceza tahmini bir hakem kararı: yol genişliği ya da çokgen sınırı haritadan tahmin. Gerçek parkta o noktadaki yol kenarını ölçün; sınıra yakın sürüşten kaçının.');
+  if (ex.interventions) add('Takım ' + ex.interventions + ' kez müdahale edip robotu başa taşıdı (kural: servis alanında ve yarı otonom şeritte serbest; süre tahmin). Yeniden başlatma prosedürünü (QR yeniden girişi, konum başlatma) gerçekte prova edin.');
   if (why === 'voluntary_stop_with_indication') {
     const vp = (r.penalties || []).find((p) => p.id === why), rs = vp && vp.reason ? String(vp.reason).replace(/_/g, ' ').slice(0, 60) : '';
     add('Robot kendini durdurdu' + (rs ? ' (otonomi nedeni: ' + rs + ')' : '') + ': ceza yok ama deneme biter. Bu durumda beklemek, geri çekilmek ya da yeniden planlamak daha çok puan getirir mi, kayıtla bakın.');
@@ -105,7 +110,7 @@ export function suggestions(r) {
   if (ex.badArrivals) add('Varış sinyali ' + ex.badArrivals + ' kez bölge dışında verildi: sinyali yalnız konum kestirimi bölge içindeyken verin; GNSS hatasını hesaba katın.');
   if (ex.wrongQR) add('QR girişini doğrulayın: yükleme ve boşaltma kodları karışırsa robot yanlış yere gider (2026 3. tur).');
   if (ex.speedOver) add('Hız 2,5 m/s sınırını aştı (kural: aşmamalı). Yaya yoğun yerlerde hakem hızlı sürüşü yasaklayabilir.');
-  if (ex.coast_m > 2) add('Ceza sonrası acil stopla robot ' + ex.coast_m.toFixed(1).replace('.', ',') + ' m kaydı (tahmini kayma modeli): frenli durdurma düşünün.');
+  if (ex.coast_m > 2 && why !== 'estop_used') add('Acil stopla robot ' + ex.coast_m.toFixed(1).replace('.', ',') + ' m kaydı (tahmini kayma modeli, fren yok): frenli durdurma düşünün.');
   if (why === 'completed' && r.score < (r.max || 51)) add('Tekrar teslimat (+20) denenmedi ya da bitmedi: kalan süreye göre tekrar kararı veren bir kural ekleyin.');
   if (r.driver === 'test-pilot') add('Bu koşuyu hakem test pilotu sürdü (gerçek konum, sensör gürültüsü yok): sonuç robotunuzun yeteneğini değil, parkur ve kural akışını gösterir.');
   add('Homologasyon için hazırlayın: 10 m yol bölümü engelsiz, acil stop testi, yükleme prosedürü (varış sinyali, elle yükleme, boşaltma QR girişi).');
@@ -119,6 +124,7 @@ export function related2026(r, rules) {
   return ids.map((id) => { const f = list.find((x) => x.id === id); return f ? { id, round: f.round, teams: (f.teams || []).join(', '), tr: FM_TR[id] || id } : null; }).filter(Boolean);
 }
 
+const WSRC_TR = { tag: 'OSM genişlik etiketi', default_estimate: 'yol türüne göre varsayılan (tahmin)', module_estimate: 'modül varsayılanı (tahmin)' };
 const fmtT = (t) => { if (!(t >= 0)) return '-'; const m = Math.floor(t / 60), s = Math.round(t - m * 60); return m + ' dk ' + String(s).padStart(2, '0') + ' s'; };
 
 /**
@@ -135,11 +141,23 @@ export function cardHtml(r, rules, esc, fmt) {
   const sug = suggestions(r).map((s) => '<li>' + esc(s) + '</li>').join('');
   const rel = related2026(r, rules).map((f) => '<li>' + esc(f.tr) + (f.teams ? ' <span class="m-race-dim">(' + esc(f.teams) + ')</span>' : '') + '</li>').join('');
   let calTxt = '';
-  if (cal) calTxt = '2026’da 48 takım-turunun %' + fmt(cal.share_team_rounds_score_ge_11 * 100, 0) + '’i en az 11, %' + fmt(cal.share_team_rounds_score_51 * 100, 0) + '’i 51 puan aldı; %' + fmt(cal.share_team_rounds_score_1 * 100, 0) + '’i yalnız 1 puanda kaldı (resmî sonuçlardan türetildi).';
+  if (cal) calTxt = '2026’da 48 takım-turunda puan payları: en az 11 puan %' + fmt(cal.share_team_rounds_score_ge_11 * 100, 0) + ', 51 puan %' + fmt(cal.share_team_rounds_score_51 * 100, 0) + ', yalnız 1 puan %' + fmt(cal.share_team_rounds_score_1 * 100, 0) + ' (resmî sonuçlardan türetildi).';
+  // judged violation details (path width source, excess over the tolerance; estimated rulings flagged)
+  const pv = (r.penalties || []).find((p) => p.id === 'off_path' || p.id === 'left_competition_polygon');
+  let pvTxt = '';
+  if (pv) {
+    const n1 = (x) => fmt(+x || 0, 1);
+    if (pv.id === 'off_path' && pv.excess_m !== undefined) pvTxt = 'Yol kenarından ' + n1(pv.excess_m) + ' m dışarıda (tolerans ' + n1(pv.tol_m) + ' m; yol genişliği kaynağı: ' + (WSRC_TR[pv.width_src] || pv.width_src || 'bilinmiyor') + (pv.width_m ? ', ' + n1(pv.width_m) + ' m' : '') + ').';
+    else if (pv.id === 'left_competition_polygon' && pv.out_m !== undefined) pvTxt = 'Çokgen sınırından ' + n1(pv.out_m) + ' m dışarıda (tolerans ' + n1(pv.tol_m) + ' m; çokgen çizimden, ±2 m).';
+    if (pvTxt && (pv.est || pv.borderline)) pvTxt += ' Tahmini hakem kararı' + (pv.borderline ? ': sınıra çok yakın, gerçek hakem farklı karar verebilir.' : '.');
+  }
+  const intv = (r.extra && r.extra.interventions) || 0;
   return '<div class="m-race-card ' + (r.score >= 21 ? 'ok' : r.score >= 11 ? 'warn' : 'bad') + '">' +
-    '<div class="m-race-big"><b>' + r.score + '</b><span>/ ' + (r.max || 51) + ' puan' + (r.score !== r.published_style ? ' · yayın usulü ' + r.published_style : '') + '</span></div>' +
+    '<div class="m-race-big"><b>' + r.score + '</b><span>/ ' + (r.max || 51) + ' puan' + (r.score !== r.published_style ? ' · sonuç tablosundaki gibi (ceza düşülmeden) ' + r.published_style : '') + '</span></div>' +
     '<p><b>' + esc(why[0]) + '</b> · ' + esc(r.label || '') + ' · ' + esc(fmtT(r.t_end_s)) + '</p>' +
     '<p class="note">' + esc(why[1]) + (where ? ' Yer: ' + where + '.' : '') + ' Aşama: ' + esc(PHASE_TR[r.end_phase] || r.end_phase || '-') + '.</p>' +
+    (pvTxt ? '<p class="note">' + esc(pvTxt) + '</p>' : '') +
+    (intv ? '<p class="note">Takım müdahalesi: ' + intv + ' kez (robot başa taşındı, deneme sürdü; süreler tahmin).</p>' : '') +
     (rows || pens ? '<table class="m-race-tbl"><thead><tr><th>Aşama</th><th>Zaman</th><th>Puan</th></tr></thead><tbody>' + rows + pens + '</tbody></table>' : '') +
     '<p class="note">Yol ' + fmt(r.distance_m || 0, 0) + ' m · ortalama hız ' + fmt(r.mean_speed_mps || 0, 2) + ' m/s' + (r.timeline && r.timeline.loading_s ? ' · yüklemeye ' + esc(fmtT(r.timeline.loading_s)) : '') + '.</p>' +
     '<h3>Gerçekte ne hazırlanmalı, ne test edilmeli</h3><ul class="m-race-ul">' + sug + '</ul>' +

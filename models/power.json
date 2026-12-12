@@ -460,6 +460,7 @@
    "src": "sim3d.html defaults(): mHb 12,5 + mBox 3 + mTail 3,5 + yerleştirilen parçalar 9,58 kg (fıçı 5,6 dahil) = 28,58 kg"
   },
   "wheel_r_m": 0.125,
+  "wheel_r_note": "Tahmin: 10 inç teker (0,125 m). Site malzeme listesi 8,5 inç (~0,108 m) tercih ediyor, 6,5 inç (~0,083 m) kabul edilebilir; teker seçilince güncellenir (realism.json drive.wheel_radius_m 0,08-0,13 m).",
   "crr": {
    "asfalt": 0.015,
    "sıkışık çakıl (mlat)": 0.03,
@@ -1091,11 +1092,11 @@
   {
    "device": "usb_port_jetson",
    "rating": "0,9 A (USB 3 portu, standart; Jetson portunun gerçek sınırı doğrulanmadı)",
-   "i_case_a": 1.76,
-   "i_typ_a": 0.7,
-   "case": "tüm USB cihazları tek porttan (bus-powered hub)",
-   "ok": false,
-   "note": "Tipik yük sınıra yakın, tepe (lidar başlangıcı 0,8 A + kamera + röleler) aşar. Lidar ve kamerayı doğrudan Jetson'un diğer USB-A portlarına takmak ya da hub'ı harici 5 V ile beslemek gerekir."
+   "i_case_a": 0.8,
+   "i_typ_a": 0.25,
+   "case": "port başına: lidar portu 0,8 A başlangıç (tipik 0,23 A), kamera portu 0,5 A sınır (tipik 0,25 A), hub portu tepe ~0,46 A (tipik ~0,22 A)",
+   "ok": true,
+   "note": "Lidar (U04) ve kamera (U05) doğrudan Jetson USB-A portlarında (wiring.json usb2, usb3); hub yalnız küçük yükleri taşır. Her port 0,9 A sınırının altında (tahmin). Hub portu: iki CP2102, GNSS, Nano + IMU + 3 sonar, 2 röle bobini ve hub kendisi."
   },
   {
    "device": "nano_5v_pin",
@@ -1157,54 +1158,54 @@
   {
    "cable": "P14",
    "awg": 20,
-   "length_mm": 860,
+   "length_mm": 830,
    "i_a": 1.0,
-   "r_mohm": 57.3,
-   "drop_v": 0.057,
+   "r_mohm": 55.3,
+   "drop_v": 0.055,
    "path": "12 V lamba kolu P14 (röle → lamba, gidiş + dönüş)"
   },
   {
    "cable": "S02",
    "awg": 24,
-   "length_mm": 1510,
+   "length_mm": 1490,
    "i_a": 0.1,
-   "r_mohm": 254.3,
+   "r_mohm": 250.9,
    "drop_v": 0.025,
    "path": "GNSS 5 V beslemesi (en uzun kablo, CP2102 → M8N), 24 AWG"
   },
   {
    "cable": "U05",
    "awg": 28,
-   "length_mm": 1030,
+   "length_mm": 940,
    "i_a": 0.5,
-   "r_mohm": 538.8,
-   "drop_v": 0.269,
+   "r_mohm": 500.4,
+   "drop_v": 0.25,
    "path": "Kamera stok USB kablosu (1,5 m sabit; hesap güzergâh boyuyla), 28 AWG varsayımı"
   },
   {
    "cable": "U04",
    "awg": 24,
-   "length_mm": 960,
+   "length_mm": 860,
    "i_a": 0.8,
-   "r_mohm": 261.7,
-   "drop_v": 0.209,
+   "r_mohm": 244.8,
+   "drop_v": 0.196,
    "path": "Lidar USB kablosu, başlangıç 0,8 A (24 AWG güç damarı + konnektörler ~100 mΩ)",
    "note": "28 AWG güç damarlı ucuz kabloda düşüm ~0,4 V olur → 5 V - 0,4 = 4,6 V < 4,8 V lidar alt sınırı. 24 AWG güç damarıyla bu satırdaki değer."
   },
   {
    "path": "Lidar USB, 28 AWG güç damarlı (kötü durum)",
    "awg": 28,
-   "length_mm": 960,
+   "length_mm": 860,
    "i_a": 0.8,
-   "r_mohm": 509.0,
-   "drop_v": 0.407
+   "r_mohm": 466.2,
+   "drop_v": 0.373
   }
  ],
  "flags": [
   {
-   "sev": "yüksek",
+   "sev": "orta",
    "item": "usb_budget",
-   "text_tr": "USB: tipik 0.70 A, tepe 1.76 A tek Jetson portundan (hub harici beslemesi doğrulanmadı). Lidar + kamera doğrudan Jetson portlarına ya da hub'a harici 5 V."
+   "text_tr": "USB: lidar ve kamera kendi Jetson portlarında (tepe 0,8 A ve 0,5 A), hub portunda tipik ~0,22 A, tepe ~0,46 A; hepsi 0,9 A port sınırının altında (tahmin). Jetson'un toplam 5 V USB bütçesi doğrulanmadı."
   },
   {
    "sev": "yüksek",

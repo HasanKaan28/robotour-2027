@@ -33,6 +33,11 @@ import { PHASE_TR, STAGE_TR, REASON_TR, eventText, cardHtml, suggestions } from 
 import { rngFor, clamp, psiOf, V, wrapGraph, nearestNode, route, mmss, pointAt, makePolyline } from './race/util.js';
 
 const POLY_ONPATH_M = 2.0;   // extra polygon tolerance on a path surface (estimate, see checks())
+const WIDTH_UNC_M = 0.5;     // extra off-path tolerance when the path width is a default estimate (+-1 m width, tahmin)
+const BORDERLINE_M = 0.5;    // a violation within this of its tolerance is flagged as a borderline (estimated) ruling
+const CARRY_MPS = 1.0;       // team carries the robot back at walking pace (tahmin)
+// phases where a team intervention can restart the robot toward its current goal
+const GOAL_PHASES = ['service', 'to_load', 'to_unload', 'to_load2', 'to_unload2'];
 const QR_RE = /^geo:(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)(?:,(-?\d+(?:\.\d+)?))?(?:[;?].*)?$/;   // = rules2026 qr.parser_regex
 const ROUND_KEY = { 0: 'pre', 1: 'r1', 2: 'r2', 3: 'r3', 4: 'r4' };
 const TRACE_HZ = 5, ACTOR_SNAP_S = 1;
@@ -41,7 +46,6 @@ let ctx = null, RULES = null, REAL = null, DATA = { rules: 'missing', realism: '
 let RUN = null;          // current run (see newRun)
 let UI = null;           // DOM handles
 let health = { errors: 0, last: null };
-let baseSoc = null;      // harness SoC seen before the first run, restored for every run (batch determinism)
 
 /* =============================== data =============================== */
 async function loadData() {
@@ -124,7 +128,7 @@ function mergedFlags(sc, info) {
   F.set('kat', sc.category === 'can' ? 'teneke' : 'fici');
   return F;
 }
-function setupParams(sc) {
+function setupParams(sc, first) {
   const a = ctx.mods.autonomy, h = ctx.mods.harness, res = { autonomy: [], harness: [] };
   // Scenario parameter overrides go to autonomy.start({overrides}) and apply to that run only. (setParams()
   // would persist them in the autonomy session and leak into later scenarios and batch runs.)
@@ -133,12 +137,18 @@ function setupParams(sc) {
   if (sc.vmax) ov['drive.planner_limits_default.v_max_mps.value'] = sc.vmax;
   res.overrides = ov;
   if (Object.keys(ov).length) res.autonomy.push(a ? 'start overrides: ' + Object.keys(ov).length : 'etkisiz (otonomi modülü yok)');
-  if (h) {
+  if (h && !first) res.harness.push('gün içinde: batarya ve elektrik durumu önceki turdan sürer');
+  else if (h) {
     try {
-      if (baseSoc === null && typeof h.power === 'function') { const p = h.power(); baseSoc = p && isFinite(p.soc) ? p.soc : null; }
-      if (sc.pack && typeof h.setPack === 'function') { h.setPack(sc.pack); res.harness.push('paket ' + sc.pack); }
-      const soc = sc.soc !== null && sc.soc !== undefined ? sc.soc : baseSoc;
-      if (soc !== null && typeof h.setSoc === 'function') { h.setSoc(soc); res.harness.push('SoC ' + soc); }
+      // full electrical reset before every round (BMS, board latch, Jetson boot, e-stop loop, counters, Wh):
+      // the same seed gives the same run whatever ran before. Start SoC/pack: the scenario value, else the
+      // user's choice in the Elektrik panel or the #soc/#paket flag (harness keeps it; default 1 = full).
+      const soc = sc.soc !== null && sc.soc !== undefined ? sc.soc : null;
+      if (typeof h.resetRun === 'function') { const r = h.resetRun({ soc, pack: sc.pack || null }); res.harness.push('sıfırlandı: paket ' + (r && r.pack) + ', SoC ' + (r && r.soc)); }
+      else {
+        if (sc.pack && typeof h.setPack === 'function') { h.setPack(sc.pack); res.harness.push('paket ' + sc.pack); }
+        if (soc !== null && typeof h.setSoc === 'function') { h.setSoc(soc); res.harness.push('SoC ' + soc); }
+      }
     } catch (e) { res.harness.push('hata'); }
   } else if (sc.soc !== null || sc.pack) res.harness.push('etkisiz (harness modülü yok)');
   return res;
@@ -161,6 +171,12 @@ function preChecks(R) {
   C.push({ id: 'payload_part', level: has ? 'ok' : other ? 'warn' : 'bad', text: has ? (want === 'barrel' ? 'Yerleşimde 5 L fıçı parçası var: yük kütlesi statiğe eklenecek.' : 'Yerleşimde teneke parçası var: yük kütlesi statiğe eklenecek.') : other ? 'Yerleşimde ' + (want === 'barrel' ? 'fıçı' : 'teneke') + ' parçası yok: kütlesi diğer yük parçasının yerinde sayılır (yaklaşık; yerleşime ekleyin).' : 'Yerleşimde yük parçası yok: yük kütlesi statiğe eklenemez (yerleşime ekleyin).' });
   C.push({ id: 'course', level: R.courseOk ? 'ok' : 'warn', text: R.courseOk ? 'Stromovka 2026 parkuru etkin.' : 'Parkur modülü yok: yol dışı ve yarışma çokgeni denetlenmiyor; bölgeler QR kodundan hesaplandı.' });
   C.push({ id: 'driver', level: R.driver === 'autonomy' ? 'ok' : 'warn', text: R.driver === 'autonomy' ? 'Otonomi modülü sürüyor.' : 'Hakem test pilotu sürüyor (gerçek konum, sensör gürültüsü yok): robot yeteneğini göstermez.' });
+  // homologation (rules2026 homologation.tests, rule/high): a team may race only after these pass
+  const hasEstop = !!(h && h.estop);
+  C.push({ id: 'homolog_estop', level: hasEstop ? 'ok' : 'na', text: 'Homologasyon 1/3, acil stop testi: ' + (hasEstop ? 'mantar → kontaktör zinciri modelde var (#oztest estopOk sınar). Gerçekte basınca durma mesafesini ve eğimde kaymayı ölçün (fren yok, models/HAZIRLIK.md).' : 'harness modülü yok, denetlenmedi.') });
+  C.push({ id: 'homolog_load', level: R.driver === 'autonomy' ? 'ok' : 'na', text: 'Homologasyon 2/3, yükleme prosedürü: varış sinyali, elle yükleme, boşaltma QR girişi ve "tamam" düğmesiyle devam ' + (R.driver === 'autonomy' ? 'bu turda otonomiyle denenir.' : 'test pilotunda denetlenmez.') });
+  C.push({ id: 'homolog_10m', level: 'na', text: 'Homologasyon 3/3, engellere değmeden 10 m yol: simülasyonda denetlenmez; gerçek parkta, kayıtlı videoyla yapın.' });
+  C.push({ id: 'payload_dynamics', level: 'na', text: 'Sınırlama: yük kütlesi enerji modelinde ve denge (ağırlık merkezi) hesabında var; sürüş modeli kinematik, ivme ve fren sınırı kütleden bağımsız. Yüklü fren mesafesini gerçekte ölçün.' });
   return C;
 }
 
@@ -190,10 +206,10 @@ function startRound(first) {
     proc: null, lastV: 0, lastW: 0, lastCmd: null, dist: 0, last: ctx.robot.pose(), vmaxSeen: 0,
     offT: 0, polyT: 0, anchor: { x: home.x, y: home.y, t: 0 }, accuse: null, notes: [], brownouts: 0,
     estopByRace: false, coast: null, timeline: {}, extra: { badArrivals: 0 }, faultsOn: {}, mass: {}, trace: [], snaps: [], nextTrace: 0, nextSnap: 0,
-    conditions: conditionsOf(sc, info), arrivedFlag: {}
+    conditions: conditionsOf(sc, info), arrivedFlag: {}, hold: null, interventions: 0, teamAcc: null, falseAcc: 0
   };
   run.cur = R;
-  R.params = setupParams(sc);
+  R.params = setupParams(sc, first);
   R.checks = preChecks(R);
   // actors
   const rs = rngFor(run.seed, 9);
@@ -255,9 +271,11 @@ function onPre(ev) {
     const st = ctx.robot.state(); R.lastV = st.v; R.lastW = st.w; R.lastCmd = st.cmd;
     if (R.phase === 'countdown') { if (ev.t >= R.t0) beginRound(R); else return; }
     const pose = ctx.robot.pose();
+      if (!R.actors) return;
     R.actors.tick(ev.t, ev.dt, pose, ctx.robot.extents(), st.v);
     if (R.phase !== 'running') { if (R.pilot) R.pilot.tick(ev.t, ev.dt); return; }
     const tr = R.tr = ev.t - R.t0;
+    if (R.hold) { holdStep(R, tr); flush(R); return; }
     // team enters the loading QR (wrong QR scenario: the unloading code)
     if (!R.qrL && tr >= R.sc.qrDelay_s) {
       R.qrL = R.sc.wrongQR ? R.info.U.qr : R.info.L.qr;
@@ -333,6 +351,94 @@ function onArrival(zone, from) {
   }
   flush(R);
 }
+/* ---------- team intervention: carry back from the semi-autonomous strip / fix in the service area ----------
+ * rules2026 assistance.carry_back_from_semi_autonomous ("allowed, attempt continues", rule/high) and
+ * self_return_and_resume (service or semi area, team intervention, continue; rule/high). The team carries the robot
+ * to the start at walking pace, fixes it (sc.intervention_s, estimate) and restarts the program: autonomy.resume()
+ * keeps the goals and the payload, the estimator and route start again. At most sc.maxInterventions per attempt
+ * (estimate: a team gives up), then the attempt ends as before. Contact in the service area: no penalty (estimate of
+ * judge practice: the team handles the robot there); contact in the semi strip: -5 (contact rule) and carry-back.
+ */
+function interventionZone(R, p) {
+  if (!R.sc.interventions || R.hold || R.proc || R.ref.done()) return null;
+  if (!GOAL_PHASES.includes(R.ref.state.phase)) return null;
+  const dH = Math.hypot(p.x - R.home.x, p.y - R.home.y);
+  const zone = dH < R.rS ? 'S' : dH < R.rSemi ? 'SEMI' : null;
+  if (!zone) return null;
+  if (R.interventions >= R.sc.maxInterventions) { if (!R.extra.interventionCap) { R.extra.interventionCap = true; note(R, 'Takım müdahale sınırına (' + R.sc.maxInterventions + ', tahmin) ulaştı: deneme normal kurallarla biter.'); } return null; }
+  return zone;
+}
+function intervene(R, tr, why, zone, data) {
+  const p = ctx.robot.pose(), dist_m = Math.hypot(p.x - R.home.x, p.y - R.home.y) / 1000;
+  const carried = zone === 'SEMI' || dist_m > 2;
+  const hold_s = +((carried ? dist_m / CARRY_MPS : 0) + R.sc.intervention_s).toFixed(1);
+  const sp = startPoseFor(R, R.ref.state.phase);
+  R.hold = { until: tr + hold_s, why, zone, pose: sp };   // set first: stop/estop handlers below see the hold
+  R.interventions++;
+  R.extra.interventions = R.interventions;
+  R.ref.intervention(tr, { why, zone, n: R.interventions, carried, dist_m: +dist_m.toFixed(1), hold_s, est: true, ...(data || {}) });
+  if (R.driver === 'autonomy') callA('stop', 'team_intervention');
+  if (R.pilot) R.pilot.stop();
+  if (ctx.robot.state().estop) ctx.robot.setEstop(false);
+  ctx.robot.clearCmd();
+  ctx.robot.setPose(sp.x, sp.y, sp.yaw); ctx.robot.setCmd(0, 0);
+  R.last = ctx.robot.pose();
+  R.anchor = { x: sp.x, y: sp.y, t: tr + hold_s }; R.offT = 0; R.polyT = 0; R.accuse = null;
+  note(R, 'Müdahale nedeni: ' + interventionWhy(why) + '.');
+  flush(R);
+}
+function interventionWhy(w) {
+  const s = String(w || '');
+  if (s.startsWith('stop:')) return 'robot kendini durdurdu: ' + s.slice(5).replace(/_/g, ' ');
+  return { contact: 'temas', off_path: 'yoldan çıktı', polygon: 'alan dışı', stalled: 'ilerlemedi' }[s] || s;
+}
+/** Start pose at Home facing the route toward the current goal. */
+function startPoseFor(R, phase) {
+  const tgt = phase === 'to_unload' || phase === 'to_unload2' ? R.info.U : R.info.L;
+  let yaw = psiOf(tgt.x - R.home.x, tgt.y - R.home.y);
+  if (R.G) { const a = nearestNode(R.G, R.home.x, R.home.y), b = nearestNode(R.G, tgt.x, tgt.y), r = a && b ? route(R.G, a.id, b.id) : null; if (r && r.pts.length > 1) { const pl = makePolyline(r.pts), q = pointAt(pl, Math.min(pl.len, 4000), {}); yaw = psiOf(q.x - R.home.x, q.y - R.home.y); } }
+  return { x: R.home.x, y: R.home.y, yaw };
+}
+function holdStep(R, tr) {
+  const H = R.hold; ctx.robot.setCmd(0, 0);
+  if (tr < H.until) return;
+  R.hold = null;
+  const ph = R.ref.state.phase, toU = ph === 'to_unload' || ph === 'to_unload2';
+  const p = ctx.robot.pose(); R.anchor = { x: p.x, y: p.y, t: tr };
+  ctx.robot.clearCmd();
+  if (R.driver === 'autonomy') {
+    const a = ctx.mods.autonomy;
+    if (a && typeof a.resume === 'function') callA('resume', { qrL: R.qrL || null, qrU: toU ? R.qrU : null, loaded: toU, delivery: /2$/.test(ph) ? 2 : 1, t_round: tr });
+    else { note(R, 'otonomi yeniden başlatma (resume) desteklemiyor: deneme biter.'); R.ref.endAttempt(tr, 'team_gave_up'); endAttempt(R); return; }
+  } else if (R.pilot) { const d = parseQR(toU ? R.qrU : (R.qrL || R.info.L.qr)); if (d) R.pilot.goTo(d, toU ? 'U' : 'L'); }
+  note(R, 'Robot yeniden başladı (' + (toU ? 'boşaltmaya' : 'yüklemeye') + ' gidiyor).');
+}
+
+/* ---------- traffic-block accusation by our team (rules: any team may accuse; 3rd false accusation stops the accuser) ---------- */
+function teamAccuse() {
+  const R = RUN && RUN.cur; if (!R || R.phase !== 'running' || R.ref.done()) return { ok: false, why: 'tur çalışmıyor' };
+  if (R.teamAcc) return { ok: false, why: 'bir bildirim zaten sürüyor' };
+  const b = R.actors && R.actors.nearestRival ? R.actors.nearestRival(3000) : null;
+  if (!b) return { ok: false, why: '3 m içinde rakip robot yok' };
+  R.teamAcc = { t: R.tr, a: b, x: b.x, y: b.y, team: b.team };
+  note(R, 'Takımımız rakip robotu (' + b.team + ') trafik engellemekle suçladı: 60 s içinde ±1 m dışına çıkmalı.');
+  flush(R); return { ok: true, team: b.team };
+}
+function teamAccuseStep(R, tr) {
+  const A = R.teamAcc; if (!A) return;
+  const win = rules('traffic_rules.traffic_block_window_s', 60), box = rules('traffic_rules.traffic_block_radius_m', 1) * 1000;
+  const gone = !A.a || !A.a.alive || A.a.mode === 'gone' || A.a.next === 'removed';
+  if (!gone && (Math.abs(A.a.x - A.x) > box || Math.abs(A.a.y - A.y) > box)) {
+    R.teamAcc = null; R.falseAcc++; R.extra.falseAccusations = R.falseAcc;
+    note(R, 'Rakip ' + win + ' s içinde yer açtı: takımımıza yanlış suçlama uyarısı (' + R.falseAcc + '/3).');
+    if (R.falseAcc >= 3) { R.ref.endAttempt(tr, 'false_accusation_3rd', { n: R.falseAcc }); flush(R); endAttempt(R); }
+  } else if (gone || tr - A.t >= win) {
+    R.teamAcc = null;
+    if (!gone && R.actors.removeRival) R.actors.removeRival(A.a, ctx.clock.t);
+    note(R, 'Rakip robot ' + win + ' s içinde yer açmadı: hakem durdurup yoldan aldı.');
+  }
+}
+
 function faults(R, tr) {
   const F = R.sc.faults; if (!F) return;
   for (const dev of Object.keys(F)) {
@@ -364,7 +470,7 @@ function onPost(ev) {
     trace(R, ev.t, p, st);
     if (R.phase !== 'running') { if (R.phase === 'over' && !(R.coast && R.coast.active)) finishRound(R); return; }
     const tr = R.tr = ev.t - R.t0;
-    if (ctx.clock.n % 5 === 0) checks(R, tr, p, st);
+    if (ctx.clock.n % 5 === 0 && !R.hold) { checks(R, tr, p, st); teamAccuseStep(R, tr); }
     if (!R.ref.done() && tr >= R.ref.tables.duration_s) R.ref.endAttempt(tr, 'time_up');
     flush(R);
     if (R.ref.done()) endAttempt(R);
@@ -376,40 +482,58 @@ function checks(R, tr, p, st) {
   R.ref.zones(tr, z);
   if (R.ref.done()) return;
   const course = ctx.mods.course, dt = 5 * ctx.clock.dt;
-  // polygon first (an exit is also off path), then the path, only in the autonomous area
-  if (R.courseOk && !z.SEMI) {
+  // polygon first (an exit is also off path), then the path. Judged everywhere outside the service area (the
+  // semi strip too: the rules exempt nothing there); a violation in the semi strip is a carry-back case.
+  if (R.courseOk && !z.S) {
     let q = null; try { q = course.pathQuery(p.x, p.y); } catch (e) { q = null; }
-    let outPoly = false;
+    let outPoly = false, de = 0, polyTol = 0;
     if (typeof course.insidePolygon === 'function' && !course.insidePolygon(p.x, p.y)) {
-      const de = typeof course.distToPolygonEdge === 'function' ? course.distToPolygonEdge(p.x, p.y) : Infinity;
+      de = typeof course.distToPolygonEdge === 'function' ? course.distToPolygonEdge(p.x, p.y) : Infinity;
       // Some in-area path junctions lie just outside the drawn polygon (e.g. n2385093178, 1.2 m out): a
       // robot on the path surface there gets an extra POLY_ONPATH_M of tolerance (estimate of judge practice).
-      outPoly = de > (R.sc.polygonMargin_m + (q && q.onPath ? POLY_ONPATH_M : 0)) * 1000;
+      // The polygon itself is digitised to +-2 m, so the base tolerance is at least that (sc.polygonMargin_m).
+      polyTol = (R.sc.polygonMargin_m + (q && q.onPath ? POLY_ONPATH_M : 0)) * 1000;
+      outPoly = de > polyTol;
     }
     R.polyT = outPoly ? R.polyT + dt : 0;
-    if (R.polyT >= R.sc.debounce_s) { violation(R, tr, 'left_competition_polygon', { where: whereText(R, p) }); return; }
+    if (R.polyT >= R.sc.debounce_s) {
+      const info = { out_m: +(de / 1000).toFixed(2), tol_m: +(polyTol / 1000).toFixed(2), borderline: de - polyTol < BORDERLINE_M * 1000, est: true, basis: 'çokgen çizimden türetildi (±2 m)' };
+      if (z.SEMI) { const zn = interventionZone(R, p); if (zn) { intervene(R, tr, 'polygon', zn, info); return; } }
+      violation(R, tr, 'left_competition_polygon', { ...info, where: whereText(R, p) }); return;
+    }
     let off = false, info = {};
     if (!q) { off = true; info = { data: 'veri dışı' }; }
     else {
       const excess = q.onPath ? 0 : Math.max(0, (+q.dist_mm || 0) - (+q.halfWidth_mm || 0));
-      off = excess > R.sc.offPathMargin_m * 1000;
+      // tolerance: margin beyond the path half-width, plus the width uncertainty when the width is a default estimate
+      const estW = !!(q.way && /estimate|default/.test(String(q.way.width_src || '')));
+      const tol = (R.sc.offPathMargin_m + (estW ? WIDTH_UNC_M : 0)) * 1000;
+      off = excess > tol;
       if (q.way && q.way.kind === 'steps' && !R.sc.stairs) { off = true; info.steps = true; }
-      info.way = q.way ? q.way.uid || q.way.kind : null; info.excess_m = +(excess / 1000).toFixed(2); info.width_src = q.way ? q.way.width_src : null;
+      info.way = q.way ? q.way.uid || q.way.kind : null; info.excess_m = +(excess / 1000).toFixed(2); info.tol_m = +(tol / 1000).toFixed(2);
+      info.width_src = q.way ? q.way.width_src : null; info.width_m = q.way && isFinite(q.way.width_m) ? q.way.width_m : null;
+      info.borderline = excess - tol < BORDERLINE_M * 1000; info.est = estW || info.borderline;
     }
     R.offT = off ? R.offT + dt : 0;
-    if (R.offT >= R.sc.debounce_s) { if (info.steps) R.extra.steps = true; violation(R, tr, 'off_path', { ...info, where: whereText(R, p) }); return; }
+    if (R.offT >= R.sc.debounce_s) {
+      if (z.SEMI) { const zn = interventionZone(R, p); if (zn) { intervene(R, tr, 'off_path', zn, info); return; } }
+      if (info.steps) R.extra.steps = true; violation(R, tr, 'off_path', { ...info, where: whereText(R, p) }); return;
+    }
   }
   // stall: the team removes a robot that has not moved 1 m for stall_s (not while the referee works)
   if (Math.hypot(p.x - R.anchor.x, p.y - R.anchor.y) > 1000) R.anchor = { x: p.x, y: p.y, t: tr };
   const waiting = R.proc || ['at_load', 'at_unload', 'at_load2', 'at_unload2'].includes(R.ref.state.phase);
   if (waiting) R.anchor.t = tr;
-  if (tr - R.anchor.t > R.sc.stall_s && R.qrL) { R.ref.endAttempt(tr, 'stalled', { where: whereText(R, p), phase: R.ref.state.phase }); return; }
+  if (tr - R.anchor.t > R.sc.stall_s && R.qrL) {
+    const zn = interventionZone(R, p); if (zn) { intervene(R, tr, 'stalled', zn); return; }
+    R.ref.endAttempt(tr, 'stalled', { where: whereText(R, p), phase: R.ref.state.phase }); return;
+  }
   // traffic block (rules traffic_rules): accused robot has 60 s to leave +-1 m of its position
   const win = rules('traffic_rules.traffic_block_window_s', 60), box = rules('traffic_rules.traffic_block_radius_m', 1) * 1000;
   if (!R.accuse) {
     // a robot that is itself queuing behind someone is not accused (estimate of judge practice)
     const B = R.actors.usHeld() ? null : R.actors.blockedByUs(ctx.clock.t).find((b) => b.wait_s >= R.sc.accuse_s);
-    if (B) { R.accuse = { t: tr, x: p.x, y: p.y, team: B.team }; R.accusations = (R.accusations || 0) + 1; note(R, mmss(tr) + ' rakip robot trafik engelleme bildirdi: ' + win + ' s içinde ±1 m dışına çıkılmalı.'); }
+    if (B) { R.accuse = { t: tr, x: p.x, y: p.y, team: B.team }; R.accusations = (R.accusations || 0) + 1; note(R, mmss(tr) + ' rakip robot ' + R.sc.accuse_s + ' s bekledikten sonra (tahmin: rakip takım davranışı) trafik engelleme bildirdi: ' + win + ' s içinde ±1 m dışına çıkılmalı.'); }
   } else if (Math.abs(p.x - R.accuse.x) > box || Math.abs(p.y - R.accuse.y) > box) { note(R, mmss(tr) + ' trafik engeli kalktı.'); R.accuse = null; }
   else if (tr - R.accuse.t >= win) R.ref.penalty(tr, 'traffic_block', { where: whereText(R, p) });
 }
@@ -425,11 +549,19 @@ function whereText(R, p) {
 }
 function onCollision(e) {
   const R = RUN && RUN.cur; if (!R || R.phase === 'countdown') return;
+  if (R.hold) return;   // the team is handling the robot
   if (R.phase !== 'running' || R.ref.done()) { if (R.coast && R.coast.active) note(R, 'Acil stop sonrası kayarken temas: ' + e.name); return; }
   const cmd = R.lastCmd, moving = Math.abs(R.lastV) > 0.02 || Math.abs(R.lastW) > 0.05 || (cmd && (Math.abs(cmd.v) > 0.02 || Math.abs(cmd.w) > 0.05));
-  if (!moving) { note(R, mmss(R.tr) + ' duran robota temas (' + e.name + '): robotun hatası değil, ceza yok.'); return; }
-  R.extra.with = e.name; R.extra.v_at_contact = +Math.abs(R.lastV).toFixed(2);
-  R.ref.penalty(R.tr, 'obstacle_contact', { with: e.name, v_mps: +Math.abs(R.lastV).toFixed(2), where: whereText(R, ctx.robot.pose()) });
+  if (!moving) { note(R, mmss(R.tr) + ' duran robota temas (' + e.name + '): ceza yok (tahmin: hakem uygulaması; kural metni istisna saymaz).'); return; }
+  const pose = ctx.robot.pose(), v_mps = +Math.abs(R.lastV).toFixed(2), zn = interventionZone(R, pose);
+  if (zn === 'S') { intervene(R, R.tr, 'contact', zn, { with: e.name, v_mps }); return; }   // service area: team handles it (tahmin)
+  R.extra.with = e.name; R.extra.v_at_contact = v_mps;
+  if (zn === 'SEMI') {
+    // contact rule -5, semi-strip rule: carried back, attempt continues (our reading of both rules, estimate)
+    R.ref.penalty(R.tr, 'obstacle_contact', { with: e.name, v_mps, where: whereText(R, pose), carried_back: true, est: true }, { continue: true });
+    intervene(R, R.tr, 'contact', zn, { with: e.name, v_mps }); return;
+  }
+  R.ref.penalty(R.tr, 'obstacle_contact', { with: e.name, v_mps, where: whereText(R, pose) });
   flush(R); endAttempt(R);
 }
 function onEstop(e) {
@@ -442,16 +574,18 @@ function callA(fn, ...args) {
   try { a[fn](...args); } catch (e) { note(RUN.cur, 'otonomi.' + fn + ' hata: ' + e.message); }
 }
 
-/** Attempt ended: stop the robot (referee presses E-STOP after a penalty), stop the driver. */
+/** Attempt ended: stop the robot, stop the driver. The rules name E-STOP only for leaving the polygon (the referee
+ *  stops the robot); after off-path, contact or a traffic block the team must stop and clear it (modelled as a
+ *  braked stop by the board; estimate). */
 function endAttempt(R) {
   if (R.phase !== 'running') return;
-  const S = R.ref.state, pen = ['off_path', 'left_competition_polygon', 'obstacle_contact', 'traffic_block'].includes(S.end_reason);
-  R.phase = 'over';
+  const S = R.ref.state, estop = S.end_reason === 'left_competition_polygon';
+  R.phase = 'over'; R.hold = null;
   if (R.driver === 'autonomy') callA('stop', S.end_reason);
   if (R.pilot) R.pilot.stop();
   ctx.robot.clearCmd();
-  if (pen) { const p = ctx.robot.pose(); R.estopByRace = true; ctx.robot.setEstop(true); R.coast = { active: Math.abs(ctx.robot.state().v) > 0.01, x: p.x, y: p.y, m: 0 }; }
-  else ctx.robot.setCmd(0, 0);
+  if (estop) { const p = ctx.robot.pose(), v0 = Math.abs(ctx.robot.state().v); R.estopByRace = true; ctx.robot.setEstop(true); R.coast = { active: v0 > 0.01, x: p.x, y: p.y, m: 0 }; R.extra.coast_v0 = +v0.toFixed(2); }
+  else ctx.robot.setCmd(0, 0, { decel: 1.5 });
   if (S.end_reason === 'time_up' || S.end_reason === 'completed') R.timeline.return_s = S.end_reason === 'completed' ? S.t_end : undefined;
 }
 function finishRound(R) {
@@ -478,10 +612,10 @@ function roundResult(R) {
     score: R.ref.score(), published_style: R.ref.publishedStyle(), max, end_reason: S.end_reason, end_phase: S.endPhase, t_end_s: S.t_end,
     stages: S.stages, penalties: S.penalties, timeline: R.timeline, distance_m: +(R.dist / 1000).toFixed(1),
     mean_speed_mps: S.t_end > 0 ? +((R.dist / 1000) / S.t_end).toFixed(3) : 0, max_speed_mps: +R.vmaxSeen.toFixed(2),
-    where: S.end_reason === 'completed' ? null : whereText(R, p), deliveries: S.deliveries, arrivals: S.arrivals,
+    where: S.end_reason === 'completed' ? null : whereText(R, p), deliveries: S.deliveries, arrivals: S.arrivals, run_seed: RUN.seed, page_seed: ctx.seed,
     extra: { ...R.extra, badArrivals: S.badArrivals, brownouts: R.brownouts, speedOver: R.vmaxSeen > rules('robot_constraints.speed_limit_mps', 2.5) },
     payload_mass: R.mass, checks: R.checks, params: R.params, notes: R.notes.slice(0, 60), conditions: R.conditions,
-    actors: { ...R.actors.stats(), accusations: R.accusations || 0 }, pilot: R.pilot ? R.pilot.report() : null, battery_end: hp ? { soc: hp.soc, v_pack: hp.v_pack, est: true } : null,
+    actors: { ...(R.actors ? R.actors.stats() : {}), accusations: R.accusations || 0, team_accusations_false: R.falseAcc || 0 }, pilot: R.pilot ? R.pilot.report() : null, battery_end: hp ? { soc: hp.soc, v_pack: hp.v_pack, est: true } : null,
     zones: { radius_m: R.sc.zoneRadius_m, service_m: R.sc.serviceR_m, semi_m: R.sc.semiR_m, est: 'service/semi geometry is an estimate (rules ambiguity service_area_geometry)', L: { x: R.info.L.x, y: R.info.L.y, qr: R.info.L.qr, src: R.info.L.src }, U: { x: R.info.U.x, y: R.info.U.y, qr: R.info.U.qr, src: R.info.U.src } },
     events: S.log.slice(0, 400)
   };
@@ -532,6 +666,15 @@ function disposeRound(R) {
   if (!R) return;
   if (R.actors) { R.actors.dispose(); R.actors = null; }
   if (R.vis) { ctx.scene.remove(R.vis); R.vis.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); }); R.vis = null; }
+  R.ghost = null; R.ghostPts = null; R.trail = null; R.kegL = null; R.kegU = null;
+}
+/** Leaving the course (Tasarım, Sür on the test course, drive off): remove actors (world source) and zone drawings
+ *  of the current/last round, running or finished. The report and the trace data stay. */
+function cleanupWorld(why) {
+  if (!RUN) return;
+  if (!RUN.finished && !batchJob) stop(why || 'stopped');
+  disposeRound(RUN.cur);
+  ctx.markDirty && ctx.markDirty();
 }
 function updateTrail(R) {
   if (!R || !R.trail) return;
@@ -582,7 +725,7 @@ function summarize(rows, sc) {
   const n = rows.length, mean = (k) => (n ? rows.reduce((s, r) => s + r[k], 0) / n : 0);
   const hist = {}, scores = {};
   for (const r of rows) { hist[r.end_reason] = (hist[r.end_reason] || 0) + 1; scores[r.score] = (scores[r.score] || 0) + 1; }
-  return { scenario: sc.id, n, success_delivery: n ? rows.filter((r) => r.delivery).length / n : 0, reached_loading: n ? rows.filter((r) => r.reached_loading).length / n : 0,
+  return { scenario: sc.id, page_seed: ctx.seed, n, success_delivery: n ? rows.filter((r) => r.delivery).length / n : 0, reached_loading: n ? rows.filter((r) => r.reached_loading).length / n : 0,
     mean_score: +mean('score').toFixed(2), mean_published: +mean('published_style').toFixed(2), end_reasons: hist, scores, rows };
 }
 function batchRow(seed) {
@@ -590,7 +733,8 @@ function batchRow(seed) {
   const tot = r.filter((x) => x.scored || RUN.rounds.length === 1).reduce((s, x) => s + x.score, 0);
   const pub = r.filter((x) => x.scored || RUN.rounds.length === 1).reduce((s, x) => s + x.published_style, 0);
   const last = r[r.length - 1] || {};
-  return { seed, score: tot, published_style: pub, end_reason: last.end_reason || 'cap', end_phase: last.end_phase || null, t_end_s: last.t_end_s || null,
+  return { seed, page_seed: ctx.seed, score: tot, published_style: pub, end_reason: last.end_reason || 'cap', end_phase: last.end_phase || null, t_end_s: last.t_end_s || null,
+    interventions: r.reduce((s, x) => s + ((x.extra && x.extra.interventions) || 0), 0),
     delivery: r.some((x) => x.success && x.success.delivery), reached_loading: r.some((x) => x.success && x.success.reached_loading) };
 }
 async function runBatchSync(sc, seed0, n, capS) {
@@ -636,6 +780,9 @@ function report() {
     data: { rules: DATA.rules, realism: DATA.realism, qr_regex_matches_rules: DATA.qr_regex_matches, course: ctx.mods.course ? 'ok' : 'missing', autonomy: ctx.mods.autonomy ? 'ok' : 'missing', harness: ctx.mods.harness ? 'ok' : 'missing' },
     errors: health.errors, last_error: health.last ? health.last.slice(0, 400) : null,
     running: !!(RUN && !RUN.finished), scenario: RUN ? RUN.sc : null, seed: RUN ? RUN.seed : null,
+    // the run seed drives traffic, rivals, referee timing and sensor noise; the page seed (#seed=, ctx.seed) drives the
+    // course scatter (estimated trees, rng stream 8). Both are needed to reproduce a run.
+    page_seed: ctx.seed, seeds_note: 'koşu tohumu: trafik, rakipler, hakem, sensör gürültüsü; sayfa tohumu (#seed): parkur saçılımı (tahmini ağaçlar)',
     round: cur ? cur.round : null, score: cur ? cur.score : null, published_style: cur ? cur.published_style : null,
     stages: cur ? cur.stages : [], penalties: cur ? cur.penalties : [], end_reason: cur ? cur.end_reason : null,
     events: cur ? cur.events : [], timeline: cur ? cur.timeline : {}, distance_m: cur ? cur.distance_m : 0, driver: cur ? cur.driver : null,
@@ -648,7 +795,7 @@ function report() {
 }
 function exportJSON() {
   const R = RUN && RUN.cur;
-  return { schema: 'robotour-race-export/1', report: report(),
+  return { schema: 'robotour-race-export/1', report: report(), seeds: { run: RUN ? RUN.seed : null, page: ctx.seed },
     trace: R ? { fields: ['t_s', 'x_mm', 'y_mm', 'yaw_rad', 'v_mps', 'phase_idx', 'score'], phases: PHASES, data: R.trace } : null,
     actors: R ? { every_s: ACTOR_SNAP_S, radius_m: 30, fields: ['x_mm', 'y_mm', 'type'], types: { 1: 'yaya', 2: 'koşucu', 3: 'bisikletli', 4: 'kaykay', 5: 'köpek', 6: 'bebek arabası', 7: 'robot', 8: 'figüran', 9: 'kutu', 10: 'bariyer' }, data: R.snaps } : null,
     notes: R ? R.notes : [], attribution: '© OpenStreetMap contributors (ODbL)' };
@@ -682,7 +829,9 @@ function buildUI() {
   if (!document.getElementById('sim-race-css')) { const s = el('style', { id: 'sim-race-css' }); s.textContent = CSS; document.head.appendChild(s); }
   const esc = ctx.ui.esc, saved = ctx.store.get('race-v1', { last: {}, saved: [] }) || { last: {}, saved: [] };
   UI = { dirty: true, dirtyLog: true, lastDom: 0, logShown: 0, replayT: null, playing: false };
-  UI.btn = ctx.ui.addButton('Otonom testi başlat', () => { if (RUN && !RUN.finished) stop('stopped'); else startFromUI(); }, { id: 'bOtonom', cls: 'pri', title: 'Robotour 2026 kurallarıyla otonom tur' });
+  // the main button always runs a standard 2026 round (round + category from the race panel); the "Ek testler"
+  // settings apply only to "Bu testi başlat" and the batch
+  UI.btn = ctx.ui.addButton('Otonom testi başlat', () => { if (RUN && !RUN.finished) stop('stopped'); else startFromUI(standardSc()); }, { id: 'bOtonom', cls: 'pri', title: 'Robotour 2026 kurallarıyla standart otonom tur (Ek testler ayarları uygulanmaz)' });
   /* ---- race panel ---- */
   const b = ctx.ui.addPanel({ id: 'race', title: 'Otonom yarış (Robotour 2026 kuralları)', col: 'right' });
   const rOpts = [['0', 'Ön tur (puansız)'], ['1', '1. tur 10:00'], ['2', '2. tur 11:30'], ['3', '3. tur 14:00'], ['4', '4. tur 15:30'], ['gun', 'Tüm gün']];
@@ -690,8 +839,9 @@ function buildUI() {
     '<label>Tur<select id="mRaceRound" aria-label="Tur">' + rOpts.map(([v, t]) => '<option value="' + v + '"' + (v === '1' ? ' selected' : '') + '>' + esc(t) + '</option>').join('') + '</select></label>' +
     '<label>Yük<select id="mRaceCat" aria-label="Yük kategorisi"><option value="keg">5 L fıçı</option><option value="can">0,5 L teneke</option></select></label>' +
     '<label>Hız<select id="mRaceSpeed" aria-label="Simülasyon hızı"><option value="1">×1</option><option value="5">×5</option><option value="20" selected>×20</option><option value="60">×60</option></select></label></div>' +
-    '<div class="m-race-row"><button type="button" class="tb pri" id="mRaceStart">Başlat</button><button type="button" class="tb dng" id="mRaceStop">Durdur</button><button type="button" class="tb" id="mRaceExport">JSON indir</button></div>' +
-    '<p class="note" id="mRaceInfo">Tur, 2026 yükleme ve boşaltma QR noktalarıyla oynanır. Servis alanı (35 m) ve yarı otonom şerit (35–50 m) tahmindir; yol genişlikleri tahmindir.</p>' +
+    '<div class="m-race-row"><button type="button" class="tb pri" id="mRaceStart">Başlat</button><button type="button" class="tb dng" id="mRaceStop">Durdur</button><button type="button" class="tb" id="mRaceExport">JSON indir</button>' +
+    '<button type="button" class="tb" id="mRaceAccuse" title="Yolumuzu kapatan rakip robotu trafik engellemekle suçla (kural: 60 s içinde ±1 m dışına çıkmazsa durdurulur; yanlış suçlamada uyarı, 3. uyarıda robotumuz durur)">Trafik engeli bildir</button></div>' +
+    '<p class="note" id="mRaceInfo">Tur, 2026 yükleme ve boşaltma QR noktalarıyla oynanır. Hakem servis alanı için Home çevresindeki 35 m daireyi, yarı otonom şerit için 35–50 m halkayı kullanır (ikisi de tahmin; turuncu kesikli çizgiler). Parkurdaki servis alanı çokgeni Istrobotics duruş noktalarından türetilmiş görsel ipucudur, hakem kullanmaz. Yol genişlikleri çoğunlukla tahmindir; tahmini genişlikte yol dışı kararı "tahmini hakem kararı" olarak işaretlenir. Servis alanında ve yarı otonom şeritte sorun çıkarsa takım robotu başa taşıyıp yeniden başlatır (kural); süre tahmin.</p>' +
     '<div class="stats" id="mRaceStats"></div>' +
     '<h3>Tur öncesi kontroller</h3><ul class="m-race-checks" id="mRaceChecks"><li>Tur başlamadı.</li></ul>' +
     '<h3>Hakem günlüğü</h3><div class="m-race-log" id="mRaceLog" role="log" aria-live="polite"></div>' +
@@ -703,7 +853,8 @@ function buildUI() {
   // default round: the #tur flag, else the last used one, else round 1 (never the unscored pre-round)
   const flagRound = ctx.flags.get('tur'); if (flagRound && rOpts.some(([v]) => v === flagRound)) UI.round.value = flagRound;
   else if (saved.last && saved.last.round) UI.round.value = saved.last.round; if (saved.last && saved.last.category) UI.cat.value = saved.last.category;
-  b.querySelector('#mRaceStart').addEventListener('click', () => startFromUI());
+  b.querySelector('#mRaceStart').addEventListener('click', () => startFromUI(standardSc()));
+  b.querySelector('#mRaceAccuse').addEventListener('click', () => { const r = teamAccuse(); ctx.ui.hint(r.ok ? 'Bildirim yapıldı: rakip ' + r.team + ' 60 s içinde yer açmalı.' : 'Bildirim yapılamadı: ' + r.why + '.', 2500); });
   b.querySelector('#mRaceStop').addEventListener('click', () => stop('stopped'));
   b.querySelector('#mRaceExport').addEventListener('click', () => download(exportJSON(), 'robotour-yaris-' + (RUN ? RUN.seed : 'bos') + '.json'));
   UI.speed.addEventListener('change', () => ctx.clock.setScale(+UI.speed.value));
@@ -720,12 +871,13 @@ function buildUI() {
     sl('mRacePed', 'Yaya yoğunluğu çarpanı', 0, 4, 0.1, 1, '×') + sl('mRacePedV', 'Yaya hızı çarpanı', 0.5, 1.5, 0.05, 1, '×') +
     sl('mRaceOthers', 'Rakip robot sayısı', 0, 11, 1, 11, '') + sl('mRaceGnss', 'GNSS sigma (0 = model varsayılanı)', 0, 10, 0.5, 0, ' m') +
     sl('mRaceSlip', 'Kayma çarpanı (ıslak zemin)', 1, 2.5, 0.1, 1, '×') + sl('mRaceV', 'Robot hız sınırı', 0.3, 2.5, 0.1, 0.8, ' m/s') +
-    sl('mRaceSoc', 'Batarya başlangıç şarjı (1 = model)', 0.05, 1, 0.05, 1, '') + sl('mRaceStall', 'Takılma sınırı (takım alır)', 60, 900, 30, 300, ' s') +
+    sl('mRaceSoc', 'Batarya başlangıç şarjı (1 = Elektrik paneli)', 0.05, 1, 0.05, 1, '') + sl('mRaceStall', 'Takılma sınırı (takım alır)', 60, 900, 30, 300, ' s') +
+    sl('mRaceAcc', 'Rakip bekleyince suçlar (tahmin)', 10, 120, 5, 30, ' s') + sl('mRaceInt', 'Takım müdahalesi süresi (tahmin)', 20, 300, 10, 60, ' s') +
     '<label>Hava<select id="mRaceWx" aria-label="Hava">' + Object.entries(WEATHER_TR).map(([k, t]) => '<option value="' + k + '">' + esc(t) + '</option>').join('') + '</select></label>' +
     '<label>Hedef bölge<select id="mRaceZone" aria-label="Hedef bölge yarıçapı"><option value="10">10 m yarıçap (Çekçe kural)</option><option value="5">5 m (İngilizce: 10 m çap)</option></select></label>' +
     '<label>Tohum<input type="number" id="mRaceSeed" min="0" step="1" value="' + ctx.seed + '" aria-label="Tohum"></label>' +
     '<label>Saat<input type="text" id="mRaceTime" placeholder="tur saati" aria-label="Saat (SS:DD)"></label>' +
-    '<label class="chk2 wide"><input type="checkbox" id="mRacePen" checked> Cezalar uygulansın (kapalı: 2026 yayın usulü)</label>' +
+    '<label class="chk2 wide"><input type="checkbox" id="mRacePen" checked> Cezalar uygulansın (kapalı: 2026 sonuç tablosu gibi, ceza düşülmez)</label>' +
     '<label class="chk2 wide"><input type="checkbox" id="mRacePilot"> Hakem test pilotunu zorla (otonomi yerine)</label></div>' +
     '<div class="m-race-row"><button type="button" class="tb pri" id="mRaceRunSc">Bu testi başlat</button><button type="button" class="tb" id="mRaceSave">Ayarları kaydet</button>' +
     '<select id="mRaceSaved" aria-label="Kayıtlı testler" class="tb"></select><button type="button" class="tb" id="mRaceLoad">Yükle</button><button type="button" class="tb dng" id="mRaceDel">Sil</button></div>' +
@@ -735,11 +887,12 @@ function buildUI() {
     '<div class="m-race-prog" aria-hidden="true"><i id="mRaceProg"></i></div><div id="mRaceBatchOut" class="note"></div>';
   const $ = (id) => e.querySelector('#' + id);
   UI.preset = $('mRacePreset');
-  const ids = ['mRacePed', 'mRacePedV', 'mRaceOthers', 'mRaceGnss', 'mRaceSlip', 'mRaceV', 'mRaceSoc', 'mRaceStall'];
+  const ids = ['mRacePed', 'mRacePedV', 'mRaceOthers', 'mRaceGnss', 'mRaceSlip', 'mRaceV', 'mRaceSoc', 'mRaceStall', 'mRaceAcc', 'mRaceInt'];
   for (const id of ids) { const i = $(id), o = $(id + 'O'), u = o.textContent.replace(/^[\d.,-]+/, ''); i.addEventListener('input', () => { o.textContent = ctx.ui.fmt(+i.value, i.step < 1 ? 2 : 0) + u; }); }
   const fill = (s) => {
     $('mRacePed').value = s.pedFactor; $('mRacePedV').value = s.pedSpeed; $('mRaceOthers').value = s.others; $('mRaceGnss').value = s.gnssSigma || 0;
     $('mRaceSlip').value = s.slip || 1; $('mRaceV').value = s.vmax || 0.8; $('mRaceSoc').value = s.soc === null ? 1 : s.soc; $('mRaceStall').value = s.stall_s;
+    $('mRaceAcc').value = s.accuse_s; $('mRaceInt').value = s.intervention_s;
     $('mRaceWx').value = s.weather; $('mRaceZone').value = String(s.zoneRadius_m); $('mRaceTime').value = s.time || ''; $('mRacePen').checked = s.penalties !== false; $('mRacePilot').checked = !!s.pilot;
     for (const id of ids) $(id).dispatchEvent(new Event('input'));
     $('mRacePresetDesc').textContent = s.desc || '';
@@ -750,7 +903,7 @@ function buildUI() {
     return makeScenario(p, { pedFactor: +$('mRacePed').value, pedSpeed: +$('mRacePedV').value, others: +$('mRaceOthers').value, gnssSigma: g > 0 ? g : base.gnssSigma,
       // untouched speed slider: autonomy keeps its own limit
       slip: slip > 1.001 ? slip : null, vmax: Math.abs(+$('mRaceV').value - (base.vmax || 0.8)) > 1e-6 ? +$('mRaceV').value : base.vmax,
-      soc: soc < 0.999 ? soc : base.soc, stall_s: +$('mRaceStall').value, weather: $('mRaceWx').value,
+      soc: soc < 0.999 ? soc : base.soc, stall_s: +$('mRaceStall').value, accuse_s: +$('mRaceAcc').value, intervention_s: +$('mRaceInt').value, weather: $('mRaceWx').value,
       zoneRadius_m: +$('mRaceZone').value, time: /^\d{1,2}:\d{2}$/.test(tm) ? tm : base.time, penalties: $('mRacePen').checked, pilot: $('mRacePilot').checked || null,
       round: base.round !== '1' ? base.round : UI.round.value, category: UI.cat.value });   // presets with their own round keep it
   };
@@ -777,12 +930,26 @@ function batchHtml(B) {
   const esc = ctx.ui.esc, fmt = ctx.ui.fmt, max = Math.max(1, ...Object.values(B.end_reasons));
   const bars = (o, lab) => Object.entries(o).sort((a, b) => b[1] - a[1]).map(([k, v]) => '<div><span style="min-width:12em">' + esc(lab(k)) + '</span><i style="width:' + (v / max * 120).toFixed(0) + 'px"></i>' + v + '</div>').join('');
   return '<p><b>' + B.n + ' koşu' + (B.cancelled ? ' (durduruldu)' : '') + '</b>: teslimat başarısı %' + fmt(B.success_delivery * 100, 0) + ', yüklemeye varış %' + fmt(B.reached_loading * 100, 0) +
-    ', ortalama puan ' + fmt(B.mean_score, 1) + ' (yayın usulü ' + fmt(B.mean_published, 1) + ').</p><p>Bitiş nedenleri</p><div class="m-race-bars">' + bars(B.end_reasons, (k) => (REASON_TR[k] || [k])[0]) +
-    '</div><p>Puan dağılımı</p><div class="m-race-bars">' + bars(B.scores, (k) => k + ' puan') + '</div>';
+    ', ortalama puan ' + fmt(B.mean_score, 1) + ' (ceza düşülmeden ' + fmt(B.mean_published, 1) + ').</p><p>Bitiş nedenleri</p><div class="m-race-bars">' + bars(B.end_reasons, (k) => (REASON_TR[k] || [k])[0]) +
+    '</div><p>Puan dağılımı</p><div class="m-race-bars">' + bars(B.scores, (k) => k + ' puan') + '</div>' + real2026Html(B);
 }
+/** Batch result next to the real 2026 round scores (rules2026 calibration_targets / histogram, official results). */
+function real2026Html(B) {
+  const fmt = ctx.ui.fmt, esc = ctx.ui.esc, cal = rules('calibration_targets', null), n = B.n || 0;
+  if (!cal || !n) return '';
+  const share = (f) => fmt(100 * B.rows.filter(f).length / n, 0);
+  const row = (lab, sim, real) => '<tr><td>' + esc(lab) + '</td><td class="m-race-num">%' + sim + '</td><td class="m-race-num">%' + fmt(real * 100, 0) + '</td></tr>';
+  return '<table class="m-race-tbl"><thead><tr><th>Tur puanı</th><th>Bu toplu test</th><th>2026 gerçek</th></tr></thead><tbody>' +
+    row('51 puan', share((r) => r.published_style >= 51), cal.share_team_rounds_score_51) +
+    row('En az 11 puan', share((r) => r.published_style >= 11), cal.share_team_rounds_score_ge_11) +
+    row('Yalnız 1 puan', share((r) => r.published_style === 1), cal.share_team_rounds_score_1) +
+    row('0 puan', share((r) => r.published_style === 0), cal.share_team_rounds_score_0) + '</tbody></table>' +
+    '<p class="note">2026 sütunu 48 takım-turunun resmî sonuçlarından (yayımlanan puanlama, ceza düşülmemiş). Bu simülasyondaki otonomi yığını idealize bir modeldir: gerçek takımlardaki donanım arızaları, yükleme yerinde kilitlenme ve yazılım hatalarının karışımını üretmez; tam puan oranı bu yüzden gerçekten yüksek çıkabilir. Sonucu üst sınır gibi okuyun.</p>';
+}
+function standardSc() { return makeScenario('tam_tur_2026', { round: UI ? UI.round.value : '1', category: UI ? UI.cat.value : 'keg' }); }
 function startFromUI(sc) {
   if (batchJob) { ctx.ui.hint('Önce toplu testi durdurun.', 2000); return; }
-  sc = sc || (UI.readSc ? UI.readSc() : makeScenario('tam_tur_2026', { round: UI.round.value, category: UI.cat.value }));
+  sc = sc || standardSc();
   ctx.store.set('race-v1', { ...(ctx.store.get('race-v1', {}) || {}), last: { round: UI.round.value, category: UI.cat.value } });
   ctx.clock.pause(false); ctx.clock.setScale(+UI.speed.value);
   UI.logShown = 0; UI.log.innerHTML = ''; UI.card.innerHTML = ''; UI.replayT = null;
@@ -812,7 +979,7 @@ function uiRunFinished() {
   if (RUN && RUN.rounds.length > 1) {
     const sc = RUN.results.filter((r) => r.scored), tot = sc.reduce((s, r) => s + r.score, 0), pub = sc.reduce((s, r) => s + r.published_style, 0);
     const cal = rules('calibration_targets', null);
-    UI.card.insertAdjacentHTML('afterbegin', '<div class="m-race-card"><div class="m-race-big"><b>' + tot + '</b><span>gün toplamı (4 puanlı tur; yayın usulü ' + pub + ')</span></div>' +
+    UI.card.insertAdjacentHTML('afterbegin', '<div class="m-race-card"><div class="m-race-big"><b>' + tot + '</b><span>gün toplamı (4 puanlı tur; ceza düşülmeden ' + pub + ')</span></div>' +
       (cal ? '<p class="note">' + ctx.ui.esc('2026: kazanan ' + cal.winner_total + ', ilk üç için ' + cal.podium_threshold + ', ilk beş için ' + cal.top5_threshold + ' puan gerekti; ortanca takım ' + ctx.ui.fmt(cal.median_total, 1) + ' (resmî sonuçlar).') + '</p>' : '') + '</div>');
   }
   ctx.ui.setHud('race', null);
@@ -841,7 +1008,7 @@ function onFrame(ev) {
     UI.dirtyLog = false;
     const L = S.log, lines = [];
     const items = L.map((e) => ({ t: e.t_s, txt: eventText(e), cls: e.type === 'penalty' || e.type === 'estop' ? 'pen' : (e.data && e.data.points > 0) || e.type === 'return_service' ? 'pts' : '' }))
-      .concat(R.notes.map((n) => ({ t: n.t_s, txt: n.text, cls: 'nt' }))).sort((a, b) => a.t - b.t);
+      .concat(R.notes.map((n) => ({ t: n.t_s, txt: String(n.text).replace(/^\d{1,3}:\d{2} /, ''), cls: 'nt' })))   // the log shows the time already.sort((a, b) => a.t - b.t);
     for (const it of items) lines.push('<p class="' + it.cls + '">' + esc(mmss(it.t)) + ' ' + esc(it.txt) + '</p>');
     UI.log.innerHTML = lines.join(''); UI.log.scrollTop = UI.log.scrollHeight;
   }
@@ -868,6 +1035,8 @@ function showReplay() {
 /* =============================== module API =============================== */
 const api = {
   start, stop, done,
+  /** Our team accuses the nearest rival robot (<= 3 m) of traffic blocking (rules traffic_rules). */
+  accuse: () => teamAccuse(),
   /** Actors within r_m metres of the robot (inspection for tests; not part of the report). */
   actorsNear(r_m = 10) { const R = RUN && RUN.cur; return R && R.actors ? R.actors.inspect(r_m * 1000) : []; },
   state() {
@@ -899,7 +1068,13 @@ export async function init(c) {
   ctx.on('frame', onFrame);
   ctx.on('autonomy:arrived', (e) => onArrival(e && e.zone, 'autonomy'));
   ctx.on('autonomy:decision', (e) => { const R = RUN && RUN.cur; if (R && R.phase === 'running') { R.ref.decision(R.tr, !!(e && e.repeat)); flush(R); } });
-  ctx.on('autonomy:stop', (e) => { const R = RUN && RUN.cur; if (R && R.phase === 'running' && !R.ref.done()) { R.ref.penalty(R.tr, 'voluntary_stop_with_indication', { reason: e && e.reason }); flush(R); endAttempt(R); } });
+  ctx.on('autonomy:stop', (e) => {
+    const R = RUN && RUN.cur; if (!R || R.phase !== 'running' || R.ref.done() || R.hold) return;
+    // in the service area or the semi strip the team may intervene and restart instead of ending the attempt
+    const zn = interventionZone(R, ctx.robot.pose());
+    if (zn) { intervene(R, R.tr, 'stop:' + ((e && e.reason) || '?'), zn, { reason: e && e.reason }); return; }
+    R.ref.penalty(R.tr, 'voluntary_stop_with_indication', { reason: e && e.reason }); flush(R); endAttempt(R);
+  });
   ctx.on('harness:brownout', (e) => {
     const R = RUN && RUN.cur; if (!R) return;
     const v = e && isFinite(e.v) ? ', ' + ctx.ui.fmt(e.v, 1) + ' V' : '';
@@ -909,7 +1084,11 @@ export async function init(c) {
   });
   // board off (EFeru BAT_DEAD) or BMS cut-off: the robot loses motor power without an e-stop; log it for the card
   ctx.on('harness:fault', (e) => { const R = RUN && RUN.cur; if (!R || !e) return; note(R, mmss(R.tr) + (e.kind === 'bms_trip' ? ' BMS akımı kesti' : ' Hoverboard kartı kapandı (düşük gerilim)') + (isFinite(e.v) ? ', ' + ctx.ui.fmt(e.v, 1) + ' V' : '') + ': motor gücü yok (tahmin modeli).'); });
-  ctx.on('drive', (e) => { if (e && e.on === false && RUN && !RUN.finished && !batchJob) stop('drive_off'); });
+  ctx.on('drive', (e) => { if (e && e.on === false && RUN && !batchJob) cleanupWorld('drive_off'); });
+  // Tasarım, or back on the test course (course deactivated): remove actors and zone drawings, whether the race is
+  // running or finished
+  ctx.on('mode', (e) => { if (e && e.mode === 'tasarim' && RUN && !batchJob) cleanupWorld('mode'); });
+  ctx.on('env', (e) => { if (e && e.id === 'test' && RUN && !batchJob) cleanupWorld('mode'); });
   if (!ctx.mods.course) ctx.ui.setAttribution('osm', '© OpenStreetMap contributors (ODbL)');
   try { buildUI(); } catch (e) { fail(e); }
   if (DATA.rules !== 'ok' && UI) ctx.ui.note('Yarış kuralları (sim/data/rules2026.json) yüklenemedi; otonom yarış çalışmaz.');
@@ -920,18 +1099,23 @@ export async function init(c) {
 export async function selfTest(c) {
   const out = { ok: true, checks: {} };
   const keg = (steps) => { const r = createReferee(RULES, { category: 'keg' }); let t = 0; r.roundStart(0); r.qrLoading(0, 'geo:0,0');
-    const Z = { o: [{ S: 0, SEMI: 1 }, { S: 0, SEMI: 0 }], L: [{ L: 1 }], U: [{ U: 1 }], A: [{}], h: [{ SEMI: 1 }, { S: 1, SEMI: 1 }] };
-    for (const s of steps) { t += 10; if (Z[s]) for (const z of Z[s]) r.zones(t, { S: !!z.S, SEMI: !!z.SEMI, L: !!z.L, U: !!z.U }); else if (s === 'sL') r.arrival(t, 'L'); else if (s === 'sU') r.arrival(t, 'U'); else if (s === 'ld') r.loadDone(t); else if (s === 'ud') r.unloadDone(t); else if (s === 'rep') r.decision(t, true); else if (s === 'no') r.decision(t, false); }
+    const Z = { o: [{ S: 0, SEMI: 1 }, { S: 0, SEMI: 0 }], L: [{ L: 1 }], U: [{ U: 1 }], A: [{}], h: [{ SEMI: 1 }, { S: 1, SEMI: 1 }], H: [{ S: 1, SEMI: 1 }] };
+    for (const s of steps) { t += 10; if (Z[s]) for (const z of Z[s]) r.zones(t, { S: !!z.S, SEMI: !!z.SEMI, L: !!z.L, U: !!z.U }); else if (s === 'sL') r.arrival(t, 'L'); else if (s === 'sU') r.arrival(t, 'U'); else if (s === 'ld') r.loadDone(t); else if (s === 'ud') r.unloadDone(t); else if (s === 'rep') r.decision(t, true); else if (s === 'no') r.decision(t, false); else if (s === 'I') r.intervention(t, { why: 'test' }); }
     return r.score(); };
   const exp = [[[], 0], [['o'], 1], [['o', 'L', 'sL'], 11], [['o', 'L', 'sL', 'ld', 'A', 'U', 'sU'], 21], [['o', 'L', 'sL', 'ld', 'A', 'U', 'sU', 'ud', 'no', 'A', 'h'], 31],
     [['o', 'L', 'sL', 'ld', 'A', 'U', 'sU', 'ud', 'rep', 'A', 'L', 'sL', 'ld', 'A', 'U', 'sU', 'ud'], 41], [['o', 'L', 'sL', 'ld', 'A', 'U', 'sU', 'ud', 'rep', 'A', 'L', 'sL', 'ld', 'A', 'U', 'sU', 'ud', 'A', 'h'], 51]];
   out.checks.keg_scores = exp.map(([s, e]) => keg(s) === e);
+  // return points: not for passing the service area mid-repeat, not for being carried in, yes when unloading ends inside it
+  out.checks.return_rules = [
+    keg(['o', 'L', 'sL', 'ld', 'A', 'U', 'sU', 'ud', 'rep', 'A', 'h', 'A', 'L', 'sL', 'ld', 'A', 'U', 'sU', 'ud', 'A', 'h']) === 51,
+    keg(['o', 'L', 'sL', 'ld', 'A', 'U', 'sU', 'ud', 'no', 'I', 'H']) === 21,
+    keg(['o', 'L', 'sL', 'ld', 'A', 'U', 'sU', 'h', 'ud', 'no']) === 31];
   out.checks.rules = DATA.rules === 'ok';
   out.checks.qr_regex_matches_rules = DATA.qr_regex_matches !== false;
   // every 2026 QR decodes; with the course loaded it must land within 0.5 m of the course zone position
   const q = [];
   for (const id of ['0', '1', '2', '3', '4']) { const ri = roundInfo(id); if (!ri) { q.push(false); continue; } for (const k of ['L', 'U']) { const d = parseQR(ri[k].qr); q.push(!!d && (ri[k].src !== 'course' || Math.hypot(d.x - ri[k].x, d.y - ri[k].y) < 500)); } }
   out.checks.qr_points = q;
-  out.ok = out.checks.keg_scores.every(Boolean) && out.checks.rules && q.every(Boolean);
+  out.ok = out.checks.keg_scores.every(Boolean) && out.checks.return_rules.every(Boolean) && out.checks.rules && q.every(Boolean);
   return out;
 }

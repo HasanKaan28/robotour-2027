@@ -33,8 +33,11 @@ export const DEFAULTS = Object.freeze({
   serviceR_m: 35,           // service area radius around Home (rules sim default, estimate)
   semiR_m: 50,              // outer radius of the semi-autonomous strip (estimate)
   penalties: true,          // false = cezasiz (published-style scoring only)
-  offPathMargin_m: 0.5,     // tolerance beyond the estimated path half-width (tahmin)
-  polygonMargin_m: 1.0,     // tolerance outside the derived polygon (polygon is +-2 m)
+  offPathMargin_m: 0.5,     // tolerance beyond the path half-width (tahmin); +0.5 m more when the width is a default estimate (race.js)
+  polygonMargin_m: 2.0,     // tolerance outside the derived polygon: at least its +-2 m digitising uncertainty (tahmin)
+  interventions: true,      // team carries the robot back / restarts it in the service area or semi strip (rules: allowed)
+  maxInterventions: 5,      // a team gives up after this many restarts in one attempt (tahmin)
+  intervention_s: 60,       // handling + program restart time per intervention, on top of carrying at 1 m/s (tahmin)
   debounce_s: 1.0,          // a violation must last this long (referee reaction, tahmin)
   stairs: false,            // robot can climb steps (rules ambiguity steps_allowed)
   qrDelay_s: 30,            // team needs this long to enter the loading QR (tahmin)
@@ -56,7 +59,7 @@ export const PRESETS = [
   P({ id: 'kamera_kor', title: 'Kamera kör', faults: { camera: { at_s: 120 } }, desc: '120. saniyede kamera görüntüsü kaybolur; şerit takibi olmadan GNSS + OSM ile devam.' }),
   P({ id: 'lidar_ariza', title: 'Lidar arızası', faults: { lidar: { at_s: 120 } }, desc: '120. saniyede lidar veri vermez; engeller yalnızca sonarla görülür.' }),
   P({ id: 'yanlis_qr', title: 'Yanlış QR', wrongQR: true, desc: 'Takım başlangıçta boşaltma QR kodunu girer (2026 R3, Unidroids). Hakem ikinci şans vermez (varsayılan).' }),
-  P({ id: 'yukleme_sikisma', title: 'Yükleme noktasında sıkışma', round: '4', loadingCluster: true, othersDelay_s: 30, desc: '4. tur: yükleme noktası çokgen kenarında (sınıra 2,3 m). Rakipler aynı anda gelip uzun bekler (2026 R4 kilitlenmesi).' }),
+  P({ id: 'yukleme_sikisma', title: 'Yükleme noktasında sıkışma', round: '4', loadingCluster: true, othersDelay_s: 30, desc: '4. tur: yükleme noktası çokgen kenarında (sınıra yaklaşık 2 m, çizimden ±2 m). Rakipler aynı anda gelip uzun bekler (2026 R4 kilitlenmesi).' }),
   P({ id: 'dusuk_batarya', title: 'Düşük batarya', soc: 0.25, desc: 'Tur %25 şarjla başlar (harness modeli). 2026: Jetson düşük gerilimde kapandı (Istrobotics R4).' }),
   P({ id: 'yapay_engel', title: 'Yapay engeller', obstacles: 'route', desc: 'Yükleme yolunda muz kutusu ve duran figüran (kurallar: yapay engeller). Temas -5 puan.' }),
   P({ id: 'yol_kapali', title: 'Yol kapalı', blockRoute: true, desc: 'Yükleme yolunun ortasında bariyer: robot başka yol bulmalı (2026: OSM boşluğu, way 1559408577).' }),
@@ -87,6 +90,7 @@ export function fromFlags(F) {
   if (F.has('gnss')) o.gnss = F.get('gnss');
   if (num('soc') !== undefined) o.soc = Math.max(0, Math.min(1, num('soc')));
   if (F.has('pilot')) o.pilot = F.get('pilot') !== '0';
+  if (F.has('mudahale')) o.interventions = F.get('mudahale') !== '0';
   if (num('hiz') !== undefined) o.vmax = Math.max(0.1, Math.min(2.5, num('hiz')));
   return o;
 }

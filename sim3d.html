@@ -123,6 +123,9 @@
 .s3 .lead.osm { font-size: .8rem; margin-top: -4px; }
 .col-right { display: flex; flex-direction: column; }
 body:not([data-mode=tasarim]):not([data-mode=katalog]) #pane-oto { order: -1; margin: 0 0 10px; }
+/* Ek testler: the test settings panel first, above the course and autonomy panels */
+body[data-mode=ek] #pane-oto:not([hidden]) { display: flex; flex-direction: column; }
+body[data-mode=ek] #mod-race-tests { order: -1; }
 @media (min-width: 901px) {
   .s3-grid.noleft { grid-template-columns: minmax(0, 1fr) 340px; }
   .s3-grid.noleft .col-left { display: none; }
@@ -2251,11 +2254,11 @@ function fitView() {
 }
 document.querySelectorAll('[data-view]').forEach((b) => b.addEventListener('click', () => setView(b.getAttribute('data-view'))));
 $('bFit').addEventListener('click', fitView);
-function setDrive(on) {
+function setDrive(on, quiet) {
   UI.drive = on;
   $('bDrive').setAttribute('aria-pressed', String(on)); $('bDrive').textContent = on ? 'Sürüşü bitir' : 'Sür';
   $('bHome').disabled = !on; $('joy').hidden = !on; $('hud').hidden = !on;
-  if (on) { cancelPlacing(); if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); renderer.domElement.focus({ preventScroll: true }); D.v = D.w = D.a = 0; D.blocked = D.hit = ''; hint(matchMedia('(pointer: coarse)').matches ? 'Sürüş kolunu sürükle: yukarı ileri, yanlar dönüş.' : 'W A S D ya da oklarla sür, Boşluk sert fren. Dokunmatikte sürüş kolunu kullan.', 3500); }
+  if (on) { cancelPlacing(); if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); renderer.domElement.focus({ preventScroll: true }); D.v = D.w = D.a = 0; D.blocked = D.hit = ''; if (!quiet) hint(matchMedia('(pointer: coarse)').matches ? 'Sürüş kolunu sürükle: yukarı ileri, yanlar dönüş.' : 'W A S D ya da oklarla sür, Boşluk sert fren. Dokunmatikte sürüş kolunu kullan.', 3500); }
   else { D.X = D.Y = D.psi = D.v = D.w = D.a = 0; D.keys.clear(); D.auto = null; D.cmd = null; D.estop = false; D.powerCut = false; if (RT.noPayload || RT.payloadKind) setPayloadRT(false, null); setCasterYaw(0); sun.position.set(-1800, -1400, 4200); sun.target.position.set(0, 0, 0); sun.target.updateMatrixWorld(); }
   poseRobot(); attachGizmo(); updateSelBox(); sensorsDirty = true; refreshSim(true); layoutOverlays();
   if (!on) setView('persp');
@@ -2375,8 +2378,12 @@ function setMode(m, quiet) {
     if (h && h.cables && !h.cables.visible) h.cables.setVisible(true);
     if (!UI.drive) fitView();
   }
+  // Kablolar: the deck is hidden while in this mode so the harness under it is visible (the Güverte setting is kept)
+  if (m === 'kablolar' || prev === 'kablolar') { const dk = baseSurfMeshes.find((mm) => mm.name === 'deck'); if (dk) dk.visible = m === 'kablolar' ? false : UI.deck; SELF.dirty = true; sensorsDirty = true; }
   if (matchMedia('(max-width: 900px)').matches) showTab(MODE_TAB[m] === 'oto' && $('pane-oto').hidden ? 'sim' : MODE_TAB[m], false);
   if (!quiet && prev !== m) { const b = document.querySelector('#modes [data-mode="' + m + '"]'); hint((b ? b.textContent.replace(/⇧\d/, '') : m) + ' modu', 1200); }
+  // new mode: the side column starts at its first panel (else the Ek tests sit far above the old scroll position)
+  if (prev !== m) { const col = $('pane-oto') && $('pane-oto').closest('.col'); if (col) col.scrollTop = 0; }
   layoutOverlays(); markDirty(); BUS.emit('mode', { mode: m, prev });
   return true;
 }
@@ -2516,7 +2523,7 @@ const ROBOT = {
   pose: () => ({ x: D.X, y: D.Y, z: D.mid.z, yaw: D.psi, pitch: D.pitch, roll: D.roll }),
   // robotu dünyada konumla (sürüş modunu açar); takip açıksa kamera da taşınır
   setPose(x, y, yaw) {
-    if (!UI.drive) setDrive(true);
+    if (!UI.drive) setDrive(true, true);   // placing the robot (course preview, race start): no WASD toast
     const prev = D.mid.clone();
     D.X = +x || 0; D.Y = +y || 0; D.psi = +yaw || 0; D.v = D.w = D.a = 0; poseRobot();
     if (UI.follow) { const d = D.mid.clone().sub(prev); camera.position.add(d); controls.target.add(d); }
@@ -2711,9 +2718,10 @@ async function ozModules() {
       const seed = HASH.has('seed') ? SEED : 1, t0 = performance.now();
       await r.start({ round: '1', seed, headless: true, flags: new URLSearchParams('tur=1') });
       const ticks = CLOCK.runUntil(() => !!r.done(), 4200 * SIM.hz), wall = performance.now() - t0, rr = r.report(), cur = rr.current || {};
-      O.round = { seed, done: !!r.done(), ticks, simTime_s: +SIM.t.toFixed(1), wall_ms: Math.round(wall), ms_per_tick: ticks ? +(wall / ticks).toFixed(4) : 0,
+      // seed: run seed (traffic, rivals, referee, sensor noise); page_seed: course scatter (ctx.seed, #seed= or default)
+      O.round = { seed, page_seed: SEED, done: !!r.done(), ticks, simTime_s: +SIM.t.toFixed(1), wall_ms: Math.round(wall), ms_per_tick: ticks ? +(wall / ticks).toFixed(4) : 0,
         score: rr.score, published_style: rr.published_style, end_reason: rr.end_reason, stages: (rr.stages || []).map((q) => q.id + '@' + Math.round(q.t_s)), penalties: (rr.penalties || []).map((q) => q.id + (q.reason ? ':' + q.reason : '')),
-        deliveries: cur.deliveries, payload_mass: cur.payload_mass || null, driver: rr.driver, report_ok: rr.ok, events: (rr.events || []).length };
+        deliveries: cur.deliveries, payload_mass: cur.payload_mass || null, driver: rr.driver, report_ok: rr.ok, events: (rr.events || []).length, interventions: (cur.extra && cur.extra.interventions) || 0 };
       O.roundOk = O.round.done && rr.ok !== false && O.round.events > 3 && typeof rr.score === 'number';
       // parkurla çizim yükü: takip kamerası
       try { if (c && c.camera) c.camera('takip'); controls.update(); scene.updateMatrixWorld(true); const sp = UI.show.pip; UI.show.pip = false; const f0 = renderStats(); UI.show.pip = sp; O.render = { noPip: f0, withPip: renderStats(true) }; } catch (e) { O.render = { error: String(e) }; }

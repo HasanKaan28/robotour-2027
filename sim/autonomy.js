@@ -40,6 +40,15 @@ const FRAME_FALLBACK = { lat0: 50.1051273, lon0: 14.4274079, mLat: 111231.089519
 const MANUAL_QR_S = 10;   // team types the loading QR when the camera is off (estimate)
 const now = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());   // perf metrics only, never in logic
 
+// stop / give-up reason ids (stack.voluntary, stopRun) in Turkish for the panel and the HUD
+const STOP_TR = {
+  baslangic_kapali: 'başlangıçta yol kapalı', ilerleme_yok: 'ilerleme yok', konum_belirsiz: 'konum belirsiz', konum_kayip: 'konum kayboldu',
+  konum_yok: 'konum yok', lidar_yok: 'lidar verisi yok', qr_okunamadi: 'QR okunamadı', rota_yok: 'rota bulunamadı', sure_bitti: 'süre bitti',
+  yol_kapali: 'yol kapalı', yukleme_yok: 'yükleme yapılmadı', estop: 'acil stop', drive_off: 'sürüş kapatıldı', kullanici: 'kullanıcı durdurdu',
+  restart: 'yeniden başlatıldı', stopped: 'durduruldu', team_intervention: 'takım müdahalesi', bitti: 'bitti'
+};
+const stopTr = (r) => STOP_TR[r] || String(r || '').replace(/_/g, ' ');
+
 class Autonomy {
   constructor(ctx, realism, err) {
     this.ctx = ctx; this.realism = realism; this.loadErr = err || null;
@@ -59,7 +68,7 @@ class Autonomy {
   makeApi() {
     const A = this;
     return {
-      start: (o) => A.start(o), stop: (r) => A.stopRun(r),
+      start: (o) => A.start(o), stop: (r) => A.stopRun(r), resume: (o) => A.resume(o),
       enterQR: (qr, kind) => A.enterQR(qr, kind), loadDone: () => A.stack && A.stack.loadDone(), unloadDone: () => A.stack && A.stack.unloadDone(),
       status: () => A.status(), sensors: () => A.sensorsSnapshot(),
       setParams: (o) => A.setParams(o), params: () => A.P.describe(), groups: PARAM_GROUPS,
@@ -144,6 +153,33 @@ class Autonomy {
     this.vizDirty = true; this.emitStatus(true);
   }
 
+  /**
+   * Restart after a team intervention (race: robot carried back to the start, CONTRACT 4.6). Keeps the mission
+   * (goals, delivery number, payload) and the sensor noise streams; restarts the estimator, heading alignment,
+   * route and give-up timers like a fresh program start. o: { qrL, qrU, loaded, delivery, t_round }.
+   */
+  resume(o) {
+    if (!this.stack || !this.sensors) return null;
+    o = o || {};
+    const st = this.stack, keep = { counts: st.counts, events: st.events, arrivals: st.arrivals, behT: st.behT, decision: st.decision };
+    st.start(this.t);
+    st.t0 = this.t - (+o.t_round || 0);
+    Object.assign(st, keep);
+    st.delivery = o.delivery === 2 ? 2 : 1;
+    if (o.qrU) st.goals.U = st.goalFromQR(o.qrU);
+    st.loaded = !!o.loaded;
+    if (st.loaded && st.goals.U) st.phase = 'toU';
+    if (o.qrL) st.onQR(o.qrL, 'L');
+    st.log('resume', { phase: st.phase, delivery: st.delivery, loaded: st.loaded });
+    this.qrQueue = []; this.manual = []; this.fw = { vL: 0, vR: 0, qL: 0, qR: 0, hold: 0 };
+    this.resumes = (this.resumes || 0) + 1;
+    this.running = true;
+    this.ctx.drive(true);
+    if (this.viz) this.viz.setVisible(true);
+    this.vizDirty = true; this.emitStatus(true);
+    return this.status();
+  }
+
   robotGeom() {
     const ex = this.ctx.robot.extents(), lim = this.ctx.robot.limits();
     return { foot: { x0: ex.x0 / 1000, x1: ex.x1 / 1000, y0: ex.y0 / 1000, y1: ex.y1 / 1000 }, track_m: lim.track_m || 0.53, accCore: lim.acc || 1 };
@@ -179,7 +215,10 @@ class Autonomy {
     ctx.on('tick:control', (ev) => { if (this.running) this.safe(() => this.control(ev.dt)); });
     ctx.on('tick:post', (ev) => { if (this.running) this.safe(() => this.post(ev.dt)); });
     ctx.on('frame', (ev) => this.safe(() => this.frame(ev.dt)));
-    ctx.on('drive', (d) => { if (d && d.on === false && this.running) this.stopRun('drive_off'); });
+    ctx.on('drive', (d) => { if (d && d.on === false) { if (this.running) this.stopRun('drive_off'); this.hideViz(); } });
+    // the estimate/route drawing belongs to the course modes; Tasarım and the test course hide it
+    ctx.on('mode', (e) => { if (e && e.mode === 'tasarim') this.hideViz(); });
+    ctx.on('env', (e) => { if (e && e.id === 'test') this.hideViz(); });
     ctx.on('estop', (d) => { if (this.running && d && d.on && this.stack) { this.stack.estop(); this.statusChanged = true; } });
     ctx.on('harness:brownout', () => {
       if (!this.running || !this.stack) return;
@@ -189,6 +228,8 @@ class Autonomy {
     ctx.on('layout', dirty); ctx.on('base', dirty); ctx.on('payload', () => { if (this.sensors) this.sensors.selfMaskDirty = true; });
     ctx.on('report', () => { if (this.viz && (this.running || this.vizDirty)) this.safe(() => this.drawViz()); });
   }
+
+  hideViz() { if (this.viz && !this.running) { this.viz.setVisible(false); this.ctx.markDirty && this.ctx.markDirty(); } }
 
   safe(fn) {
     try { fn(); } catch (e) {
@@ -420,7 +461,7 @@ class Autonomy {
     const s = this.status(), st = this.stack, o = this.sensors.out;
     const MODE = { idle: 'boşta', run: 'çalışıyor', wait_load: 'yükleme bekliyor', wait_unload: 'boşaltma bekliyor', returning: 'dönüyor', stopped: 'durdu', fault: 'arıza' };
     D.mode.textContent = (MODE[s.mode] || s.mode) + (this.standalone ? ' · hakemsiz' : '') + (this.running ? '' : ' · kapalı');
-    D.beh.textContent = s.behaviour_tr + (s.stop_reason ? ' (' + s.stop_reason + ')' : '');
+    D.beh.textContent = s.behaviour_tr + (s.stop_reason ? ' (' + stopTr(s.stop_reason) + ')' : '');
     D.goal.textContent = s.goal ? s.goal.zone_tr + (s.remain_m !== null ? ' · ' + fmt(s.remain_m, 0) + ' m kaldı' : '') : '–';
     D.err.textContent = s.err_m !== null && s.err_m !== undefined ? fmt(s.err_m, 2) + ' m' : '–';
     D.sd.textContent = st.ekf.ok ? '±' + fmt(st.ekf.posSd(), 2) + ' m (1σ)' + (st.headingOk ? '' : ' · yön bilinmiyor') : '–';
@@ -432,7 +473,7 @@ class Autonomy {
     if (this.running) {
       ui.setHud('autonomy', '<b>Otonom:</b> ' + ui.esc(s.behaviour_tr) + (s.err_m !== null && s.err_m !== undefined ? ' · hata ' + fmt(s.err_m, 1) + ' m' : '') + ' · v ' + fmt(st.cmd.v, 2) + ' m/s');
       ui.setWarn('autonomy', st.beh === 'vazgecti' ? 'bad' : st.mode === 'fault' ? 'bad' : 'warn',
-        st.beh === 'vazgecti' ? 'Otonom: gönüllü durdu (' + st.stopReason + ')' : st.mode === 'fault' ? 'Otonom: Jetson yeniden başlıyor' : st.ekf.ok && st.ekf.posSd() > 2.5 ? 'Otonom: konum belirsiz' : null);
+        st.beh === 'vazgecti' ? 'Otonom: gönüllü durdu (' + stopTr(st.stopReason) + ')' : st.mode === 'fault' ? 'Otonom: Jetson yeniden başlıyor' : st.ekf.ok && st.ekf.posSd() > 2.5 ? 'Otonom: konum belirsiz' : null);
     } else ui.setWarn('autonomy', 'warn', null);
   }
 }

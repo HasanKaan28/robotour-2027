@@ -295,7 +295,7 @@ export async function init(ctx) {
       '<div><b>Zemin:</b> ' + esc(SURF_TR[s.kind] || s.kind) + ' · μ ' + fmt(s.mu, 2) + ', yuvarlanma ' + fmt(s.crr, 3) + (s.wet ? ' (ıslak)' : '') + ' <span class="m-course-est">tahmin</span></div>' +
       '<div><b>Yol:</b> ' + esc(onTxt) + (q.way ? ' · ' + esc(KIND_TR[q.way.kind] || q.way.kind) + ', genişlik ' + fmt(q.way.width_m, 1) + ' m' + (q.way.width_src === 'tag' ? '' : ' <span class="m-course-est">tahmin</span>') : '') + '</div>' +
       '<div><b>Alan sınırı:</b> ' + (inPoly ? 'içeride, kenara ' : 'DIŞARIDA, ') + fmt(dEdge / 1000, 1) + ' m <span class="m-course-est">±2 m</span>' + (M.inServiceArea(P.x, P.y) ? ' · servis alanında' : '') + '</div>' +
-      '<div><b>Ağaç örtüsü:</b> ' + esc(CANOPY_TR[can] || can) + ' · <b>yaya yoğunluğu sınıfı:</b> ' + esc(TRAFFIC_TR[tr] || tr) + '</div>';
+      '<div><b>Ağaç örtüsü:</b> ' + esc(CANOPY_TR[can] || can) + ' · <b>GNSS sınıfı:</b> ' + esc(CANOPY_TR[M.gnssClassAt(P.x, P.y)] || '-') + ' · <b>yaya yoğunluğu sınıfı:</b> ' + esc(TRAFFIC_TR[tr] || tr) + '</div>';
     readEl.innerHTML = active ? html : 'Parkur kapalı.';
     if (active && ctx.isDriving()) {
       ui.setHud('course', esc(SURF_TR[s.kind] || s.kind) + ' · ' + esc(onTxt) + ' · ' + esc(CANOPY_TR[can] || can));
@@ -320,7 +320,7 @@ export async function init(ctx) {
     insidePolygon: M.insidePolygon, distToPolygonEdge: M.distToPolygonEdge, inServiceArea: M.inServiceArea,
     graph: M.graph, nearestNode: M.nearestNode, route: M.route, routePolyline: M.routePolyline,
     pathQuery: M.pathQuery, isOnPath: M.isOnPath, distToPathEdge: M.distToPathEdge,
-    surfaceAt: M.surfaceAt, canopyAt: M.canopyAt, trafficKindAt: M.trafficKindAt, terrain: M.terrain,
+    surfaceAt: M.surfaceAt, canopyAt: M.canopyAt, gnssClassAt: M.gnssClassAt, trafficKindAt: M.trafficKindAt, terrain: M.terrain,
     areaAt: (x, y) => (M.inWater(x, y) ? 'water' : AREA_NAME[M.areaCodeAt(x, y)]),
     setWeather: (id) => M.setWeather(HAVA_TO_PRESET[id] || id),
     get weather() { return M.weather; },
@@ -458,7 +458,7 @@ export async function selfTest(ctx) {
   // 6. queries: classes and speed (≤ 20 µs each, CONTRACT §6)
   const s0 = M.surfaceAt(M.home.x, M.home.y);
   chk('home_surface', s0 && s0.kind === 'sett' && s0.onPath && M.inServiceArea(M.home.x, M.home.y), { kind: s0 && s0.kind });
-  chk('canopy_classes', [M.home, ...M.rounds.map((r) => r.loading)].every((z) => CANOPY.includes(M.canopyAt(z.x, z.y))));
+  chk('canopy_classes', [M.home, ...M.rounds.map((r) => r.loading)].every((z) => CANOPY.includes(M.canopyAt(z.x, z.y)) && CANOPY.includes(M.gnssClassAt(z.x, z.y))));
   chk('outside_data_null', M.pathQuery(1e9, 1e9) === null && M.surfaceAt(1e9, 1e9) === null);
   const rng = lcg(7), q = {}, N = 20000;
   const tq = performance.now();
