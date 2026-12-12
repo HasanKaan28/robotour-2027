@@ -711,14 +711,24 @@ function placeProps(M) {
   // QR stands. At each loading point the organiser holds the unloading QR (rules: the organiser
   // enters the unloading QR at the loading zone); at each unloading point a marker flag. Both stand
   // beside the path (the points are path centreline nodes). These are simulation markers: no
-  // physical stand is documented for 2026 (estimate / visual aid).
+  // physical stand is documented for 2026 (estimate / visual aid), so course.js gives them no ray or
+  // collision proxy.
   M.stands = [];
+  // Placed outside EVERY way (not only the one nearest the zone point): the spot must clear the nearest way's
+  // edge there by 0.8 m (half a robot plus margin); else further out, then the other side.
   const besidePath = (z, off) => {
     const q = M.pathQuery(z.x, z.y, PQ);
     if (!q || !q.way) return { x: z.x + off, y: z.y, face: 0 };
     const nx = Math.cos(q.tangentYaw), ny = Math.sin(q.tangentYaw);   // right normal of ψ
-    const o = q.halfWidth_mm + off, X = q.cx + nx * o, Y = q.cy + ny * o;
-    return { x: X, y: Y, face: yawOf(q.cx - X, q.cy - Y) };
+    const cx = q.cx, cy = q.cy, hw = q.halfWidth_mm;
+    let first = null;
+    for (const side of [1, -1]) for (let extra = 0; extra <= 6000; extra += 500) {
+      const o = side * (hw + off + extra), X = cx + nx * o, Y = cy + ny * o, q2 = M.pathQuery(X, Y, {});
+      const cand = { x: X, y: Y, face: yawOf(cx - X, cy - Y) };
+      if (!first) first = cand;
+      if (!q2 || (!q2.onPath && q2.dist_mm - q2.halfWidth_mm >= 800)) return cand;
+    }
+    return first;
   };
   for (const rd of M.rounds) {
     const L = besidePath(rd.loading, 1100);

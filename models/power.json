@@ -96,11 +96,12 @@
     "id": "bat",
     "name_tr": "Ana paket (hoverboard ile gelen)",
     "capacity_ah": 4.4,
-    "level": "datasheet",
-    "src": "Hoverboard kılavuzu: 36 V 4,4 Ah; parts.json bat: 10S2P, 2200 mAh hücre",
+    "level": "estimate",
+    "src": "Vekil değer (proxy): Unit U-Runner Dual Runner G1 hoverboard kılavuzu, 36 V 4,4 Ah; parts.json bat: 10S2P, 2200 mAh hücre. Alınacak ilan (olx.ba 64324169) kapasite, teker boyu, marka ve kart tipini yazmıyor.",
     "nominal_wh": 158.4,
     "usable_wh_new": 158.8,
-    "usable_wh_derated": 135.0
+    "usable_wh_derated": 135.0,
+    "measure_tr": "Paket etiketini okuyun ve kapasite testi yapın (sabit akımla boşaltıp Ah sayın). Günlük enerji planı (kullanılabilir ~135 Wh, 3. turdan önce paket değişimi) bu ölçüme bağlıdır."
    },
    {
     "id": "spare",
@@ -479,9 +480,15 @@
    "I_MOT_MAX_a": 15,
    "I_DC_MAX_a": 17,
    "N_MOT_MAX_rpm": 1000,
-   "recommended_I_DC_MAX_a": 12,
-   "src": "EFeru config.h varsayılanları",
-   "note": "1000 rpm × 0,785 m çevre = 13 m/s; robot 1,5 m/s ile ~115 rpm"
+   "src": "EFeru config.h varsayılanları; bldc.c: her kanal kendi DC akımını (curL_DC, curR_DC) aynı curDC_max = I_DC_MAX ile karşılaştırır ve yalnız kendi çıkışını (MOE) kapatır",
+   "note": "1000 rpm × 0,785 m çevre = 13 m/s; robot 1,5 m/s ile ~115 rpm. EFeru config.h: I_DC_MAX = I_MOT_MAX + 2 A olmalı (15 + 2 = 17). I_DC_MAX'ı tek başına 12 A'e indirmek bu kuralı bozar ve kontaktörü korumaz (sınır motor başına).",
+   "I_DC_MAX_scope": "motor başına (sol ve sağ kanal ayrı ayrı); iki kanal toplanmaz",
+   "pack_worst_a": {
+    "default": 34,
+    "i_dc_max_12": 24,
+    "level": "derived",
+    "note": "Paketten çekilebilecek en yüksek akım iki kanalın toplamı: 2 × I_DC_MAX (17 A varsayılanla 34 A, 12 A derlemeyle 24 A). Paketin iç direnci bu akımlarda gerilimi BMS/kart kesimine düşürebilir, yani gerçek tepe bunun altında kalabilir (voltage_drop)."
+   }
   },
   "check_rows": [
    {
@@ -1019,38 +1026,40 @@
   {
    "device": "mcb",
    "rating": "C20 (20 A)",
-   "i_case_a": 19.2,
-   "case": "EFeru I_DC_MAX 17 A + otel yükü tepe (30 V'ta)",
-   "ok": true,
-   "note": "Normal sürüşte fizik modeli tepe ~6 A; MCB yalnızca kısa devrede açar."
+   "i_case_a": 35.2,
+   "case": "İki motor firmware sınırında: 2 × I_DC_MAX 17 A = 34 A + otel yükü tepe (30 V'ta)",
+   "ok": null,
+   "note": "Normal sürüşte fizik modeli tepe ~6 A. 34 A, C20'nin 1,7 katı: ısıl açma saniyeler ile dakikalar arasında (C eğrisi, tahmin); kısa tepede açmaz, uzun sıkışmada (stall) açabilir."
   },
   {
    "device": "cont",
    "rating": "AC-3 12 A; DC-1 36-42 V değeri doğrulanmadı",
-   "i_case_a": 17.0,
-   "case": "I_DC_MAX 17 A (firmware üst sınırı)",
+   "i_case_a": 34.0,
+   "case": "2 × I_DC_MAX 17 A (iki kanalın firmware üst sınırı)",
    "ok": false,
-   "note": "I_DC_MAX ≤ 12 A yapılırsa nominal değerin içinde kalır; üç kutup seri."
+   "note": "I_DC_MAX motor başına sınırdır: 12 A derlemeyle bile toplam 24 A olabilir, AC-3 12 A'in üstünde. Kontaktörü korumak için DC değeri toplam tepe akıma (≥ 34 A, ya da ölçülen sıkışma akımı) yeten bir kontaktör seçilmeli; üç kutup seri bağlantının 36-42 V DC kesme değeri doğrulanmadı."
   },
   {
    "device": "xt60",
    "rating": "30 A sürekli",
-   "i_case_a": 17.0,
-   "case": "I_DC_MAX",
-   "ok": true
+   "i_case_a": 34.0,
+   "case": "2 × I_DC_MAX (iki kanal)",
+   "ok": true,
+   "note": "30 A sürekli; 34 A yalnız kısa tepe (tahmin)."
   },
   {
    "device": "wire12",
    "rating": "20 A (tablo, demet içinde, tahmin)",
-   "i_case_a": 17.0,
-   "case": "I_DC_MAX",
-   "ok": true
+   "i_case_a": 34.0,
+   "case": "2 × I_DC_MAX (iki kanal)",
+   "ok": null,
+   "note": "Demet içinde 20 A (tablo, tahmin): 34 A kısa tepede sorun değil, uzun sıkışmada kablo ısınır."
   },
   {
    "device": "bms",
    "rating": "bilinmiyor",
-   "i_case_a": 17.0,
-   "case": "I_DC_MAX",
+   "i_case_a": 34.0,
+   "case": "2 × I_DC_MAX (iki kanal)",
    "ok": null,
    "note": "BMS aşırı akım değeri bilinmiyor; açarsa Jetson da kapanır."
   },
@@ -1112,8 +1121,8 @@
    "awg": 12,
    "length_mm": 1560,
    "r_mohm": 31.5,
-   "i_a": 17.0,
-   "drop_v": 0.53,
+   "i_a": 34.0,
+   "drop_v": 1.07,
    "note": "MCB 8 mΩ, kontaktör 3 kutup 6 mΩ, XT60 0,6 mΩ (tahmin)"
   },
   {
@@ -1125,17 +1134,17 @@
    "drop_v": 0.031
   },
   {
-   "path": "Paket iç direnci 17 A'de (yeni / yaşlı)",
+   "path": "Paket iç direnci 34 A'de (iki kanal firmware sınırında; yeni / yaşlı)",
    "r_mohm": [
     300.0,
     500.0
    ],
-   "i_a": 17.0,
+   "i_a": 34.0,
    "drop_v": [
-    5.1,
-    8.5
+    10.2,
+    17.0
    ],
-   "note": "%20 SoC (OCV ~36 V) iken 17 A'de uç gerilimi ~30,9 / ~27,5 V: BMS kesimine (≈30 V, tahmin) yakın. I_DC_MAX 12 A ile ~32,4 / ~30 V."
+   "note": "%20 SoC (OCV ~36 V) iken 34 A'de uç gerilimi ~25,8 / ~19 V (tahmin): BMS ve kart kesiminin (≈30 V / 33,7 V) çok altında, yani bu akıma ulaşılmadan kart ya da BMS keser. 12 A derlemeyle (toplam 24 A) ~28,8 / ~24 V. Gerçek sıkışma akımı ölçülmeli."
   },
   {
    "cable": "P08",
@@ -1158,10 +1167,10 @@
   {
    "cable": "P14",
    "awg": 20,
-   "length_mm": 830,
+   "length_mm": 850,
    "i_a": 1.0,
-   "r_mohm": 55.3,
-   "drop_v": 0.055,
+   "r_mohm": 56.6,
+   "drop_v": 0.057,
    "path": "12 V lamba kolu P14 (röle → lamba, gidiş + dönüş)"
   },
   {
@@ -1210,7 +1219,7 @@
   {
    "sev": "yüksek",
    "item": "cont",
-   "text_tr": "Kontaktör: 36-42 V DC kesme değeri doğrulanmadı; EFeru varsayılanı I_DC_MAX 17 A > AC-3 12 A. Üç kutup seri + I_DC_MAX ≤ 12 A + elektrikçi onayı. Kapanışta kart kondansatörleri ani akım çeker (kontak kaynaması riski; ön şarj direnci düşünülebilir)."
+   "text_tr": "Kontaktör: 36-42 V DC kesme değeri doğrulanmadı. EFeru I_DC_MAX motor başına sınırdır (bldc.c): toplam tepe 2 × 17 = 34 A (12 A derlemeyle 24 A), ikisi de AC-3 12 A'in üstünde. I_DC_MAX'ı düşürmek tek başına kontaktörü korumaz. DC değeri toplam tepeye yeten kontaktör + elektrikçi onayı. Kapanışta kart kondansatörleri ani akım çeker (kontak kaynaması riski; ön şarj direnci düşünülebilir)."
   },
   {
    "sev": "yüksek",
@@ -1230,7 +1239,7 @@
   {
    "sev": "orta",
    "item": "lm24_dropout",
-   "text_tr": "LM2596 24 V çıkış için girişte ~26 V gerekir; paket 17 A'de ~28-31 V'a çökebilir. Bobin tutma gerilimi çekme geriliminden düşük olduğundan kontaktör düşmez (tahmin) ama 26 V altı ölçülmeli."
+   "text_tr": "LM2596 24 V çıkış için girişte ~26 V gerekir; iki motor firmware sınırında (toplam 24-34 A) paket 19-29 V'a çökebilir (tahmin). Bobin tutma gerilimi çekme geriliminden düşük olduğundan kontaktör hemen düşmez (tahmin) ama 26 V altı ölçülmeli."
   },
   {
    "sev": "orta",

@@ -4,8 +4,9 @@
 //   park visitors  walkers (some in groups), joggers, cyclists, skaters/scooters, dogs (with an owner,
 //                  some off the leash), strollers. Densities, shares, speeds and reactions come from
 //                  realism.json `traffic` (all basis "estimate" except the 1.34 m/s walking speed).
-//   rival robots   the other teams' robots on the same round route; their outcome is drawn from the
-//                  real 2026 round-score histogram (rules2026 results_2026.round_score_histogram),
+//   rival robots   the other teams' robots on the same round route; for rounds 1-4 their outcomes are that
+//                  round's real 2026 scores (rules2026 results_2026.teams, 11 of the 12 teams, shuffled), else
+//                  drawn from the all-day 2026 round-score histogram (results_2026.round_score_histogram),
 //                  speeds from realism traffic.competition_agents.other_robots (measured 2026 values).
 //   referee + escort  walk with our robot (rules: escort 18+; referee follow mode is "observed, low").
 //   artificial obstacles (rules traffic_rules.obstacles): banana box, standing figurant, blocked path.
@@ -229,13 +230,14 @@ export function createActors(ctx, opt) {
   /* ---------- motion primitives ---------- */
   // Move freely toward (tx, ty) at speed v; keeps the stand-off and walks around our robot when the
   // straight line is blocked (tries directions turned up to 90 degrees, keeping the side it chose).
-  const TURNS = [0, 0.5, 1.0, 1.57];
+  const TURNS = [0, 0.5, 1.0, 1.57], TURNS_OUT = [0, 0.5, 1.0, 1.57, 2.36, 3.14];
   function moveFree(a, tx, ty, v, dt) {
     const dx = tx - a.x, dy = ty - a.y, d = Math.hypot(dx, dy);
     if (d < 1) { a.v = 0; return d; }
     const st = Math.min(d, v * 1000 * dt), c0 = clearance(a.x, a.y, a.rc), base = Math.atan2(dy, dx);
     if (!a.side) a.side = (a.id % 2) ? 1 : -1;
-    for (const tu of TURNS) for (const sg of tu ? [a.side, -a.side] : [1]) {
+    // inside the stand-off (our robot was set down next to it): it may also step back, away from its target
+    for (const tu of (c0 < STANDOFF ? TURNS_OUT : TURNS)) for (const sg of tu ? [a.side, -a.side] : [1]) {
       const ang = base + sg * tu, nx = a.x + Math.cos(ang) * st, ny = a.y + Math.sin(ang) * st, c = clearance(nx, ny, a.rc);
       if (c >= STANDOFF || c > c0 + 0.5) { a.x = nx; a.y = ny; a.yaw = psiOf(Math.cos(ang), Math.sin(ang)); a.v = st / 1000 / dt; if (tu) a.side = sg; return d - st; }
     }
@@ -248,17 +250,27 @@ export function createActors(ctx, opt) {
     if (s < 0 || s > e.pl.len) {
       const node = s < 0 ? e.a : e.b, over = s < 0 ? -s : s - e.pl.len;
       const L = (G.adj.get(node) || []).filter((i) => i !== a.ei);
-      if (!L.length) { a.dir = -a.dir; s = clamp(s, 0, e.pl.len); }
+      // keep the agent's world position across a reversal or an edge change: the lateral offset is measured
+      // against the right normal of the walking direction, so it flips sign on a reversal, and on a new edge it is
+      // re-measured from the agent's real position (a sharp junction would otherwise mirror it across the path)
+      if (!L.length) { a.dir = -a.dir; a.lat = -a.lat; s = clamp(s, 0, e.pl.len); }
       else {
         const ni = L[Math.floor(rT() * L.length)], ne = G.edges[ni];
-        a.ei = ni; a.dir = ne.a === node ? 1 : -1; s = a.dir > 0 ? over : ne.pl.len - over; a.seg.seg = 0;
+        a.ei = ni; a.dir = ne.a === node ? 1 : -1; a.seg.seg = 0;
+        const pj = project(ne.pl, a.x, a.y), q = pointAt(ne.pl, pj.s, {}), hx = q.tx * a.dir, hy = q.ty * a.dir;
+        s = clamp(pj.s + a.dir * over, 0, ne.pl.len); a.seg.seg = 0;
+        a.lat = (a.x - q.x) * hy - (a.y - q.y) * hx;
         const hw = (edgeKind[ni] || {}).hw || 1500; if (a.type !== 'dog') a.latT = clamp(a.latT, -hw, hw);
       }
     }
     const ee = G.edges[a.ei], p = pointAt(ee.pl, clamp(s, 0, ee.pl.len), a.seg), hx = p.tx * a.dir, hy = p.ty * a.dir;
     // lateral relaxation toward latT (0.8 m/s, estimate)
     const dl = clamp(a.latT - a.lat, -800 * dt, 800 * dt), lat = a.lat + dl;
-    const nx = p.x + hy * lat, ny = p.y - hx * lat;
+    let nx = p.x + hy * lat, ny = p.y - hx * lat;
+    // rate limit: an agent never moves faster than 1.5x its speed + 0.5 m/s in one step (no tunnelling through
+    // our robot after a rejoin or an offset change); it then catches up with its lane point over a few steps
+    const jd = Math.hypot(nx - a.x, ny - a.y), lim = (1.5 * Math.max(v, 0) + 0.5) * 1000 * dt;
+    if (jd > lim) { nx = a.x + (nx - a.x) * lim / jd; ny = a.y + (ny - a.y) * lim / jd; }
     const cNew = clearance(nx, ny, a.rc), cOld = clearance(a.x, a.y, a.rc);
     if (cNew >= STANDOFF || cNew > cOld + 1) { a.s = clamp(s, 0, ee.pl.len); a.lat = lat; a.x = nx; a.y = ny; a.yaw = psiOf(hx, hy); a.v = v; return true; }
     // blocked by the stand-off: only take the lateral step if it opens the gap
@@ -354,8 +366,14 @@ export function createActors(ctx, opt) {
       opts.push([pts[i][0] + dy / d * off, pts[i][1] - dx / d * off]);
     }
     const pl = makePolyline(opts);
+    // the round's real 2026 scores, shuffled (opt.roundScores); else the all-day histogram
+    let pool = null;
+    if (Array.isArray(opt.roundScores) && opt.roundScores.length) {
+      pool = opt.roundScores.slice();
+      for (let k = pool.length - 1; k > 0; k--) { const j = Math.floor(rR() * (k + 1)); const x = pool[k]; pool[k] = pool[j]; pool[j] = x; }
+    }
     for (let i = 0; i < n; i++) {
-      const outcome = drawOutcome();
+      const outcome = pool ? pool[i % pool.length] : drawOutcome();
       stats.robotOutcomes[outcome] = (stats.robotOutcomes[outcome] || 0) + 1;
       const v = drawParam(rR, OR.speed_mps || { value: 0.7, min: 0.3, max: 1.6 });
       const spot = parkingSpot(plan.home, i);

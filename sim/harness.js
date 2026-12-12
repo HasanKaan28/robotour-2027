@@ -276,13 +276,13 @@ export async function init(ctx) {
     const rt = M.runtimeH(), design = PWR.day && PWR.day.design_round ? PWR.day.design_round.energy_wh : null;
     const stopTxt = s.mushroom ? 'BASILI (mantar)' : s.extStop ? 'AÇIK (dış durdurma)' : 'kapalı devre';
     $('mHarnessStats').innerHTML =
-      stat('Doluluk', fmt(s.soc * 100, 0) + ' %<div class="bar"><i style="width:' + clamp(s.soc * 100, 0, 100).toFixed(1) + '%"></i></div>', lvl, true) +
+      stat('Doluluk', '%' + fmt(s.soc * 100, 0) + '<div class="bar"><i style="width:' + clamp(s.soc * 100, 0, 100).toFixed(1) + '%"></i></div>', lvl, true) +
       stat('Paket uç / dinlenme', fmt(s.vTerm, 1) + ' / ' + fmt(s.vOcv, 1) + ' V', lvl) +
       stat('Akım / güç', fmt(s.iPack, 2) + ' A / ' + fmt(s.pTot, 0) + ' W') +
-      stat('Otel / sürüş', fmt(s.pHotel, 1) + ' / ' + fmt(s.pDrive, 1) + ' W') +
+      stat('Sabit yük (bilgisayar, sensör) / sürüş', fmt(s.pHotel, 1) + ' / ' + fmt(s.pDrive, 1) + ' W') +
       stat('Kullanılan', fmt(s.wh, 1) + ' Wh') +
       stat('Kalan (kart kapanma gerilimine)', '≈ ' + fmt(M.whRemaining(), 0) + ' Wh') +
-      stat('Süre tahmini', hm(rt) + (design ? ' · ≈ ' + fmt(M.whRemaining() / design, 1) + ' tasarım turu' : ''), isFinite(rt) && rt < 1 ? 'warn' : '', true) +
+      stat('Süre tahmini', hm(rt) + (design ? ' · ≈ ' + fmt(M.whRemaining() / design, 1) + ' tam tur (60 dk)' : ''), isFinite(rt) && rt < 1 ? 'warn' : '', true) +
       stat('Hız sınırı', isFinite(s.vcap) ? fmt(s.vcap, 1) + ' m/s' : 'yok', isFinite(s.vcap) ? (s.vcap <= 0 ? 'bad' : 'warn') : 'ok') +
       stat('Acil stop döngüsü', stopTxt, s.mushroom || s.extStop ? 'bad' : 'ok') +
       stat('Kontaktör / kart', (s.contactor ? 'kapalı' : 'açık') + ' / ' + (s.boardOn ? 'açık' : 'KAPALI'), s.contactor && s.boardOn ? 'ok' : 'bad') +
@@ -301,7 +301,7 @@ export async function init(ctx) {
     $('mHarnessProt').innerHTML = M.RATINGS.map((rr) => {
       const now = uiPeak[rr.id] != null ? uiPeak[rr.id] : s.margins[rr.id], pk = s.marginPeak[rr.id];
       const cls = pk >= 1 ? 'bad' : pk >= 0.8 ? 'warn' : '';
-      return '<tr><td>' + esc(rr.name) + ' <small>(' + fmt(rr.rating, 1) + ' A)</small></td><td class="n">' + fmt(now * 100, 0) + ' %</td><td class="n">' + fmt(pk * 100, 0) + ' %</td><td><div class="m-harness-mbar"><i class="' + cls + '" style="width:' + clamp(pk * 100, 2, 100).toFixed(0) + '%"></i></div></td></tr>';
+      return '<tr><td>' + esc(rr.name) + ' <small>(' + fmt(rr.rating, 1) + ' A)</small></td><td class="n">%' + fmt(now * 100, 0) + '</td><td class="n">%' + fmt(pk * 100, 0) + '</td><td><div class="m-harness-mbar"><i class="' + cls + '" style="width:' + clamp(pk * 100, 2, 100).toFixed(0) + '%"></i></div></td></tr>';
     }).join('');
     $('mHarnessCab').checked = visible;
     if (document.activeElement !== $('mHarnessSoc')) $('mHarnessSoc').value = Math.round(s.soc * 100);
@@ -316,7 +316,7 @@ export async function init(ctx) {
     ui.setWarn('harness-cap', 'warn', isFinite(s.vcap) && s.vcap > 0 ? 'Batarya hız sınırı ' + fmt(s.vcap, 1) + ' m/s (tahmin)' : null);
     for (const rr of M.RATINGS) {
       const v = uiPeak[rr.id] || 0;
-      ui.setWarn('harness-m-' + rr.id, v >= 1 ? 'bad' : 'warn', v >= 0.8 ? rr.name + ': akım ' + fmt(v * 100, 0) + ' % (sınır ' + fmt(rr.rating, 1) + ' A)' : null);
+      ui.setWarn('harness-m-' + rr.id, v >= 1 ? 'bad' : 'warn', v >= 0.8 ? rr.name + ': akım %' + fmt(v * 100, 0) + ' (sınır ' + fmt(rr.rating, 1) + ' A)' : null);
     }
     uiPeak = {};
     if (ctx.isDriving()) ui.setHud('harness', esc('Batarya %' + fmt(s.soc * 100, 0) + ' · ' + fmt(s.vTerm, 1) + ' V · ' + fmt(s.iPack, 1) + ' A' + (isFinite(s.vcap) ? ' · sınır ' + fmt(s.vcap, 1) + ' m/s' : '') + (!s.contactor ? ' · ACİL STOP' : !s.boardOn ? ' · kart kapalı' : '')));
@@ -539,7 +539,10 @@ export async function selfTest(ctx) {
   // 5. no drawn cable (built polyline, after sag and smoothing) runs through a 20x20 chassis profile:
   // analytic boxes from the profile meshes' bounding boxes, no raycast (CONTRACT 2). Default layout only.
   R.cable_profile_hits = cableProfileHits(ctx);
-  const profOk = !rep.anchors.base_default || R.cable_profile_hits.length === 0;
+  // 6. no drawn cable runs through a part body (wiring.json layout instances, axis-aligned boxes shrunk by 1 mm),
+  // except the parts it ends at (its connectors and its conductors' connectors) and its glands. Default layout only.
+  R.cable_part_hits = cablePartHits(ctx, H.wiring);
+  const profOk = !rep.anchors.base_default || (R.cable_profile_hits.length === 0 && R.cable_part_hits.length === 0);
   R.ok = worst < 0.02 && usableOk && Math.abs(R.hotel_w - R.hotel_w_data) < 0.2 && estopOk && profOk &&
     (!rep.anchors.checked || rep.anchors.max_err_mm < 1.5) && R.cables_drawn === R.cable_count - rep.unmatched_instances.length && R.catalog_totals_match_site &&
     rep.render.calls <= 40 && rep.render.tris <= 60000;
@@ -567,6 +570,35 @@ function cableProfileHits(ctx) {
       if (boxes.some((b) => b.containsPoint(p))) len += Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1], P[i][2] - P[i - 1][2]);
     }
     if (len > 2) out.push({ id: c.id, mm: Math.round(len) });
+  }
+  return out;
+}
+
+// Cables whose drawn centreline lies inside a part body for more than 2 mm. Boxes come from the wiring.json layout
+// instances (centre_robot_mm, size_mm; only unrotated ones), shrunk by 1 mm; a cable's own end parts are skipped.
+function cablePartHits(ctx, W) {
+  const H = ctx.mods.harness, out = [];
+  if (!W || !Array.isArray(W.instances) || !H || !H.cables || !H.cables.points) return out;
+  const boxes = [];
+  for (const i of W.instances) {
+    if (i.placement !== 'layout' || !Array.isArray(i.centre_robot_mm) || !Array.isArray(i.size_mm)) continue;
+    if (i.rot_deg && i.rot_deg.some((r) => Math.abs(r) > 1e-6)) continue;
+    if (i.k === 'mast') continue;   // hollow tube: cables run inside the masts by design (wiring.json notes)
+    // centre_robot_mm is the robot-frame position of the GLB box centre (wiring.json placement.layout)
+    const c = i.centre_robot_mm, z = i.size_mm;
+    boxes.push({ id: i.id, x0: c[0] - z[0] / 2 + 1, x1: c[0] + z[0] / 2 - 1, y0: c[1] - z[1] / 2 + 1, y1: c[1] + z[1] / 2 - 1, z0: c[2] - z[2] / 2 + 1, z1: c[2] + z[2] / 2 - 1 });
+  }
+  const inst = (cid) => String(cid || '').split('.')[0];
+  for (const c of W.cables || []) {
+    const P = H.cables.points(c.id); if (!P) continue;
+    const skip = new Set([inst(c.from), inst(c.to), ...(c.glands || [])]);
+    for (const k of c.conductors || []) { skip.add(inst(k.from)); skip.add(inst(k.to)); }
+    const by = {};
+    for (let i = 1; i < P.length; i++) {
+      const x = (P[i][0] + P[i - 1][0]) / 2, y = (P[i][1] + P[i - 1][1]) / 2, zz = (P[i][2] + P[i - 1][2]) / 2;
+      for (const b of boxes) if (!skip.has(b.id) && x > b.x0 && x < b.x1 && y > b.y0 && y < b.y1 && zz > b.z0 && zz < b.z1) by[b.id] = (by[b.id] || 0) + Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1], P[i][2] - P[i - 1][2]);
+    }
+    for (const [id, mm] of Object.entries(by)) if (mm > 2) out.push({ id: c.id, part: id, mm: Math.round(mm) });
   }
   return out;
 }

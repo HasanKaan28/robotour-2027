@@ -1764,7 +1764,8 @@
     -150.0,
     -111.0,
     205.0
-   ]
+   ],
+   "issue_tr": "Açık sorun: bu M16 rakordan 6 kablo geçiyor (S02, U04, U05, S08, S09, S10). Tek M16 bu kadar kabloyu sıkamaz; U04 ve U05'in kalıplı USB-A fişi rakordan geçmez. Gerçekte ön duvara bölünebilir kablo girişi (KEL tipi çerçeve, fişli kablolar için) ya da ikinci bir rakor gerekir. Modelde henüz gösterilmedi (models/HAZIRLIK.md)."
   },
   {
    "id": "gl_hb",
@@ -6971,7 +6972,7 @@
     "type": "Paket BMS aşırı akım koruması (değeri bilinmiyor)"
    },
    "i_typ_a": 0.8,
-   "i_peak_a": 17.0,
+   "i_peak_a": 34.0,
    "colour_note": "kırmızı, siyah",
    "connectors": {
     "from": "Paketin stok fişi kesilir, XT60H dişi lehimlenir",
@@ -7019,7 +7020,8 @@
    "ties": [],
    "bom_no": "19",
    "notes": "Paketin kendi ucu. MCB öncesi: yalnızca BMS korur, bu yüzden kısa tutulur ve sabitlenir.",
-   "collisions": []
+   "collisions": [],
+   "i_peak_note": "İki motor kanalının toplamı: EFeru I_DC_MAX (17 A) motor başına sınırdır, paket tarafında 2 × 17 = 34 A olabilir (firmware üst sınırı; paket sarkması gerçek tepeyi düşürür, ölçülmeli)."
   },
   {
    "id": "P02",
@@ -7051,7 +7053,7 @@
     "type": "Paket BMS aşırı akım koruması (değeri bilinmiyor)"
    },
    "i_typ_a": 0.8,
-   "i_peak_a": 17.0,
+   "i_peak_a": 34.0,
    "colour_note": "kırmızı, siyah",
    "connectors": {
     "from": "XT60H erkek",
@@ -7128,7 +7130,8 @@
    ],
    "bom_no": "20",
    "notes": "MCB öncesi bölüm: kısa sürede ana şaltere ulaşır.",
-   "collisions": []
+   "collisions": [],
+   "i_peak_note": "İki motor kanalının toplamı: EFeru I_DC_MAX (17 A) motor başına sınırdır, paket tarafında 2 × 17 = 34 A olabilir (firmware üst sınırı; paket sarkması gerçek tepeyi düşürür, ölçülmeli)."
   },
   {
    "id": "P03",
@@ -7160,7 +7163,7 @@
     "type": "DC MCB 2P C20"
    },
    "i_typ_a": 0.8,
-   "i_peak_a": 17.0,
+   "i_peak_a": 34.0,
    "colour_note": "kırmızı, siyah",
    "connectors": {
     "from": "yüksük 4 mm²",
@@ -7218,7 +7221,8 @@
    "ties": [],
    "bom_no": "20",
    "notes": "",
-   "collisions": []
+   "collisions": [],
+   "i_peak_note": "İki motor kanalının toplamı: EFeru I_DC_MAX (17 A) motor başına sınırdır, paket tarafında 2 × 17 = 34 A olabilir (firmware üst sınırı; paket sarkması gerçek tepeyi düşürür, ölçülmeli)."
   },
   {
    "id": "P04",
@@ -7256,7 +7260,7 @@
     "type": "DC MCB 2P C20"
    },
    "i_typ_a": 0.8,
-   "i_peak_a": 17.0,
+   "i_peak_a": 34.0,
    "colour_note": "kırmızı",
    "connectors": {
     "from": "yüksük 4 mm²",
@@ -7314,7 +7318,8 @@
    "ties": [],
    "bom_no": "20",
    "notes": "Kontaktörün 36-42 V DC kesme değeri doğrulanmadı: üç ana kontak seri bağlanarak ark kesme kapasitesi artırılır (varsayım, elektrikçi onayı gerekir).",
-   "collisions": []
+   "collisions": [],
+   "i_peak_note": "İki motor kanalının toplamı: EFeru I_DC_MAX (17 A) motor başına sınırdır, paket tarafında 2 × 17 = 34 A olabilir (firmware üst sınırı; paket sarkması gerçek tepeyi düşürür, ölçülmeli)."
   },
   {
    "id": "P05",
@@ -7346,7 +7351,7 @@
     "type": "DC MCB 2P C20"
    },
    "i_typ_a": 0.5,
-   "i_peak_a": 17.0,
+   "i_peak_a": 34.0,
    "colour_note": "kırmızı + sarı makaron \"MOT+\", siyah",
    "connectors": {
     "from": "yüksük 4 mm²",
@@ -7441,7 +7446,8 @@
    ],
    "bom_no": "20",
    "notes": "- iletkeni tb_n1.a ucundan (77,5; -359) çıkıp güzergâha (77; -338) noktasında katılır. Kontaktör yalnızca + hattını keser.",
-   "collisions": []
+   "collisions": [],
+   "i_peak_note": "İki motor kanalının toplamı: EFeru I_DC_MAX (17 A) motor başına sınırdır, paket tarafında 2 × 17 = 34 A olabilir (firmware üst sınırı; paket sarkması gerçek tepeyi düşürür, ölçülmeli)."
   },
   {
    "id": "P06",
@@ -7473,7 +7479,7 @@
     "type": "DC MCB 2P C20"
    },
    "i_typ_a": 0.4,
-   "i_peak_a": 17.0,
+   "i_peak_a": 34.0,
    "colour_note": "kırmızı, siyah",
    "connectors": {
     "from": "XT60H erkek",
@@ -7553,7 +7559,8 @@
    "ties": [],
    "bom_no": "20",
    "notes": "Ön duvardaki rakordan gövdenin arka kabuğuna geçer; gövde içi güzergâh tahmin.",
-   "collisions": []
+   "collisions": [],
+   "i_peak_note": "İki motor kanalının toplamı: EFeru I_DC_MAX (17 A) motor başına sınırdır, paket tarafında 2 × 17 = 34 A olabilir (firmware üst sınırı; paket sarkması gerçek tepeyi düşürür, ölçülmeli)."
   },
   {
    "id": "P07",
@@ -8418,24 +8425,29 @@
      115
     ],
     [
-     162,
-     -508,
-     210
+     163,
+     -510,
+     195
     ],
     [
      150,
-     -510,
-     238
+     -528,
+     214
     ],
     [
      -100,
-     -510,
-     240
+     -528,
+     214
+    ],
+    [
+     -125,
+     -515,
+     216
     ],
     [
      -130,
      -490,
-     240
+     225
     ],
     [
      -130,
@@ -8465,24 +8477,29 @@
      115.0
     ],
     [
-     162.0,
-     -508.0,
-     210.0
+     163.0,
+     -510.0,
+     195.0
     ],
     [
      150.0,
-     -510.0,
-     238.0
+     -528.0,
+     214.0
     ],
     [
      -100.0,
-     -510.0,
-     240.0
+     -528.0,
+     214.0
+    ],
+    [
+     -125.0,
+     -515.0,
+     216.0
     ],
     [
      -130.0,
      -490.0,
-     240.0
+     225.0
     ],
     [
      -130.0,
@@ -8505,30 +8522,30 @@
      556.0
     ]
    ],
-   "route_len_mm": 749,
-   "length_mm": 830,
-   "r_loop_mohm": 55.3,
+   "route_len_mm": 765,
+   "length_mm": 850,
+   "r_loop_mohm": 56.6,
    "stock_len_mm": null,
    "ties": [
     {
      "p": [
       30.0,
-      -510.0,
-      239.0
+      -528.0,
+      216.0
      ],
-     "zone": "güverte altı"
+     "zone": "arka üst profilin altı"
     },
     {
      "p": [
       -90.0,
-      -510.0,
-      239.9
+      -528.0,
+      216.0
      ],
-     "zone": "güverte altı"
+     "zone": "arka üst profilin altı"
     }
    ],
    "bom_no": null,
-   "notes": "Arka üst profilin önünden (y -510) güverte altında gider, direk Ø20×1,5 borunun içinden geçer (iç çap 17 mm).",
+   "notes": "Arka üst profilin altından (y -528, z 214) gider: acil stop ve yeşil düğmenin kontak bloklarının arkasından geçer (blokların arka yüzü y -521). Sonra direk Ø20×1,5 borunun içinden çıkar (iç çap 17 mm). Doğrulama turu 2'de bloklardan geçen eski güzergâh düzeltildi.",
    "collisions": []
   },
   {
@@ -9014,14 +9031,19 @@
      104
     ],
     [
-     -160,
-     -114,
-     106
+     -188,
+     -128,
+     118
+    ],
+    [
+     -150,
+     -112,
+     124
     ],
     [
      10,
      -108,
-     120
+     124
     ],
     [
      20,
@@ -9066,14 +9088,19 @@
      104.0
     ],
     [
-     -160.0,
-     -114.0,
-     106.0
+     -188.0,
+     -128.0,
+     118.0
+    ],
+    [
+     -150.0,
+     -112.0,
+     124.0
     ],
     [
      10.0,
      -108.0,
-     120.0
+     124.0
     ],
     [
      20.0,
@@ -9101,9 +9128,9 @@
      100.6
     ]
    ],
-   "route_len_mm": 869,
-   "length_mm": 960,
-   "r_loop_mohm": 161.7,
+   "route_len_mm": 877,
+   "length_mm": 970,
+   "r_loop_mohm": 163.3,
    "stock_len_mm": null,
    "ties": [
     {
@@ -9132,7 +9159,7 @@
     }
    ],
    "bom_no": null,
-   "notes": "115200 8N1 (EFeru USART2_BAUD). EFeru config.h: \"Be careful not to use the red wire of the cable. 15v will destroy everything.\" Seviye: 3,3 V TTL.",
+   "notes": "115200 8N1 (EFeru USART2_BAUD). EFeru config.h: \"Be careful not to use the red wire of the cable. 15v will destroy everything.\" Seviye: 3,3 V TTL. Ön rakordan sonra demet sonar kartlarının üstünden z ≥ 118'de geçip kartların solunda (x -188) tabana iner; kartların içinden geçmez (doğrulama turu 2).",
    "collisions": []
   },
   {
@@ -9287,14 +9314,14 @@
      104
     ],
     [
-     -165,
-     -140,
-     104
+     -188,
+     -128,
+     118
     ],
     [
      -150,
-     -128,
-     112
+     -125,
+     122
     ],
     [
      -150,
@@ -9364,14 +9391,14 @@
      104.0
     ],
     [
-     -165.0,
-     -140.0,
-     104.0
+     -188.0,
+     -128.0,
+     118.0
     ],
     [
      -150.0,
-     -128.0,
-     112.0
+     -125.0,
+     122.0
     ],
     [
      -150.0,
@@ -9424,9 +9451,9 @@
      862.0
     ]
    ],
-   "route_len_mm": 1351,
-   "length_mm": 1490,
-   "r_loop_mohm": 250.9,
+   "route_len_mm": 1363,
+   "length_mm": 1500,
+   "r_loop_mohm": 252.6,
    "stock_len_mm": null,
    "ties": [
     {
@@ -9447,7 +9474,7 @@
     }
    ],
    "bom_no": null,
-   "notes": "Pusula (SCL/SDA) bağlanmaz. Ekranlı 4 damarlı kablo önerilir (uzunluk ~1,6 m). Hız: UBX ile 5 Hz ve 115200 baud ayarlanıp kaydedilir.",
+   "notes": "Pusula (SCL/SDA) bağlanmaz. Ekranlı 4 damarlı kablo önerilir (uzunluk ~1,6 m). Hız: UBX ile 5 Hz ve 115200 baud ayarlanıp kaydedilir. Ön rakordan sonra demet sonar kartlarının üstünden z ≥ 118'de geçip kartların solunda (x -188) tabana iner; kartların içinden geçmez (doğrulama turu 2).",
    "collisions": []
   },
   {
@@ -9670,13 +9697,13 @@
     ],
     [
      -150,
-     -128,
-     112
+     -125,
+     122
     ],
     [
-     -165,
-     -140,
-     104
+     -188,
+     -128,
+     118
     ],
     [
      -188,
@@ -9747,13 +9774,13 @@
     ],
     [
      -150.0,
-     -128.0,
-     112.0
+     -125.0,
+     122.0
     ],
     [
-     -165.0,
-     -140.0,
-     104.0
+     -188.0,
+     -128.0,
+     118.0
     ],
     [
      -188.0,
@@ -9781,9 +9808,9 @@
      118.4
     ]
    ],
-   "route_len_mm": 773,
-   "length_mm": 860,
-   "r_loop_mohm": 144.8,
+   "route_len_mm": 785,
+   "length_mm": 870,
+   "r_loop_mohm": 146.5,
    "stock_len_mm": null,
    "ties": [
     {
@@ -9796,7 +9823,7 @@
     }
    ],
    "bom_no": null,
-   "notes": "Başlangıç akımı 800 mA (datasheet): ince (28 AWG) güç damarlı uzun USB kablosunda gerilim 4,8 V altına düşebilir; 24 AWG güç damarlı kısa kablo seçilir (power.json voltage_drop).",
+   "notes": "Başlangıç akımı 800 mA (datasheet): ince (28 AWG) güç damarlı uzun USB kablosunda gerilim 4,8 V altına düşebilir; 24 AWG güç damarlı kısa kablo seçilir (power.json voltage_drop). Ön rakordan sonra demet sonar kartlarının üstünden z ≥ 118'de geçip kartların solunda (x -188) tabana iner; kartların içinden geçmez (doğrulama turu 2).",
    "collisions": []
   },
   {
@@ -9886,13 +9913,13 @@
     ],
     [
      -150,
-     -128,
-     112
+     -125,
+     122
     ],
     [
-     -165,
-     -140,
-     104
+     -188,
+     -128,
+     118
     ],
     [
      -188,
@@ -9973,13 +10000,13 @@
     ],
     [
      -150.0,
-     -128.0,
-     112.0
+     -125.0,
+     122.0
     ],
     [
-     -165.0,
-     -140.0,
-     104.0
+     -188.0,
+     -128.0,
+     118.0
     ],
     [
      -188.0,
@@ -10007,9 +10034,9 @@
      111.0
     ]
    ],
-   "route_len_mm": 850,
-   "length_mm": 940,
-   "r_loop_mohm": 400.4,
+   "route_len_mm": 862,
+   "length_mm": 950,
+   "r_loop_mohm": 404.7,
    "stock_len_mm": 1500,
    "ties": [
     {
@@ -10022,7 +10049,7 @@
     }
    ],
    "bom_no": "7",
-   "notes": "Sabit 1,5 m kablo (Logitech). Artan boy kutu içinde gevşek bükülmeden toplanır.",
+   "notes": "Sabit 1,5 m kablo (Logitech). Artan boy kutu içinde gevşek bükülmeden toplanır. Ön rakordan sonra demet sonar kartlarının üstünden z ≥ 118'de geçip kartların solunda (x -188) tabana iner; kartların içinden geçmez (doğrulama turu 2).",
    "collisions": [],
    "excess_mm": 470
   },
@@ -10292,7 +10319,12 @@
    "glands": [],
    "route": [
     [
-     40,
+     24,
+     -490.2,
+     99
+    ],
+    [
+     24,
      -452,
      104
     ],
@@ -10312,9 +10344,19 @@
      104
     ],
     [
-     -165,
-     -126,
-     105
+     -188,
+     -128,
+     118
+    ],
+    [
+     -158,
+     -124,
+     118
+    ],
+    [
+     -162,
+     -119.4,
+     114
     ]
    ],
    "path": [
@@ -10324,7 +10366,12 @@
      96.0
     ],
     [
-     40.0,
+     24.0,
+     -490.2,
+     99.0
+    ],
+    [
+     24.0,
      -452.0,
      104.0
     ],
@@ -10344,9 +10391,19 @@
      104.0
     ],
     [
-     -165.0,
-     -126.0,
-     105.0
+     -188.0,
+     -128.0,
+     118.0
+    ],
+    [
+     -158.0,
+     -124.0,
+     118.0
+    ],
+    [
+     -162.0,
+     -119.4,
+     114.0
     ],
     [
      -163.8,
@@ -10354,9 +10411,9 @@
      106.5
     ]
    ],
-   "route_len_mm": 614,
-   "length_mm": 680,
-   "r_loop_mohm": 114.5,
+   "route_len_mm": 635,
+   "length_mm": 700,
+   "r_loop_mohm": 117.9,
    "stock_len_mm": null,
    "ties": [
     {
@@ -10385,7 +10442,7 @@
     }
    ],
    "bom_no": null,
-   "notes": "5 V ve GND, Nano'nun vidalı klemens adaptöründen dağıtılır (adaptör BOM'da yok).",
+   "notes": "5 V ve GND, Nano'nun vidalı klemens adaptöründen dağıtılır (adaptör BOM'da yok). Nano'nun pininden önce yana (x 24) çıkar, Nano gövdesinden geçmez; sonar kartına üstten (z ≥ 114) yaklaşır.",
    "collisions": []
   },
   {
@@ -10439,29 +10496,39 @@
    "glands": [],
    "route": [
     [
-     40,
+     24,
+     -490.2,
+     99
+    ],
+    [
+     24,
      -452,
-     104.0
+     104
     ],
     [
      -60,
      -452,
-     104.0
+     104
     ],
     [
      -188,
      -452,
-     104.0
+     104
     ],
     [
      -188,
      -151,
-     104.0
+     104
     ],
     [
-     -160,
-     -147,
-     112
+     -188,
+     -154.4,
+     116
+    ],
+    [
+     -166,
+     -154.4,
+     114
     ]
    ],
    "path": [
@@ -10471,7 +10538,12 @@
      96.0
     ],
     [
-     40.0,
+     24.0,
+     -490.2,
+     99.0
+    ],
+    [
+     24.0,
      -452.0,
      104.0
     ],
@@ -10491,9 +10563,14 @@
      104.0
     ],
     [
-     -160.0,
-     -147.0,
-     112.0
+     -188.0,
+     -154.4,
+     116.0
+    ],
+    [
+     -166.0,
+     -154.4,
+     114.0
     ],
     [
      -163.8,
@@ -10501,7 +10578,7 @@
      106.5
     ]
    ],
-   "route_len_mm": 608,
+   "route_len_mm": 603,
    "length_mm": 670,
    "r_loop_mohm": 112.8,
    "stock_len_mm": null,
@@ -10532,7 +10609,7 @@
     }
    ],
    "bom_no": null,
-   "notes": "5 V ve GND, Nano'nun vidalı klemens adaptöründen dağıtılır (adaptör BOM'da yok).",
+   "notes": "5 V ve GND, Nano'nun vidalı klemens adaptöründen dağıtılır (adaptör BOM'da yok). Nano'nun pininden önce yana (x 24) çıkar, Nano gövdesinden geçmez; sonar kartına üstten (z ≥ 114) yaklaşır.",
    "collisions": []
   },
   {
@@ -10586,29 +10663,39 @@
    "glands": [],
    "route": [
     [
-     40,
+     24,
+     -490.2,
+     99
+    ],
+    [
+     24,
      -452,
-     104.0
+     104
     ],
     [
      -60,
      -452,
-     104.0
+     104
     ],
     [
      -188,
      -452,
-     104.0
+     104
     ],
     [
      -188,
      -186,
-     104.0
+     104
     ],
     [
-     -160,
-     -182,
-     112
+     -188,
+     -189.4,
+     116
+    ],
+    [
+     -166,
+     -189.4,
+     114
     ]
    ],
    "path": [
@@ -10618,7 +10705,12 @@
      96.0
     ],
     [
-     40.0,
+     24.0,
+     -490.2,
+     99.0
+    ],
+    [
+     24.0,
      -452.0,
      104.0
     ],
@@ -10638,9 +10730,14 @@
      104.0
     ],
     [
-     -160.0,
-     -182.0,
-     112.0
+     -188.0,
+     -189.4,
+     116.0
+    ],
+    [
+     -166.0,
+     -189.4,
+     114.0
     ],
     [
      -163.8,
@@ -10648,9 +10745,9 @@
      106.5
     ]
    ],
-   "route_len_mm": 573,
-   "length_mm": 640,
-   "r_loop_mohm": 107.8,
+   "route_len_mm": 568,
+   "length_mm": 630,
+   "r_loop_mohm": 106.1,
    "stock_len_mm": null,
    "ties": [
     {
@@ -10679,7 +10776,7 @@
     }
    ],
    "bom_no": null,
-   "notes": "5 V ve GND, Nano'nun vidalı klemens adaptöründen dağıtılır (adaptör BOM'da yok).",
+   "notes": "5 V ve GND, Nano'nun vidalı klemens adaptöründen dağıtılır (adaptör BOM'da yok). Nano'nun pininden önce yana (x 24) çıkar, Nano gövdesinden geçmez; sonar kartına üstten (z ≥ 114) yaklaşır.",
    "collisions": []
   },
   {
@@ -10758,13 +10855,13 @@
     ],
     [
      -150,
-     -128,
-     112
+     -125,
+     122
     ],
     [
-     -160,
-     -129,
-     104
+     -176,
+     -130,
+     116
     ]
    ],
    "path": [
@@ -10815,13 +10912,13 @@
     ],
     [
      -150.0,
-     -128.0,
-     112.0
+     -125.0,
+     122.0
     ],
     [
-     -160.0,
-     -129.0,
-     104.0
+     -176.0,
+     -130.0,
+     116.0
     ],
     [
      -175.6,
@@ -10829,13 +10926,13 @@
      101.1
     ]
    ],
-   "route_len_mm": 404,
+   "route_len_mm": 407,
    "length_mm": 450,
    "r_loop_mohm": 120.6,
    "stock_len_mm": 2500,
    "ties": [],
    "bom_no": "10",
-   "notes": "Transdüser gövde ön yüzündeki delikte; kablo gövde kabuğuna girmez: ön yüzün dışından yukarı çıkar, gövde üstünden güverte altına geçer, ön duvar rakoruyla (gl_front) kutuya girer. Artan boy kutu içinde halka yapılıp bağlanır (kesilmez: koaksiyel).",
+   "notes": "Transdüser gövde ön yüzündeki delikte; kablo gövde kabuğuna girmez: ön yüzün dışından yukarı çıkar, gövde üstünden güverte altına geçer, ön duvar rakoruyla (gl_front) kutuya girer. Artan boy kutu içinde halka yapılıp bağlanır (kesilmez: koaksiyel). Ön rakordan sonra demet sonar kartlarının üstünden z ≥ 118'de geçip kartların solunda (x -188) tabana iner; kartların içinden geçmez (doğrulama turu 2).",
    "collisions": [],
    "excess_mm": 1920
   },
@@ -10915,18 +11012,23 @@
     ],
     [
      -150,
+     -125,
+     122
+    ],
+    [
+     -188,
      -128,
+     118
+    ],
+    [
+     -188,
+     -160,
      112
     ],
     [
-     -162,
-     -150,
-     104
-    ],
-    [
-     -170,
+     -177,
      -165,
-     102
+     116
     ]
    ],
    "path": [
@@ -10977,18 +11079,23 @@
     ],
     [
      -150.0,
+     -125.0,
+     122.0
+    ],
+    [
+     -188.0,
      -128.0,
+     118.0
+    ],
+    [
+     -188.0,
+     -160.0,
      112.0
     ],
     [
-     -162.0,
-     -150.0,
-     104.0
-    ],
-    [
-     -170.0,
+     -177.0,
      -165.0,
-     102.0
+     116.0
     ],
     [
      -175.6,
@@ -10996,13 +11103,13 @@
      101.1
     ]
    ],
-   "route_len_mm": 486,
-   "length_mm": 540,
-   "r_loop_mohm": 144.7,
+   "route_len_mm": 525,
+   "length_mm": 580,
+   "r_loop_mohm": 155.4,
    "stock_len_mm": 2500,
    "ties": [],
    "bom_no": "10",
-   "notes": "Transdüser gövde ön yüzündeki delikte; kablo gövde kabuğuna girmez: ön yüzün dışından yukarı çıkar, gövde üstünden güverte altına geçer, ön duvar rakoruyla (gl_front) kutuya girer. Artan boy kutu içinde halka yapılıp bağlanır (kesilmez: koaksiyel).",
+   "notes": "Transdüser gövde ön yüzündeki delikte; kablo gövde kabuğuna girmez: ön yüzün dışından yukarı çıkar, gövde üstünden güverte altına geçer, ön duvar rakoruyla (gl_front) kutuya girer. Artan boy kutu içinde halka yapılıp bağlanır (kesilmez: koaksiyel). Ön rakordan sonra demet sonar kartlarının üstünden z ≥ 118'de geçip kartların solunda (x -188) tabana iner; kartların içinden geçmez (doğrulama turu 2).",
    "collisions": [],
    "excess_mm": 1890
   },
@@ -11092,18 +11199,23 @@
     ],
     [
      -150,
+     -125,
+     122
+    ],
+    [
+     -188,
      -128,
-     112
+     118
     ],
     [
-     -165,
-     -140,
-     104
-    ],
-    [
-     -172,
+     -188,
      -195,
-     103
+     110
+    ],
+    [
+     -177,
+     -200,
+     116
     ]
    ],
    "path": [
@@ -11164,18 +11276,23 @@
     ],
     [
      -150.0,
+     -125.0,
+     122.0
+    ],
+    [
+     -188.0,
      -128.0,
-     112.0
+     118.0
     ],
     [
-     -165.0,
-     -140.0,
-     104.0
-    ],
-    [
-     -172.0,
+     -188.0,
      -195.0,
-     103.0
+     110.0
+    ],
+    [
+     -177.0,
+     -200.0,
+     116.0
     ],
     [
      -175.6,
@@ -11183,13 +11300,13 @@
      101.1
     ]
    ],
-   "route_len_mm": 694,
-   "length_mm": 770,
-   "r_loop_mohm": 206.4,
+   "route_len_mm": 735,
+   "length_mm": 810,
+   "r_loop_mohm": 217.1,
    "stock_len_mm": 2500,
    "ties": [],
    "bom_no": "10",
-   "notes": "Transdüser gövde ön yüzündeki delikte; kablo gövde kabuğuna girmez: ön yüzün dışından yukarı çıkar, gövde üstünden güverte altına geçer, ön duvar rakoruyla (gl_front) kutuya girer. Artan boy kutu içinde halka yapılıp bağlanır (kesilmez: koaksiyel).",
+   "notes": "Transdüser gövde ön yüzündeki delikte; kablo gövde kabuğuna girmez: ön yüzün dışından yukarı çıkar, gövde üstünden güverte altına geçer, ön duvar rakoruyla (gl_front) kutuya girer. Artan boy kutu içinde halka yapılıp bağlanır (kesilmez: koaksiyel). Ön rakordan sonra demet sonar kartlarının üstünden z ≥ 118'de geçip kartların solunda (x -188) tabana iner; kartların içinden geçmez (doğrulama turu 2).",
    "collisions": [],
    "excess_mm": 1730
   },

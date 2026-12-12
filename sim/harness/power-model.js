@@ -94,7 +94,9 @@ export function createPowerModel(P, W) {
   const RATINGS = [
     { id: 'mcb', name: 'MCB C20', rating: prot.mcb ? prot.mcb.rating_a : 20, src: 'wiring.json' },
     { id: 'cont', name: 'Kontaktör (AC-3 12 A; DC değeri doğrulanmadı)', rating: prot.cont ? prot.cont.rating_a : 12, src: 'wiring.json' },
-    { id: 'idc', name: 'EFeru I_DC_MAX', rating: fl.I_DC_MAX_a || 17, src: 'power.json firmware_limits' },
+    // I_DC_MAX is a per-motor limit (EFeru bldc.c: each side compares its own DC current); compared with one
+    // motor's share of the board current below, not with the pack total
+    { id: 'idc', name: 'EFeru I_DC_MAX (motor başına)', rating: fl.I_DC_MAX_a || 17, src: 'power.json firmware_limits' },
     { id: 'phase', name: 'EFeru I_MOT_MAX (faz, teker başına)', rating: fl.I_MOT_MAX_a || 15, src: 'power.json firmware_limits' },
     { id: 'fuse_jet', name: 'Sigorta 5 A (Jetson kolu)', rating: prot.fuse_jet ? prot.fuse_jet.rating_a : 5, src: 'wiring.json' },
     { id: 'pololu', name: 'Pololu 12 V çıkışı', rating: conv.pololu ? conv.pololu.i_out_max_a : 4.5, src: 'power.json' },
@@ -243,7 +245,9 @@ export function createPowerModel(P, W) {
       iLm12In: h.pLm12In / vb, iLm12Out: h.pAux / 12, iUsb: h.p5hub / 5, iUsbAll: h.p5 / 5
     };
     const m = st.margins, rr = st.rails;
-    const cur = { mcb: st.iPack, cont: st.iMot, idc: st.iMot, phase: st.iPhase, fuse_jet: rr.iPololuIn, pololu: rr.iPololuOut, fuse_lm24: rr.iLm24In, fuse_lm12: rr.iLm12In, usb: rr.iUsb };
+    // idc: one motor's DC current, taken as half the board current (the model has no left/right split; in a turn
+    // one side carries more, estimate)
+    const cur = { mcb: st.iPack, cont: st.iMot, idc: st.iMot / 2, phase: st.iPhase, fuse_jet: rr.iPololuIn, pololu: rr.iPololuOut, fuse_lm24: rr.iLm24In, fuse_lm12: rr.iLm12In, usb: rr.iUsb };
     for (const r of RATINGS) { m[r.id] = r.rating ? cur[r.id] / r.rating : 0; if (m[r.id] > st.marginPeak[r.id]) st.marginPeak[r.id] = m[r.id]; }
     st.cur = cur;
     st.jetsonOk = h.jetOn && st.jetBoot <= 0;

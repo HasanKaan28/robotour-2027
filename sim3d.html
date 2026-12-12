@@ -167,6 +167,8 @@ details.base[open] summary { margin-bottom: 6px; }
 }
 @media (max-width: 600px) {
   .hud { font-size: .66rem; line-height: 1.38; padding: 4px 7px; max-width: calc(58% - 24px); }
+  .hud.compact { max-width: calc(100% - 20px); right: 10px; }
+  .hud.compact span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .joy { width: 96px; height: 96px; }
   .joy i { width: 40px; height: 40px; margin: -20px 0 0 -20px; }
 }
@@ -1799,7 +1801,7 @@ function refreshSim(force) {
   $('rCom').textContent = fmt(st.G.x, 0) + ', ' + fmt(st.G.y, 0) + ', ' + fmt(st.G.z, 0) + ' mm';
   const W = st.W;
   $('rLoads').textContent = fmt(st.L, 1) + ' / ' + fmt(st.R, 1) + ' / ' + fmt(st.C, 1) + ' kg';
-  $('rDrive').textContent = 'Tahrik tekerleri % ' + fmt(st.driveShare * 100, 0) + ', caster % ' + fmt(st.C / W * 100, 0);
+  $('rDrive').textContent = 'Tahrik tekerleri %' + fmt(st.driveShare * 100, 0) + ', caster %' + fmt(st.C / W * 100, 0);
   $('barDrive').style.width = clamp(st.driveShare * 100, 0, 100) + '%';
   $('stDrive').className = 'stat w2 ' + (st.C < 0 || st.L < 0 || st.R < 0 ? 'bad' : st.driveShare < 0.7 ? 'warn' : 'ok');
   $('stCom').className = 'stat ' + (ok ? 'ok' : 'bad');
@@ -1821,19 +1823,19 @@ function refreshSim(force) {
   // uyarılar
   if (!ok) warn.push(['bad', UI.drive ? 'Devrilme: bileşke kuvvet destek üçgeninin dışına çıktı' : 'Ağırlık merkezi destek üçgeninin dışında: robot devrilir']);
   if (st.C < 0 && ok === false) warn.push(['bad', 'Caster yerden kalkar (öne devrilme)']);
-  if (ok && st.driveShare < 0.7) warn.push(['warn', 'Tahrik tekerlerinde pay % ' + fmt(st.driveShare * 100, 0) + ' (< % 70): tekerler kayabilir, ağırlığı öne al']);
+  if (ok && st.driveShare < 0.7) warn.push(['warn', 'Tahrik tekerlerinde pay %' + fmt(st.driveShare * 100, 0) + ' (< %70): tekerler kayabilir, ağırlığı öne al']);
   if (ok && minTip < 20) warn.push([minTip < 12 ? 'bad' : 'warn', 'Devrilme açısı düşük: ' + fmt(minTip, 0) + '°']);
   if (!UI.drive && brakeG < gripG) warn.push(['warn', 'Sert frende öne devrilme tutunmadan önce gelir (' + fmt(brakeG, 2) + ' g < ' + fmt(gripG, 2) + ' g)']);
   const gn = gnssCheck();
   gn.forEach((g) => { if (g.block.length) warn.push(['warn', g.label + ': üstünde parça var, gökyüzünü kapatıyor (' + g.block.join(', ') + ')']); });
   // sensör özeti
   const sens = [];
-  if (SENS.lidarN) sens.push('Lidar: ' + SENS.lidarHits + '/' + SENS.lidarN + ' ışın çarptı, % ' + fmt(SENS.lidarSelf / SENS.lidarN * 100, 0) + ' robotun kendisine');
+  if (SENS.lidarN) sens.push('Lidar: ' + SENS.lidarHits + '/' + SENS.lidarN + ' ışın çarptı, %' + fmt(SENS.lidarSelf / SENS.lidarN * 100, 0) + ' robotun kendisine');
   const usHit = SENS.us.filter((u) => u.d < Infinity);
   if (SENS.us.length) sens.push('Sonar: ' + (usHit.length ? usHit.map((u) => u.label + ' ' + fmt(u.d / 1000, 2) + ' m').join(', ') : 'engel yok'));
   if (!gn.length) sens.push('GNSS yok'); else sens.push('GNSS: ' + (gn.some((g) => g.block.length) ? 'üstü kapalı' : 'gökyüzü açık'));
   $('rSens').textContent = sens.join('. ') || '-';
-  if (SENS.lidarN && SENS.lidarSelf / SENS.lidarN > 0.25) warn.push(['warn', 'Lidar taramasının % ' + fmt(SENS.lidarSelf / SENS.lidarN * 100, 0) + ' kadarı robotun kendi parçalarına çarpıyor']);
+  if (SENS.lidarN && SENS.lidarSelf / SENS.lidarN > 0.25) warn.push(['warn', 'Lidar taramasının %' + fmt(SENS.lidarSelf / SENS.lidarN * 100, 0) + ' kadarı robotun kendi parçalarına çarpıyor']);
   $('stSens').className = 'stat w2 ' + (gn.some((g) => g.block.length) ? 'warn' : '');
   // sürüş
   if (UI.drive) {
@@ -1846,10 +1848,18 @@ function refreshSim(force) {
     SENS.us.filter((u) => u.d < Infinity).forEach((u) => warn.push(['warn', u.label + ': engel ' + fmt(u.d / 1000, 2) + ' m']));
     if (D.blocked) warn.push(['bad', 'Takılır: ' + D.blocked]);
     if (D.hit) warn.push(['bad', 'Çarpma: ' + D.hit]);
-    $('hud').innerHTML = narrowVp()
+    // autonomous run on a narrow screen: only the race and autonomy lines, one line each (the physics lines would
+    // cover the robot in the follow view)
+    const raceHud = narrowVp() && (UI.mode === 'otonom' || UI.mode === 'ek') && HUDX.has('race');
+    $('hud').classList.toggle('compact', raceHud);
+    if (raceHud) $('hud').innerHTML = [...HUDX.values()].map((h) => '<span>' + h + '</span>').join('');
+    else $('hud').innerHTML = narrowVp()
       ? 'Hız ' + fmt(D.v, 2) + ' m/s · ' + fmt(D.w / D2R, 0) + '°/s<br>Eğim ' + fmt(D.pitch, 1) + '° · yatış ' + fmt(D.roll, 1) + '°<br>Yanal ' + fmt(latA, 2) + ' / ' + fmt(latLim, 2) + ' g<br>İvme ' + fmt(D.a / GACC, 2) + ' g<br>Yük ' + fmt(st.L, 1) + '/' + fmt(st.R, 1) + '/' + fmt(st.C, 1) + ' kg'
       : 'Hız ' + fmt(D.v, 2) + ' m/s, dönüş ' + fmt(D.w / D2R, 0) + ' °/s<br>Eğim ' + fmt(D.pitch, 1) + '°, yatış ' + fmt(D.roll, 1) + '°<br>Yanal ' + fmt(latA, 2) + ' g / sınır ' + fmt(latLim, 2) + ' g<br>İleri ivme ' + fmt(D.a / GACC, 2) + ' g<br>Yük S/S/C ' + fmt(st.L, 1) + ' / ' + fmt(st.R, 1) + ' / ' + fmt(st.C, 1) + ' kg';
-    if (HUDX.size) $('hud').innerHTML += '<br>' + [...HUDX.values()].join('<br>');
+    if (HUDX.size && !raceHud) $('hud').innerHTML += '<br>' + [...HUDX.values()].join('<br>');
+    // the joystick is for manual driving: hidden while an autonomous run drives (Testi durdur and Space still stop it)
+    const joyOff = (UI.mode === 'otonom' || UI.mode === 'ek') && raceRunning();
+    if ($('joy').hidden !== joyOff) { $('joy').hidden = joyOff; layoutOverlays(); }
   }
   for (const w of WARNX.values()) warn.push(w);
   warn.sort((a, b) => (a[0] === 'bad' ? 0 : 1) - (b[0] === 'bad' ? 0 : 1));
@@ -2362,11 +2372,17 @@ function setMode(m, quiet) {
   if (!MODE_LIST.includes(m) || !modeReady(m)) return false;
   const prev = UI.mode; UI.mode = m; applyMode();
   const c = ctx.mods.course, h = ctx.mods.harness;
-  if (m === 'tasarim') {
+  // the race speed (×20) belongs to the race modes: manual driving and the design view run in real time
+  if (m !== 'otonom' && m !== 'ek') SIM.scale = 1;
+  // Tasarım, Katalog, Kablolar, Elektrik look at the robot itself: end a run (drive off), leave the course
+  // (design pad back), no HUD, joystick or sensor helpers from the race; the panels keep the last run's numbers
+  if (m === 'tasarim' || m === 'katalog' || m === 'kablolar' || m === 'elektrik') {
     if (raceRunning()) { try { ctx.mods.race.stop('mode'); } catch (e) { /* yarış yok */ } }
     if (UI.drive) setDrive(false);
-    if (c && c.active && typeof c.deactivate === 'function') c.deactivate();
-  } else if (m === 'sur') { if (!UI.drive) setDrive(true); }
+    if (c && c.active && typeof c.deactivate === 'function') { c.deactivate(); if (m !== 'tasarim') fitView(); }
+  }
+  if (m === 'tasarim') { /* handled above */ }
+  else if (m === 'sur') { if (!UI.drive) setDrive(true); }
   else if (m === 'otonom' || m === 'ek') {
     // önizleme: parkur açık, robot 1. turun başlangıcında (yarış çalışmıyorsa)
     if (c && !c.active && !raceRunning() && typeof c.activate === 'function') {

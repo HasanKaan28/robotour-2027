@@ -19,8 +19,8 @@ export const REASON_TR = {
   traffic_block: ['Trafiği engelledi', 'Başka bir robotun yolunu kapattı ve suçlamadan sonra 60 saniyede ±1 m alanından çıkmadı; kural gereği durduruldu ve takım robotu çıkardı.'],
   off_path: ['Yoldan çıktı (-5)', 'Robot park yolunun dışına çıktı; -5 puan, deneme biter ve takım robotu alır (kural). Yol sınırı haritadan tahmin edildiği için karar tahminidir.'],
   obstacle_contact: ['Engele temas (-5)', 'Robot bir engele dokundu (insan, kutu, bank, başka robot); deneme bitti.'],
-  estop_used: ['Acil stop kullanıldı (-5)', 'Acil stop (ya da uzaktan durdurma) basıldı; deneme bitti.'],
-  left_competition_polygon: ['Yarışma alanından çıktı (-5)', 'Robot yarışma çokgeninin dışına çıktı; acil stop ile durduruldu.'],
+  estop_used: ['Acil stop kullanıldı (-5)', 'Acil stop basıldı; deneme bitti. Uzaktan durdurmanın da acil stop sayılması (-5) tahmindir: kural metni bunu açık yazmaz.'],
+  left_competition_polygon: ['Yarışma alanından çıktı (-5, tahmin)', 'Robot yarışma çokgeninin dışına çıktı; acil stop ile durduruldu. -5 puan, kuraldaki "yoldan çıkma gibi" ifadesinden türetildi (tahmin).'],
   voluntary_stop_with_indication: ['Robot kendini durdurdu', 'Robot durup bunu bildirdi (ceza yok, deneme biter).'],
   false_accusation_3rd: ['Üçüncü yanlış suçlama', 'Takımımız üçüncü kez haksız trafik engeli bildirdi; kural gereği robotumuz durduruldu.'],
   team_gave_up: ['Takım yeniden başlatamadı', 'Takım robotu başa taşıdı ama otonomi yeniden başlatılamadı; deneme bitti.'],
@@ -33,10 +33,10 @@ const EV_TR = {
   enter_semi: () => 'Yarı otonom şeride girdi',
   enter_autonomous: (d) => (d.again ? 'Yeniden otonom alanda' : 'Otonom alana girdi (+' + (d.points || 0) + ')'),
   zone_enter: (d) => ({ L: 'Yükleme bölgesine girdi', U: 'Boşaltma bölgesine girdi', S: 'Servis alanına girdi' + (d.phase === 'to_load2' || d.phase === 'to_unload2' ? ' (tekrar teslimat sürüyor, dönüş puanı yok)' : '') }[d.zone] || 'Bölgeye girdi'),
-  team_intervention: (d) => 'Takım müdahalesi ' + (d.n || '') + ': robot ' + (d.zone === 'SEMI' ? 'yarı otonom şeritten taşındı' : 'servis alanında ele alındı') + ', ' + String(d.hold_s || 0).replace('.', ',') + ' s sonra yeniden başlar (süre tahmin, ceza yok)',
+  team_intervention: (d) => 'Takım müdahalesi ' + (d.n || '') + ': robot ' + (d.zone === 'SEMI' ? 'yarı otonom şeritten taşındı' : 'servis alanında ele alındı') + ', ' + String(d.hold_s || 0).replace('.', ',') + ' s sonra yeniden başlar (süre tahmin, ceza yok)' + (d.restart_moved_m > 0 ? '; Home dolu, ' + String(d.restart_moved_m).replace('.', ',') + ' m ötede başlar' : ''),
   arrival_signal: (d) => 'Varış sinyali (' + ({ L: 'yükleme', U: 'boşaltma', S: 'servis' }[d.zone] || d.zone) + ')' + (d.inside ? '' : ': bölge DIŞINDA, puan yok'),
   load_done: (d) => (d.n > 1 ? 'İkinci yük yerleştirildi' : 'Hakem yükü yerleştirdi'),
-  qr_unloading_entered: () => 'Hakem boşaltma QR kodunu girdi ve "tamam" girişine bastı',
+  qr_unloading_entered: () => 'Organizatör boşaltma QR kodunu girdi ve "tamam" girişine bastı',
   unload_done: (d) => (d.n > 1 ? 'İkinci yük indirildi, "tamam" girişine basıldı' : 'Hakem yükü indirdi, "tamam" girişine bastı'),
   repeat_decision: (d) => 'Tekrar teslimat kararı: ' + (d.repeat ? 'evet' : 'hayır'),
   return_service: (d) => 'Servis alanına döndü (+' + (d.points || 0) + ')',
@@ -135,13 +135,16 @@ export function cardHtml(r, rules, esc, fmt) {
   const why = REASON_TR[r.end_reason] || [r.end_reason || '-', ''];
   const cal = (rules && rules.calibration_targets && rules.calibration_targets.value) || null;
   const rows = (r.stages || []).filter((s) => s.points || s.id === 'loaded' || s.id === 'unloaded')
-    .map((s) => '<tr><td>' + esc(STAGE_TR[s.id] || s.id) + '</td><td>' + esc(fmtT(s.t_s)) + '</td><td class="m-race-num">+' + s.points + '</td></tr>').join('');
-  const pens = (r.penalties || []).map((p) => '<tr class="m-race-bad"><td>' + esc((REASON_TR[p.id] || [p.id])[0]) + (p.with ? ' · ' + esc(p.with) : '') + '</td><td>' + esc(fmtT(p.t_s)) + '</td><td class="m-race-num">' + p.points + '</td></tr>').join('');
+    .map((s) => '<tr><td>' + esc(STAGE_TR[s.id] || s.id) + '</td><td class="m-race-t">' + esc(fmtT(s.t_s)) + '</td><td class="m-race-num">+' + s.points + '</td></tr>').join('');
+  const pens = (r.penalties || []).map((p) => '<tr class="m-race-bad"><td>' + esc((REASON_TR[p.id] || [p.id])[0]) + (p.with ? ' · ' + esc(p.with) : '') + '</td><td class="m-race-t">' + esc(fmtT(p.t_s)) + '</td><td class="m-race-num">' + p.points + '</td></tr>').join('');
   const where = r.where ? esc(r.where) : '';
   const sug = suggestions(r).map((s) => '<li>' + esc(s) + '</li>').join('');
   const rel = related2026(r, rules).map((f) => '<li>' + esc(f.tr) + (f.teams ? ' <span class="m-race-dim">(' + esc(f.teams) + ')</span>' : '') + '</li>').join('');
   let calTxt = '';
-  if (cal) calTxt = '2026’da 48 takım-turunda puan payları: en az 11 puan %' + fmt(cal.share_team_rounds_score_ge_11 * 100, 0) + ', 51 puan %' + fmt(cal.share_team_rounds_score_51 * 100, 0) + ', yalnız 1 puan %' + fmt(cal.share_team_rounds_score_1 * 100, 0) + ' (resmî sonuçlardan türetildi).';
+  if (cal) calTxt = '2026’da 48 takım-turunda puan payları: 51 puan %' + fmt(cal.share_team_rounds_score_51 * 100, 0) + ', en az 11 puan (51 dahil) %' + fmt(cal.share_team_rounds_score_ge_11 * 100, 0) + ', yalnız 1 puan %' + fmt(cal.share_team_rounds_score_1 * 100, 0) + ', 0 puan %' + fmt(cal.share_team_rounds_score_0 * 100, 0) + ' (resmî sonuçlardan türetildi).';
+  // this round is one sample of an idealised stack, not a forecast (see the batch table, real2026Html in race.js)
+  const upTxt = 'Bu sonuç bir tahmin değil, üst sınır gibi okunmalı: simülasyondaki otonomi yığını idealize bir modeldir; gerçek takımlardaki donanım arızalarını, yazılım hatalarını ve yükleme yerindeki kilitlenmeleri üretmez. Aynı ayarlarla "Ek testler › Toplu çalıştır" ile birçok tohumu deneyip 2026 dağılımıyla karşılaştırın.' +
+    (String(r.round) === '4' ? ' 4. tur: rakip sonuçları 2026 4. tur tablosundan çekilir; 2026’daki yükleme noktası kilitlenmesi yalnız "Yükleme noktasında sıkışma" testinde zorlanır.' : '');
   // judged violation details (path width source, excess over the tolerance; estimated rulings flagged)
   const pv = (r.penalties || []).find((p) => p.id === 'off_path' || p.id === 'left_competition_polygon');
   let pvTxt = '';
@@ -155,12 +158,12 @@ export function cardHtml(r, rules, esc, fmt) {
   return '<div class="m-race-card ' + (r.score >= 21 ? 'ok' : r.score >= 11 ? 'warn' : 'bad') + '">' +
     '<div class="m-race-big"><b>' + r.score + '</b><span>/ ' + (r.max || 51) + ' puan' + (r.score !== r.published_style ? ' · sonuç tablosundaki gibi (ceza düşülmeden) ' + r.published_style : '') + '</span></div>' +
     '<p><b>' + esc(why[0]) + '</b> · ' + esc(r.label || '') + ' · ' + esc(fmtT(r.t_end_s)) + '</p>' +
-    '<p class="note">' + esc(why[1]) + (where ? ' Yer: ' + where + '.' : '') + ' Aşama: ' + esc(PHASE_TR[r.end_phase] || r.end_phase || '-') + '.</p>' +
+    '<p class="note">' + esc(why[1]) + (where ? ' Yer: ' + where + '.' : '') + ' Aşama: ' + esc(r.end_reason === 'completed' ? 'tamamlandı' : PHASE_TR[r.end_phase] || r.end_phase || '-') + '.</p>' +
     (pvTxt ? '<p class="note">' + esc(pvTxt) + '</p>' : '') +
     (intv ? '<p class="note">Takım müdahalesi: ' + intv + ' kez (robot başa taşındı, deneme sürdü; süreler tahmin).</p>' : '') +
     (rows || pens ? '<table class="m-race-tbl"><thead><tr><th>Aşama</th><th>Zaman</th><th>Puan</th></tr></thead><tbody>' + rows + pens + '</tbody></table>' : '') +
     '<p class="note">Yol ' + fmt(r.distance_m || 0, 0) + ' m · ortalama hız ' + fmt(r.mean_speed_mps || 0, 2) + ' m/s' + (r.timeline && r.timeline.loading_s ? ' · yüklemeye ' + esc(fmtT(r.timeline.loading_s)) : '') + '.</p>' +
     '<h3>Gerçekte ne hazırlanmalı, ne test edilmeli</h3><ul class="m-race-ul">' + sug + '</ul>' +
     (rel ? '<h3>2026’da benzeri</h3><ul class="m-race-ul">' + rel + '</ul>' : '') +
-    (calTxt ? '<p class="note">' + esc(calTxt) + '</p>' : '') + '</div>';
+    (calTxt ? '<p class="note">' + esc(calTxt) + '</p>' : '') + (cal ? '<p class="note">' + esc(upTxt) + '</p>' : '') + '</div>';
 }

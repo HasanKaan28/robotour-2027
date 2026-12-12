@@ -6,7 +6,7 @@
 
 const LEVEL_TR = { datasheet: 'Datasheet', distributor: 'Satıcı verisi', estimate: 'Tahmin' };
 // catalog specs.other keys
-const OTHER_TR = { contacts: 'Kontaklar', size: 'Boyut', section: 'Kesit', connector: 'Konnektör', firmware: 'Yazılım', mass_kg: 'Kütle (kg)', capacity_ah: 'Kapasite (Ah)', config: 'Yapılandırma', output: 'Çıkış', capacity: 'Kapasite', io: 'Giriş/çıkış', polarity: 'Kutup', coil: 'Bobin', spl: 'Ses basıncı', power: 'Güç', load: 'Yük', content: 'İçerik', compute: 'İşlem gücü' };
+const OTHER_TR = { contacts: 'Kontaklar', size: 'Boyut', section: 'Kesit', connector: 'Konnektör', firmware: 'Yazılım', mass_kg: 'Kütle (kg)', mass_note: 'Kütle notu', capacity_ah: 'Kapasite (Ah)', config: 'Yapılandırma', output: 'Çıkış', capacity: 'Kapasite', io: 'Giriş/çıkış', polarity: 'Kutup', coil: 'Bobin', spl: 'Ses basıncı', power: 'Güç', load: 'Yük', content: 'İçerik', compute: 'İşlem gücü' };
 const SPEC_TR = { interface: 'Arayüz', voltage: 'Gerilim', current_a: 'Akım', power_w: 'Güç', rate: 'Hız/oran', range: 'Menzil', fov: 'Görüş', ip: 'Koruma', rating: 'Değer', efficiency: 'Verim', note: 'Not' };
 const CUR_TR = { idle: 'boşta', typ: 'tipik', peak: 'tepe', start: 'başlangıç', coil: 'bobin' };
 

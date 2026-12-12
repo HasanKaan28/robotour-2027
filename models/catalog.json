@@ -98,12 +98,12 @@
    "in_bom": true,
    "optional": false,
    "mounted": true,
-   "level": "datasheet",
+   "level": "estimate",
    "specs": {
     "interface": "UART (EFeru VARIANT_USART: USART2, 115200 8N1)",
-    "voltage": "36 V nominal (10S); manual: 36 V 4,4 Ah, 330 W",
+    "voltage": "36 V nominal (10S); 4,4 Ah ve 330 W vekil değer (tahmin): Unit U-Runner Dual Runner G1 kılavuzu. Alınacak ilan kapasite, teker boyu, marka ve kart tipini yazmıyor",
     "current_a": {
-     "note": "EFeru config.h varsayılanı: I_MOT_MAX 15 A (motor başına), I_DC_MAX 17 A; N_MOT_MAX 1000 rpm",
+     "note": "EFeru config.h varsayılanı: I_MOT_MAX 15 A, I_DC_MAX 17 A; ikisi de motor başına (bldc.c her kanalı ayrı sınırlar), paketten toplam en çok 2 × 17 = 34 A; N_MOT_MAX 1000 rpm",
      "level": "datasheet"
     },
     "power_w": {
@@ -122,14 +122,15 @@
     "note": null,
     "other": {
      "firmware": "EFeru hoverboard-firmware-hack-FOC",
-     "mass_kg": 13.5
+     "mass_kg": 13.5,
+     "mass_note": "13,5 kg tahmin (vekil: U-Runner kılavuzu); ilandaki tahta ait değil, tartılacak"
     }
    },
    "datasheet": [
     "https://github.com/EFeru/hoverboard-firmware-hack-FOC",
     "https://www.manualslib.de/manual/436623/Unit-U-Runner-Dual-Runner-G1.html?page=19"
    ],
-   "hazirlik": "Kart EFeru FOC (VARIANT_USART) ile yüklü; I_DC_MAX 12 A'e indirilmiş derleme kayıtlı. Tekerlekler havada UART hız komutu ve geri bildirim (batVoltage) denenir; kırmızı 15 V teli izoleli.",
+   "hazirlik": "Kart EFeru FOC (VARIANT_USART) ile yüklü; derlenen I_DC_MAX ve I_MOT_MAX değerleri kayıtlı (I_DC_MAX motor başınadır: toplam tepe 2 × I_DC_MAX, kontaktör buna göre seçilir). Tekerlekler havada UART hız komutu ve geri bildirim (batVoltage) denenir; kırmızı 15 V teli izoleli. Paket etiketi okunup kapasite testi yapıldı (4,4 Ah vekil değerdir).",
    "note_site": "Almadan önce kart fotoğrafı iste: tek parça kart, STM32F103RCT6 ya da GD32F103RCT6 olmalı; AT32 kart EFeru ile uyumsuz. Teker boyu ilanda yok: 8,5\" tercih, 6,5\" ilk sürüm için kabul"
   },
   {

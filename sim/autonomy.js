@@ -369,7 +369,7 @@ class Autonomy {
     this.vizDirty = false;
     const p = this.ctx.robot.pose(), z0 = this.ctx.world.terrain ? this.ctx.world.terrain(p.x, p.y) : 0;
     const st = this.stack, bad = st.mode === 'stopped' && st.beh === 'vazgecti';
-    const label = (st.mode === 'fault' ? '⚠ ' : '') + (BEH_TR[st.beh] || st.beh) + (st.goalKey && st.route ? ' → ' + { L: 'yükleme', U: 'boşaltma', S: 'servis' }[st.goalKey] : '');
+    const label = (st.mode === 'fault' ? '⚠ ' : '') + (BEH_TR[st.beh] || st.beh) + (st.goalKey && st.route && st.mode !== 'stopped' ? ' → ' + { L: 'yükleme', U: 'boşaltma', S: 'servis' }[st.goalKey] : '');
     this.viz.update({ truth: p, z0, stack: st, sensors: this.sensors, label, labelColor: bad ? '#ff8f8f' : st.mode === 'fault' ? '#ffd27a' : '#ffffff' });
     this.ctx.markDirty();
   }

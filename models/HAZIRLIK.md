@@ -4,7 +4,7 @@ Bu liste `catalog.json` (parça başına `hazirlik` satırları), `wiring.json` 
 
 ## 1. Haftalar önce (atölyede)
 
-- [ ] Hoverboard kartına EFeru FOC yazılımı (VARIANT_USART, USART2, 115200 8N1) yüklendi. `I_DC_MAX` değeri 17 A yerine 12 A olarak derlendi, çünkü kontaktörün AC-3 değeri 12 A. Yedek kart da aynı derlemeyle yüklendi.
+- [ ] Hoverboard kartına EFeru FOC yazılımı (VARIANT_USART, USART2, 115200 8N1) yüklendi. Derlenen `I_MOT_MAX` ve `I_DC_MAX` değerleri not edildi; EFeru'nun kuralı `I_DC_MAX = I_MOT_MAX + 2 A` korundu. Dikkat: `I_DC_MAX` motor başına sınırdır (`bldc.c` her kanalı ayrı keser). Paketten çekilen toplam akım iki kanalın toplamı olabilir: 17 A varsayılanla 34 A, 12 A derlemeyle 24 A. Kontaktörün AC-3 değeri (12 A) ikisinden de düşük, yani `I_DC_MAX`'ı düşürmek kontaktörü tek başına korumaz. Kontaktör, MCB ve 12 AWG kablo toplam tepe akıma ya da ölçülen sıkışma akımına göre bir elektrikçiyle seçilir. Yedek kart da aynı derlemeyle yüklendi.
 - [ ] CP2102'nin hoverboard yan kart kablosundaki kırmızı 15 V teli kesildi ve izole edildi. EFeru uyarısına göre bu tel her şeyi yakar.
 - [ ] Kontaktörün üç ana kontağı seri bağlandı (1→2, 2→3 köprüsü, 4→5 köprüsü, çıkış 6). 36-42 V DC kesme değeri doğrulanmadığı için bağlantıyı bir elektrikçi onayladı.
 - [ ] Acil stop döngüsü kuruldu ve denendi: LM2596 24 V OUT+ → mantar NC (1-2) → bobin A1, A2 → OUT−. Mantara basınca bobin düşer ve 36 V hoverboard kartından kesilir. Jetson açık kalır.
@@ -18,6 +18,8 @@ Bu liste `catalog.json` (parça başına `hazirlik` satırları), `wiring.json` 
 - [ ] Lidar USB adaptörü kutudan çıktı ya da ayrıca alındı. Lidar USB kablosunun güç damarı 24 AWG ya da daha kalın. 28 AWG kabloda 0,8 A başlangıç akımında gerilim 4,8 V altına düşebilir.
 - [ ] Jetson DC jakının ölçüsü (5,5×2,5 mm varsayıldı) ve merkez + polaritesi multimetreyle doğrulandı.
 - [ ] Kablolar `wiring.json` güzergâhlarında, kelepçe noktalarında (`ties`) bağlandı. Kutu duvarı rakorları sıkıldı ve hortumla su testi yapıldı.
+- [ ] Ön duvar kablo girişi çözüldü (açık sorun): modeldeki tek M16 rakordan 6 kablo geçiyor (S02, U04, U05, S08, S09, S10). Tek M16 bu kadar kabloyu sıkamaz ve lidar ile kameranın kalıplı USB-A fişi rakordan geçmez. Fişli kablolar için bölünebilir bir kablo girişi (KEL tipi çerçeve) ya da ikinci bir rakor kullanılır; seçilen çözüm `wiring.json` `gl_front` kaydına yazılır.
+- [ ] Hoverboard paketinin etiketi okundu ve kapasite testi yapıldı (sabit akımla boşaltıp Ah sayılır). Modeldeki 4,4 Ah ve 13,5 kg başka bir hoverboardun kılavuzundan alınmış vekil değerlerdir (tahmin): alınacak ilan kapasite, teker boyu, marka ve kart tipini yazmıyor.
 - [ ] Paket BMS'inin aşırı akım ve düşük gerilim kesimi ölçüldü. İç direnç yük altında ölçüldü (ΔV/ΔI). Model 0,30-0,50 Ω varsayıyor (tahmin).
 - [ ] Lamba ve siren akımı ölçülüp `power.json` dosyasına yazıldı. Şu an yer tutucu değerler var.
 - [ ] udev kuralları kuruldu: Nano, iki CP2102 ve lidar sabit adla görünüyor. CP2102'lerin seri numaraları aynıysa eşleme port yoluyla (by-path) yapılır.
@@ -46,7 +48,7 @@ Bu liste `catalog.json` (parça başına `hazirlik` satırları), `wiring.json` 
 
 ## 4. Gün boyu enerji planı (tahmin)
 
-`power.json` modeline göre (tahmin):
+`power.json` modeline göre (tahmin). Plan, paket kapasitesinin 4,4 Ah olduğu varsayımına dayanır. Bu değer ölçülmedi (vekil değer, bölüm 1): ölçülen kapasite farklıysa aşağıdaki Wh değerleri ve paket değişim zamanı onunla yeniden hesaplanır.
 
 - Otel yükü (Jetson, sensörler, bobin, kart boşta) tipik **~29 W**. Sürüş gücü bunun yanında küçük: düz asfaltta 1 m/s'de ~11 W.
 - Kullanılabilir enerji (yaşlanma payıyla): ana paket ~135 Wh, yedek paket ~160 Wh.

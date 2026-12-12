@@ -84,6 +84,9 @@ export async function init(ctx) {
       const [tx, ty] = at(0, -400); box(tx, ty, 1800, 750, 760, p.yaw, 'masa');
       continue;
     }
+    // QR stands and unloading flags are visual aids (no physical stand is documented for 2026, geo.js): no ray or
+    // collision proxy, so they can never block a path or create a lidar return the real course does not have
+    if (p.type === 'qrstand' || p.type === 'flag') continue;
     const d = PROXY[p.type]; if (!d) continue;
     const [x, y] = at(0, d.ly || 0);
     if (d.cyl) cyl(x, y, d.cyl[0], d.cyl[1], p.name); else box(x, y, d.box[0], d.box[1], d.box[2], p.yaw || 0, p.name);
@@ -183,7 +186,10 @@ export async function init(ctx) {
       // the escort/judge walks about 3 m behind and to the right of the robot, eye height 1.65 m
       return { pos: [P.x - f[0] * 3000 + r[0] * 1200, P.y - f[1] * 3000 + r[1] * 1200, z0 + 1650], tgt: [P.x + f[0] * 900, P.y + f[1] * 900, z0 + 350] };
     }
-    return { pos: [P.x - f[0] * 4300, P.y - f[1] * 4300, z0 + 2300], tgt: [P.x + f[0] * 1600, P.y + f[1] * 1600, z0 + 300] };
+    // follow view: the look-at point sits 0.5 m behind the robot, so the robot is drawn above the screen centre,
+    // clear of the HUD and the camera inset at the bottom; narrow (portrait) screens pull the camera back
+    const k = Math.min(1.8, Math.max(1, 0.9 / Math.max(0.3, ctx.camera.aspect || 1)));
+    return { pos: [P.x - f[0] * 4300 * k, P.y - f[1] * 4300 * k, z0 + 2600 * k], tgt: [P.x - f[0] * 500, P.y - f[1] * 500, z0 + 150] };
   }
   function setCamera(kind) {
     const cam = ctx.camera, ctl = ctx.controls;

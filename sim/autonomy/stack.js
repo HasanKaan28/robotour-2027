@@ -150,7 +150,7 @@ export class Stack {
     this.reset(); this.t = t; this.t0 = t; this.mode = 'run'; this.phase = 'toL'; this.setBeh('bekle_qr');
     if (this.map.homeQR) this.goals.S = this.goalFromQR(this.map.homeQR);
   }
-  stop(reason) { this.mode = 'stopped'; this.setBeh(reason === 'estop' ? 'acil_stop' : 'durdu'); this.stopReason = this.stopReason || reason || 'stop'; this.cmd.v = this.cmd.w = 0; }
+  stop(reason) { this.mode = 'stopped'; this.setBeh(reason === 'estop' ? 'acil_stop' : reason === 'completed' ? 'bitti' : 'durdu'); this.stopReason = this.stopReason || reason || 'stop'; this.cmd.v = this.cmd.w = 0; }
   estop() { this.stop('estop'); }
   /** Brown-out: Jetson reboots; the mission state is assumed to be persisted on disk and resumed. */
   fault(seconds) { if (this.mode === 'stopped' || this.mode === 'idle') return; this.prevMode = this.mode === 'fault' ? this.prevMode : this.mode; this.mode = 'fault'; this.setBeh('ariza'); this.faultT = seconds; this.cmd.v = this.cmd.w = 0; }
@@ -800,7 +800,10 @@ export class Stack {
     }
     if (A.rotTarget !== null) {   // turning to find a clear direction
       const err = imu !== null ? wrap(A.rotTarget - imu) : 0;
-      if (Math.abs(err) < 3 * D2R || imu === null) { A.rotTarget = null; A.fix.length = 0; A.dist = 0; this.halt(); }
+      A.rotT = (A.rotT || 0) + dt;
+      // a turn that does not finish in 15 s is blocked (wheels held by an obstacle): count it as a failed try
+      if (A.rotT > 15) { A.rotT = 0; A.rotTarget = null; A.rot++; this.counts.stuck++; this.log('stuck', { where: 'align_turn' }); this.halt(); if (A.rot > 8) return this.voluntary('baslangic_kapali'); return; }
+      if (Math.abs(err) < 3 * D2R || imu === null) { A.rotTarget = null; A.rotT = 0; A.fix.length = 0; A.dist = 0; this.halt(); }
       else this.rampTo(0, Math.sign(err) * K.w_turn_radps, dt);
       return;
     }
@@ -811,6 +814,14 @@ export class Stack {
     }
     const [v] = this.odomVW(S);
     A.dist += Math.abs(v) * dt;
+    // no odometry while driving forward: the wheels are held (an obstacle the lidar plane misses, or the robot was
+    // set down touching something). Turn 45 degrees and try again, like a blocked start direction.
+    if (this.cmd.v > 0.15 && Math.abs(v) < 0.03) A.stuckT = (A.stuckT || 0) + dt; else A.stuckT = 0;
+    if (A.stuckT > 3) {
+      A.stuckT = 0; A.rot++; this.counts.stuck++; this.counts.rotations++; this.log('stuck', { where: 'align' });
+      if (A.rot > 8) return this.voluntary('baslangic_kapali');
+      A.rotTarget = imu !== null ? wrap(imu + 45 * D2R) : null; A.rotT = 0; this.halt(); return;
+    }
     const yawErr = imu !== null && A.yaw0 !== null ? wrap(A.yaw0 - imu) : 0;
     this.rampTo(K.v_align_mps, 1.5 * yawErr, dt);
     if (A.dist >= K.align_dist_m && A.fix.length >= 6) {
