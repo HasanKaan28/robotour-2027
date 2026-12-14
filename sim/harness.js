@@ -78,8 +78,16 @@ const SEV_CLS = { 'yüksek': 'bad', 'orta': 'warn', 'düşük': '' };
 
 export async function init(ctx) {
   const { THREE, ui, robot } = ctx;
+  const i18n = ctx.i18n || null;
+  const en = () => !!(i18n && i18n.isEn());
+  const trEn = (tr, enTxt) => (en() ? enTxt : tr);
   const esc = (s) => ui.esc(s == null ? '' : String(s));
   const fmt = ui.fmt;
+  const surfTxt = (k) => (en() && i18n.COURSE_SURF_EN[k]) || SURF_TR[k] || k;
+  const classTxt = (c) => (en() && i18n.CABLE_CLASS_EN[c.id]) || c.name;
+  const ratTxt = (rr) => (en() && i18n.RATING_NAME_EN[rr.id]) || rr.name;
+  const packTxt = (p) => (en() && i18n.PACK_NAME_EN[p.id]) || p.name_tr;
+  const capWhyTxt = (w) => (i18n ? i18n.capWhyText(w) : w);
 
   // ---------- data ----------
   const errors = [];
@@ -140,13 +148,13 @@ export async function init(ctx) {
   const fallbackMass = PWR ? PWR.drive_model.mass.total_kg : 28.6;
   const defaultCrr = PWR ? PWR.drive_model.crr['asfalt'] : 0.015;
   const inp = { v: 0, w: 0, a: 0, pitch: 0, crr: defaultCrr, mass: fallbackMass, track: 0.6, still: true, coreEstop: false };
-  let crrSrc = 'varsayılan (asfalt, power.json)';
+  let crrKind = null;
 
   ctx.on('tick:post', (ev) => {
     if (!M) return;
     const s = robot.state(), P = robot.pose(), sf = ctx.world.surfaceAt(P.x, P.y), stt = robot.statics(), lim = robot.limits();
     inp.v = s.v; inp.w = s.w; inp.a = s.a; inp.pitch = s.pitch || 0;
-    inp.crr = sf && isFinite(sf.crr) ? sf.crr : defaultCrr; crrSrc = sf && isFinite(sf.crr) ? 'zemin: ' + (SURF_TR[sf.kind] || sf.kind || '?') : 'varsayılan (asfalt, power.json)';
+    inp.crr = sf && isFinite(sf.crr) ? sf.crr : defaultCrr; crrKind = sf && isFinite(sf.crr) ? (sf.kind || '?') : null;
     inp.mass = stt && isFinite(stt.M) ? stt.M : fallbackMass; inp.track = lim.track_m || 0.6;
     inp.still = Math.abs(s.v) < EST.board_still_mps && Math.abs(s.w) < 0.05;
     // someone else (race remote stop, referee) cut the motor power: the e-stop loop is open
@@ -195,77 +203,108 @@ export async function init(ctx) {
   }
 
   // ---------- UI: toolbar ----------
-  const bCab = ui.addButton('Kablolar', () => setVisible(!visible), { id: 'bKablo', title: 'Kablo demetini göster / gizle' });
-  const bStop = ui.addButton('Acil stop', () => toggleEstop(), { id: 'bAcilStop', cls: 'dng', title: 'Sanal mantar düğme: kontaktör bobinini keser, motor gücü gider' });
+  const bCab = ui.addButton(trEn('Kablolar', 'Cables'), () => setVisible(!visible), { id: 'bKablo', title: trEn('Kablo demetini göster / gizle', 'Show / hide wiring harness') });
+  const bStop = ui.addButton(trEn('Acil stop', 'E-stop'), () => toggleEstop(), { id: 'bAcilStop', cls: 'dng', title: trEn('Sanal mantar düğme: kontaktör bobinini keser, motor gücü gider', 'Virtual mushroom E-stop: drops contactor coil, cuts motor power') });
   function syncButtons() {
     bCab.setAttribute('aria-pressed', String(visible));
-    if (M) { bStop.setAttribute('aria-pressed', String(M.st.mushroom)); bStop.textContent = M.st.mushroom ? 'Acil stop: BASILI' : 'Acil stop'; }
+    if (M) { bStop.setAttribute('aria-pressed', String(M.st.mushroom)); bStop.textContent = M.st.mushroom ? trEn('Acil stop: BASILI', 'E-stop: PRESSED') : trEn('Acil stop', 'E-stop'); }
   }
   function setVisible(on) { visible = !!on; if (H3) H3.group.visible = visible; if (!visible) { hideTip(true); if (H3) H3.setHover(null); } save({ cables: visible }); syncButtons(); ctx.markDirty(); updatePanel(true); }
   function toggleEstop() {
     if (!M) return;
-    if (M.st.mushroom) { M.releaseEstop(); ui.hint('Mantar çevrilip bırakıldı: kontaktör çekti. Hoverboard kartı kapalı: Elektrik panelinden “Kartı aç”.', 6000); }
-    else { M.pressEstop(); if (!robot.state().estop) { run.ownEstop = true; robot.setEstop(true); } ui.hint('Acil stop basıldı: kontaktör düştü, motorlar serbest yuvarlanır.', 5000); }
+    if (M.st.mushroom) { M.releaseEstop(); ui.hint(trEn('Mantar çevrilip bırakıldı: kontaktör çekti. Hoverboard kartı kapalı: Elektrik panelinden “Kartı aç”.', 'E-stop twisted & released: contactor closed. Hoverboard board off: click "Power on board" in Electrical panel.'), 6000); }
+    else { M.pressEstop(); if (!robot.state().estop) { run.ownEstop = true; robot.setEstop(true); } ui.hint(trEn('Acil stop basıldı: kontaktör düştü, motorlar serbest yuvarlanır.', 'E-stop pressed: contactor opened, motors coast freely.'), 5000); }
     syncButtons(); updatePanel(true);
   }
 
   // ---------- UI: Elektrik panel ----------
-  const pb = ui.addPanel({ id: 'harness-el', title: 'Elektrik ve kablolar', col: 'right' });
-  const packOpts = M ? M.packs.map((p) => '<option value="' + esc(p.id) + '">' + esc(p.name_tr) + ' (' + fmt(p.capacity_ah, 1) + ' Ah)</option>').join('') : '';
-  pb.innerHTML =
-    (errors.length ? '<p class="note m-harness-bad">Veri yüklenemedi: ' + esc(errors.join('; ')) + '</p>' : '') +
-    '<p class="note">Model: power.json (çoğu değer <b>tahmin</b>); sürüş gücü, otel yükü, paket iç direnci ve kablo dirençleri her adımda hesaplanır.</p>' +
-    '<div class="stats" id="mHarnessStats" aria-live="off"></div>' +
-    '<div class="m-harness-btns">' +
-    '<button type="button" class="tb" id="mHarnessPwr">Kartı aç (güç düğmesi)</button>' +
-    '<button type="button" class="tb" id="mHarnessSwap">Paketi değiştir</button>' +
-    '</div>' +
-    '<div class="form two">' +
-    '<label>Paket<select id="mHarnessPack" aria-label="Batarya paketi">' + packOpts + '</select></label>' +
-    '<label>Doluluk (%)<input type="number" id="mHarnessSoc" min="0" max="100" step="1" aria-label="Doluluk yüzdesi"></label>' +
-    '<label>İç direnç (tahmin)<select id="mHarnessR" aria-label="Paket iç direnci"><option value="new">Yeni ' + (PWR ? fmt(PWR.battery.r_internal_ohm.new, 2) : '') + ' Ω</option><option value="aged">Yaşlı ' + (PWR ? fmt(PWR.battery.r_internal_ohm.aged, 2) : '') + ' Ω</option></select></label>' +
-    '<label class="chk2"><input type="checkbox" id="mHarnessCab"> Kabloları göster</label>' +
-    '</div>' +
-    '<h3>Çeviriciler ve USB</h3><table class="m-harness-tbl" id="mHarnessConv"></table>' +
-    '<h3>Koruma payları (canlı / tepe)</h3><table class="m-harness-tbl" id="mHarnessProt"></table>' +
-    '<details class="m-harness-ft"><summary>Tasarım bayrakları (power.json)</summary>' + (PWR ? PWR.flags.map((f) => '<p class="note ' + (SEV_CLS[f.sev] || '') + '"><b>' + esc(f.sev) + ':</b> ' + esc(f.text_tr) + '</p>').join('') : '') + '</details>' +
-    '<details class="m-harness-ft"><summary>Gün planı ve süre (power.json)</summary>' + dayHtml() + '</details>' +
-    '<h3>Kablolar</h3><div class="m-harness-leg">' + CLASSES.map((c) => '<span><i class="m-harness-sw" style="background:' + c.col + '"></i>' + esc(c.name) + '</span>').join('') + '</div>' +
-    '<p class="note">Sahnede bir kablonun üstüne gelin (dokunmatikte dokunun): işlevi, kesiti, sigortası ve boyu görünür. Kablo çapları AWG tablosundan; kılıf ve demet çapı tahmin. Konumlar varsayılan yerleşimden türetildi, parça taşınınca güzergâh uçlarla birlikte esner.</p>' +
-    '<div id="mHarnessSel" aria-live="polite"></div>' +
-    '<details class="m-harness-ft"><summary>Kablo listesi (' + (W ? W.cables.length : 0) + ')</summary><div class="m-harness-cl" id="mHarnessCl"></div></details>' +
-    '<p class="note" id="mHarnessUnm"></p>';
+  const pb = ui.addPanel({ id: 'harness-el', title: trEn('Elektrik ve kablolar', 'Electrical & cables'), col: 'right' });
   const $ = (id) => pb.querySelector('#' + id);
-  if (H3) $('mHarnessCl').innerHTML = H3.cables.map((k) => '<button type="button" class="tb m-harness-mini" data-cable="' + esc(k.id) + '" title="' + esc(k.c.function_tr) + '"><i class="m-harness-sw" style="background:' + (CLASSES.find((c) => c.id === k.cls) || {}).col + '"></i>' + esc(k.id) + '</button>').join('');
-  pb.addEventListener('click', (e) => { const b = e.target.closest('[data-cable]'); if (b) selectCable(b.dataset.cable, true); });
-  $('mHarnessPwr').addEventListener('click', () => {
-    if (!M) return;
-    const ok = M.powerButton();
-    ui.hint(ok ? 'Hoverboard kartı açıldı.' : M.st.contactor ? 'Kart açılamadı (güç yok).' : 'Önce acil stopu bırakın: kontaktör açıkken kartta 36 V yok.', 4000);
-    updatePanel(true);
-  });
-  $('mHarnessSwap').addEventListener('click', () => { if (!M) return; const id = M.swapPack(); $('mHarnessPack').value = id; ui.hint('Paket değişti (' + id + '): Jetson yeniden açılıyor (≈ ' + EST.jetson_boot_s + ' s, tahmin).', 5000); updatePanel(true); });
-  $('mHarnessPack').addEventListener('change', (e) => { if (M && M.setPack(e.target.value)) { save({ pack: e.target.value }); user.pack = M.st.pack; } updatePanel(true); });
-  $('mHarnessSoc').addEventListener('change', (e) => { if (M) { M.setSoc(clamp(parseFloat(e.target.value) / 100, 0, 1)); user.soc = M.st.soc; } updatePanel(true); });
-  $('mHarnessR').addEventListener('change', (e) => { if (M) { M.setR(e.target.value); save({ r: e.target.value }); } updatePanel(true); });
-  $('mHarnessCab').addEventListener('change', (e) => setVisible(e.target.checked));
-  if (M) { $('mHarnessPack').value = M.st.pack; $('mHarnessR').value = M.params.rKey; }
+  let selectedCableId = null;
 
   function dayHtml() {
     if (!PWR || !PWR.day) return '';
     const d = PWR.day, rt = d.runtime_h || {};
+    const swTxt = (d.sim_on_real_profile.swaps || []).map((s) => en() ? ('at ' + s.at + ' before ' + s.before.replace(/^Tur /, 'Round ')) : (s.before + ' öncesi ' + s.at)).join(', ');
+    if (en()) {
+      return '<p class="note">Our electrical model on the Istrobotics 2026 day profile (another team\'s robot): total ≈ ' + fmt(d.sim_on_real_profile.total_wh, 0) + ' Wh; one pack is not enough, pack swap ' +
+        esc(swTxt) + '.</p>' +
+        '<p class="note">Design round (60 min, 1.2 m/s): ≈ ' + fmt(d.design_round.energy_wh, 1) + ' Wh. Hotel load only: main pack ≈ ' + fmt(rt.hotel_only_typ && rt.hotel_only_typ.bat, 1) + ' h, spare ≈ ' + fmt(rt.hotel_only_typ && rt.hotel_only_typ.spare, 1) + ' h (estimate).</p>' +
+        '<p class="note">' + esc(i18n.DAY_PLAN_EN) + '</p>';
+    }
     return '<p class="note">Istrobotics 2026 gün profili (başka takımın robotu) üzerinde bizim modelimiz: toplam ≈ ' + fmt(d.sim_on_real_profile.total_wh, 0) + ' Wh; tek paket yetmez, ' +
-      esc((d.sim_on_real_profile.swaps || []).map((s) => s.before + ' öncesi ' + s.at).join(', ')) + ' paket değişimi.</p>' +
+      esc(swTxt) + ' paket değişimi.</p>' +
       '<p class="note">Tasarım turu (60 dk, 1,2 m/s): ≈ ' + fmt(d.design_round.energy_wh, 1) + ' Wh. Yalnız otel yükü: ana paket ≈ ' + fmt(rt.hotel_only_typ && rt.hotel_only_typ.bat, 1) + ' sa, yedek ≈ ' + fmt(rt.hotel_only_typ && rt.hotel_only_typ.spare, 1) + ' sa (tahmin).</p>' +
       (d.plan_tr ? '<p class="note">' + esc(d.plan_tr) + '</p>' : '');
   }
+
+  function renderElectricalPanel() {
+    const packOpts = M ? M.packs.map((p) => '<option value="' + esc(p.id) + '">' + esc(packTxt(p)) + ' (' + fmt(p.capacity_ah, 1) + ' Ah)</option>').join('') : '';
+    const sevEn = { yüksek: 'high', orta: 'medium', düşük: 'low' };
+    const flagsHtml = PWR ? PWR.flags.map((f) => {
+      const sv = en() ? (sevEn[f.sev] || f.sev) : f.sev;
+      const ft = (en() && i18n.POWER_FLAG_EN[f.item]) || f.text_tr;
+      return '<p class="note ' + (SEV_CLS[f.sev] || '') + '"><b>' + esc(sv) + ':</b> ' + esc(ft) + '</p>';
+    }).join('') : '';
+    pb.innerHTML =
+      (errors.length ? '<p class="note m-harness-bad">' + trEn('Veri yüklenemedi: ', 'Failed to load data: ') + esc(errors.join('; ')) + '</p>' : '') +
+      '<p class="note">' + trEn('Model: power.json (çoğu değer <b>tahmin</b>); sürüş gücü, otel yükü, paket iç direnci ve kablo dirençleri her adımda hesaplanır.', 'Model: power.json (most values are <b>estimates</b>); drive power, hotel load, pack internal resistance, and harness drops are updated every tick.') + '</p>' +
+      '<div class="stats" id="mHarnessStats" aria-live="off"></div>' +
+      '<div class="m-harness-btns">' +
+      '<button type="button" class="tb" id="mHarnessPwr">' + trEn('Kartı aç (güç düğmesi)', 'Power on board') + '</button>' +
+      '<button type="button" class="tb" id="mHarnessSwap">' + trEn('Paketi değiştir', 'Swap pack') + '</button>' +
+      '</div>' +
+      '<div class="form two">' +
+      '<label>' + trEn('Paket', 'Pack') + '<select id="mHarnessPack" aria-label="' + trEn('Batarya paketi', 'Battery pack') + '">' + packOpts + '</select></label>' +
+      '<label>' + trEn('Doluluk (%)', 'State of charge (%)') + '<input type="number" id="mHarnessSoc" min="0" max="100" step="1" aria-label="' + trEn('Doluluk yüzdesi', 'SoC percent') + '"></label>' +
+      '<label>' + trEn('İç direnç (tahmin)', 'Internal R (est.)') + '<select id="mHarnessR" aria-label="' + trEn('Paket iç direnci', 'Pack internal resistance') + '"><option value="new">' + trEn('Yeni', 'New') + ' ' + (PWR ? fmt(PWR.battery.r_internal_ohm.new, 2) : '') + ' Ω</option><option value="aged">' + trEn('Yaşlı', 'Aged') + ' ' + (PWR ? fmt(PWR.battery.r_internal_ohm.aged, 2) : '') + ' Ω</option></select></label>' +
+      '<label class="chk2"><input type="checkbox" id="mHarnessCab"> ' + trEn('Kabloları göster', 'Show cables') + '</label>' +
+      '</div>' +
+      '<h3>' + trEn('Çeviriciler ve USB', 'Converters & USB') + '</h3><table class="m-harness-tbl" id="mHarnessConv"></table>' +
+      '<h3>' + trEn('Koruma payları (canlı / tepe)', 'Protection margins (live / peak)') + '</h3><table class="m-harness-tbl" id="mHarnessProt"></table>' +
+      '<details class="m-harness-ft"><summary>' + trEn('Tasarım bayrakları (power.json)', 'Design flags (power.json)') + '</summary>' + flagsHtml + '</details>' +
+      '<details class="m-harness-ft"><summary>' + trEn('Gün planı ve süre (power.json)', 'Day plan & runtime (power.json)') + '</summary>' + dayHtml() + '</details>' +
+      '<h3>' + trEn('Kablolar', 'Cables') + '</h3><div class="m-harness-leg">' + CLASSES.map((c) => '<span><i class="m-harness-sw" style="background:' + c.col + '"></i>' + esc(classTxt(c)) + '</span>').join('') + '</div>' +
+      '<p class="note">' + trEn('Sahnede bir kablonun üstüne gelin (dokunmatikte dokunun): işlevi, kesiti, sigortası ve boyu görünür. Kablo çapları AWG tablosundan; kılıf ve demet çapı tahmin. Konumlar varsayılan yerleşimden türetildi, parça taşınınca güzergâh uçlarla birlikte esner.', 'Hover (or tap) a cable in the 3D view to inspect function, gauge, fuse, and length. Copper diameters follow AWG tables; jackets/bundles are estimates. Endpoints follow mounted parts as they move.') + '</p>' +
+      '<div id="mHarnessSel" aria-live="polite"></div>' +
+      '<details class="m-harness-ft"><summary>' + trEn('Kablo listesi', 'Cable list') + ' (' + (W ? W.cables.length : 0) + ')</summary><div class="m-harness-cl" id="mHarnessCl"></div></details>' +
+      '<p class="note" id="mHarnessUnm"></p>';
+    if (H3) $('mHarnessCl').innerHTML = H3.cables.map((k) => '<button type="button" class="tb m-harness-mini" data-cable="' + esc(k.id) + '" title="' + esc((en() && i18n.CABLE_FN_EN[k.id]) || k.c.function_tr) + '"><i class="m-harness-sw" style="background:' + (CLASSES.find((c) => c.id === k.cls) || {}).col + '"></i>' + esc(k.id) + '</button>').join('');
+    if (M) { $('mHarnessPack').value = M.st.pack; $('mHarnessR').value = M.params.rKey; }
+    if (selectedCableId && H3 && H3.info(selectedCableId)) $('mHarnessSel').innerHTML = '<div class="stat w2">' + cableHtml(selectedCableId, true) + '</div>';
+  }
+
+  renderElectricalPanel();
+  pb.addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.cable) { selectCable(b.dataset.cable, true); return; }
+    if (b.id === 'mHarnessPwr') {
+      if (!M) return;
+      const ok = M.powerButton();
+      ui.hint(ok ? trEn('Hoverboard kartı açıldı.', 'Hoverboard board turned on.') : M.st.contactor ? trEn('Kart açılamadı (güç yok).', 'Could not turn on board (no power).') : trEn('Önce acil stopu bırakın: kontaktör açıkken kartta 36 V yok.', 'Release E-stop first: no 36 V to board while contactor is open.'), 4000);
+      updatePanel(true);
+    } else if (b.id === 'mHarnessSwap') {
+      if (!M) return;
+      const id = M.swapPack();
+      $('mHarnessPack').value = id;
+      ui.hint(trEn('Paket değişti (' + id + '): Jetson yeniden açılıyor (≈ ' + EST.jetson_boot_s + ' s, tahmin).', 'Pack swapped (' + id + '): Jetson rebooting (≈ ' + EST.jetson_boot_s + ' s, estimate).'), 5000);
+      updatePanel(true);
+    }
+  });
+  pb.addEventListener('change', (e) => {
+    const t = e.target;
+    if (t.id === 'mHarnessPack') { if (M && M.setPack(t.value)) { save({ pack: t.value }); user.pack = M.st.pack; } updatePanel(true); }
+    else if (t.id === 'mHarnessSoc') { if (M) { M.setSoc(clamp(parseFloat(t.value) / 100, 0, 1)); user.soc = M.st.soc; } updatePanel(true); }
+    else if (t.id === 'mHarnessR') { if (M) { M.setR(t.value); save({ r: t.value }); } updatePanel(true); }
+    else if (t.id === 'mHarnessCab') setVisible(t.checked);
+  });
 
   const RAT_NAME = M ? Object.fromEntries(M.RATINGS.map((r) => [r.id, r])) : {};
   let uiPeak = {};          // max margin since the last UI refresh (so short peaks are visible)
   ctx.on('tick:post', () => { if (!M) return; for (const k in M.st.margins) if (!(uiPeak[k] >= M.st.margins[k])) uiPeak[k] = M.st.margins[k]; });
 
   function stat(label, val, cls, w2) { return '<div class="stat' + (w2 ? ' w2' : '') + (cls ? ' ' + cls : '') + '"><b>' + label + '</b><span>' + val + '</span></div>'; }
-  function hm(h) { if (!isFinite(h)) return '-'; const m = Math.round(h * 60); return Math.floor(m / 60) + ' sa ' + (m % 60) + ' dk'; }
+  function hm(h) { if (!isFinite(h)) return '-'; const m = Math.round(h * 60); return Math.floor(m / 60) + (en() ? ' h ' : ' sa ') + (m % 60) + (en() ? ' min' : ' dk'); }
 
   let lastUi = -1e9;
   function updatePanel(force) {
@@ -274,57 +313,61 @@ export async function init(ctx) {
     const s = M.st, fw = PWR.battery.firmware, cells = M.cells;
     const restV = s.vOcv, lvl = restV < fw.BAT_LVL1 * cells ? 'bad' : restV < fw.BAT_LVL2 * cells ? 'warn' : 'ok';
     const rt = M.runtimeH(), design = PWR.day && PWR.day.design_round ? PWR.day.design_round.energy_wh : null;
-    const stopTxt = s.mushroom ? 'BASILI (mantar)' : s.extStop ? 'AÇIK (dış durdurma)' : 'kapalı devre';
+    const stopTxt = s.mushroom ? trEn('BASILI (mantar)', 'PRESSED (mushroom)') : s.extStop ? trEn('AÇIK (dış durdurma)', 'OPEN (external stop)') : trEn('kapalı devre', 'closed loop');
+    const crrText = crrKind ? (trEn('zemin: ', 'surface: ') + surfTxt(crrKind)) : trEn('varsayılan (asfalt, power.json)', 'default (asphalt, power.json)');
     $('mHarnessStats').innerHTML =
-      stat('Doluluk', '%' + fmt(s.soc * 100, 0) + '<div class="bar"><i style="width:' + clamp(s.soc * 100, 0, 100).toFixed(1) + '%"></i></div>', lvl, true) +
-      stat('Paket uç / dinlenme', fmt(s.vTerm, 1) + ' / ' + fmt(s.vOcv, 1) + ' V', lvl) +
-      stat('Akım / güç', fmt(s.iPack, 2) + ' A / ' + fmt(s.pTot, 0) + ' W') +
-      stat('Sabit yük (bilgisayar, sensör) / sürüş', fmt(s.pHotel, 1) + ' / ' + fmt(s.pDrive, 1) + ' W') +
-      stat('Kullanılan', fmt(s.wh, 1) + ' Wh') +
-      stat('Kalan (kart kapanma gerilimine)', '≈ ' + fmt(M.whRemaining(), 0) + ' Wh') +
-      stat('Süre tahmini', hm(rt) + (design ? ' · ≈ ' + fmt(M.whRemaining() / design, 1) + ' tam tur (60 dk)' : ''), isFinite(rt) && rt < 1 ? 'warn' : '', true) +
-      stat('Hız sınırı', isFinite(s.vcap) ? fmt(s.vcap, 1) + ' m/s' : 'yok', isFinite(s.vcap) ? (s.vcap <= 0 ? 'bad' : 'warn') : 'ok') +
-      stat('Acil stop döngüsü', stopTxt, s.mushroom || s.extStop ? 'bad' : 'ok') +
-      stat('Kontaktör / kart', (s.contactor ? 'kapalı' : 'açık') + ' / ' + (s.boardOn ? 'açık' : 'KAPALI'), s.contactor && s.boardOn ? 'ok' : 'bad') +
-      stat('Jetson', !s.bmsOn ? 'güç yok (BMS)' : s.swapT > 0 ? 'paket değişiyor' : s.jetBoot > 0 ? 'açılıyor ' + fmt(s.jetBoot, 0) + ' s' : 'çalışıyor', s.jetsonOk ? 'ok' : 'bad') +
-      stat('Kart gerilimi / min', fmt(s.vBoard, 1) + ' / ' + (isFinite(s.minV) ? fmt(s.minV, 1) : '-') + ' V', '', false) +
-      (isFinite(s.vcap) && s.capWhy ? stat('Sınır nedeni', esc(s.capWhy), '', true) : '') +
-      stat('Zemin direnci', 'Crr ' + fmt(inp.crr, 3) + ' · ' + esc(crrSrc) + ' · kütle ' + fmt(inp.mass, 1) + ' kg', '', true);
+      stat(trEn('Doluluk', 'State of charge'), (en() ? fmt(s.soc * 100, 0) + '%' : '%' + fmt(s.soc * 100, 0)) + '<div class="bar"><i style="width:' + clamp(s.soc * 100, 0, 100).toFixed(1) + '%"></i></div>', lvl, true) +
+      stat(trEn('Paket uç / dinlenme', 'Terminal / resting V'), fmt(s.vTerm, 1) + ' / ' + fmt(s.vOcv, 1) + ' V', lvl) +
+      stat(trEn('Akım / güç', 'Current / power'), fmt(s.iPack, 2) + ' A / ' + fmt(s.pTot, 0) + ' W') +
+      stat(trEn('Sabit yük (bilgisayar, sensör) / sürüş', 'Hotel load (compute, sensors) / drive'), fmt(s.pHotel, 1) + ' / ' + fmt(s.pDrive, 1) + ' W') +
+      stat(trEn('Kullanılan', 'Energy used'), fmt(s.wh, 1) + ' Wh') +
+      stat(trEn('Kalan (kart kapanma gerilimine)', 'Remaining (to board cutoff)'), '≈ ' + fmt(M.whRemaining(), 0) + ' Wh') +
+      stat(trEn('Süre tahmini', 'Runtime est.'), hm(rt) + (design ? ' · ≈ ' + fmt(M.whRemaining() / design, 1) + trEn(' tam tur (60 dk)', ' full rounds (60 min)') : ''), isFinite(rt) && rt < 1 ? 'warn' : '', true) +
+      stat(trEn('Hız sınırı', 'Speed cap'), isFinite(s.vcap) ? fmt(s.vcap, 1) + ' m/s' : trEn('yok', 'none'), isFinite(s.vcap) ? (s.vcap <= 0 ? 'bad' : 'warn') : 'ok') +
+      stat(trEn('Acil stop döngüsü', 'E-stop loop'), stopTxt, s.mushroom || s.extStop ? 'bad' : 'ok') +
+      stat(trEn('Kontaktör / kart', 'Contactor / board'), (s.contactor ? trEn('kapalı', 'closed') : trEn('açık', 'open')) + ' / ' + (s.boardOn ? trEn('açık', 'ON') : trEn('KAPALI', 'OFF')), s.contactor && s.boardOn ? 'ok' : 'bad') +
+      stat('Jetson', !s.bmsOn ? trEn('güç yok (BMS)', 'no power (BMS)') : s.swapT > 0 ? trEn('paket değişiyor', 'swapping pack') : s.jetBoot > 0 ? trEn('açılıyor ', 'booting ') + fmt(s.jetBoot, 0) + ' s' : trEn('çalışıyor', 'running'), s.jetsonOk ? 'ok' : 'bad') +
+      stat(trEn('Kart gerilimi / min', 'Board V / min V'), fmt(s.vBoard, 1) + ' / ' + (isFinite(s.minV) ? fmt(s.minV, 1) : '-') + ' V', '', false) +
+      (isFinite(s.vcap) && s.capWhy ? stat(trEn('Sınır nedeni', 'Cap reason'), esc(capWhyTxt(s.capWhy)), '', true) : '') +
+      stat(trEn('Zemin direnci', 'Rolling resistance'), 'Crr ' + fmt(inp.crr, 3) + ' · ' + esc(crrText) + trEn(' · kütle ', ' · mass ') + fmt(inp.mass, 1) + ' kg', '', true);
     const r = s.rails, C = PWR.converters.reduce((o, c) => (o[c.id] = c, o), {});
     const row = (n, a, max, extra) => '<tr><td>' + n + '</td><td class="n">' + fmt(a, 2) + ' A</td><td class="n">' + (max ? '/ ' + fmt(max, 1) + ' A' : '') + '</td><td>' + (extra || '') + '</td></tr>';
-    $('mHarnessConv').innerHTML = '<tr><th>Çevirici</th><th>çıkış</th><th>sınır</th><th>giriş</th></tr>' +
+    $('mHarnessConv').innerHTML = '<tr><th>' + trEn('Çevirici', 'Converter') + '</th><th>' + trEn('çıkış', 'out') + '</th><th>' + trEn('sınır', 'limit') + '</th><th>' + trEn('giriş', 'in') + '</th></tr>' +
       row('Pololu 12 V (Jetson)', r.iPololuOut, C.pololu.i_out_max_a, fmt(r.iPololuIn, 2) + ' A') +
-      row('LM2596 24 V (bobin)', r.iLm24Out, C.lm24.i_out_max_a, fmt(r.iLm24In, 2) + ' A' + (s.vBus > 0 && s.vBus < C.lm24.vin_range[0] ? ' <b class="m-harness-bad">giriş < ' + C.lm24.vin_range[0] + ' V</b>' : '')) +
-      row('LM2596 12 V (siren, lamba)', r.iLm12Out, C.lm12.i_out_max_a, fmt(r.iLm12In, 2) + ' A') +
-      row('USB 5 V, hub portu (lidar ve kamera ayrı portlarda)', r.iUsb, RAT_NAME.usb ? RAT_NAME.usb.rating : 0.9, fmt(r.p5hub || 0, 1) + ' W (USB toplam ' + fmt(r.p5, 1) + ' W)') +
-      row('Motor kolu (kontaktör sonrası)', s.iMot, null, 'faz ' + fmt(s.iPhase, 1) + ' A');
+      row(trEn('LM2596 24 V (bobin)', 'LM2596 24 V (coil)'), r.iLm24Out, C.lm24.i_out_max_a, fmt(r.iLm24In, 2) + ' A' + (s.vBus > 0 && s.vBus < C.lm24.vin_range[0] ? ' <b class="m-harness-bad">' + trEn('giriş < ', 'in < ') + C.lm24.vin_range[0] + ' V</b>' : '')) +
+      row(trEn('LM2596 12 V (siren, lamba)', 'LM2596 12 V (siren, lamp)'), r.iLm12Out, C.lm12.i_out_max_a, fmt(r.iLm12In, 2) + ' A') +
+      row(trEn('USB 5 V, hub portu (lidar ve kamera ayrı portlarda)', 'USB 5 V hub port (lidar & cam on own ports)'), r.iUsb, RAT_NAME.usb ? RAT_NAME.usb.rating : 0.9, fmt(r.p5hub || 0, 1) + trEn(' W (USB toplam ', ' W (USB total ') + fmt(r.p5, 1) + ' W)') +
+      row(trEn('Motor kolu (kontaktör sonrası)', 'Motor feed (post-contactor)'), s.iMot, null, trEn('faz ', 'phase ') + fmt(s.iPhase, 1) + ' A');
     $('mHarnessProt').innerHTML = M.RATINGS.map((rr) => {
       const now = uiPeak[rr.id] != null ? uiPeak[rr.id] : s.margins[rr.id], pk = s.marginPeak[rr.id];
       const cls = pk >= 1 ? 'bad' : pk >= 0.8 ? 'warn' : '';
-      return '<tr><td>' + esc(rr.name) + ' <small>(' + fmt(rr.rating, 1) + ' A)</small></td><td class="n">%' + fmt(now * 100, 0) + '</td><td class="n">%' + fmt(pk * 100, 0) + '</td><td><div class="m-harness-mbar"><i class="' + cls + '" style="width:' + clamp(pk * 100, 2, 100).toFixed(0) + '%"></i></div></td></tr>';
+      const pct = (v) => (en() ? fmt(v * 100, 0) + '%' : '%' + fmt(v * 100, 0));
+      return '<tr><td>' + esc(ratTxt(rr)) + ' <small>(' + fmt(rr.rating, 1) + ' A)</small></td><td class="n">' + pct(now) + '</td><td class="n">' + pct(pk) + '</td><td><div class="m-harness-mbar"><i class="' + cls + '" style="width:' + clamp(pk * 100, 2, 100).toFixed(0) + '%"></i></div></td></tr>';
     }).join('');
     $('mHarnessCab').checked = visible;
     if (document.activeElement !== $('mHarnessSoc')) $('mHarnessSoc').value = Math.round(s.soc * 100);
     $('mHarnessPwr').disabled = s.boardOn || !s.contactor;
-    $('mHarnessUnm').textContent = H3 && H3.unmatched.length ? 'Yerleşimde bulunamayan parçalar (kabloları gizli): ' + H3.unmatched.join(', ') : '';
+    $('mHarnessUnm').textContent = H3 && H3.unmatched.length ? trEn('Yerleşimde bulunamayan parçalar (kabloları gizli): ', 'Parts missing from layout (cables hidden): ') + H3.unmatched.join(', ') : '';
     // live warnings (only conditions that are true now; the design flags stay in the panel)
-    ui.setWarn('harness-estop', 'bad', s.mushroom ? 'Acil stop basılı: kontaktör açık, motor gücü yok' : s.extStop ? 'Dış durdurma: kontaktör açık, motor gücü yok' : null);
-    ui.setWarn('harness-board', 'bad', !s.boardOn && s.contactor && s.bmsOn && s.swapT <= 0 ? 'Hoverboard kartı kapalı: Elektrik panelinden “Kartı aç”' : null);
-    ui.setWarn('harness-bms', 'bad', !s.bmsOn ? 'BMS kesti (paket gerilimi < ' + PWR.battery.v_bms_cutoff_approx + ' V, tahmin): robotta güç yok' : null);
-    ui.setWarn('harness-jet', 'warn', s.bmsOn && s.jetBoot > 0 ? 'Jetson açılıyor (' + fmt(s.jetBoot, 0) + ' s, tahmin)' : null);
-    ui.setWarn('harness-batt', lvl === 'ok' ? 'ok' : lvl, lvl === 'ok' ? null : 'Batarya ' + fmt(restV, 1) + ' V: ' + (lvl === 'bad' ? 'EFeru hızlı bip (LVL1), turdan sonra paket değiştir' : 'EFeru hafif bip (LVL2)'));
-    ui.setWarn('harness-cap', 'warn', isFinite(s.vcap) && s.vcap > 0 ? 'Batarya hız sınırı ' + fmt(s.vcap, 1) + ' m/s (tahmin)' : null);
+    ui.setWarn('harness-estop', 'bad', s.mushroom ? trEn('Acil stop basılı: kontaktör açık, motor gücü yok', 'E-stop pressed: contactor open, no motor power') : s.extStop ? trEn('Dış durdurma: kontaktör açık, motor gücü yok', 'External stop: contactor open, no motor power') : null);
+    ui.setWarn('harness-board', 'bad', !s.boardOn && s.contactor && s.bmsOn && s.swapT <= 0 ? trEn('Hoverboard kartı kapalı: Elektrik panelinden “Kartı aç”', 'Hoverboard board off: click "Power on board" in Electrical') : null);
+    ui.setWarn('harness-bms', 'bad', !s.bmsOn ? trEn('BMS kesti (paket gerilimi < ' + PWR.battery.v_bms_cutoff_approx + ' V, tahmin): robotta güç yok', 'BMS cut off (pack voltage < ' + PWR.battery.v_bms_cutoff_approx + ' V, estimate): no power') : null);
+    ui.setWarn('harness-jet', 'warn', s.bmsOn && s.jetBoot > 0 ? trEn('Jetson açılıyor (' + fmt(s.jetBoot, 0) + ' s, tahmin)', 'Jetson booting (' + fmt(s.jetBoot, 0) + ' s, estimate)') : null);
+    ui.setWarn('harness-batt', lvl === 'ok' ? 'ok' : lvl, lvl === 'ok' ? null : trEn('Batarya ' + fmt(restV, 1) + ' V: ', 'Battery ' + fmt(restV, 1) + ' V: ') + (lvl === 'bad' ? trEn('EFeru hızlı bip (LVL1), turdan sonra paket değiştir', 'EFeru fast beep (LVL1), swap pack after round') : trEn('EFeru hafif bip (LVL2)', 'EFeru slow beep (LVL2)')));
+    ui.setWarn('harness-cap', 'warn', isFinite(s.vcap) && s.vcap > 0 ? trEn('Batarya hız sınırı ' + fmt(s.vcap, 1) + ' m/s (tahmin)', 'Battery speed cap ' + fmt(s.vcap, 1) + ' m/s (estimate)') : null);
     for (const rr of M.RATINGS) {
       const v = uiPeak[rr.id] || 0;
-      ui.setWarn('harness-m-' + rr.id, v >= 1 ? 'bad' : 'warn', v >= 0.8 ? rr.name + ': akım %' + fmt(v * 100, 0) + ' (sınır ' + fmt(rr.rating, 1) + ' A)' : null);
+      ui.setWarn('harness-m-' + rr.id, v >= 1 ? 'bad' : 'warn', v >= 0.8 ? ratTxt(rr) + trEn(': akım %' + fmt(v * 100, 0) + ' (sınır ', ': current ' + fmt(v * 100, 0) + '% (limit ') + fmt(rr.rating, 1) + ' A)' : null);
     }
     uiPeak = {};
-    if (ctx.isDriving()) ui.setHud('harness', esc('Batarya %' + fmt(s.soc * 100, 0) + ' · ' + fmt(s.vTerm, 1) + ' V · ' + fmt(s.iPack, 1) + ' A' + (isFinite(s.vcap) ? ' · sınır ' + fmt(s.vcap, 1) + ' m/s' : '') + (!s.contactor ? ' · ACİL STOP' : !s.boardOn ? ' · kart kapalı' : '')));
-    else ui.setHud('harness', null);
+    if (ctx.isDriving()) {
+      const socStr = en() ? fmt(s.soc * 100, 0) + '%' : '%' + fmt(s.soc * 100, 0);
+      ui.setHud('harness', esc(trEn('Batarya ', 'Battery ') + socStr + ' · ' + fmt(s.vTerm, 1) + ' V · ' + fmt(s.iPack, 1) + ' A' + (isFinite(s.vcap) ? trEn(' · sınır ', ' · cap ') + fmt(s.vcap, 1) + ' m/s' : '') + (!s.contactor ? trEn(' · ACİL STOP', ' · E-STOP') : !s.boardOn ? trEn(' · kart kapalı', ' · board off') : '')));
+    } else ui.setHud('harness', null);
   }
 
   // ---------- UI: Katalog panel ----------
-  const kb = ui.addPanel({ id: 'harness-cat', title: 'Katalog', col: 'left' });
+  const kb = ui.addPanel({ id: 'harness-cat', title: trEn('Katalog', 'Catalog'), col: 'left' });
   let catalogUi = null;
   if (CATD) {
     catalogUi = buildCatalogPanel(ctx, kb, CATD, {
@@ -332,7 +375,7 @@ export async function init(ctx) {
       showItem: (it) => showItem(it),
       showCable: (id) => selectCable(id, true)
     });
-  } else kb.innerHTML = '<p class="note m-harness-bad">catalog.json yüklenemedi.</p>';
+  } else kb.innerHTML = '<p class="note m-harness-bad">' + trEn('catalog.json yüklenemedi.', 'Could not load catalog.json.') + '</p>';
 
   function cablesForItem(it) {
     if (!W) return [];
@@ -360,14 +403,14 @@ export async function init(ctx) {
     }
     if (H3) H3.setBoxes(out);
     clearTimeout(boxTimer); boxTimer = setTimeout(() => { if (H3) H3.setBoxes([]); }, 8000);
-    if (out.length) ui.hint((it.name_tr || '') + ': ' + out.length + ' parça işaretlendi', 4000);
+    if (out.length) ui.hint(((en() && i18n.CAT_ITEM_EN[it.id] && i18n.CAT_ITEM_EN[it.id][0]) || it.name_tr || '') + ': ' + out.length + trEn(' parça işaretlendi', ' part(s) highlighted'), 4000);
     return { n: out.length };
   }
   function boxM(c, s) { return new THREE.Matrix4().compose(new THREE.Vector3(c[0], c[1], c[2]), new THREE.Quaternion(), new THREE.Vector3(s[0], s[1], s[2])); }
 
   // ---------- cable info ----------
   const catByBom = new Map(); if (CATD) for (const it of CATD.items) { if (it.bom_no) catByBom.set(it.bom_no, it); for (const id of it.wiring || []) catByBom.set('w:' + id, it); }
-  const conName = (cid) => { const c = W && W.connectors.find((x) => x.id === cid); return c ? c.name_tr + ' (' + cid.split('.')[0] + ')' : cid; };
+  const conName = (cid) => (i18n ? i18n.connectorName(cid, W) : (() => { const c = W && W.connectors.find((x) => x.id === cid); return c ? c.name_tr + ' (' + cid.split('.')[0] + ')' : cid; })());
   function liveCurrent(k) {
     if (!M) return null;
     const s = M.st, r = s.rails, c = k.c, f = c.from, t = c.to;
@@ -385,29 +428,35 @@ export async function init(ctx) {
     const c = k.c, cl = CLASSES.find((x) => x.id === k.cls) || {};
     const pr = c.protection || {}, live = liveCurrent(k);
     const it = catByBom.get('w:' + id) || (c.bom_no ? catByBom.get(c.bom_no) : null);
-    let h = '<b><i class="m-harness-sw" style="background:' + cl.col + '"></i>' + esc(id) + '</b> · ' + esc(cl.name) +
-      '<p>' + esc(c.function_tr) + '</p>' +
-      '<p>Kesit: ' + esc(c.awg) + ' AWG (' + fmt(c.mm2, 3) + ' mm²), çizilen dış çap ≈ ' + fmt(k.dia.d, 1) + ' mm <small>(' + esc(k.dia.basis) + ')</small></p>' +
-      '<p>Koruma: ' + esc(pr.type || pr.device || '-') + (pr.rating_a ? ' (' + fmt(pr.rating_a, 1) + ' A)' : '') + '</p>' +
-      '<p>Boy: ' + fmt(c.length_mm, 0) + ' mm (güzergâh ' + fmt(c.route_len_mm, 0) + ' mm × 1,10)' + (c.stock_len_mm ? ', stok ' + fmt(c.stock_len_mm, 0) + ' mm' : '') + ' · gidiş-dönüş ' + fmt(c.r_loop_mohm, 1) + ' mΩ</p>' +
-      '<p>Akım: tipik ' + fmt(c.i_typ_a, 2) + ' A, tepe ' + fmt(c.i_peak_a, 2) + ' A' + (live != null ? ' · şimdi ≈ ' + fmt(live, 2) + ' A (model)' : '') + '</p>';
+    const fn = (en() && i18n.CABLE_FN_EN[id]) || c.function_tr;
+    const bas = (en() && i18n.CABLE_BASIS_EN[k.dia.basis]) || k.dia.basis;
+    const prTxt = i18n ? i18n.cableProtText(pr) : (pr.type || pr.device || '-');
+    const colTxt = (col) => (en() && i18n.COLOUR_EN[col]) || col;
+    const itName = it ? ((en() && i18n.CAT_ITEM_EN[it.id] && i18n.CAT_ITEM_EN[it.id][0]) || it.name_tr) : '';
+    let h = '<b><i class="m-harness-sw" style="background:' + cl.col + '"></i>' + esc(id) + '</b> · ' + esc(classTxt(cl)) +
+      '<p>' + esc(fn) + '</p>' +
+      '<p>' + trEn('Kesit:', 'Gauge:') + ' ' + esc(c.awg) + ' AWG (' + fmt(c.mm2, 3) + ' mm²), ' + trEn('çizilen dış çap ≈ ', 'drawn OD ≈ ') + fmt(k.dia.d, 1) + ' mm <small>(' + esc(bas) + ')</small></p>' +
+      '<p>' + trEn('Koruma:', 'Protection:') + ' ' + esc(prTxt) + (pr.rating_a ? ' (' + fmt(pr.rating_a, 1) + ' A)' : '') + '</p>' +
+      '<p>' + trEn('Boy:', 'Length:') + ' ' + fmt(c.length_mm, 0) + ' mm (' + trEn('güzergâh ', 'route ') + fmt(c.route_len_mm, 0) + ' mm × ' + fmt(1.1, 2) + ')' + (c.stock_len_mm ? trEn(', stok ', ', stock ') + fmt(c.stock_len_mm, 0) + ' mm' : '') + trEn(' · gidiş-dönüş ', ' · round-trip ') + fmt(c.r_loop_mohm, 1) + ' mΩ</p>' +
+      '<p>' + trEn('Akım: tipik ', 'Current: typ ') + fmt(c.i_typ_a, 2) + trEn(' A, tepe ', ' A, peak ') + fmt(c.i_peak_a, 2) + ' A' + (live != null ? trEn(' · şimdi ≈ ', ' · now ≈ ') + fmt(live, 2) + trEn(' A (model)', ' A (model)') : '') + '</p>';
     if (full) {
-      h += '<p>Uçlar: ' + esc(conName(c.from)) + ' → ' + esc(conName(c.to)) + '</p>' +
-        '<p>İletkenler: ' + esc((c.conductors || []).map((d) => d.name + ' ' + d.colour).join('; ')) + '</p>' +
-        (c.connectors ? '<p>Konnektör: ' + esc(c.connectors.from) + ' / ' + esc(c.connectors.to) + '</p>' : '') +
-        ((c.glands || []).length ? '<p>Rakor: ' + esc(c.glands.join(', ')) + '</p>' : '') +
+      h += '<p>' + trEn('Uçlar:', 'Endpoints:') + ' ' + esc(conName(c.from)) + ' → ' + esc(conName(c.to)) + '</p>' +
+        '<p>' + trEn('İletkenler:', 'Conductors:') + ' ' + esc((c.conductors || []).map((d) => d.name + ' ' + colTxt(d.colour)).join('; ')) + '</p>' +
+        (c.connectors ? '<p>' + trEn('Konnektör:', 'Connectors:') + ' ' + esc(c.connectors.from) + ' / ' + esc(c.connectors.to) + '</p>' : '') +
+        ((c.glands || []).length ? '<p>' + trEn('Rakor:', 'Glands:') + ' ' + esc(c.glands.join(', ')) + '</p>' : '') +
         (c.notes ? '<p class="note">' + esc(c.notes) + '</p>' : '') +
-        (it ? '<p>Katalog: ' + esc(it.name_tr) + (c.bom_no ? ' (BOM #' + esc(c.bom_no) + ')' : '') + '</p>' : '') +
-        (!k.visible ? '<p class="m-harness-bad">Çizilmedi: ' + esc(k.why) + '</p>' : '');
+        (it ? '<p>' + trEn('Katalog:', 'Catalog:') + ' ' + esc(itName) + (c.bom_no ? ' (BOM #' + esc(c.bom_no) + ')' : '') + '</p>' : '') +
+        (!k.visible ? '<p class="m-harness-bad">' + trEn('Çizilmedi: ', 'Hidden: ') + esc(k.why) + '</p>' : '');
     }
     return h;
   }
   function selectCable(id, fromPanel) {
     if (!H3 || !H3.info(id)) return;
+    selectedCableId = id;
     if (!visible) setVisible(true);
     H3.setSelected(id);
     $('mHarnessSel').innerHTML = '<div class="stat w2">' + cableHtml(id, true) + '</div>';
-    if (fromPanel) ui.hint(id + ' sahnede mavi işaretlendi', 3000);
+    if (fromPanel) ui.hint(id + trEn(' sahnede mavi işaretlendi', ' highlighted blue in 3D view'), 3000);
   }
 
   // ---------- hover / click picking (analytic, no Raycaster intersection) ----------
@@ -463,6 +512,19 @@ export async function init(ctx) {
   });
   ctx.on('report', () => updatePanel(true));
   ctx.on('ready', () => updatePanel(true));
+  ctx.on('lang', () => {
+    bCab.textContent = trEn('Kablolar', 'Cables');
+    bCab.title = trEn('Kablo demetini göster / gizle', 'Show / hide wiring harness');
+    bStop.title = trEn('Sanal mantar düğme: kontaktör bobinini keser, motor gücü gider', 'Virtual mushroom E-stop: drops contactor coil, cuts motor power');
+    if (ui.setPanelTitle) {
+      ui.setPanelTitle('harness-el', trEn('Elektrik ve kablolar', 'Electrical & cables'));
+      ui.setPanelTitle('harness-cat', trEn('Katalog', 'Catalog'));
+    }
+    renderElectricalPanel();
+    updatePanel(true);
+    if (catalogUi && catalogUi.render) catalogUi.render();
+    if (pinned) tip.innerHTML = '<button type="button" class="tb m-harness-x" aria-label="' + trEn('Kapat', 'Close') + '">×</button>' + cableHtml(pinned, true);
+  });
   updatePanel(true);
 
   // ---------- report ----------

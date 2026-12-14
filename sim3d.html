@@ -172,6 +172,14 @@ details.base[open] summary { margin-bottom: 6px; }
   .joy { width: 96px; height: 96px; }
   .joy i { width: 40px; height: 40px; margin: -20px 0 0 -20px; }
 }
+.lang-sw { display: inline-flex; align-items: center; gap: 2px; padding: 2px; border: 1px solid var(--line); border-radius: 999px; background: var(--bg); flex-shrink: 0; margin-left: 8px; }
+.lang-sw button { font: inherit; font-size: .74rem; font-weight: 700; padding: 4px 9px; border: 0; border-radius: 999px; background: transparent; color: var(--ink-soft); cursor: pointer; line-height: 1.1; }
+.lang-sw button:hover { color: var(--ink); }
+.lang-sw button[aria-pressed=true] { background: var(--blue); color: #fff; }
+@media (max-width: 1240px) {
+  .topbar-inner { position: relative; }
+  .lang-sw { position: absolute; right: 12px; top: 8px; margin-left: 0; }
+}
 </style>
 <script type="importmap">
 {
@@ -189,13 +197,17 @@ details.base[open] summary { margin-bottom: 6px; }
 
 <header class="topbar">
   <div class="topbar-inner">
-    <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">IEC</span>Robotour 2027 dosyası</a>
-    <nav class="nav" aria-label="Bölümler">
-      <a href="index.html">Ana sayfa</a>
-      <a href="en_iyi_robot.html" class="nav-decision">En iyi robot</a>
-      <a href="sandbox.html" class="nav-decision">Sandbox (üstten görünüş)</a>
-      <a href="sim3d.html" class="nav-decision is-active" aria-current="page">3D simülasyon</a>
+    <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">IEC</span><span id="brandTitle">Robotour 2027 dosyası</span></a>
+    <nav class="nav" id="topNav" aria-label="Bölümler">
+      <a href="index.html" data-nav="index">Ana sayfa</a>
+      <a href="en_iyi_robot.html" class="nav-decision" data-nav="best">En iyi robot</a>
+      <a href="sandbox.html" class="nav-decision" data-nav="sandbox">Sandbox (üstten görünüş)</a>
+      <a href="sim3d.html" class="nav-decision is-active" aria-current="page" data-nav="sim3d">3D simülasyon</a>
     </nav>
+    <div class="lang-sw" id="langSw" role="group" aria-label="Language">
+      <button type="button" data-lang="tr" aria-pressed="true">TR</button>
+      <button type="button" data-lang="en" aria-pressed="false">EN</button>
+    </div>
   </div>
 </header>
 
@@ -366,7 +378,10 @@ details.base[open] summary { margin-bottom: 6px; }
 window.setTimeout(function () {
   if (window.__sim3dOK) return;
   var f = document.getElementById('fallback');
-  if (f) f.textContent = '3D kütüphanesi yüklenemedi. İnternet bağlantısını kontrol edip sayfayı yenileyin (three.js jsdelivr üzerinden yüklenir). Sayfa çok eski bir tarayıcıda açıldıysa güncel Chrome, Edge, Firefox ya da Safari deneyin.';
+  var en = /^en/i.test(new URLSearchParams(location.search).get('lang') || '') || (!new URLSearchParams(location.search).has('lang') && localStorage.getItem('robotour-sim3d-lang') === 'en');
+  if (f) f.textContent = en
+    ? 'Could not load the 3D library. Check your internet connection and reload the page (three.js loads from jsdelivr). If using a very old browser, try current Chrome, Edge, Firefox, or Safari.'
+    : '3D kütüphanesi yüklenemedi. İnternet bağlantısını kontrol edip sayfayı yenileyin (three.js jsdelivr üzerinden yüklenir). Sayfa çok eski bir tarayıcıda açıldıysa güncel Chrome, Edge, Firefox ya da Safari deneyin.';
 }, 12000);
 </script>
 <script type="module">
@@ -376,6 +391,7 @@ import { TransformControls } from 'three/addons/controls/TransformControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import * as I18N from './sim/i18n.js';
 
 window.__sim3dOK = true;
 THREE.Object3D.DEFAULT_UP.set(0, 0, 1);
@@ -385,6 +401,8 @@ const KEY = 'robotour-sim3d-v2', KEY_V1 = 'robotour-sim3d-v1';
 const HASH = new URLSearchParams(location.hash.slice(1));
 // test bayraklarıyla açılan sayfa kayıtlı yerleşimi ezmez
 const TEST = ['temiz', 'oztest', 'teker', 'adim', 'fren', 'poz', 'oto', 'otonom', 'modtest', 'rapor', 'seed', 'tur', 'senaryo', 'sure', 'modul'].some((k) => HASH.has(k));
+I18N.initLang(TEST);
+const T = (tr, en) => I18N.t(tr, en);
 const D2R = Math.PI / 180;
 const GACC = 9.81;
 const AX = ['x', 'y', 'z'];
@@ -468,8 +486,8 @@ let BASE_BB = {};     // yüzey kutuları (robot çerçevesi, mm)
 
 function n(v, d) { v = parseFloat(v); return isFinite(v) ? v : d; }
 function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
-function fmtN(v) { return String(Math.round(v * 100) / 100).replace('.', ','); }
-function fmt(v, d = 0) { if (!isFinite(v)) return '-'; const s = (Math.round(v * 10 ** d) / 10 ** d).toFixed(d); return (s === '-0' ? '0' : s).replace('.', ','); }
+function fmtN(v) { return I18N.fmtN(v); }
+function fmt(v, d = 0) { return I18N.fmt(v, d); }
 function esc(s) { return String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
 function byId(id) { for (const p of S.parts) if (p.id === id) return p; return null; }
 const getP = (p, a) => p[AX[a]];
@@ -508,6 +526,8 @@ function computeBase() {
   GB = g;
 }
 const SURF_NAME = { deck: 'Güverte', floor: 'Kutu tabanı', wallF: 'Kutu ön duvarı', wallB: 'Kutu arka duvarı', wallL: 'Kutu sol duvarı', wallR: 'Kutu sağ duvarı', hb: 'Hoverboard gövdesi', tail: 'Caster kolu' };
+function surfLabel(k) { return I18N.isEn() ? (I18N.SURF_NAME_EN[k] || SURF_NAME[k] || k) : (SURF_NAME[k] || k); }
+function levelLabel(lv) { return I18N.isEn() ? (I18N.LEVEL_EN[lv] || lv) : (LEVEL_TR[lv] || lv); }
 
 /* ================= bağlantı (anchor) ================= */
 function rotMat(p) { return new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(p.rx * D2R, p.ry * D2R, p.rz * D2R, 'ZXY')); }
@@ -554,10 +574,10 @@ function descendants(p) {
   return out;
 }
 function ancName(p) {
-  const a = p.anc; if (!a) return 'serbest';
+  const a = p.anc; if (!a) return T('serbest', 'free');
   const side = ['x', 'y', 'z'][a.ax] + (a.sg > 0 ? '+' : '-');
-  if (a.ref.startsWith('b:')) return (SURF_NAME[a.ref.slice(2)] || a.ref) + ' (' + side + ')' + (a.gap ? ', boşluk ' + fmt(a.gap, 0) + ' mm' : '');
-  const q = byId(+a.ref.slice(2)); return (q ? q.label : '?') + ' üstünde/yanında (' + side + ')';
+  if (a.ref.startsWith('b:')) return surfLabel(a.ref.slice(2)) + ' (' + side + ')' + (a.gap ? T(', boşluk ', ', gap ') + fmt(a.gap, 0) + ' mm' : '');
+  const q = byId(+a.ref.slice(2)); return (q ? I18N.partLabel(q, CBY) : '?') + T(' üstünde/yanında (', ' on/beside (') + side + ')';
 }
 
 /* ================= varsayılan yerleşim ================= */
@@ -1206,16 +1226,40 @@ function label(text, size, col) {
   sp.scale.set(size * w / cv.height, size, 1); sp.renderOrder = 10;
   return setOverlay(sp);
 }
-function groundLabel(text, size, x, y) {
+function groundLabelTex(text, size) {
   const sp = label(text, size), tex = sp.material.map, w = sp.scale.x;
   sp.material.dispose();
+  return { tex, w };
+}
+const GROUND_LABELS = [];
+function groundLabel(trText, enText, size, x, y) {
+  const { tex, w } = groundLabelTex(I18N.t(trText, enText), size);
   const m = new THREE.Mesh(new THREE.PlaneGeometry(w, size), new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false }));
   m.position.set(x, y, 6); world.add(setOverlay(m));
+  GROUND_LABELS.push({ m, tr: trText, en: enText, size });
 }
-groundLabel('çakıl', 240, 0, 9200 + 300);
-groundLabel('10° rampa', 240, (RAMP.x0 + RAMP.x1) / 2, RAMP.y0 - 350);
-groundLabel('5 cm bordür', 240, 0, CURB.y0 - 350);
-groundLabel('1,5 m dar yol', 240, (PATH.x0 + PATH.x1) / 2, PATH.y0 - 350);
+function refreshGroundLabels() {
+  for (const g of GROUND_LABELS) {
+    const old = g.m.material.map;
+    const { tex, w } = groundLabelTex(I18N.t(g.tr, g.en), g.size);
+    g.m.material.map = tex; g.m.material.needsUpdate = true;
+    g.m.geometry.dispose(); g.m.geometry = new THREE.PlaneGeometry(w, g.size);
+    if (old) old.dispose();
+  }
+  const fl = baseG.userData && baseG.userData.frontLbl;
+  if (fl) {
+    const ns = label(T('ÖN', 'FWD'), 110, '#1f4e8c');
+    const old = fl.material.map;
+    fl.material.map = ns.material.map; fl.material.needsUpdate = true;
+    fl.scale.copy(ns.scale);
+    ns.material.dispose();
+    if (old) old.dispose();
+  }
+}
+groundLabel('çakıl', 'gravel', 240, 0, 9200 + 300);
+groundLabel('10° rampa', '10° ramp', 240, (RAMP.x0 + RAMP.x1) / 2, RAMP.y0 - 350);
+groundLabel('5 cm bordür', '5 cm curb', 240, 0, CURB.y0 - 350);
+groundLabel('1,5 m dar yol', '1.5 m narrow path', 240, (PATH.x0 + PATH.x1) / 2, PATH.y0 - 350);
 
 /* ---- robot ---- */
 const robot = new THREE.Group(); robot.matrixAutoUpdate = false; scene.add(robot);
@@ -1324,7 +1368,7 @@ function instGlb(id) {
 function loadStatus() {
   const el = $('loadSt'); if (!el) return;
   if (glbDone >= glbTotal) { el.hidden = true; return; }
-  el.hidden = false; el.textContent = '3D modeller yükleniyor: ' + glbDone + ' / ' + glbTotal;
+  el.hidden = false; el.textContent = T('3D modeller yükleniyor: ', 'Loading 3D models: ') + glbDone + ' / ' + glbTotal;
 }
 
 function bbMesh(bb, material, name) {
@@ -1439,7 +1483,8 @@ function buildBase() {
   const arrow = new THREE.Shape(); arrow.moveTo(-90, 0); arrow.lineTo(0, 150); arrow.lineTo(90, 0); arrow.lineTo(30, 0); arrow.lineTo(30, -60); arrow.lineTo(-30, -60); arrow.lineTo(-30, 0); arrow.lineTo(-90, 0);
   const am = new THREE.Mesh(new THREE.ShapeGeometry(arrow), new THREE.MeshBasicMaterial({ color: '#1f4e8c', transparent: true, opacity: 0.85, depthWrite: false }));
   am.position.set(0, Math.max(g.r, g.deckY1) + 160, 7);
-  const al = label('ÖN', 110, '#1f4e8c'); al.position.set(0, Math.max(g.r, g.deckY1) + 420, 60);
+  const al = label(T('ÖN', 'FWD'), 110, '#1f4e8c'); al.position.set(0, Math.max(g.r, g.deckY1) + 420, 60);
+  baseG.userData.frontLbl = al;
   baseG.add(setOverlay(am), al);
   SELF.dirty = true; BUS.emit('base', { params: S.base, geom: GB });
 }
@@ -1681,7 +1726,7 @@ function stepBlocked(X, Y, psi, dirSign) {
   for (const [pt, r, name] of contacts(X, Y, psi)) {
     const z0 = terrain(pt[0], pt[1]); let up = 0;
     for (let i = 1; i <= 4; i++) up = Math.max(up, terrain(pt[0] + fx * r * i / 4, pt[1] + fy * r * i / 4) - z0);
-    if (up > 0.25 * 2 * r + 0.01) return name + ' ' + fmt(up, 0) + ' mm basamağa takılır (sınır ≈ ' + fmt(0.25 * 2 * r, 0) + ' mm)';
+    if (up > 0.25 * 2 * r + 0.01) return I18N.entityName(name) + ' ' + T(fmt(up, 0) + ' mm basamağa takılır (sınır ≈ ' + fmt(0.25 * 2 * r, 0) + ' mm)', 'blocked by ' + fmt(up, 0) + ' mm step (limit ≈ ' + fmt(0.25 * 2 * r, 0) + ' mm)');
   }
   return '';
 }
@@ -1801,12 +1846,12 @@ function refreshSim(force) {
   $('rCom').textContent = fmt(st.G.x, 0) + ', ' + fmt(st.G.y, 0) + ', ' + fmt(st.G.z, 0) + ' mm';
   const W = st.W;
   $('rLoads').textContent = fmt(st.L, 1) + ' / ' + fmt(st.R, 1) + ' / ' + fmt(st.C, 1) + ' kg';
-  $('rDrive').textContent = 'Tahrik tekerleri %' + fmt(st.driveShare * 100, 0) + ', caster %' + fmt(st.C / W * 100, 0);
+  $('rDrive').textContent = T('Tahrik tekerleri %', 'Drive wheels ') + fmt(st.driveShare * 100, 0) + (I18N.isEn() ? '%' : '') + T(', caster %', ', caster ') + fmt(st.C / W * 100, 0) + (I18N.isEn() ? '%' : '');
   $('barDrive').style.width = clamp(st.driveShare * 100, 0, 100) + '%';
   $('stDrive').className = 'stat w2 ' + (st.C < 0 || st.L < 0 || st.R < 0 ? 'bad' : st.driveShare < 0.7 ? 'warn' : 'ok');
   $('stCom').className = 'stat ' + (ok ? 'ok' : 'bad');
   const tp = st0.tip, minTip = Math.min(tp.F, tp.B, tp.L, tp.R);
-  $('rTip').textContent = ok ? fmt(tp.F, 0) + '° / ' + fmt(tp.B, 0) + '° / ' + fmt(tp.L, 0) + '° / ' + fmt(tp.R, 0) + '°' : 'devrik';
+  $('rTip').textContent = ok ? fmt(tp.F, 0) + '° / ' + fmt(tp.B, 0) + '° / ' + fmt(tp.L, 0) + '° / ' + fmt(tp.R, 0) + '°' : T('devrik', 'tipped');
   $('stTip').className = 'stat w2 ' + (!ok || minTip < 12 ? 'bad' : minTip < 20 ? 'warn' : 'ok');
   const latG = Math.min(st0.s.L, st0.s.R) / st0.h;
   $('rLat').textContent = fmt(latG, 2) + ' g (' + fmt(latG * GACC, 1) + ' m/s²)';
@@ -1821,41 +1866,48 @@ function refreshSim(force) {
   const e = extents();
   $('rSize').textContent = fmt(e.y1 - e.y0, 0) + ' x ' + fmt(e.x1 - e.x0, 0) + ' x ' + fmt(e.z1, 0) + ' mm';
   // uyarılar
-  if (!ok) warn.push(['bad', UI.drive ? 'Devrilme: bileşke kuvvet destek üçgeninin dışına çıktı' : 'Ağırlık merkezi destek üçgeninin dışında: robot devrilir']);
-  if (st.C < 0 && ok === false) warn.push(['bad', 'Caster yerden kalkar (öne devrilme)']);
-  if (ok && st.driveShare < 0.7) warn.push(['warn', 'Tahrik tekerlerinde pay %' + fmt(st.driveShare * 100, 0) + ' (< %70): tekerler kayabilir, ağırlığı öne al']);
-  if (ok && minTip < 20) warn.push([minTip < 12 ? 'bad' : 'warn', 'Devrilme açısı düşük: ' + fmt(minTip, 0) + '°']);
-  if (!UI.drive && brakeG < gripG) warn.push(['warn', 'Sert frende öne devrilme tutunmadan önce gelir (' + fmt(brakeG, 2) + ' g < ' + fmt(gripG, 2) + ' g)']);
+  if (!ok) warn.push(['bad', UI.drive ? T('Devrilme: bileşke kuvvet destek üçgeninin dışına çıktı', 'Tipping: resultant force left the support triangle') : T('Ağırlık merkezi destek üçgeninin dışında: robot devrilir', 'Centre of mass outside support triangle: robot tips over')]);
+  if (st.C < 0 && ok === false) warn.push(['bad', T('Caster yerden kalkar (öne devrilme)', 'Caster lifts off ground (forward tip)')]);
+  if (ok && st.driveShare < 0.7) warn.push(['warn', T('Tahrik tekerlerinde pay %' + fmt(st.driveShare * 100, 0) + ' (< %70): tekerler kayabilir, ağırlığı öne al', 'Drive-wheel load share ' + fmt(st.driveShare * 100, 0) + '% (< 70%): wheels may slip, move mass forward')]);
+  if (ok && minTip < 20) warn.push([minTip < 12 ? 'bad' : 'warn', T('Devrilme açısı düşük: ', 'Low tip angle: ') + fmt(minTip, 0) + '°']);
+  if (!UI.drive && brakeG < gripG) warn.push(['warn', T('Sert frende öne devrilme tutunmadan önce gelir (' + fmt(brakeG, 2) + ' g < ' + fmt(gripG, 2) + ' g)', 'Under hard braking forward tip occurs before tyre slip (' + fmt(brakeG, 2) + ' g < ' + fmt(gripG, 2) + ' g)')]);
   const gn = gnssCheck();
-  gn.forEach((g) => { if (g.block.length) warn.push(['warn', g.label + ': üstünde parça var, gökyüzünü kapatıyor (' + g.block.join(', ') + ')']); });
+  gn.forEach((g) => {
+    const lbl = I18N.partLabel({ k: 'gnss', label: g.label }, CBY);
+    if (g.block.length) warn.push(['warn', lbl + T(': üstünde parça var, gökyüzünü kapatıyor (', ': part above blocks sky view (') + g.block.map((b) => I18N.partLabel({ label: b }, CBY)).join(', ') + ')']);
+  });
   // sensör özeti
   const sens = [];
-  if (SENS.lidarN) sens.push('Lidar: ' + SENS.lidarHits + '/' + SENS.lidarN + ' ışın çarptı, %' + fmt(SENS.lidarSelf / SENS.lidarN * 100, 0) + ' robotun kendisine');
+  if (SENS.lidarN) sens.push('Lidar: ' + SENS.lidarHits + '/' + SENS.lidarN + T(' ışın çarptı, %' + fmt(SENS.lidarSelf / SENS.lidarN * 100, 0) + ' robotun kendisine', ' rays hit, ' + fmt(SENS.lidarSelf / SENS.lidarN * 100, 0) + '% hit self'));
   const usHit = SENS.us.filter((u) => u.d < Infinity);
-  if (SENS.us.length) sens.push('Sonar: ' + (usHit.length ? usHit.map((u) => u.label + ' ' + fmt(u.d / 1000, 2) + ' m').join(', ') : 'engel yok'));
-  if (!gn.length) sens.push('GNSS yok'); else sens.push('GNSS: ' + (gn.some((g) => g.block.length) ? 'üstü kapalı' : 'gökyüzü açık'));
+  if (SENS.us.length) sens.push('Sonar: ' + (usHit.length ? usHit.map((u) => I18N.partLabel({ k: 'us', label: u.label }, CBY) + ' ' + fmt(u.d / 1000, 2) + ' m').join(', ') : T('engel yok', 'clear')));
+  if (!gn.length) sens.push(T('GNSS yok', 'No GNSS')); else sens.push('GNSS: ' + (gn.some((g) => g.block.length) ? T('üstü kapalı', 'sky blocked') : T('gökyüzü açık', 'clear sky')));
   $('rSens').textContent = sens.join('. ') || '-';
-  if (SENS.lidarN && SENS.lidarSelf / SENS.lidarN > 0.25) warn.push(['warn', 'Lidar taramasının %' + fmt(SENS.lidarSelf / SENS.lidarN * 100, 0) + ' kadarı robotun kendi parçalarına çarpıyor']);
+  if (SENS.lidarN && SENS.lidarSelf / SENS.lidarN > 0.25) warn.push(['warn', T('Lidar taramasının %' + fmt(SENS.lidarSelf / SENS.lidarN * 100, 0) + ' kadarı robotun kendi parçalarına çarpıyor', fmt(SENS.lidarSelf / SENS.lidarN * 100, 0) + '% of lidar scan hits robot\'s own parts')]);
   $('stSens').className = 'stat w2 ' + (gn.some((g) => g.block.length) ? 'warn' : '');
   // sürüş
   if (UI.drive) {
     const latA = D.v * D.w / GACC, side = latA >= 0 ? st0.s.R : st0.s.L, latLim = side / st0.h;
     const ratio = latLim > 0 ? Math.abs(latA) / latLim : 9;
-    if (Math.abs(latA) > 0.02 && ratio > 0.8) warn.push([ratio > 1 ? 'bad' : 'warn', 'Dönüşte yanal ivme ' + fmt(Math.abs(latA), 2) + ' g, devrilme sınırı ' + fmt(latLim, 2) + ' g']);
-    if (D.a < -0.3 && D.v >= 0) { const bl = st0.s.F / st0.h, r2 = -D.a / GACC / Math.max(1e-3, bl); if (r2 > 0.8) warn.push([r2 > 1 ? 'bad' : 'warn', 'Frende öne devrilme: ' + fmt(-D.a / GACC, 2) + ' g, sınır ' + fmt(bl, 2) + ' g']); }
+    if (Math.abs(latA) > 0.02 && ratio > 0.8) warn.push([ratio > 1 ? 'bad' : 'warn', T('Dönüşte yanal ivme ' + fmt(Math.abs(latA), 2) + ' g, devrilme sınırı ' + fmt(latLim, 2) + ' g', 'Cornering lateral accel ' + fmt(Math.abs(latA), 2) + ' g, tip limit ' + fmt(latLim, 2) + ' g')]);
+    if (D.a < -0.3 && D.v >= 0) { const bl = st0.s.F / st0.h, r2 = -D.a / GACC / Math.max(1e-3, bl); if (r2 > 0.8) warn.push([r2 > 1 ? 'bad' : 'warn', T('Frende öne devrilme: ' + fmt(-D.a / GACC, 2) + ' g, sınır ' + fmt(bl, 2) + ' g', 'Braking forward pitch: ' + fmt(-D.a / GACC, 2) + ' g, limit ' + fmt(bl, 2) + ' g')]); }
     const need = M * (D.a / GACC - D.g0.y), avail = UI.mu * (st.L + st.R);
-    if (Math.abs(need) > avail) warn.push(['warn', 'Tekerler kayar: gereken çekiş ' + fmt(Math.abs(need), 1) + ' kgf, tutunma ' + fmt(avail, 1) + ' kgf']);
-    SENS.us.filter((u) => u.d < Infinity).forEach((u) => warn.push(['warn', u.label + ': engel ' + fmt(u.d / 1000, 2) + ' m']));
-    if (D.blocked) warn.push(['bad', 'Takılır: ' + D.blocked]);
-    if (D.hit) warn.push(['bad', 'Çarpma: ' + D.hit]);
+    if (Math.abs(need) > avail) warn.push(['warn', T('Tekerler kayar: gereken çekiş ' + fmt(Math.abs(need), 1) + ' kgf, tutunma ' + fmt(avail, 1) + ' kgf', 'Wheels slip: required traction ' + fmt(Math.abs(need), 1) + ' kgf, grip ' + fmt(avail, 1) + ' kgf')]);
+    SENS.us.filter((u) => u.d < Infinity).forEach((u) => warn.push(['warn', I18N.partLabel({ k: 'us', label: u.label }, CBY) + ': ' + T('engel ', 'obstacle ') + fmt(u.d / 1000, 2) + ' m']));
+    if (D.blocked) warn.push(['bad', T('Takılır: ', 'Blocked: ') + D.blocked]);
+    if (D.hit) warn.push(['bad', T('Çarpma: ', 'Collision: ') + I18N.entityName(D.hit)]);
     // autonomous run on a narrow screen: only the race and autonomy lines, one line each (the physics lines would
     // cover the robot in the follow view)
     const raceHud = narrowVp() && (UI.mode === 'otonom' || UI.mode === 'ek') && HUDX.has('race');
     $('hud').classList.toggle('compact', raceHud);
     if (raceHud) $('hud').innerHTML = [...HUDX.values()].map((h) => '<span>' + h + '</span>').join('');
     else $('hud').innerHTML = narrowVp()
-      ? 'Hız ' + fmt(D.v, 2) + ' m/s · ' + fmt(D.w / D2R, 0) + '°/s<br>Eğim ' + fmt(D.pitch, 1) + '° · yatış ' + fmt(D.roll, 1) + '°<br>Yanal ' + fmt(latA, 2) + ' / ' + fmt(latLim, 2) + ' g<br>İvme ' + fmt(D.a / GACC, 2) + ' g<br>Yük ' + fmt(st.L, 1) + '/' + fmt(st.R, 1) + '/' + fmt(st.C, 1) + ' kg'
-      : 'Hız ' + fmt(D.v, 2) + ' m/s, dönüş ' + fmt(D.w / D2R, 0) + ' °/s<br>Eğim ' + fmt(D.pitch, 1) + '°, yatış ' + fmt(D.roll, 1) + '°<br>Yanal ' + fmt(latA, 2) + ' g / sınır ' + fmt(latLim, 2) + ' g<br>İleri ivme ' + fmt(D.a / GACC, 2) + ' g<br>Yük S/S/C ' + fmt(st.L, 1) + ' / ' + fmt(st.R, 1) + ' / ' + fmt(st.C, 1) + ' kg';
+      ? (I18N.isEn()
+        ? 'Spd ' + fmt(D.v, 2) + ' m/s · ' + fmt(D.w / D2R, 0) + '°/s<br>Pitch ' + fmt(D.pitch, 1) + '° · roll ' + fmt(D.roll, 1) + '°<br>Lat ' + fmt(latA, 2) + ' / ' + fmt(latLim, 2) + ' g<br>Accel ' + fmt(D.a / GACC, 2) + ' g<br>Load ' + fmt(st.L, 1) + '/' + fmt(st.R, 1) + '/' + fmt(st.C, 1) + ' kg'
+        : 'Hız ' + fmt(D.v, 2) + ' m/s · ' + fmt(D.w / D2R, 0) + '°/s<br>Eğim ' + fmt(D.pitch, 1) + '° · yatış ' + fmt(D.roll, 1) + '°<br>Yanal ' + fmt(latA, 2) + ' / ' + fmt(latLim, 2) + ' g<br>İvme ' + fmt(D.a / GACC, 2) + ' g<br>Yük ' + fmt(st.L, 1) + '/' + fmt(st.R, 1) + '/' + fmt(st.C, 1) + ' kg')
+      : (I18N.isEn()
+        ? 'Speed ' + fmt(D.v, 2) + ' m/s, yaw ' + fmt(D.w / D2R, 0) + ' °/s<br>Pitch ' + fmt(D.pitch, 1) + '°, roll ' + fmt(D.roll, 1) + '°<br>Lat ' + fmt(latA, 2) + ' g / limit ' + fmt(latLim, 2) + ' g<br>Fwd accel ' + fmt(D.a / GACC, 2) + ' g<br>Load L/R/C ' + fmt(st.L, 1) + ' / ' + fmt(st.R, 1) + ' / ' + fmt(st.C, 1) + ' kg'
+        : 'Hız ' + fmt(D.v, 2) + ' m/s, dönüş ' + fmt(D.w / D2R, 0) + ' °/s<br>Eğim ' + fmt(D.pitch, 1) + '°, yatış ' + fmt(D.roll, 1) + '°<br>Yanal ' + fmt(latA, 2) + ' g / sınır ' + fmt(latLim, 2) + ' g<br>İleri ivme ' + fmt(D.a / GACC, 2) + ' g<br>Yük S/S/C ' + fmt(st.L, 1) + ' / ' + fmt(st.R, 1) + ' / ' + fmt(st.C, 1) + ' kg');
     if (HUDX.size && !raceHud) $('hud').innerHTML += '<br>' + [...HUDX.values()].join('<br>');
     // the joystick is for manual driving: hidden while an autonomous run drives (Testi durdur and Space still stop it)
     const joyOff = (UI.mode === 'otonom' || UI.mode === 'ek') && raceRunning();
@@ -1863,8 +1915,8 @@ function refreshSim(force) {
   }
   for (const w of WARNX.values()) warn.push(w);
   warn.sort((a, b) => (a[0] === 'bad' ? 0 : 1) - (b[0] === 'bad' ? 0 : 1));
-  $('warnList').innerHTML = warn.length ? warn.map((w) => '<p class="' + w[0] + '">' + esc(w[1]) + '</p>').join('') : '<p class="ok">Uyarı yok.</p>';
-  $('chips').innerHTML = (warn.length ? warn.slice(0, narrowVp() && UI.drive ? 2 : 4) : [['ok', 'Denge uygun']]).map((w) => '<span class="' + w[0] + '">' + esc(w[1]) + '</span>').join('');
+  $('warnList').innerHTML = warn.length ? warn.map((w) => '<p class="' + w[0] + '">' + esc(w[1]) + '</p>').join('') : '<p class="ok">' + T('Uyarı yok.', 'No warnings.') + '</p>';
+  $('chips').innerHTML = (warn.length ? warn.slice(0, narrowVp() && UI.drive ? 2 : 4) : [['ok', T('Denge uygun', 'Balance OK')]]).map((w) => '<span class="' + w[0] + '">' + esc(w[1]) + '</span>').join('');
   if (UI.drive) layoutOverlays();
   document.body.dataset.sim = JSON.stringify({ M: +M.toFixed(3), G: [+st.G.x.toFixed(1), +st.G.y.toFixed(1), +st.G.z.toFixed(1)], L: +st.L.toFixed(2), R: +st.R.toFixed(2), C: +st.C.toFixed(2), drive: +st.driveShare.toFixed(3), tip: [tp.F, tp.B, tp.L, tp.R].map((v) => +v.toFixed(1)), latG: +latG.toFixed(3), brakeG: +brakeG.toFixed(3), contactY: GB.contactY, track: S.base.track, stored: loaded, lidar: [SENS.lidarHits, SENS.lidarSelf, SENS.lidarN], warn: warn.map((w) => w[1]) });
   markDirty();
@@ -1872,67 +1924,72 @@ function refreshSim(force) {
 
 /* ================= panel: palet, liste, seçili, taban ================= */
 function renderPalette() {
-  $('palette').innerHTML = GROUPS.map(([g, title]) => '<h3>' + title + '</h3><div class="palette">' + CAT.filter((c) => c.g === g).map((c) => {
+  $('palette').innerHTML = GROUPS.map(([g, title]) => '<h3>' + esc(I18N.isEn() ? (I18N.GROUPS_EN[g] || title) : title) + '</h3><div class="palette">' + CAT.filter((c) => c.g === g).map((c) => {
     const d = (c.shape === 'cyl' && c.w === c.l ? 'Ø ' + fmtN(c.w) + ' x ' + fmtN(c.h) : fmtN(c.w) + ' x ' + fmtN(c.l) + ' x ' + fmtN(c.h)) + ' mm, ' + fmt(c.m, c.m < 0.1 ? 3 : 2) + ' kg';
     const lv = c.d ? c.d.level : null;
-    const dot = lv ? '<span class="cdot" style="background:' + LEVEL_COL[lv] + '" title="' + LEVEL_TR[lv] + '"></span>' : '';
-    return '<button class="chip" type="button" data-add="' + c.k + '" aria-pressed="false" style="border-left-color:' + GCOL[g] + '"><span class="q">' + (c.q ? c.q + ' adet' : 'BOM\'da yok') + '</span>' + esc(c.name) + '<small>' + dot + d + (lv ? ', ' + LEVEL_TR[lv].toLowerCase() : ', takım tasarımı') + '</small></button>';
+    const lvText = lv ? levelLabel(lv) : '';
+    const dot = lv ? '<span class="cdot" style="background:' + LEVEL_COL[lv] + '" title="' + esc(lvText) + '"></span>' : '';
+    const nm = I18N.isEn() ? (I18N.PART_NAME_EN[c.k] || c.name) : c.name;
+    const qtyTxt = c.q ? (c.q + (I18N.isEn() ? ' pcs' : ' adet')) : T('BOM\'da yok', 'Not in BOM');
+    return '<button class="chip" type="button" data-add="' + c.k + '" aria-pressed="false" style="border-left-color:' + GCOL[g] + '"><span class="q">' + esc(qtyTxt) + '</span>' + esc(nm) + '<small>' + dot + d + (lv ? ', ' + lvText.toLowerCase() : T(', takım tasarımı', ', team design')) + '</small></button>';
   }).join('') + '</div>').join('');
 }
 function renderList() {
-  $('itemList').innerHTML = S.parts.length ? S.parts.map((p) => '<li><button type="button" data-pick="' + p.id + '"' + (p.id === UI.sel ? ' aria-current="true"' : '') + '><span>' + esc(p.label) + '</span><span>' + fmt(p.m, p.m < 0.1 ? 3 : 2) + ' kg</span></button></li>').join('') : '<li class="note">Henüz parça yok.</li>';
+  $('itemList').innerHTML = S.parts.length ? S.parts.map((p) => '<li><button type="button" data-pick="' + p.id + '"' + (p.id === UI.sel ? ' aria-current="true"' : '') + '><span>' + esc(I18N.partLabel(p, CBY)) + '</span><span>' + fmt(p.m, p.m < 0.1 ? 3 : 2) + ' kg</span></button></li>').join('') : '<li class="note">' + T('Henüz parça yok.', 'No parts placed yet.') + '</li>';
 }
 const R1 = (v) => Math.round(v * 10) / 10;
 function numF(label, f, v, step, min, max) { return '<label>' + label + '<input type="number" data-f="' + f + '" value="' + (Math.round(v * 1000) / 1000) + '" step="' + step + '"' + (min !== undefined ? ' min="' + min + '"' : '') + (max !== undefined ? ' max="' + max + '"' : '') + ' inputmode="decimal"></label>'; }
 function renderPanel() {
   const p = byId(UI.sel), el = $('selPanel');
-  if (!p) { el.innerHTML = '<p class="note">Sahnede ya da "Yerleştirilenler" listesinde bir parçaya tıkla. Yeni parça için soldaki paletten seç.</p>'; return; }
+  if (!p) { el.innerHTML = '<p class="note">' + T('Sahnede ya da "Yerleştirilenler" listesinde bir parçaya tıkla. Yeni parça için soldaki paletten seç.', 'Click a part on the 3D stage or in "Placed parts". Pick from the left palette to add a new part.') + '</p>'; return; }
   const c = CBY[p.k] || {};
   let h = '<div class="form">';
-  h += '<label class="wide">Etiket<input type="text" data-f="label" value="' + esc(p.label) + '" maxlength="40"></label>';
-  h += numF('Genişlik x (mm)', 'w', p.w, 1, 1) + numF('Uzunluk y (mm)', 'l', p.l, 1, 1) + numF('Yükseklik z (mm)', 'h', p.h, 1, 1);
-  h += numF('Kütle (kg)', 'm', p.m, 0.01, 0) + '<label>' + (GLB[p.k] && GLB[p.k].status === 'glb' ? 'Renk (model yoksa)' : 'Renk') + '<input type="color" data-f="col" value="' + esc(p.col) + '"></label><label>Biçim<select data-f="shape"><option value="box"' + (p.shape === 'box' ? ' selected' : '') + '>Kutu</option><option value="cyl"' + (p.shape === 'cyl' ? ' selected' : '') + '>Silindir (dik)</option><option value="cylY"' + (p.shape === 'cylY' ? ' selected' : '') + '>Silindir (ileri)</option></select></label>';
-  h += numF('x (mm, sağ +)', 'x', p.x, 10) + numF('y (mm, ön +)', 'y', p.y, 10) + numF('z (mm, yukarı +)', 'z', p.z, 10);
-  h += numF('Dönüş z (°)', 'rz', p.rz, 15) + numF('Eğim x (°)', 'rx', p.rx, 5) + numF('Yatış y (°)', 'ry', p.ry, 5);
-  if (p.sen && p.sen.t === 'lidar') h += numF('Menzil (m)', 's.range', p.sen.range, 0.5, 0.5) + numF('Işın sayısı', 's.rays', p.sen.rays, 30, 8, NR) + '<label class="chk2"><input type="checkbox" data-f="s.show"' + (p.sen.show !== false ? ' checked' : '') + '> Taramayı göster</label>';
-  if (p.sen && p.sen.t === 'cam') h += numF('Yatay görüş (°)', 's.hfov', p.sen.hfov, 1, 10, 170) + numF('Dikey görüş (°)', 's.vfov', p.sen.vfov, 1, 10, 170) + numF('Koni boyu (m)', 's.range', p.sen.range, 0.5, 0.2);
-  if (p.sen && p.sen.t === 'us') h += numF('Koni açısı (°)', 's.fov', p.sen.fov, 1, 5, 170) + numF('En az (m)', 's.min', p.sen.min, 0.05, 0) + numF('En çok (m)', 's.range', p.sen.range, 0.1, 0.2);
-  h += '<p class="ro wide">Bağlı: ' + esc(ancName(p)) + '</p>';
-  h += '</div><div class="btnrow" aria-label="Döndür">' +
+  h += '<label class="wide">' + T('Etiket', 'Label') + '<input type="text" data-f="label" value="' + esc(I18N.partLabel(p, CBY)) + '" maxlength="40"></label>';
+  h += numF(T('Genişlik x (mm)', 'Width x (mm)'), 'w', p.w, 1, 1) + numF(T('Uzunluk y (mm)', 'Length y (mm)'), 'l', p.l, 1, 1) + numF(T('Yükseklik z (mm)', 'Height z (mm)'), 'h', p.h, 1, 1);
+  h += numF(T('Kütle (kg)', 'Mass (kg)'), 'm', p.m, 0.01, 0) + '<label>' + (GLB[p.k] && GLB[p.k].status === 'glb' ? T('Renk (model yoksa)', 'Color (fallback)') : T('Renk', 'Color')) + '<input type="color" data-f="col" value="' + esc(p.col) + '"></label><label>' + T('Biçim', 'Shape') + '<select data-f="shape"><option value="box"' + (p.shape === 'box' ? ' selected' : '') + '>' + T('Kutu', 'Box') + '</option><option value="cyl"' + (p.shape === 'cyl' ? ' selected' : '') + '>' + T('Silindir (dik)', 'Cylinder (vertical)') + '</option><option value="cylY"' + (p.shape === 'cylY' ? ' selected' : '') + '>' + T('Silindir (ileri)', 'Cylinder (forward)') + '</option></select></label>';
+  h += numF(T('x (mm, sağ +)', 'x (mm, right +)'), 'x', p.x, 10) + numF(T('y (mm, ön +)', 'y (mm, fwd +)'), 'y', p.y, 10) + numF(T('z (mm, yukarı +)', 'z (mm, up +)'), 'z', p.z, 10);
+  h += numF(T('Dönüş z (°)', 'Yaw z (°)'), 'rz', p.rz, 15) + numF(T('Eğim x (°)', 'Pitch x (°)'), 'rx', p.rx, 5) + numF(T('Yatış y (°)', 'Roll y (°)'), 'ry', p.ry, 5);
+  if (p.sen && p.sen.t === 'lidar') h += numF(T('Menzil (m)', 'Range (m)'), 's.range', p.sen.range, 0.5, 0.5) + numF(T('Işın sayısı', 'Ray count'), 's.rays', p.sen.rays, 30, 8, NR) + '<label class="chk2"><input type="checkbox" data-f="s.show"' + (p.sen.show !== false ? ' checked' : '') + '> ' + T('Taramayı göster', 'Show scan') + '</label>';
+  if (p.sen && p.sen.t === 'cam') h += numF(T('Yatay görüş (°)', 'Horiz. FOV (°)'), 's.hfov', p.sen.hfov, 1, 10, 170) + numF(T('Dikey görüş (°)', 'Vert. FOV (°)'), 's.vfov', p.sen.vfov, 1, 10, 170) + numF(T('Koni boyu (m)', 'Cone length (m)'), 's.range', p.sen.range, 0.5, 0.2);
+  if (p.sen && p.sen.t === 'us') h += numF(T('Koni açısı (°)', 'Beam angle (°)'), 's.fov', p.sen.fov, 1, 5, 170) + numF(T('En az (m)', 'Min (m)'), 's.min', p.sen.min, 0.05, 0) + numF(T('En çok (m)', 'Max (m)'), 's.range', p.sen.range, 0.1, 0.2);
+  h += '<p class="ro wide">' + T('Bağlı: ', 'Mounted: ') + esc(ancName(p)) + '</p>';
+  h += '</div><div class="btnrow" aria-label="' + T('Döndür', 'Rotate') + '">' +
     ['x', 'y', 'z'].map((a) => '<button class="tb" type="button" data-rot="' + a + '" data-v="-90">' + a.toUpperCase() + ' -90°</button><button class="tb" type="button" data-rot="' + a + '" data-v="90">' + a.toUpperCase() + ' +90°</button>').join('') +
-    '</div><div class="btnrow"><button class="tb" type="button" data-act="dup">Çoğalt</button><button class="tb" type="button" data-act="free">Bağı çöz</button><button class="tb dng" type="button" data-act="del">Sil</button></div>';
-  if (c.hint) h += '<p class="note">' + esc(c.hint) + '.</p>';
+    '</div><div class="btnrow"><button class="tb" type="button" data-act="dup">' + T('Çoğalt', 'Duplicate') + '</button><button class="tb" type="button" data-act="free">' + T('Bağı çöz', 'Detach') + '</button><button class="tb dng" type="button" data-act="del">' + T('Sil', 'Delete') + '</button></div>';
+  const hintTxt = I18N.isEn() ? (I18N.PART_HINT_EN[c.k] || c.hint) : c.hint;
+  if (hintTxt) h += '<p class="note">' + esc(hintTxt) + '.</p>';
   h += srcBox(c, p);
   el.innerHTML = h;
 }
 function hostOf(u) { try { return new URL(u).hostname.replace(/^www\./, ''); } catch (e) { return u; } }
-function linksOf(d) { return d.src && d.src.length ? d.src.map((u) => '<a href="' + esc(u) + '" target="_blank" rel="noopener">' + esc(hostOf(u)) + '</a>').join(', ') : 'yok (mühendislik tahmini)'; }
+function linksOf(d) { return d.src && d.src.length ? d.src.map((u) => '<a href="' + esc(u) + '" target="_blank" rel="noopener">' + esc(hostOf(u)) + '</a>').join(', ') : T('yok (mühendislik tahmini)', 'none (engineering estimate)'); }
 function srcBox(c, p) {
   const d = c.d;
-  if (!d) return '<div class="srcbox"><span class="conf conf-estimate">Takım tasarımı</span> Satın alınan parça değil; ölçüsü serbest. Katalog: ' + esc(c.name || '-') + ', BOM adedi ' + (c.q || '-') + '.</div>';
-  const G = GLB[c.k], st = !G ? 'yok' : G.status === 'glb' ? 'Blender modeli (' + esc(G.url) + ')' : G.status === 'load' ? 'yükleniyor' : 'yüklenemedi, basit biçim gösteriliyor';
+  const cNm = I18N.isEn() ? (I18N.PART_NAME_EN[c.k] || c.name || '-') : (c.name || '-');
+  if (!d) return '<div class="srcbox"><span class="conf conf-estimate">' + T('Takım tasarımı', 'Team design') + '</span> ' + T('Satın alınan parça değil; ölçüsü serbest. Katalog: ', 'Custom non-purchased part; editable dimensions. Catalog: ') + esc(cNm) + T(', BOM adedi ', ', BOM qty ') + (c.q || '-') + '.</div>';
+  const G = GLB[c.k], st = !G ? T('yok', 'none') : G.status === 'glb' ? T('Blender modeli (', 'Blender model (') + esc(G.url) + ')' : G.status === 'load' ? T('yükleniyor', 'loading') : T('yüklenemedi, basit biçim gösteriliyor', 'failed to load, showing primitive');
   const same = p && p.w === c.w && p.l === c.l && p.h === c.h && p.m === c.m;
-  let h = '<div class="srcbox"><span class="conf conf-' + d.level + '">' + LEVEL_TR[d.level] + '</span> ' + esc(d.conf) + '.';
+  let h = '<div class="srcbox"><span class="conf conf-' + d.level + '">' + esc(levelLabel(d.level)) + '</span> ' + esc(d.conf) + '.';
   h += '<br><b>Model:</b> ' + esc(d.model) + '.';
-  h += '<br><b>Kaynak ölçü:</b> ' + fmtN(d.w) + ' x ' + fmtN(d.l) + ' x ' + fmtN(d.h) + ' mm, ' + String(d.m).replace('.', ',') + ' kg' + (p && !same ? ' (bu parçada değiştirildi)' : '') + '.';
-  h += '<br><b>Kaynak:</b> ' + linksOf(d) + '.';
-  h += '<br><b>3D:</b> ' + st + '. BOM adedi ' + (c.q || 'yok') + '.';
-  if (p && !same) h += '<div class="btnrow"><button class="tb" type="button" data-act="dsreset">Kaynak ölçüsüne dön</button></div>';
-  h += '<details><summary>Ayrıntı (araştırma notu)</summary><p>' + esc(d.details) + '</p></details></div>';
+  h += '<br><b>' + T('Kaynak ölçü:', 'Source dims:') + '</b> ' + fmtN(d.w) + ' x ' + fmtN(d.l) + ' x ' + fmtN(d.h) + ' mm, ' + fmtN(d.m) + ' kg' + (p && !same ? T(' (bu parçada değiştirildi)', ' (modified on this part)') : '') + '.';
+  h += '<br><b>' + T('Kaynak:', 'Source:') + '</b> ' + linksOf(d) + '.';
+  h += '<br><b>3D:</b> ' + st + '. ' + T('BOM adedi ', 'BOM qty ') + (c.q || T('yok', 'none')) + '.';
+  if (p && !same) h += '<div class="btnrow"><button class="tb" type="button" data-act="dsreset">' + T('Kaynak ölçüsüne dön', 'Reset to source dims') + '</button></div>';
+  h += '<details><summary>' + T('Ayrıntı (araştırma notu)', 'Details (research notes)') + '</summary><p>' + esc(d.details) + '</p></details></div>';
   return h;
 }
 function baseSrc() {
-  const parts = [['hbWheel', 'Tahrik tekeri'], ['hbBody', 'Hoverboard gövdesi'], ['caster', 'Caster']];
+  const parts = [['hbWheel', T('Tahrik tekeri', 'Drive wheel')], ['hbBody', T('Hoverboard gövdesi', 'Hoverboard body')], ['caster', 'Caster']];
   $('baseSrc').innerHTML = parts.map(([id, t]) => {
     const d = PD[id]; if (!d) return '';
     const G = GLB[id];
-    return '<p style="margin:4px 0 0"><b>' + t + ':</b> <span class="conf conf-' + d.level + '">' + LEVEL_TR[d.level] + '</span> ' + fmtN(d.w) + ' x ' + fmtN(d.l) + ' x ' + fmtN(d.h) + ' mm, ' + fmtN(d.m) + ' kg. ' + linksOf(d) + '. 3D: ' + (G && G.status === 'glb' ? 'model' : 'basit biçim') + '.</p>';
-  }).join('') + '<details><summary>Ayrıntı</summary>' + parts.map(([id, t]) => PD[id] ? '<p><b>' + t + '.</b> ' + esc(PD[id].details) + '</p>' : '').join('') + '</details>';
+    return '<p style="margin:4px 0 0"><b>' + t + ':</b> <span class="conf conf-' + d.level + '">' + esc(levelLabel(d.level)) + '</span> ' + fmtN(d.w) + ' x ' + fmtN(d.l) + ' x ' + fmtN(d.h) + ' mm, ' + fmtN(d.m) + ' kg. ' + linksOf(d) + '. 3D: ' + (G && G.status === 'glb' ? T('model', 'model') : T('basit biçim', 'primitive')) + '.</p>';
+  }).join('') + '<details><summary>' + T('Ayrıntı', 'Details') + '</summary>' + parts.map(([id, t]) => PD[id] ? '<p><b>' + t + '.</b> ' + esc(I18N.isEn() ? (I18N.PD_EXTRA_DETAILS_EN[id] || PD[id].details) : PD[id].details) + '</p>' : '').join('') + '</details>';
 }
 function syncPanel() {
   const p = byId(UI.sel); if (!p) return;
   ['x', 'y', 'z', 'rx', 'ry', 'rz'].forEach((f) => { const e = document.querySelector('#selPanel [data-f="' + f + '"]'); if (e && e !== document.activeElement) e.value = R1(p[f]); });
-  const ro = document.querySelector('#selPanel .ro'); if (ro) ro.textContent = 'Bağlı: ' + ancName(p);
+  const ro = document.querySelector('#selPanel .ro'); if (ro) ro.textContent = T('Bağlı: ', 'Mounted: ') + ancName(p);
 }
 const BASEF = [
   ['wheelD', 'Teker çapı', 'sel'], ['wheelW', 'Teker eni'], ['track', 'İz genişliği'],
@@ -1945,19 +2002,22 @@ const BASEF = [
 function renderBase() {
   const b = S.base;
   $('baseForm').innerHTML = BASEF.map((f) => {
+    const lbl = I18N.isEn() ? (I18N.BASEF_EN[f[0]] || f[1]) : f[1];
     if (f[2] === 'sel') {
-      const opts = [[165, '6,5" (Ø 165)'], [216, '8,5" (Ø 216)'], [250, '10" (Ø 250)']];
+      const opts = [[165, fmt(6.5, 1) + '" (Ø 165)'], [216, fmt(8.5, 1) + '" (Ø 216)'], [250, '10" (Ø 250)']];
       if (!opts.some((o) => o[0] === b.wheelD)) opts.push([b.wheelD, 'Ø ' + b.wheelD]);
-      return '<label class="wide">' + f[1] + '<select data-b="wheelD">' + opts.map((o) => '<option value="' + o[0] + '"' + (o[0] === b.wheelD ? ' selected' : '') + '>' + o[1] + '</option>').join('') + '</select></label>';
+      return '<label class="wide">' + lbl + '<select data-b="wheelD">' + opts.map((o) => '<option value="' + o[0] + '"' + (o[0] === b.wheelD ? ' selected' : '') + '>' + o[1] + '</option>').join('') + '</select></label>';
     }
     const v = f[0] === 'deckH' ? GB.deckZ1 : b[f[0]], kg = f[0][0] === 'm';
-    return '<label>' + f[1] + (kg ? '' : ' (mm)') + '<input type="number" data-b="' + f[0] + '" value="' + R1(v) + '" step="' + (kg ? 0.1 : 5) + '" min="0" inputmode="decimal"></label>';
+    return '<label>' + lbl + (kg ? '' : ' (mm)') + '<input type="number" data-b="' + f[0] + '" value="' + R1(v) + '" step="' + (kg ? 0.1 : 5) + '" min="0" inputmode="decimal"></label>';
   }).join('');
   baseNote(); baseSrc();
 }
 function baseNote() {
   const g = GB, b = S.base;
-  $('baseNote').textContent = 'Güverte üstü ' + fmt(g.deckZ1, 0) + ' mm, hoverboard gövdesi altı ' + fmt(g.bodyZ0, 0) + ' mm, caster temas noktası y = ' + fmt(g.contactY, 0) + ' mm (pivot ' + fmt(g.pivotY, 0) + '). Taban değişince parçalar bağlı oldukları yüzeyle birlikte taşınır. Hoverboard kütlesi (kılavuz: 13,5 kg) paketi, ana kartı ve iki tekeri içerir; paket ayrı parça olarak konduğu için varsayılan 12,5 kg. Kol+caster: 3,1 kg caster (vekil datasheet) + 0,4 kg kol. Şase kutusu, güverte, kol ve direkler takımın tasarımıdır.';
+  $('baseNote').textContent = I18N.isEn()
+    ? 'Deck top ' + fmt(g.deckZ1, 0) + ' mm, hoverboard shell bottom ' + fmt(g.bodyZ0, 0) + ' mm, caster contact point y = ' + fmt(g.contactY, 0) + ' mm (pivot ' + fmt(g.pivotY, 0) + '). Changing base dimensions moves parts with their attached surfaces. Hoverboard mass (manual: 13.5 kg) includes battery, mainboard, and both wheels; since the pack is placed separately, default is 12.5 kg. Arm+caster: 3.1 kg caster (proxy datasheet) + 0.4 kg arm. Enclosure box, deck, tail arm, and masts are team-designed.'
+    : 'Güverte üstü ' + fmt(g.deckZ1, 0) + ' mm, hoverboard gövdesi altı ' + fmt(g.bodyZ0, 0) + ' mm, caster temas noktası y = ' + fmt(g.contactY, 0) + ' mm (pivot ' + fmt(g.pivotY, 0) + '). Taban değişince parçalar bağlı oldukları yüzeyle birlikte taşınır. Hoverboard kütlesi (kılavuz: 13,5 kg) paketi, ana kartı ve iki tekeri içerir; paket ayrı parça olarak konduğu için varsayılan 12,5 kg. Kol+caster: 3,1 kg caster (vekil datasheet) + 0,4 kg kol. Şase kutusu, güverte, kol ve direkler takımın tasarımıdır.';
   const dh = document.querySelector('#baseForm [data-b="deckH"]'); if (dh && dh !== document.activeElement) dh.value = R1(g.deckZ1);
   const ch = document.querySelector('#baseForm [data-b="ch"]'); if (ch && ch !== document.activeElement) ch.value = R1(b.ch);
 }
@@ -2075,7 +2135,7 @@ function startPlacing(k) {
   placing.k = k; placing.part = p; placing.obj = buildPart(p, true); placing.obj.visible = false; partsG.add(placing.obj);
   placing.obj.traverse((c) => { if (c.isMesh) c.userData.robot = false; });
   document.querySelectorAll('#palette [data-add]').forEach((b) => b.setAttribute('aria-pressed', String(b.getAttribute('data-add') === k)));
-  hint('"' + p.label + '" için robotta bir yüzeye tıkla ya da dokun. Esc iptal eder.');
+  hint(T('"' + I18N.partLabel(p, CBY) + '" için robotta bir yüzeye tıkla ya da dokun. Esc iptal eder.', 'Click or tap a surface on the robot for "' + I18N.partLabel(p, CBY) + '". Esc cancels.'), 0);
 }
 function cancelPlacing() {
   if (placing.obj) { partsG.remove(placing.obj); disposeTree(placing.obj); }
@@ -2092,7 +2152,7 @@ function dropPlacing() {
   afterChange({ rebuild: true, hist: 'now' });
   renderPanel();
   if (matchMedia('(max-width: 900px)').matches) showTab('sel', false);
-  hint('"' + p.label + '" yerleştirildi. Aynı parçadan bir tane daha için paletten yine seç.', 2200);
+  hint(T('"' + I18N.partLabel(p, CBY) + '" yerleştirildi. Aynı parçadan bir tane daha için paletten yine seç.', '"' + I18N.partLabel(p, CBY) + '" placed. Pick again from the palette to add another.'), 2200);
   return k;
 }
 let hintTimer = 0;
@@ -2266,9 +2326,9 @@ document.querySelectorAll('[data-view]').forEach((b) => b.addEventListener('clic
 $('bFit').addEventListener('click', fitView);
 function setDrive(on, quiet) {
   UI.drive = on;
-  $('bDrive').setAttribute('aria-pressed', String(on)); $('bDrive').textContent = on ? 'Sürüşü bitir' : 'Sür';
+  $('bDrive').setAttribute('aria-pressed', String(on)); $('bDrive').textContent = on ? T('Sürüşü bitir', 'End drive') : T('Sür', 'Drive');
   $('bHome').disabled = !on; $('joy').hidden = !on; $('hud').hidden = !on;
-  if (on) { cancelPlacing(); if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); renderer.domElement.focus({ preventScroll: true }); D.v = D.w = D.a = 0; D.blocked = D.hit = ''; if (!quiet) hint(matchMedia('(pointer: coarse)').matches ? 'Sürüş kolunu sürükle: yukarı ileri, yanlar dönüş.' : 'W A S D ya da oklarla sür, Boşluk sert fren. Dokunmatikte sürüş kolunu kullan.', 3500); }
+  if (on) { cancelPlacing(); if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); renderer.domElement.focus({ preventScroll: true }); D.v = D.w = D.a = 0; D.blocked = D.hit = ''; if (!quiet) hint(matchMedia('(pointer: coarse)').matches ? T('Sürüş kolunu sürükle: yukarı ileri, yanlar dönüş.', 'Drag the joystick: up for forward, sides to turn.') : T('W A S D ya da oklarla sür, Boşluk sert fren. Dokunmatikte sürüş kolunu kullan.', 'Drive with W A S D or arrows, Space for hard brake. On touch screens use the joystick.'), 3500); }
   else { D.X = D.Y = D.psi = D.v = D.w = D.a = 0; D.keys.clear(); D.auto = null; D.cmd = null; D.estop = false; D.powerCut = false; if (RT.noPayload || RT.payloadKind) setPayloadRT(false, null); setCasterYaw(0); sun.position.set(-1800, -1400, 4200); sun.target.position.set(0, 0, 0); sun.target.updateMatrixWorld(); }
   poseRobot(); attachGizmo(); updateSelBox(); sensorsDirty = true; refreshSim(true); layoutOverlays();
   if (!on) setView('persp');
@@ -2285,7 +2345,7 @@ function setGizmo(m, force) {
   UI.gizmo = force ? m : UI.gizmo === m ? 'off' : m;
   $('bGizT').setAttribute('aria-pressed', String(UI.gizmo === 'move')); $('bGizR').setAttribute('aria-pressed', String(UI.gizmo === 'rot'));
   attachGizmo(); markDirty();
-  if (UI.gizmo !== 'off' && UI.sel === null && !force) hint('Önce bir parça seç.', 1800);
+  if (UI.gizmo !== 'off' && UI.sel === null && !force) hint(T('Önce bir parça seç.', 'Select a part first.'), 1800);
 }
 $('bGizT').addEventListener('click', () => setGizmo('move'));
 $('bGizR').addEventListener('click', () => setGizmo('rot'));
@@ -2326,7 +2386,7 @@ $('file').addEventListener('change', (e) => {
       if (o && o.app === 'robotour-sandbox') o = from2D(o); else if (o && o.version === 1) migrateV1(o);
       if (!loadModel(o)) throw new Error('biçim');
       UI.sel = null; buildBase(); applyAnchors(); rebuildParts(); renderBase(); renderPanel(); afterChange({ hist: 'now' }); fitView();
-    } catch (x) { alert('Bu dosya geçerli bir yerleşim JSON dosyası değil (3D ya da 2D sandbox dosyası beklenir).'); }
+    } catch (x) { alert(T('Bu dosya geçerli bir yerleşim JSON dosyası değil (3D ya da 2D sandbox dosyası beklenir).', 'This file is not a valid layout JSON (expected 3D sim or 2D sandbox layout).')); }
   };
   r.readAsText(f); e.target.value = '';
 });
@@ -2338,7 +2398,7 @@ $('bPng').addEventListener('click', () => {
   fetch(url).then((r) => r.blob()).then((b) => download(b, 'robot-3d.png'));
 });
 $('bReset').addEventListener('click', () => {
-  if (!confirm('Tüm parçalar ve taban ayarları varsayılan yerleşime döner (Geri al ile dönebilirsin). Devam edilsin mi?')) return;
+  if (!confirm(T('Tüm parçalar ve taban ayarları varsayılan yerleşime döner (Geri al ile dönebilirsin). Devam edilsin mi?', 'All parts and base settings will revert to the default layout (you can Undo). Continue?'))) return;
   if (UI.drive) setDrive(false);
   cancelPlacing(); UI.sel = null; defaults(); buildBase(); applyAnchors(); rebuildParts(); renderBase(); renderPanel(); afterChange({ hist: 'now' }); setView('persp');
 });
@@ -2397,7 +2457,7 @@ function setMode(m, quiet) {
   // Kablolar: the deck is hidden while in this mode so the harness under it is visible (the Güverte setting is kept)
   if (m === 'kablolar' || prev === 'kablolar') { const dk = baseSurfMeshes.find((mm) => mm.name === 'deck'); if (dk) dk.visible = m === 'kablolar' ? false : UI.deck; SELF.dirty = true; sensorsDirty = true; }
   if (matchMedia('(max-width: 900px)').matches) showTab(MODE_TAB[m] === 'oto' && $('pane-oto').hidden ? 'sim' : MODE_TAB[m], false);
-  if (!quiet && prev !== m) { const b = document.querySelector('#modes [data-mode="' + m + '"]'); hint((b ? b.textContent.replace(/⇧\d/, '') : m) + ' modu', 1200); }
+  if (!quiet && prev !== m) { const b = document.querySelector('#modes [data-mode="' + m + '"]'); hint((b ? b.textContent.replace(/⇧\d/, '').trim() : m) + T(' modu', ' mode'), 1200); }
   // new mode: the side column starts at its first panel (else the Ek tests sit far above the old scroll position)
   if (prev !== m) { const col = $('pane-oto') && $('pane-oto').closest('.col'); if (col) col.scrollTop = 0; }
   layoutOverlays(); markDirty(); BUS.emit('mode', { mode: m, prev });
@@ -2635,6 +2695,7 @@ const UIX = {
   setWarn(key, level, text) { if (!text) WARNX.delete(key); else WARNX.set(key, [level === 'bad' ? 'bad' : level === 'ok' ? 'ok' : 'warn', String(text)]); },
   setAttribution(key, html) { if (!html) ATTRX.delete(key); else ATTRX.set(key, String(html)); $('attr').innerHTML = [...ATTRX.values()].join(' · '); $('attr').hidden = !ATTRX.size; },
   note(text) { const f = $('fileNote'); f.hidden = false; f.textContent = (f.textContent ? f.textContent + ' ' : '') + text; },
+  setPanelTitle(id, title) { const h = document.querySelector('#mod-' + id + ' > h2'); if (h) h.textContent = title; },
   hint: (t, ms) => hint(t, ms),
   showTab: (k) => showTab(k, false),
   refresh: () => refreshSim(true),
@@ -2657,7 +2718,7 @@ async function fetchJSON(path) { const r = await fetch(path, { cache: 'no-cache'
 const MOD_ORDER = ['course', 'harness', 'autonomy', 'race'];
 const MODSTAT = {};
 const ctx = {
-  version: 1, THREE, scene, renderer, camera, controls,
+  version: 1, THREE, scene, renderer, camera, controls, i18n: I18N,
   flags: HASH, test: TEST, seed: SEED, rng: rngStream, rngFor, gauss,
   bus: BUS, on: BUS.on, off: BUS.off, emit: BUS.emit,
   clock: CLOCK, robot: ROBOT, ray: RAY, world: WORLD, ui: UIX, store: STORE,
@@ -2685,17 +2746,27 @@ function modesAfterLoad() {
   document.querySelectorAll('#modes [data-need]').forEach((b) => {
     const need = b.dataset.need, st = MODSTAT[need] && MODSTAT[need].status, ok = st === 'ok';
     b.disabled = !ok;
-    if (!ok) b.title = (st === 'file' ? 'Sayfa dosyadan açıldı: bu mod için siteyi açın' : 'Bu mod için ' + need + ' modülü gerekli (' + (st || 'yok') + ')');
+    if (!ok) b.title = (st === 'file' ? T('Sayfa dosyadan açıldı: bu mod için siteyi açın', 'Opened from file:// — serve over HTTP/HTTPS for this mode') : T('Bu mod için ' + need + ' modülü gerekli (' + (st || 'yok') + ')', 'Requires module ' + need + ' (' + (st || 'missing') + ')'));
   });
   const big = $('bOtoBig'), src = $('bOtonom');
   if (big && src) {
     big.disabled = false;
-    const sync = () => { big.textContent = src.textContent; big.classList.toggle('stop', /durdur/i.test(src.textContent)); };
-    big.addEventListener('click', () => { src.click(); sync(); });
-    new MutationObserver(sync).observe(src, { childList: true, characterData: true, subtree: true }); sync();
-  } else if (big) { big.title = 'Yarış modülü yüklenmedi'; $('otoHeroNote').textContent = 'Yarış modülü (sim/race.js) yüklenmedi; otonom test çalışmaz.'; }
-  // yarış başlayınca (panelden ya da araç çubuğundan) Otonom test moduna geç
-  BUS.on('race:event', (e) => { if (e && e.type === 'round_start' && UI.mode !== 'otonom' && UI.mode !== 'ek') setMode('otonom', true); });
+    const sync = () => { big.textContent = src.textContent; big.classList.toggle('stop', /durdur|stop/i.test(src.textContent)); };
+    if (!big.dataset.wired) {
+      big.dataset.wired = '1';
+      big.addEventListener('click', () => { src.click(); sync(); });
+      new MutationObserver(sync).observe(src, { childList: true, characterData: true, subtree: true });
+    }
+    sync();
+  } else if (big) {
+    big.title = T('Yarış modülü yüklenmedi', 'Race module not loaded');
+    $('otoHeroNote').textContent = T('Yarış modülü (sim/race.js) yüklenmedi; otonom test çalışmaz.', 'Race module (sim/race.js) not loaded; autonomous test unavailable.');
+  }
+  if (!modesAfterLoad._wiredBus) {
+    modesAfterLoad._wiredBus = true;
+    // yarış başlayınca (panelden ya da araç çubuğundan) Otonom test moduna geç
+    BUS.on('race:event', (e) => { if (e && e.type === 'round_start' && UI.mode !== 'otonom' && UI.mode !== 'ek') setMode('otonom', true); });
+  }
 }
 
 /* ================= oztest: modül sınaması ================= */
@@ -2763,6 +2834,197 @@ async function ozModules() {
   return O;
 }
 
+/* ================= dil (TR / EN) ================= */
+let fileNoteInfo = null;
+function setTextNodeAfterInput(labelEl, text) {
+  if (!labelEl) return;
+  for (const n of labelEl.childNodes) {
+    if (n.nodeType === 3 && n.nodeValue.trim() !== '') { n.nodeValue = ' ' + text; return; }
+  }
+  labelEl.appendChild(document.createTextNode(' ' + text));
+}
+function setTextNodeBeforeInput(labelEl, text) {
+  if (!labelEl) return;
+  for (const n of labelEl.childNodes) {
+    if (n.nodeType === 3) { n.nodeValue = text; return; }
+  }
+  labelEl.insertBefore(document.createTextNode(text), labelEl.firstChild);
+}
+function renderFileNote() {
+  if (!fileNoteInfo) return;
+  const { proto, nOk, total } = fileNoteInfo;
+  if (proto === 'file:') {
+    $('fileNote').hidden = false;
+    $('fileNote').textContent = nOk < total
+      ? T('Sayfa dosyadan (file://) açıldığı için tarayıcı 3D modelleri yüklemedi (' + nOk + ' / ' + total + '); parçalar basit kutu ve silindirle gösteriliyor. Ölçüler ve hesaplar aynı. 3D modeller, otonom mod ve parkur için siteyi açın (GitHub Pages adresi ya da yerel bir web sunucusu).',
+        'Opened from file:// so the browser could not load 3D models (' + nOk + ' / ' + total + '); parts are shown as simple boxes and cylinders (dimensions and math are unchanged). Serve over HTTP/HTTPS or open the GitHub Pages URL for 3D models, autonomy, and course.')
+      : T('Sayfa dosyadan (file://) açıldı; otonom mod ve parkur için siteyi açın (GitHub Pages adresi ya da yerel bir web sunucusu).',
+        'Opened from file:// — serve over HTTP/HTTPS or open the GitHub Pages URL for autonomous mode and the course.');
+  } else if (nOk < total) {
+    $('fileNote').hidden = false;
+    $('fileNote').textContent = T('3D modellerin bir kısmı yüklenemedi (' + nOk + ' / ' + total + '); eksikler basit biçimle gösteriliyor. Bağlantıyı kontrol edip sayfayı yenileyin.',
+      'Some 3D models could not load (' + nOk + ' / ' + total + '); missing parts use primitive geometry. Check your connection and reload.');
+  }
+}
+function applyStaticLang() {
+  const en = I18N.isEn();
+  document.documentElement.lang = en ? 'en' : 'tr';
+  document.title = en ? '3D Robot Layout & Simulation | Robotour 2027 Dossier' : '3D robot yerleşimi ve simülasyon | Robotour 2027 dosyası';
+  document.querySelectorAll('#langSw [data-lang]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === I18N.getLang())));
+  const sk = document.querySelector('.skip'); if (sk) sk.textContent = en ? 'Skip to content' : 'İçeriğe geç';
+  if ($('brandTitle')) $('brandTitle').textContent = en ? 'Robotour 2027 Dossier' : 'Robotour 2027 dosyası';
+  const nav = $('topNav');
+  if (nav) {
+    nav.setAttribute('aria-label', en ? 'Sections' : 'Bölümler');
+    const nm = { index: [ 'Ana sayfa', 'Home' ], best: [ 'En iyi robot', 'Best robot' ], sandbox: [ 'Sandbox (üstten görünüş)', 'Sandbox (top view)' ], sim3d: [ '3D simülasyon', '3D simulation' ] };
+    nav.querySelectorAll('[data-nav]').forEach((a) => { const v = nm[a.dataset.nav]; if (v) a.textContent = en ? v[1] : v[0]; });
+  }
+  const h1 = document.querySelector('#icerik > h1'); if (h1) h1.textContent = en ? '3D robot layout & simulation' : '3D robot yerleşimi ve simülasyon';
+  const lead = document.querySelector('#icerik > p.lead');
+  if (lead) lead.innerHTML = en
+    ? '<b>Full-scale 3D model of the robot and simulation of Robotour 2026 (Stromovka, Prague, 19 September 2026).</b> Switch views using the mode buttons above the stage: <b>Design</b> for part placement and statics (mass, centre of mass, wheel loads, tip angles); <b>Drive</b> for manual driving on the test course or Stromovka; <b>Autonomous test</b> for a full 2026-rules round (service area, QR entry, loading, unloading, repeat, return, points & penalties); <b>Extra tests</b> for scenarios (crowded park, rain, low sun, poor GNSS, sensor faults, blocked path) and batch runs; <b>Catalog</b> for BOM parts & sensors (price, links, datasheets); <b>Cables</b> for wiring harness routing; <b>Electrical</b> for battery, voltage sag, speed limit, and e-stop chain.'
+    : '<b>Robotun gerçek ölçekli 3D modeli ve Robotour 2026 yarışmasının (Stromovka, Prag, 19 Eylül 2026) benzetimi.</b> Sahnenin üstündeki mod düğmeleriyle geçin: <b>Tasarım</b> parça yerleşimi ve statik hesap (kütle, ağırlık merkezi, teker yükleri, devrilme); <b>Sür</b> klavye ya da sürüş koluyla test parkurunda veya Stromovka\'da elle sürüş; <b>Otonom test</b> 2026 kurallarıyla tam tur (servis alanı, QR girişi, yükleme, boşaltma, tekrar, dönüş, puan ve ceza); <b>Ek testler</b> kalabalık park, yağmur, alçak güneş, kötü GNSS, sensör arızası, yol kapalı gibi senaryolar ve toplu koşu; <b>Katalog</b> tüm malzeme ve sensörler (fiyat, bağlantı, datasheet); <b>Kablolar</b> kablo demetinin robottaki yeri; <b>Elektrik</b> batarya, gerilim düşümü, hız sınırı ve acil stop zinciri.';
+  const lm = document.querySelector('#icerik > details.leadmore');
+  if (lm) {
+    lm.querySelector('summary').textContent = en ? 'What is real vs. estimated? How to use' : 'Ne gerçek, ne tahmin? Nasıl kullanılır?';
+    lm.querySelector('p.lead').innerHTML = en
+      ? '<b>Real data:</b> part dimensions (datasheets or sellers), 2026 rules (v11), 2026 loading & unloading QR coordinates, organisers\' 2026 OSM map, 2026 team scores. <b>Approximate or estimate:</b> path widths, most trees, building heights, service area & competition polygon boundary (digitised from map, ±2 m), visitor & rival behaviour, sensor noise (GNSS, camera lane confidence, lidar in sunlight), battery internal resistance, referee timings. These are marked as estimates in the panels. The autonomous stack simulates onboard software rather than running real ROS nodes (camera lane error uses map geometry + confidence model, not pixels). Results are for preparation and comparison, not a substitute for field testing. In Design mode, pick a part on the left, click a surface on the robot, drag to move, and edit specs on the right. Layout autosaves in this browser.'
+      : '<b>Gerçek veri:</b> parça ölçüleri (datasheet ya da satıcı), 2026 kuralları (v11), 2026 QR yükleme ve boşaltma noktaları, düzenleyicinin 2026 OSM haritası, 2026 takım puanları. <b>Yaklaşık ya da tahmin:</b> yol genişlikleri, ağaçların çoğu, bina yükseklikleri, servis alanı ve yarışma çokgeni sınırı (resimden çıkarıldı, ±2 m), yaya ve rakip robot davranışı, sensör gürültüsü (GNSS, kamera şerit güveni, güneşte lidar), batarya iç direnci, hakem davranışı. Bunlar panellerde "tahmin" diye işaretli. Otonom yığın gerçek robot yazılımı değil, onun benzetimidir: kamera piksel işlemez, şerit hatası haritadan ve bir güven modelinden üretilir. Sonuçlar hazırlık ve karşılaştırma içindir, gerçek saha testinin yerine geçmez. Tasarım modunda soldan parça seç, robotta bir yüzeye tıkla; parçayı sürükleyerek taşı, sağda ölçüleri değiştir. Yerleşim bu tarayıcıda otomatik saklanır.';
+  }
+  const osm = document.querySelector('#icerik > p.lead.osm');
+  if (osm) osm.innerHTML = en
+    ? 'Course map: <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors (ODbL)</a>. Many parameters are estimates and labelled as such in the panels; simulation results do not replace field testing.'
+    : 'Parkur haritası: <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors (ODbL)</a>. Değerlerin çoğu tahmindir ve panellerde öyle işaretlidir; sonuçlar saha testinin yerine geçmez.';
+  const pal = $('pane-pal');
+  if (pal) {
+    pal.setAttribute('aria-label', en ? 'Parts palette' : 'Parça paleti');
+    const h2s = pal.querySelectorAll('.card > h2');
+    if (h2s[0]) h2s[0].textContent = en ? 'Parts palette' : 'Parça paleti';
+    if (h2s[1]) h2s[1].textContent = en ? 'Placed parts' : 'Yerleştirilenler';
+    const pn = pal.querySelector('.card > p.note');
+    if (pn) pn.textContent = en ? 'Click a part, then click a surface on the robot. Parts snap to the deck, box, stacked parts, or side walls. Uncheck "Deck" to place inside the enclosure.' : 'Parçaya tıkla, sonra robotta bir yüzeye tıkla. Parçalar güvertenin, kutunun, birbirinin üstüne ya da yan yüzlere oturur. Kutunun içine koymak için "Güverte" kutusunu kapat.';
+  }
+  const stage = document.querySelector('.stage'); if (stage) stage.setAttribute('aria-label', en ? '3D stage' : '3D sahne');
+  const modesEl = $('modes');
+  if (modesEl) {
+    modesEl.setAttribute('aria-label', en ? 'Mode' : 'Mod');
+    const mlab = modesEl.querySelector('.mlab'); if (mlab) mlab.textContent = en ? 'Mode' : 'Mod';
+    const mTr = {
+      tasarim: ['Tasarım', 'Parça yerleşimi ve statik (Shift+1)'],
+      sur: ['Sür', 'Elle sürüş (Shift+2)'],
+      otonom: ['Otonom test', 'Robotour 2026 kurallarıyla otonom tur (Shift+3)'],
+      ek: ['Ek testler', 'Senaryolar ve toplu koşu (Shift+4)'],
+      katalog: ['Katalog', 'Malzeme ve sensör kataloğu (Shift+5)'],
+      kablolar: ['Kablolar', 'Kablo demeti (Shift+6)'],
+      elektrik: ['Elektrik', 'Batarya ve güç modeli (Shift+7)']
+    };
+    modesEl.querySelectorAll('[data-mode]').forEach((b, idx) => {
+      const m = b.dataset.mode, info = en ? I18N.MODES_EN[m] : null;
+      const txt = info ? info.text : (mTr[m] ? mTr[m][0] : m);
+      const ttl = info ? info.title : (mTr[m] ? mTr[m][1] : '');
+      b.innerHTML = esc(txt) + '<kbd>⇧' + (idx + 1) + '</kbd>';
+      if (!b.disabled) b.title = ttl;
+    });
+  }
+  const tools = document.querySelector('.tools');
+  if (tools) {
+    tools.setAttribute('aria-label', en ? 'Stage tools' : 'Sahne araçları');
+    const grps = tools.querySelectorAll('.grp');
+    if (grps[0]) grps[0].setAttribute('aria-label', en ? 'View' : 'Görünüm');
+    if (grps[1]) grps[1].setAttribute('aria-label', en ? 'Driving' : 'Sürüş');
+    if (grps[2]) grps[2].setAttribute('aria-label', en ? 'Autonomous test' : 'Otonom test');
+    if (grps[3]) grps[3].setAttribute('aria-label', en ? 'Editing' : 'Düzenleme');
+    if (grps[4]) grps[4].setAttribute('aria-label', en ? 'File' : 'Dosya');
+  }
+  const vTr = { ust: ['Üst', 'Kısayol 1'], yan: ['Yan', 'Kısayol 2'], on: ['Ön', 'Kısayol 3'], persp: ['Perspektif', 'Kısayol 4'] };
+  document.querySelectorAll('[data-view]').forEach((b) => {
+    const k = b.dataset.view; b.textContent = en ? (I18N.VIEWS_EN[k] || k) : vTr[k][0];
+    b.title = en ? 'Shortcut ' + (['ust', 'yan', 'on', 'persp'].indexOf(k) + 1) : vTr[k][1];
+  });
+  if ($('bFit')) { $('bFit').textContent = en ? 'Fit' : 'Sığdır'; $('bFit').title = en ? 'Shortcut F' : 'Kısayol F'; }
+  if ($('bDrive')) $('bDrive').textContent = UI.drive ? (en ? 'End drive' : 'Sürüşü bitir') : (en ? 'Drive' : 'Sür');
+  if ($('bHome')) $('bHome').textContent = en ? 'Reset pose' : 'Başa dön';
+  if ($('cFollow')) setTextNodeAfterInput($('cFollow').parentElement, en ? 'Follow' : 'Takip');
+  if ($('bGizT')) { $('bGizT').textContent = en ? 'Move' : 'Serbest taşı'; $('bGizT').title = en ? 'Shortcut T' : 'Kısayol T'; }
+  if ($('bGizR')) { $('bGizR').textContent = en ? 'Rotate' : 'Döndür'; $('bGizR').title = en ? 'Shortcut E' : 'Kısayol E'; }
+  if ($('bUndo')) { $('bUndo').textContent = en ? 'Undo' : 'Geri al'; }
+  if ($('bRedo')) { $('bRedo').textContent = en ? 'Redo' : 'Yinele'; }
+  if ($('cSnap')) setTextNodeAfterInput($('cSnap').parentElement, en ? '10 mm grid' : '10 mm ızgara');
+  if ($('cDeck')) setTextNodeAfterInput($('cDeck').parentElement, en ? 'Deck' : 'Güverte');
+  if ($('cGlass')) setTextNodeAfterInput($('cGlass').parentElement, en ? 'Translucent box' : 'Kutu saydam');
+  if ($('bExport')) $('bExport').textContent = en ? 'Export JSON' : 'JSON indir';
+  if ($('bImport')) $('bImport').textContent = en ? 'Import JSON' : 'JSON yükle';
+  if ($('bReset')) $('bReset').textContent = en ? 'Default layout' : 'Varsayılan yerleşim';
+  if ($('bKeys')) $('bKeys').textContent = en ? 'Shortcuts' : 'Kısayollar';
+  if ($('pipLab')) $('pipLab').textContent = en ? 'Camera feed' : 'Kamera görüntüsü';
+  if ($('joy')) {
+    $('joy').setAttribute('aria-label', en ? 'Joystick: up forward, sides turn' : 'Sürüş kolu: yukarı ileri, yanlar dönüş');
+    const jb = $('joy').querySelector('b'); if (jb) jb.textContent = en ? 'Joystick' : 'Sürüş kolu';
+  }
+  const kp = $('keysPop');
+  if (kp) {
+    kp.querySelector('h2').textContent = en ? 'Shortcuts' : 'Kısayollar';
+    const rows = en ? I18N.KEYS_POP_EN : I18N.KEYS_POP_TR;
+    kp.querySelector('dl').innerHTML = rows.map(([k, d]) => '<dt>' + esc(k) + '</dt><dd>' + esc(d) + '</dd>').join('');
+  }
+  const tabs = document.querySelector('.tabs');
+  if (tabs) {
+    tabs.setAttribute('aria-label', en ? 'Panels' : 'Paneller');
+    const tTr = { pal: 'Parçalar', sel: 'Seçili', sim: 'Sonuç', base: 'Taban', oto: 'Otonom' };
+    tabs.querySelectorAll('[data-tab]').forEach((b) => { const k = b.dataset.tab; b.textContent = en ? (I18N.TABS_EN[k] || k) : (tTr[k] || k); });
+  }
+  const colR = document.querySelector('.col-right'); if (colR) colR.setAttribute('aria-label', en ? 'Settings and results' : 'Ayarlar ve sonuçlar');
+  const pSelH = document.querySelector('#pane-sel > h2'); if (pSelH) pSelH.textContent = en ? 'Selected part' : 'Seçili parça';
+  const pSim = $('pane-sim');
+  if (pSim) {
+    pSim.querySelector('h2').textContent = en ? 'Live statics' : 'Canlı sonuç';
+    const lay = pSim.querySelector('.layers');
+    if (lay) lay.setAttribute('aria-label', en ? 'Show in scene' : 'Sahnede göster');
+    setTextNodeAfterInput($('sCom').parentElement, en ? 'CoM & triangle' : 'KM ve üçgen');
+    setTextNodeAfterInput($('sLidar').parentElement, 'Lidar');
+    setTextNodeAfterInput($('sCam').parentElement, en ? 'Camera cone' : 'Kamera konisi');
+    setTextNodeAfterInput($('sUs').parentElement, 'Sonar');
+    setTextNodeAfterInput($('sPip').parentElement, en ? 'Camera feed' : 'Kamera görüntüsü');
+    const statLabels = en
+      ? ['Total mass', 'Centre of mass (x, y, z)', 'Wheel loads: left / right / caster', 'Tip angle: fwd / rear / left / right', 'Lateral accel limit', 'Max cornering speed', 'Braking limit (forward tip)', 'Grip limit (μ × share)', 'Dimensions: L × W × H', 'Sensors']
+      : ['Toplam kütle', 'Ağırlık merkezi (x, y, z)', 'Teker yükleri: sol / sağ / caster', 'Devrilme açısı: ön / arka / sol / sağ', 'Yanal ivme sınırı', 'Dönüşte en çok hız', 'Fren sınırı (öne devrilme)', 'Tutunma sınırı (μ x pay)', 'Boyut: uzunluk x genişlik x yükseklik', 'Sensörler'];
+    pSim.querySelectorAll('.stats .stat > b').forEach((b, i) => { if (statLabels[i]) b.textContent = statLabels[i]; });
+    const h3 = pSim.querySelector('h3'); if (h3) h3.textContent = en ? 'Calculation settings' : 'Hesap ayarları';
+    const fLabs = en ? ['Turn radius (m)', 'Max speed (m/s)', 'Accel (m/s²)', 'Friction μ'] : ['Dönüş yarıçapı (m)', 'En çok hız (m/s)', 'İvme (m/s²)', 'Sürtünme μ'];
+    pSim.querySelectorAll('.form label').forEach((l, i) => { if (fLabs[i]) setTextNodeBeforeInput(l, fLabs[i]); });
+    const sNote = pSim.querySelector('p.note');
+    if (sNote) sNote.textContent = en
+      ? 'Support triangle: the two drive-wheel contact points and the caster contact point (trailing behind the pivot by the swivel offset). Tip angle is how far the robot can tilt in each direction before the CoM projection leaves the triangle.'
+      : 'Destek üçgeni: iki tahrik tekerinin temas noktası ve caster teker temas noktası (ileri sürüşte pivotun arkasında, ofset kadar). Devrilme açısı, ağırlık merkezinin yere izdüşümü üçgenden çıkana kadar robotun o yöne eğilebileceği açı.';
+  }
+  const hero = $('otoHero');
+  if (hero) {
+    hero.querySelector('h2').textContent = en ? 'Autonomous test' : 'Otonom test';
+    if ($('bOtoBig') && !$('bOtonom')) $('bOtoBig').textContent = en ? 'Start autonomous test' : 'Otonom testi başlat';
+    hero.querySelector('ol').innerHTML = en
+      ? '<li>Robot starts in the service area (Home QR); team enters the loading QR code.</li><li>Robot navigates the OSM map using its own sensors (GNSS, IMU, odometry, lidar, camera, sonar) to the loading zone; referee loads the keg (+5.6 kg, shifts statics).</li><li>Unloading, repeat decision, and return to the service area; scored by 2026 rules, followed by a report card and replay.</li>'
+      : '<li>Robot servis alanında (Home QR noktası) başlar; takım yükleme QR kodunu girer.</li><li>Robot kendi sensörleriyle (GNSS, IMU, odometri, lidar, kamera, sonar) OSM haritasında yükleme noktasına gider, hakem fıçıyı yükler (+5,6 kg, statik değişir).</li><li>Boşaltma, tekrar kararı ve servis alanına dönüş; hakem 2026 kurallarıyla puanlar. Sonunda rapor kartı ve tekrar oynatma.</li>';
+    if ($('bOtonom')) $('otoHeroNote').textContent = en
+      ? 'Round selection, payload category, and settings are in the "Autonomous race" panel below. Visitor, rival robot, and referee behaviour are estimates.'
+      : 'Tur seçimi, kategori ve ayarlar aşağıdaki "Otonom yarış" panelinde. Yaya, rakip robot ve hakem davranışı tahmindir.';
+  }
+  const pBaseS = document.querySelector('#pane-base > details.base > summary');
+  if (pBaseS) pBaseS.textContent = en ? 'Base settings' : 'Taban ayarları';
+  loadStatus();
+  renderFileNote();
+  modesAfterLoad();
+  renderPalette(); renderBase(); renderPanel(); renderList(); scanSensors(); refreshSim(true); refreshGroundLabels();
+}
+$('langSw').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-lang]');
+  if (!b) return;
+  I18N.setLang(b.dataset.lang, { persist: !TEST, force: true });
+});
+I18N.onLang((lang) => {
+  applyStaticLang();
+  BUS.emit('lang', { lang });
+});
+
 /* ================= başlat ================= */
 let loaded = false;
 if (!HASH.has('temiz')) {
@@ -2782,7 +3044,7 @@ $('cSnap').checked = UI.snap; $('cDeck').checked = UI.deck; $('cGlass').checked 
 $('sCom').checked = UI.show.com; $('sLidar').checked = UI.show.lidar; $('sCam').checked = UI.show.cam; $('sUs').checked = UI.show.us; $('sPip').checked = UI.show.pip;
 $('iTurnR').value = UI.turnR; $('iVmax').value = UI.vmax; $('iAcc').value = UI.acc; $('iMu').value = UI.mu;
 buildBase(); applyAnchors(); rebuildParts();
-renderPalette(); renderBase(); renderPanel(); renderList();
+applyStaticLang();
 resize();
 poseRobot(); scanSensors(); refreshSim();
 commit();
@@ -2797,14 +3059,9 @@ GLB_IDS.forEach((id) => { if (!GLB[id] || GLB[id].status === 'load') GLB[id] = {
 glbDone = glbTotal; loadStatus();
 {
   const nOk = GLB_IDS.filter((id) => GLB[id].status === 'glb').length;
-  if (location.protocol === 'file:') {
-    $('fileNote').hidden = false;
-    $('fileNote').textContent = nOk < GLB_IDS.length
-      ? 'Sayfa dosyadan (file://) açıldığı için tarayıcı 3D modelleri yüklemedi (' + nOk + ' / ' + GLB_IDS.length + '); parçalar basit kutu ve silindirle gösteriliyor. Ölçüler ve hesaplar aynı. 3D modeller, otonom mod ve parkur için siteyi açın (GitHub Pages adresi ya da yerel bir web sunucusu).'
-      : 'Sayfa dosyadan (file://) açıldı; otonom mod ve parkur için siteyi açın (GitHub Pages adresi ya da yerel bir web sunucusu).';
-  } else if (nOk < GLB_IDS.length) {
-    $('fileNote').hidden = false;
-    $('fileNote').textContent = '3D modellerin bir kısmı yüklenemedi (' + nOk + ' / ' + GLB_IDS.length + '); eksikler basit biçimle gösteriliyor. Bağlantıyı kontrol edip sayfayı yenileyin.';
+  if (location.protocol === 'file:' || nOk < GLB_IDS.length) {
+    fileNoteInfo = { proto: location.protocol, nOk, total: GLB_IDS.length };
+    renderFileNote();
   }
 }
 if (!placing.part && !drag) { buildBase(); applyAnchors(); rebuildParts(); poseRobot(); renderBase(); renderPanel(); sensorsDirty = true; refreshSim(true); markDirty(); }

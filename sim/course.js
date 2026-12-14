@@ -238,76 +238,112 @@ export async function init(ctx) {
   ctx.on('drive', ({ on }) => { if (!on) { chase = null; syncButtons(); ctx.ui.setHud('course', null); ctx.ui.setWarn('course', null, null); } });
 
   /* ---- UI ---- */
-  const ui = ctx.ui, esc = ui.esc || ((s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])));
+  const ui = ctx.ui, i18n = ctx.i18n, esc = ui.esc || ((s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])));
   const fmt = ui.fmt || ((v, d) => (+v).toFixed(d).replace('.', ','));
+  const en = () => !!(i18n && i18n.isEn());
+  const trEn = (tr, enTxt) => (en() ? enTxt : tr);
+  const surfTxt = (k) => (en() && i18n.COURSE_SURF_EN[k]) || SURF_TR[k] || k;
+  const kindTxt = (k) => (en() && i18n.COURSE_KIND_EN[k]) || KIND_TR[k] || k;
+  const canopyTxt = (k) => (en() && i18n.COURSE_CANOPY_EN[k]) || CANOPY_TR[k] || k;
+  const trafficTxt = (k) => (en() && i18n.COURSE_TRAFFIC_EN[k]) || TRAFFIC_TR[k] || k;
+  const camTxt = (k) => (en() && i18n.COURSE_CAMERAS_EN[k]) || CAMERAS[k] || k;
+  const rdTxt = (r) => (i18n ? i18n.roundLabel(r.id, r.label) : r.label);
   ui.setAttribution('osm', ATTRIBUTION);
   injectCss();
-  const bTool = ui.addButton('Parkur', () => (active ? deactivate() : activate()), { id: 'bParkur', title: 'Stromovka 2026 parkurunu aç ya da kapat' });
+  const bTool = ui.addButton(trEn('Parkur', 'Course'), () => (active ? deactivate() : activate()), { id: 'bParkur', title: trEn('Stromovka 2026 parkurunu aç ya da kapat', 'Toggle Stromovka 2026 course') });
   bTool.setAttribute('aria-pressed', 'false');
-  const body = ui.addPanel({ id: 'course', title: 'Parkur: Stromovka 2026', col: 'right' });
+  const body = ui.addPanel({ id: 'course', title: trEn('Parkur: Stromovka 2026', 'Course: Stromovka 2026'), col: 'right' });
   body.classList.add('m-course-panel');
-  body.innerHTML =
-    '<div class="m-course-row">' +
-      '<button type="button" class="tb pri" data-act="toggle" aria-pressed="false">Parkuru aç</button>' +
-      '<button type="button" class="tb" data-act="start">Robotu başlangıca koy</button>' +
-    '</div>' +
-    '<div class="m-course-row" role="group" aria-label="Kamera">' +
-      Object.entries(CAMERAS).map(([k, l]) => '<button type="button" class="tb" data-cam="' + k + '" aria-pressed="false">' + l + '</button>').join('') +
-    '</div>' +
-    '<label class="m-course-field">Hedef bölgeleri <select data-act="round" aria-label="Gösterilecek tur">' +
-      '<option value="">Tüm turlar</option>' + M.rounds.map((r) => '<option value="' + esc(r.id) + '">' + esc(r.label) + '</option>').join('') +
-    '</select></label>' +
-    '<div class="m-course-row m-course-checks">' +
-      '<label><input type="checkbox" data-layer="polygon" checked> Yarışma alanı sınırı</label>' +
-      '<label><input type="checkbox" data-layer="service" checked> Servis alanı</label>' +
-      '<label><input type="checkbox" data-layer="zones" checked> Hedef çemberleri</label>' +
-    '</div>' +
-    '<div class="m-course-read" data-read aria-live="off">Parkur kapalı.</div>' +
-    '<details class="m-course-legend"><summary>Veri: gerçek, türetilmiş, tahmin</summary>' +
-      '<p><b>Gerçek:</b> düzenleyicilerin 2026 haritasındaki yollar ve yüzeyleri, başlangıç (Home) ve 10 QR noktası (robotika.cz, 17 Eylül 2026), OSM alanları, bank, lamba, çöp kutusu, bina tabanları.</p>' +
-      '<p><b>Türetilmiş:</b> yarışma alanı sınırı (resimden sayısallaştırıldı, ±2 m), servis alanı (Istrobotics bekleme noktalarından), ağaç sıralarındaki ' + M.est.trees.derived + ' ağaç.</p>' +
-      '<p><b>Tahmin:</b> yol genişlikleri (yalnız merdivenlerde etiket var), ağaçların çoğu (' + M.trees.length + ' ağacın ' + M.est.trees.osm + ' tanesi OSM\'den, ' + M.est.trees.derived + ' tanesi türetilmiş), bina yükseklikleri, mobilya ölçüleri, servis çadırı, QR panoları ve işaret bayrakları (sahada böyle bir pano belgelenmedi), gölet derinliği, restoran masaları.</p>' +
-      '<p>Sınır çizgisi, servis alanı ve hedef çemberleri sahada boyalı değildir; yalnız görselleştirmedir. Hedef yarıçapı 10 m (Robotour kuralları v11, veride goal_radius_m).</p>' +
-    '</details>';
   const $ = (sel) => body.querySelector(sel);
-  const readEl = $('[data-read]');
+  function renderCoursePanel() {
+    body.innerHTML =
+      '<div class="m-course-row">' +
+        '<button type="button" class="tb pri" data-act="toggle" aria-pressed="false">' + trEn('Parkuru aç', 'Open course') + '</button>' +
+        '<button type="button" class="tb" data-act="start">' + trEn('Robotu başlangıca koy', 'Place robot at start') + '</button>' +
+      '</div>' +
+      '<div class="m-course-row" role="group" aria-label="' + trEn('Kamera', 'Camera') + '">' +
+        Object.keys(CAMERAS).map((k) => '<button type="button" class="tb" data-cam="' + k + '" aria-pressed="false">' + esc(camTxt(k)) + '</button>').join('') +
+      '</div>' +
+      '<label class="m-course-field">' + trEn('Hedef bölgeleri', 'Goal zones') + ' <select data-act="round" aria-label="' + trEn('Gösterilecek tur', 'Round to display') + '">' +
+        '<option value="">' + trEn('Tüm turlar', 'All rounds') + '</option>' + M.rounds.map((r) => '<option value="' + esc(r.id) + '">' + esc(rdTxt(r)) + '</option>').join('') +
+      '</select></label>' +
+      '<div class="m-course-row m-course-checks">' +
+        '<label><input type="checkbox" data-layer="polygon"' + (layerOn.polygon ? ' checked' : '') + '> ' + trEn('Yarışma alanı sınırı', 'Competition boundary') + '</label>' +
+        '<label><input type="checkbox" data-layer="service"' + (layerOn.service ? ' checked' : '') + '> ' + trEn('Servis alanı', 'Service area') + '</label>' +
+        '<label><input type="checkbox" data-layer="zones"' + (layerOn.zones ? ' checked' : '') + '> ' + trEn('Hedef çemberleri', 'Goal circles') + '</label>' +
+      '</div>' +
+      '<div class="m-course-read" data-read aria-live="off">' + trEn('Parkur kapalı.', 'Course closed.') + '</div>' +
+      '<details class="m-course-legend"><summary>' + trEn('Veri: gerçek, türetilmiş, tahmin', 'Data: real, derived, estimated') + '</summary>' +
+        (en()
+          ? '<p><b>Real:</b> paths and surfaces from the organisers\' 2026 map, start (Home) and all 10 QR coordinates (robotika.cz, 17 Sep 2026), OSM areas, benches, lamps, trash bins, building footprints.</p>' +
+            '<p><b>Derived:</b> competition polygon boundary (digitised from map, ±2 m), service area (from Istrobotics waiting spots), ' + M.est.trees.derived + ' trees along mapped rows.</p>' +
+            '<p><b>Estimated:</b> path widths (only steps carry tags), most trees (' + M.est.trees.osm + ' from OSM and ' + M.est.trees.derived + ' derived out of ' + M.trees.length + ' total), building heights, furniture dims, service tent, QR stands & flags (no physical boards documented), pond depth, restaurant tables.</p>' +
+            '<p>Boundary lines, service area, and goal circles are not painted on the real ground (visual aids only). Goal radius 10 m (Robotour rules v11, goal_radius_m).</p>'
+          : '<p><b>Gerçek:</b> düzenleyicilerin 2026 haritasındaki yollar ve yüzeyleri, başlangıç (Home) ve 10 QR noktası (robotika.cz, 17 Eylül 2026), OSM alanları, bank, lamba, çöp kutusu, bina tabanları.</p>' +
+            '<p><b>Türetilmiş:</b> yarışma alanı sınırı (resimden sayısallaştırıldı, ±2 m), servis alanı (Istrobotics bekleme noktalarından), ağaç sıralarındaki ' + M.est.trees.derived + ' ağaç.</p>' +
+            '<p><b>Tahmin:</b> yol genişlikleri (yalnız merdivenlerde etiket var), ağaçların çoğu (' + M.trees.length + ' ağacın ' + M.est.trees.osm + ' tanesi OSM\'den, ' + M.est.trees.derived + ' tanesi türetilmiş), bina yükseklikleri, mobilya ölçüleri, servis çadırı, QR panoları ve işaret bayrakları (sahada böyle bir pano belgelenmedi), gölet derinliği, restoran masaları.</p>' +
+            '<p>Sınır çizgisi, servis alanı ve hedef çemberleri sahada boyalı değildir; yalnız görselleştirmedir. Hedef yarıçapı 10 m (Robotour kuralları v11, veride goal_radius_m).</p>') +
+      '</details>';
+    const sel = $('[data-act="round"]'); if (sel) sel.value = zoneRound || '';
+    syncButtons();
+    if (active) updateReadout();
+  }
+  renderCoursePanel();
+  let readEl = $('[data-read]');
   body.addEventListener('click', (e) => {
     const b = e.target.closest('button'); if (!b) return;
     if (b.dataset.act === 'toggle') active ? deactivate() : activate();
     else if (b.dataset.act === 'start') { activate(); const s = startPose(zoneRound || '1'); ctx.robot.setPose(s.x, s.y, s.yaw); if (!chase) setCamera('takip'); }
     else if (b.dataset.cam) { if (!active) activate(); if (b.dataset.cam !== 'harita' && !ctx.isDriving()) { const s = startPose(zoneRound || '1'); ctx.robot.setPose(s.x, s.y, s.yaw); } setCamera(b.dataset.cam); }
   });
-  $('[data-act="round"]').addEventListener('change', (e) => showRound(e.target.value || null));
-  body.querySelectorAll('[data-layer]').forEach((cb) => cb.addEventListener('change', () => { layerOn[cb.dataset.layer] = cb.checked; if (vis) vis.setLayer(cb.dataset.layer, cb.checked); ctx.markDirty(); }));
+  body.addEventListener('change', (e) => {
+    const t = e.target;
+    if (t.dataset.act === 'round') showRound(t.value || null);
+    else if (t.dataset.layer) { layerOn[t.dataset.layer] = t.checked; if (vis) vis.setLayer(t.dataset.layer, t.checked); ctx.markDirty(); }
+  });
   function syncButtons() {
     bTool.setAttribute('aria-pressed', String(active));
-    const t = $('[data-act="toggle"]'); t.textContent = active ? 'Parkuru kapat' : 'Parkuru aç'; t.setAttribute('aria-pressed', String(active));
+    const t = $('[data-act="toggle"]'); if (t) { t.textContent = active ? trEn('Parkuru kapat', 'Close course') : trEn('Parkuru aç', 'Open course'); t.setAttribute('aria-pressed', String(active)); }
     body.querySelectorAll('[data-cam]').forEach((b) => b.setAttribute('aria-pressed', String(active && (chase ? b.dataset.cam === chase : false))));
   }
   function showRound(rid) {
     zoneRound = rid == null || rid === '' ? null : String(rid);
     if (vis) vis.showRound(zoneRound);
-    const sel = $('[data-act="round"]'); if (sel.value !== (zoneRound || '')) sel.value = zoneRound || '';
+    const sel = $('[data-act="round"]'); if (sel && sel.value !== (zoneRound || '')) sel.value = zoneRound || '';
     ctx.markDirty();
     return zoneRound;
   }
   const PQ = {};
   function updateReadout() {
+    readEl = $('[data-read]');
+    if (!readEl) return;
     const P = ctx.robot.pose(), q = M.pathQuery(P.x, P.y, PQ), s = M.surfaceAt(P.x, P.y);
-    if (!q || !s) { readEl.textContent = 'Robot parkur verisinin dışında.'; return; }
+    if (!q || !s) { readEl.textContent = trEn('Robot parkur verisinin dışında.', 'Robot is outside course map data.'); return; }
     const inPoly = M.insidePolygon(P.x, P.y), dEdge = M.distToPolygonEdge(P.x, P.y), can = M.canopyAt(P.x, P.y), tr = M.trafficKindAt(P.x, P.y);
-    const onTxt = q.onPath ? (q.plaza ? 'meydan' : 'yolda, kenara ' + fmt(Math.max(0, q.edge_mm) / 1000, 1) + ' m') : 'yol dışı, yola ' + fmt(Math.max(0, -q.edge_mm) / 1000, 1) + ' m';
-    const html =
-      '<div><b>Zemin:</b> ' + esc(SURF_TR[s.kind] || s.kind) + ' · μ ' + fmt(s.mu, 2) + ', yuvarlanma ' + fmt(s.crr, 3) + (s.wet ? ' (ıslak)' : '') + ' <span class="m-course-est">tahmin</span></div>' +
-      '<div><b>Yol:</b> ' + esc(onTxt) + (q.way ? ' · ' + esc(KIND_TR[q.way.kind] || q.way.kind) + ', genişlik ' + fmt(q.way.width_m, 1) + ' m' + (q.way.width_src === 'tag' ? '' : ' <span class="m-course-est">tahmin</span>') : '') + '</div>' +
-      '<div><b>Alan sınırı:</b> ' + (inPoly ? 'içeride, kenara ' : 'DIŞARIDA, ') + fmt(dEdge / 1000, 1) + ' m <span class="m-course-est">±2 m</span>' + (M.inServiceArea(P.x, P.y) ? ' · servis alanında' : '') + '</div>' +
-      '<div><b>Ağaç örtüsü:</b> ' + esc(CANOPY_TR[can] || can) + ' · <b>GNSS sınıfı:</b> ' + esc(CANOPY_TR[M.gnssClassAt(P.x, P.y)] || '-') + ' · <b>yaya yoğunluğu sınıfı:</b> ' + esc(TRAFFIC_TR[tr] || tr) + '</div>';
-    readEl.innerHTML = active ? html : 'Parkur kapalı.';
+    const onTxt = q.onPath
+      ? (q.plaza ? trEn('meydan', 'plaza') : trEn('yolda, kenara ', 'on path, edge ') + fmt(Math.max(0, q.edge_mm) / 1000, 1) + ' m')
+      : trEn('yol dışı, yola ', 'off path, ') + fmt(Math.max(0, -q.edge_mm) / 1000, 1) + trEn(' m', ' m to path');
+    const html = en()
+      ? '<div><b>Surface:</b> ' + esc(surfTxt(s.kind)) + ' · μ ' + fmt(s.mu, 2) + ', rolling ' + fmt(s.crr, 3) + (s.wet ? ' (wet)' : '') + ' <span class="m-course-est">est.</span></div>' +
+        '<div><b>Path:</b> ' + esc(onTxt) + (q.way ? ' · ' + esc(kindTxt(q.way.kind)) + ', width ' + fmt(q.way.width_m, 1) + ' m' + (q.way.width_src === 'tag' ? '' : ' <span class="m-course-est">est.</span>') : '') + '</div>' +
+        '<div><b>Polygon:</b> ' + (inPoly ? 'inside, edge ' : 'OUTSIDE, ') + fmt(dEdge / 1000, 1) + ' m <span class="m-course-est">±2 m</span>' + (M.inServiceArea(P.x, P.y) ? ' · in service area' : '') + '</div>' +
+        '<div><b>Tree canopy:</b> ' + esc(canopyTxt(can)) + ' · <b>GNSS class:</b> ' + esc(canopyTxt(M.gnssClassAt(P.x, P.y)) || '-') + ' · <b>ped. density class:</b> ' + esc(trafficTxt(tr)) + '</div>'
+      : '<div><b>Zemin:</b> ' + esc(SURF_TR[s.kind] || s.kind) + ' · μ ' + fmt(s.mu, 2) + ', yuvarlanma ' + fmt(s.crr, 3) + (s.wet ? ' (ıslak)' : '') + ' <span class="m-course-est">tahmin</span></div>' +
+        '<div><b>Yol:</b> ' + esc(onTxt) + (q.way ? ' · ' + esc(KIND_TR[q.way.kind] || q.way.kind) + ', genişlik ' + fmt(q.way.width_m, 1) + ' m' + (q.way.width_src === 'tag' ? '' : ' <span class="m-course-est">tahmin</span>') : '') + '</div>' +
+        '<div><b>Alan sınırı:</b> ' + (inPoly ? 'içeride, kenara ' : 'DIŞARIDA, ') + fmt(dEdge / 1000, 1) + ' m <span class="m-course-est">±2 m</span>' + (M.inServiceArea(P.x, P.y) ? ' · servis alanında' : '') + '</div>' +
+        '<div><b>Ağaç örtüsü:</b> ' + esc(CANOPY_TR[can] || can) + ' · <b>GNSS sınıfı:</b> ' + esc(CANOPY_TR[M.gnssClassAt(P.x, P.y)] || '-') + ' · <b>yaya yoğunluğu sınıfı:</b> ' + esc(TRAFFIC_TR[tr] || tr) + '</div>';
+    readEl.innerHTML = active ? html : trEn('Parkur kapalı.', 'Course closed.');
     if (active && ctx.isDriving()) {
-      ui.setHud('course', esc(SURF_TR[s.kind] || s.kind) + ' · ' + esc(onTxt) + ' · ' + esc(CANOPY_TR[can] || can));
-      ui.setWarn('course', !inPoly ? 'bad' : !q.onPath ? 'warn' : null, !inPoly ? 'Robot yarışma alanının dışında (türetilmiş sınır)' : !q.onPath ? 'Robot yol dışında' : null);
+      ui.setHud('course', esc(surfTxt(s.kind)) + ' · ' + esc(onTxt) + ' · ' + esc(canopyTxt(can)));
+      ui.setWarn('course', !inPoly ? 'bad' : !q.onPath ? 'warn' : null, !inPoly ? trEn('Robot yarışma alanının dışında (türetilmiş sınır)', 'Robot outside competition polygon (derived boundary)') : !q.onPath ? trEn('Robot yol dışında', 'Robot off path') : null);
     }
   }
+  ctx.on('lang', () => {
+    bTool.textContent = trEn('Parkur', 'Course');
+    bTool.title = trEn('Stromovka 2026 parkurunu aç ya da kapat', 'Toggle Stromovka 2026 course');
+    if (ui.setPanelTitle) ui.setPanelTitle('course', trEn('Parkur: Stromovka 2026', 'Course: Stromovka 2026'));
+    renderCoursePanel();
+  });
 
   /* ---- api ---- */
   const frame = {

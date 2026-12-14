@@ -47,7 +47,10 @@ const STOP_TR = {
   yol_kapali: 'yol kapalı', yukleme_yok: 'yükleme yapılmadı', estop: 'acil stop', drive_off: 'sürüş kapatıldı', kullanici: 'kullanıcı durdurdu',
   restart: 'yeniden başlatıldı', stopped: 'durduruldu', team_intervention: 'takım müdahalesi', bitti: 'bitti'
 };
-const stopTr = (r) => STOP_TR[r] || String(r || '').replace(/_/g, ' ');
+const stopTr = (r, i18n) => {
+  if (i18n && i18n.isEn()) return i18n.STOP_EN[r] || String(r || '').replace(/_/g, ' ');
+  return STOP_TR[r] || String(r || '').replace(/_/g, ' ');
+};
 
 class Autonomy {
   constructor(ctx, realism, err) {
@@ -227,6 +230,15 @@ class Autonomy {
     const dirty = () => { if (this.sensors) this.sensors.selfMaskDirty = true; if (this.stack) { const g = this.robotGeom(); this.stack.robot.foot = g.foot; this.stack.robot.track_m = g.track_m; this.stack.cfg(); } };
     ctx.on('layout', dirty); ctx.on('base', dirty); ctx.on('payload', () => { if (this.sensors) this.sensors.selfMaskDirty = true; });
     ctx.on('report', () => { if (this.viz && (this.running || this.vizDirty)) this.safe(() => this.drawViz()); });
+    ctx.on('lang', () => {
+      if (this.panel) {
+        const i18n = ctx.i18n, en = !!(i18n && i18n.isEn());
+        if (ctx.ui && ctx.ui.setPanelTitle) ctx.ui.setPanelTitle('autonomy', en ? 'Autonomous stack (Jetson simulation)' : 'Otonom yığın (Jetson benzetimi)');
+        this.renderUI();
+        this.updateDom();
+        if (this.viz && this.stack) this.drawViz();
+      }
+    });
   }
 
   hideViz() { if (this.viz && !this.running) { this.viz.setVisible(false); this.ctx.markDirty && this.ctx.markDirty(); } }
@@ -367,16 +379,20 @@ class Autonomy {
   drawViz() {
     if (!this.viz || !this.stack) return;
     this.vizDirty = false;
+    const i18n = this.ctx.i18n, en = !!(i18n && i18n.isEn());
     const p = this.ctx.robot.pose(), z0 = this.ctx.world.terrain ? this.ctx.world.terrain(p.x, p.y) : 0;
     const st = this.stack, bad = st.mode === 'stopped' && st.beh === 'vazgecti';
-    const label = (st.mode === 'fault' ? '⚠ ' : '') + (BEH_TR[st.beh] || st.beh) + (st.goalKey && st.route && st.mode !== 'stopped' ? ' → ' + { L: 'yükleme', U: 'boşaltma', S: 'servis' }[st.goalKey] : '');
+    const bTxt = en ? (i18n.BEH_EN[st.beh] || st.beh) : (BEH_TR[st.beh] || st.beh);
+    const gMap = en ? i18n.GOAL_EN : { L: 'yükleme', U: 'boşaltma', S: 'servis' };
+    const label = (st.mode === 'fault' ? '⚠ ' : '') + bTxt + (st.goalKey && st.route && st.mode !== 'stopped' ? ' → ' + (gMap[st.goalKey] || st.goalKey) : '');
     this.viz.update({ truth: p, z0, stack: st, sensors: this.sensors, label, labelColor: bad ? '#ff8f8f' : st.mode === 'fault' ? '#ffd27a' : '#ffffff' });
     this.ctx.markDirty();
   }
 
   /* -------------------------------- UI ------------------------------ */
   buildUI() {
-    const ctx = this.ctx, ui = ctx.ui, esc = ui.esc || ((s) => String(s));
+    const ctx = this.ctx, ui = ctx.ui, i18n = ctx.i18n;
+    const en = () => !!(i18n && i18n.isEn());
     if (!document.getElementById('sim-autonomy-css')) {
       const st = document.createElement('style'); st.id = 'sim-autonomy-css';
       st.textContent = `
@@ -396,23 +412,40 @@ class Autonomy {
 .m-autonomy-note{font-size:.74rem;color:#5b6677;margin:6px 0 0}`;
       document.head.appendChild(st);
     }
-    const body = ui.addPanel({ id: 'autonomy', title: 'Otonom yığın (Jetson benzetimi)', col: 'right' });
+    this.vizChecks = { est: true, gnss: true, route: true, lidar: true, lane: true, label: true };
+    const body = ui.addPanel({ id: 'autonomy', title: en() ? 'Autonomous stack (Jetson simulation)' : 'Otonom yığın (Jetson benzetimi)', col: 'right' });
     this.panel = body;
+    if (ctx.THREE && ctx.scene && !this.viz) this.viz = new Viz(ctx);
+    this.renderUI();
+  }
+
+  renderUI() {
+    const ctx = this.ctx, i18n = ctx.i18n, body = this.panel;
+    if (!body) return;
+    const en = !!(i18n && i18n.isEn());
+    const trEn = (tr, enTxt) => (en ? enTxt : tr);
+    const openGroups = new Set([...body.querySelectorAll('.m-autonomy-det[open]')].map((d) => d.dataset.g));
     body.innerHTML = '';
     const dl = document.createElement('dl'); dl.className = 'm-autonomy-grid'; body.appendChild(dl);
     this.dom = {};
-    for (const [k, lab] of [['mode', 'Durum'], ['beh', 'Davranış'], ['goal', 'Hedef'], ['err', 'Konum hatası (gerçek)'], ['sd', 'Konum belirsizliği'], ['gnss', 'GNSS'], ['lane', 'Kamera şerit'], ['obs', 'Engel']]) {
+    const fields = en
+      ? [['mode', 'State'], ['beh', 'Behaviour'], ['goal', 'Goal'], ['err', 'Pose error (true)'], ['sd', 'Pose uncertainty'], ['gnss', 'GNSS'], ['lane', 'Camera lane'], ['obs', 'Obstacle']]
+      : [['mode', 'Durum'], ['beh', 'Davranış'], ['goal', 'Hedef'], ['err', 'Konum hatası (gerçek)'], ['sd', 'Konum belirsizliği'], ['gnss', 'GNSS'], ['lane', 'Kamera şerit'], ['obs', 'Engel']];
+    for (const [k, lab] of fields) {
       const dt = document.createElement('dt'); dt.textContent = lab; const dd = document.createElement('dd'); dd.textContent = '–'; dl.append(dt, dd); this.dom[k] = dd;
     }
     const row = document.createElement('div'); row.className = 'm-autonomy-row'; body.appendChild(row);
     const btn = (label, fn, cls, aria) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'tb' + (cls ? ' ' + cls : ''); b.textContent = label; if (aria) b.setAttribute('aria-label', aria); b.addEventListener('click', fn); row.appendChild(b); return b; };
-    this.bSolo = btn('Hakemsiz dene (tur 1)', () => this.start({ round: '1', standalone: true }), 'pri', 'Yığını hakem modülü olmadan dene');
-    btn('Durdur', () => this.stopRun('kullanici'), 'dng', 'Otonom yığını durdur');
+    this.bSolo = btn(trEn('Hakemsiz dene (tur 1)', 'Run without referee (R1)'), () => this.start({ round: '1', standalone: true }), 'pri', trEn('Yığını hakem modülü olmadan dene', 'Run stack without referee module'));
+    btn(trEn('Durdur', 'Stop'), () => this.stopRun('kullanici'), 'dng', trEn('Otonom yığını durdur', 'Stop autonomous stack'));
     // legend + visual toggles
     const leg = document.createElement('div'); leg.className = 'm-autonomy-leg'; body.appendChild(leg);
-    for (const [k, col, lab] of [['est', '#2f6fd6', 'tahmini konum'], ['gnss', '#ff5a00', 'GNSS ham'], ['route', '#f5c518', 'rota + ileri bakış'], ['lidar', '#19d3e6', 'lidar (tahmin çerçevesi)'], ['lane', '#2bd46a', 'şerit algısı'], ['label', '#1d2a3a', 'davranış etiketi']]) {
-      const l = document.createElement('label'); const c = document.createElement('input'); c.type = 'checkbox'; c.checked = true;
-      c.setAttribute('aria-label', lab); c.addEventListener('change', () => { if (this.viz) { this.viz.toggle(k, c.checked); this.vizDirty = true; } });
+    const legItems = en
+      ? [['est', '#2f6fd6', 'estimated pose'], ['gnss', '#ff5a00', 'raw GNSS'], ['route', '#f5c518', 'route + lookahead'], ['lidar', '#19d3e6', 'lidar (est. frame)'], ['lane', '#2bd46a', 'lane perception'], ['label', '#1d2a3a', 'behaviour label']]
+      : [['est', '#2f6fd6', 'tahmini konum'], ['gnss', '#ff5a00', 'GNSS ham'], ['route', '#f5c518', 'rota + ileri bakış'], ['lidar', '#19d3e6', 'lidar (tahmin çerçevesi)'], ['lane', '#2bd46a', 'şerit algısı'], ['label', '#1d2a3a', 'davranış etiketi']];
+    for (const [k, col, lab] of legItems) {
+      const l = document.createElement('label'); const c = document.createElement('input'); c.type = 'checkbox'; c.checked = this.vizChecks[k] !== false;
+      c.setAttribute('aria-label', lab); c.addEventListener('change', () => { this.vizChecks[k] = c.checked; if (this.viz) { this.viz.toggle(k, c.checked); this.vizDirty = true; } });
       const sw = document.createElement('span'); sw.className = 'm-autonomy-sw'; sw.style.background = col;
       l.append(c, sw, document.createTextNode(lab)); leg.appendChild(l);
     }
@@ -420,18 +453,26 @@ class Autonomy {
     const groups = {};
     for (const d of this.P.describe()) {
       if (!groups[d.g]) {
-        const det = document.createElement('details'); det.className = 'm-autonomy-det';
-        const sm = document.createElement('summary'); sm.textContent = PARAM_GROUPS[d.g] || d.g; det.appendChild(sm); body.appendChild(det); groups[d.g] = det;
+        const det = document.createElement('details'); det.className = 'm-autonomy-det'; det.dataset.g = d.g;
+        if (openGroups.has(d.g)) det.open = true;
+        const sm = document.createElement('summary'); sm.textContent = (en && i18n.PARAM_GROUPS_EN[d.g]) || PARAM_GROUPS[d.g] || d.g; det.appendChild(sm); body.appendChild(det); groups[d.g] = det;
       }
       const f = document.createElement('label'); f.className = 'm-autonomy-f';
-      const name = document.createElement('span'); name.textContent = d.label + (d.unit ? ' (' + d.unit + ')' : '');
-      if (d.basis === 'estimate') { const e = document.createElement('span'); e.className = 'm-autonomy-est'; e.textContent = 'tahmin'; name.appendChild(e); }
+      const lbl = (en && i18n.PARAM_LABEL_EN[d.path]) || d.label;
+      const unitTxt = en && d.unit === '°/dk' ? '°/min' : en && d.unit === '/kare' ? '/frame' : d.unit;
+      const name = document.createElement('span'); name.textContent = lbl + (unitTxt ? ' (' + unitTxt + ')' : '');
+      if (d.basis === 'estimate') { const e = document.createElement('span'); e.className = 'm-autonomy-est'; e.textContent = trEn('tahmin', 'est.'); name.appendChild(e); }
       else if (d.basis) { const e = document.createElement('span'); e.className = 'm-autonomy-est'; e.style.color = '#3b6b3b'; e.textContent = d.basis; name.appendChild(e); }
       let inp;
       if (d.kind === 'bool') { inp = document.createElement('input'); inp.type = 'checkbox'; inp.checked = !!d.value; }
-      else if (d.kind === 'enum') { inp = document.createElement('select'); for (const [v, t] of d.options) { const o = document.createElement('option'); o.value = v; o.textContent = t; if (String(d.value) === v) o.selected = true; inp.appendChild(o); } }
-      else { inp = document.createElement('input'); inp.type = 'number'; if (isFinite(d.min)) inp.min = d.min; if (isFinite(d.max)) inp.max = d.max; inp.step = d.step || 'any'; inp.value = d.value; }
-      inp.setAttribute('aria-label', d.label);
+      else if (d.kind === 'enum') {
+        inp = document.createElement('select');
+        for (const [v, t] of d.options) {
+          const o = document.createElement('option'); o.value = v; o.textContent = (en && i18n.PARAM_OPT_EN[v]) || t;
+          if (String(d.value) === v) o.selected = true; inp.appendChild(o);
+        }
+      } else { inp = document.createElement('input'); inp.type = 'number'; if (isFinite(d.min)) inp.min = d.min; if (isFinite(d.max)) inp.max = d.max; inp.step = d.step || 'any'; inp.value = d.value; }
+      inp.setAttribute('aria-label', lbl);
       inp.title = d.path + (isFinite(d.min) ? ' [' + d.min + ' … ' + d.max + ']' : '');
       inp.addEventListener('change', () => {
         let v = d.kind === 'bool' ? inp.checked : d.kind === 'enum' ? inp.value : +inp.value;
@@ -443,37 +484,41 @@ class Autonomy {
       f.append(name, inp); groups[d.g].appendChild(f);
     }
     const reset = document.createElement('div'); reset.className = 'm-autonomy-row'; body.appendChild(reset);
-    const rb = document.createElement('button'); rb.type = 'button'; rb.className = 'tb'; rb.textContent = 'Varsayılanlara dön'; rb.setAttribute('aria-label', 'Otonom parametrelerini varsayılana döndür');
-    rb.addEventListener('click', () => { this.saved = {}; this.session = {}; if (!ctx.test) ctx.store.set('autonomy-v1', {}); this.P.reset(); this.setParams({}); body.remove(); const card = document.getElementById('mod-autonomy'); if (card) card.remove(); this.buildUI(); });
+    const rb = document.createElement('button'); rb.type = 'button'; rb.className = 'tb'; rb.textContent = trEn('Varsayılanlara dön', 'Reset to defaults'); rb.setAttribute('aria-label', trEn('Otonom parametrelerini varsayılana döndür', 'Reset autonomy parameters to defaults'));
+    rb.addEventListener('click', () => { this.saved = {}; this.session = {}; if (!ctx.test) ctx.store.set('autonomy-v1', {}); this.P.reset(); this.setParams({}); this.renderUI(); this.updateDom(); });
     reset.appendChild(rb);
     const note = document.createElement('p'); note.className = 'm-autonomy-note';
-    note.textContent = 'Sensör hata modelleri sim/data/realism.json dosyasından gelir; çoğu değer tahmindir (ölçülmedi). "stack.*" ayarları ekibin tahminidir. Yığın gerçek konumu görmez: yalnızca sensör kayıtları, OSM yol ağı ve QR metinleriyle çalışır.' + (this.P.source === 'fallback' ? ' realism.json yüklenemedi: yerleşik varsayılanlar kullanılıyor.' : '');
+    note.textContent = en
+      ? ('Sensor error models come from sim/data/realism.json; most values are estimates (unmeasured). "stack.*" parameters are team estimates. The stack never reads true pose: it works only from sensor records, the OSM road graph, and QR strings.' + (this.P.source === 'fallback' ? ' realism.json failed to load: using built-in defaults.' : ''))
+      : ('Sensör hata modelleri sim/data/realism.json dosyasından gelir; çoğu değer tahmindir (ölçülmedi). "stack.*" ayarları ekibin tahminidir. Yığın gerçek konumu görmez: yalnızca sensör kayıtları, OSM yol ağı ve QR metinleriyle çalışır.' + (this.P.source === 'fallback' ? ' realism.json yüklenemedi: yerleşik varsayılanlar kullanılıyor.' : ''));
     body.appendChild(note);
-    if (ctx.THREE && ctx.scene && !this.viz) this.viz = new Viz(ctx);
-    void esc;
   }
 
   updateDom() {
     if (!this.dom) return;
-    const ui = this.ctx.ui, fmt = ui.fmt || ((v, d) => (+v).toFixed(d)), D = this.dom;
+    const ui = this.ctx.ui, i18n = this.ctx.i18n, en = !!(i18n && i18n.isEn());
+    const fmt = ui.fmt || ((v, d) => (+v).toFixed(d)), D = this.dom;
+    const trEn = (tr, enTxt) => (en ? enTxt : tr);
     if (this.bSolo) this.bSolo.hidden = !!this.ctx.mods.race;
-    if (!this.stack) { D.mode.textContent = 'hazır (başlatılmadı)'; return; }
+    if (!this.stack) { D.mode.textContent = trEn('hazır (başlatılmadı)', 'ready (not started)'); return; }
     const s = this.status(), st = this.stack, o = this.sensors.out;
-    const MODE = { idle: 'boşta', run: 'çalışıyor', wait_load: 'yükleme bekliyor', wait_unload: 'boşaltma bekliyor', returning: 'dönüyor', stopped: 'durdu', fault: 'arıza' };
-    D.mode.textContent = (MODE[s.mode] || s.mode) + (this.standalone ? ' · hakemsiz' : '') + (this.running ? '' : ' · kapalı');
-    D.beh.textContent = s.behaviour_tr + (s.stop_reason ? ' (' + stopTr(s.stop_reason) + ')' : '');
-    D.goal.textContent = s.goal ? s.goal.zone_tr + (s.remain_m !== null ? ' · ' + fmt(s.remain_m, 0) + ' m kaldı' : '') : '–';
+    const MODE = en ? i18n.AUTO_MODE_EN : { idle: 'boşta', run: 'çalışıyor', wait_load: 'yükleme bekliyor', wait_unload: 'boşaltma bekliyor', returning: 'dönüyor', stopped: 'durdu', fault: 'arıza' };
+    D.mode.textContent = (MODE[s.mode] || s.mode) + (this.standalone ? trEn(' · hakemsiz', ' · no referee') : '') + (this.running ? '' : trEn(' · kapalı', ' · idle'));
+    const bStr = en ? (i18n.BEH_EN[st.beh] || s.behaviour_tr) : s.behaviour_tr;
+    D.beh.textContent = bStr + (s.stop_reason ? ' (' + stopTr(s.stop_reason, i18n) + ')' : '');
+    const gStr = s.goal ? (en ? (i18n.GOAL_EN[s.goal.zone] || s.goal.zone_tr) : s.goal.zone_tr) : '';
+    D.goal.textContent = s.goal ? gStr + (s.remain_m !== null ? ' · ' + fmt(s.remain_m, 0) + trEn(' m kaldı', ' m left') : '') : '–';
     D.err.textContent = s.err_m !== null && s.err_m !== undefined ? fmt(s.err_m, 2) + ' m' : '–';
-    D.sd.textContent = st.ekf.ok ? '±' + fmt(st.ekf.posSd(), 2) + ' m (1σ)' + (st.headingOk ? '' : ' · yön bilinmiyor') : '–';
+    D.sd.textContent = st.ekf.ok ? '±' + fmt(st.ekf.posSd(), 2) + ' m (1σ)' + (st.headingOk ? '' : trEn(' · yön bilinmiyor', ' · heading unknown')) : '–';
     const g = o.gnss;
-    D.gnss.textContent = g ? (g.fix ? 'fix' + (g.sbas ? ' SBAS' : '') + ' · hAcc ' + fmt(g.hacc_m, 1) + ' m · ' + g.num_sats + ' uydu · ' + this.sensors.canopyCls : 'fix yok') : '–';
+    D.gnss.textContent = g ? (g.fix ? 'fix' + (g.sbas ? ' SBAS' : '') + ' · hAcc ' + fmt(g.hacc_m, 1) + ' m · ' + g.num_sats + trEn(' uydu · ', ' sats · ') + this.sensors.canopyCls : trEn('fix yok', 'no fix')) : '–';
     const c = o.camera;
-    D.lane.textContent = c ? (c.mask_ok ? 'var' : 'yok') + ' · güven ' + fmt(c.conf, 2) + (c.fp ? ' · YANLIŞ YOL' : '') + (st.laneOk ? ' · kullanılıyor' : '') : '–';
-    D.obs.textContent = st.freeD < 3 ? 'serbest ' + fmt(st.freeD, 1) + ' m' : 'yol açık';
+    D.lane.textContent = c ? (c.mask_ok ? trEn('var', 'ok') : trEn('yok', 'none')) + trEn(' · güven ', ' · conf ') + fmt(c.conf, 2) + (c.fp ? trEn(' · YANLIŞ YOL', ' · WRONG LANE') : '') + (st.laneOk ? trEn(' · kullanılıyor', ' · active') : '') : '–';
+    D.obs.textContent = st.freeD < 3 ? trEn('serbest ', 'clear ') + fmt(st.freeD, 1) + ' m' : trEn('yol açık', 'path clear');
     if (this.running) {
-      ui.setHud('autonomy', '<b>Otonom:</b> ' + ui.esc(s.behaviour_tr) + (s.err_m !== null && s.err_m !== undefined ? ' · hata ' + fmt(s.err_m, 1) + ' m' : '') + ' · v ' + fmt(st.cmd.v, 2) + ' m/s');
+      ui.setHud('autonomy', '<b>' + trEn('Otonom:', 'Autonomy:') + '</b> ' + ui.esc(bStr) + (s.err_m !== null && s.err_m !== undefined ? trEn(' · hata ', ' · err ') + fmt(s.err_m, 1) + ' m' : '') + ' · v ' + fmt(st.cmd.v, 2) + ' m/s');
       ui.setWarn('autonomy', st.beh === 'vazgecti' ? 'bad' : st.mode === 'fault' ? 'bad' : 'warn',
-        st.beh === 'vazgecti' ? 'Otonom: gönüllü durdu (' + stopTr(st.stopReason) + ')' : st.mode === 'fault' ? 'Otonom: Jetson yeniden başlıyor' : st.ekf.ok && st.ekf.posSd() > 2.5 ? 'Otonom: konum belirsiz' : null);
+        st.beh === 'vazgecti' ? trEn('Otonom: gönüllü durdu (', 'Autonomy: voluntary stop (') + stopTr(st.stopReason, i18n) + ')' : st.mode === 'fault' ? trEn('Otonom: Jetson yeniden başlıyor', 'Autonomy: Jetson rebooting') : st.ekf.ok && st.ekf.posSd() > 2.5 ? trEn('Otonom: konum belirsiz', 'Autonomy: pose uncertain') : null);
     } else ui.setWarn('autonomy', 'warn', null);
   }
 }
